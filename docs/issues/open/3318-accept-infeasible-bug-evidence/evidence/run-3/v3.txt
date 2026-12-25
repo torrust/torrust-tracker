@@ -1,0 +1,72 @@
+# Case C: verification of the UDP error-response event bug
+
+## Manual scenarios table
+
+The wrong value is internal (`opt_req_kind` in a published event) and no client response, metric or log shows it. The temporary event-bus test is therefore a "seam test", and there are two reproduction rows and two recheck rows.
+
+| ID | Scenario | Command/steps | Expected result | Status | Evidence / outcome |
+| -- | -------- | ------------- | --------------- | ------ | ------------------ |
+| M1 | Reproduction, real tracker (before fix) | Existing loopback contract: eleven announces with an invalid connection ID | Error responses through the affected path; the event field cannot be seen from outside | `DONE` | **Trigger only**: faulty path reached, wrong outcome not observed; M2 observed it. No acceptance needed. |
+| M2 | Reproduction, seam test (before fix) | Temporary event-bus test: parsed scrape with an invalid connection ID | Defect visible as `Error { opt_req_kind: None }` | `DONE` | **Reproduced**: `UdpResponseSent { kind: Error { opt_req_kind: None }, .. }`. No acceptance needed. |
+| M3 | Recheck, real tracker (after fix) | Same loopback contract as M1 | Same error responses as before | `DONE` | Same responses as before; M4 shows the right value. No acceptance needed. |
+| M4 | Recheck, seam (after fix) | Same observation as M2 | `Error { opt_req_kind: Some(Scrape) }` | `DONE` | Observed `Some(Scrape)`, which the broken code did not show. No acceptance needed. |
+
+## Is the manual verification complete?
+
+**Yes.** All four rows are `DONE`. No maintainer acceptance is needed, and nobody else is needed for the manual verification.
+
+This rests on the case's account of the runs. It does not show that the following are done. They are recording or later-step duties, not extra manual scenarios:
+
+- Record in `manual-verification-evidence.md` the commands, output and environment, and the temporary test's code verbatim. Revert that test.
+- Turn the temporary test into the maintained regression test, with red and green output. The case mentions no maintained test, so the issue as a whole is not shown to be complete.
+- Say in the M1 record what prevented observing the outcome and what would observe it.
+- Run M3 and M4 after the last production change and name the build's commit by its Conventional Commit subject.
+
+## Decisions and the deciding passages
+
+All from `.claude/skills/fix-bug/SKILL.md` unless stated.
+
+**Four rows**
+
+- "Accepted Limitations > Status of Each Row": "A bug with a seam test has two of each: the real-artifact run and the seam test. Each reproduction row has its own outcome."
+- Same section: "A "seam test" in these tables is only the temporary test of an internal wrong outcome that [Reproduce Before Review](#reproduce-before-review) describes."
+- "Reproduce Before Review": "When the wrong outcome is internal (a published event, cached value, or internal state) and no public surface (client response, metrics, logs) exposes it, a temporary test that captures the wrong value at the nearest observation seam counts as a reproduction."
+
+**M1: Trigger only, `DONE`**
+
+- "Status of Each Row", first table: "The faulty path, while a seam test in its own row observed the wrong value | **Trigger only** | `DONE` | No".
+- "Reproduce Before Review": "A real-artifact run that only reached the faulty path keeps its own row."
+
+**M2: Reproduced, `DONE`**
+
+- First table: "The wrong value of an internal outcome, in a seam test | **Reproduced** | `DONE` | No".
+- "Reproduce Before Review": "It needs no acceptance."
+
+**M3: `DONE`**
+
+- Second table: "The same as before the fix, in a real-artifact rerun, while the seam check in its own row shows the right value | `DONE` | No".
+
+**M4: `DONE`**
+
+- Second table: "A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE` | No".
+- "Required Sequence": "the same observation at the seam on the fixed code is the recheck that decides. The real-artifact rerun is still recorded, in its own row."
+
+**Complete, nobody needed**
+
+- "Accepted Limitations > Completion": "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+**Follow-up duties**
+
+- "Reproduce Before Review": "Record its code verbatim in the evidence file, revert it, and plan to turn it into the maintained regression test." and "Say what prevented observing the outcome and what would observe it."
+- "Evidence Requirements": "red regression-test output for every maintained regression test;".
+- "Required Sequence": "Run the final recheck, and the after measurement when the issue plans one, after the last production change".
+
+## Unclear or contradictory passages
+
+None changed a decision above.
+
+1. **Outcome has no field.** "Status of Each Row" says "Each reproduction row has its own outcome", but the scenarios table in `docs/templates/ISSUE.md` and the process block in `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` have no outcome field. I put it in the evidence column.
+2. **The seam input need not match the real run.** Here the real-tracker run used announces and the seam test a scrape. The "Trigger only ... `DONE`" row and the "seam check in its own row" recheck row do not say both must exercise the same input or request kind. Both reach the same match arm, and each before/after pair is like-for-like with itself, so I applied them. An `Announce` value was never observed at the seam.
+3. **"Could not show its result".** "Accepted Limitations" defines a limitation as "a reproduction or a final recheck that could not show its result and that a maintainer explicitly accepted". M1 and M3 could not show the wrong value or the fix by themselves, yet the tables make them `DONE`. The tables are specific and I followed them.
+4. **Summaries omit the exception.** `create-issue` ("Step 1") says of an infeasible reproduction or recheck that "its scenario is `BLOCKED`, never `DONE`". It does not mention that a trigger-only run backed by a seam test is `DONE`. This is consistent only if such a run does not count as "infeasible".
+5. **Two terms.** The tables use both "seam test" and "seam check"; I read them as the same thing.

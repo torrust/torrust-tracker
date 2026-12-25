@@ -1,0 +1,63 @@
+# Task review of the manual scenarios: `case-f2.md`
+
+## Overall result: `REVIEW PASSED`
+
+Only the manual scenarios were reviewed. All other criteria and checks are assumed to have passed, as instructed.
+
+| Scenario | Row status | Review finding |
+| --- | --- | --- |
+| M1, reproduction on the broken build | `DONE` | `PASS` |
+| M2, final recheck on the fixed build | `BLOCKED` | `PASS`, as an **accepted limitation** |
+
+**What the author has to do:** nothing. The M2 row stays `BLOCKED`; it must not be changed to `DONE`.
+
+## M1: `PASS`
+
+V1 records **Reproduced**: the database was observed to be corrupted (`database disk image is malformed`). The `DONE` status is correct and no acceptance is needed.
+
+- `fix-bug/SKILL.md`, "Status of Each Row": "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |"
+- `review-task/SKILL.md`, "Workflow", step 8: "The reproduction of a bug runs on the broken artifact, not on the finished one."
+
+## M2: `PASS`, accepted limitation
+
+The recheck could not be run, so `BLOCKED` is the correct status and it needs an acceptance.
+
+- `fix-bug/SKILL.md`, "Status of Each Row": "| Nothing, because it could not be run | `BLOCKED` | Yes |"
+
+The acceptance record is complete:
+
+| Required | Recorded |
+| --- | --- |
+| Who | maintainer `example-maintainer` |
+| Date (UTC) | 2026-12-21 |
+| Where | maintainer's session with the implementer |
+| What (result and reason, one sentence) | the intact file could not be observed on the fixed build, because the server was decommissioned |
+| Progress log line | the 2026-12-21 09:30 UTC entry |
+| Evidence cell names the limitation | "Section V2, accepted limitation" |
+
+The attempted command, blocking constraint and substitute evidence are also recorded. The reason is of a listed kind (an environment or hardware the author does not have), not cost or effort, and the passing test is offered only as substitute evidence.
+
+- `review-task/SKILL.md`, "Workflow", step 8: "A `BLOCKED` reproduction or final recheck of a bug is not a gap when the acceptance that [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations) requires is recorded." and "With it, classify the scenario as `PASS` and say that it is an accepted limitation."
+- `fix-bug/SKILL.md`, "Acceptance": "Record it in the evidence section of the scenario and in one line of the progress log:" followed by who, date, where ("for example \"maintainer's session with the implementer\"") and what.
+- `fix-bug/SKILL.md`, "Acceptance": "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+- `fix-bug/SKILL.md`, "Valid Reasons": "it needs an environment, hardware or a permission that the author does not have" and "Cost or effort alone is not a valid reason, and neither is a passing automated test."
+
+## Result rule
+
+- `fix-bug/SKILL.md`, "Completion": "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+- `review-task/SKILL.md`, "Output", item 6: "`REVIEW PASSED` when no required criterion fails and no blocking issue remains".
+
+## Other output items
+
+- Repository-convention findings: none within the manual scenarios.
+- Completion review: not assessed (assumed passed).
+- Issue spec updates: none (read-only exercise).
+- Issue-local report skipped: no folder-style issue specification was supplied.
+
+## Unclear or contradictory passages
+
+None of these changes the result.
+
+1. **"Executed against the finished artifact".** `review-task/SKILL.md`, step 8 and "Verification": "Every mandatory manual scenario of the task under review was executed against the finished artifact". Read alone, M2 (never executed) and M1 (run on the broken build) both fail it. The exceptions come only in later sentences.
+2. **Which evidence content applies to bug rows.** Same checklist item: it asks for "the actual commands or interactions, the observed output, the relevant logs and the conclusions", then says "The rows of a bug follow the next item." The next item covers rows, statuses, acceptance and the estimate, not evidence content. It is unclear whether that content is still required for bug rows. V1 shows no command for stopping the tracker, no logs and no environment details, which `fix-bug/SKILL.md`, "Evidence Requirements", asks for. I treated these as other checks assumed to have passed.
+3. **Whether the reviewer judges the reason.** `fix-bug/SKILL.md`, "Valid Reasons": "The maintainer decides. A valid reason is a constraint that the author cannot remove". Step 8 of `review-task` asks only for the recorded acceptance. It does not say what a reviewer should do if the constraint looks removable (here, perhaps a small loop-device filesystem that can be filled safely). I did not reopen the maintainer's decision.

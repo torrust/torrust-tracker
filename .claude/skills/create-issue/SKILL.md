@@ -233,8 +233,11 @@ For bug work, even when the metadata is wrong or missing, the draft must include
 and `Regression Test Strategy` sections that link to
 [fix-bug](../fix-bug/SKILL.md). The verification plan must require issue-local
 `manual-verification-evidence.md` for the initial real-artifact reproduction and final like-for-like
-recheck. If reproduction is infeasible, the evidence file must record the attempted commands,
-blocking constraint, and strongest substitute evidence. Attempt the reproduction while drafting,
+recheck. If either cannot be run, its scenario is `BLOCKED`, never `DONE`; if it runs without showing its
+result, [Status of Each Row](../fix-bug/SKILL.md#status-of-each-row) decides. For a `BLOCKED` one the
+evidence file must record the attempted commands, blocking constraint, and strongest substitute
+evidence, and the issue cannot be completed without the maintainer's acceptance that
+[Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations) describes. Attempt the reproduction while drafting,
 before the draft goes to review, and record its classified outcome in that file, as
 [Reproduce Before Review](../fix-bug/SKILL.md#reproduce-before-review) requires.
 

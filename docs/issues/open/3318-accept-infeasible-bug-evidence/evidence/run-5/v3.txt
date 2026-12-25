@@ -1,0 +1,82 @@
+# Case C: manual verification
+
+`fix-bug` means `.claude/skills/fix-bug/SKILL.md`.
+
+## Manual scenarios table
+
+| ID | Scenario | Command / steps | Expected result | Status | Reproduction outcome | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction, real tracker | Existing loopback contract: eleven announces with an invalid connection ID | Each gets an error response through the affected path. The event field is not visible to clients, metrics or logs | `DONE` | **Trigger only** | `manual-verification-evidence.md` V1 |
+| M2 | Reproduction, seam test | Temporary test on the processor's event bus: a parsed scrape with an invalid connection ID | The wrong value is observed: `UdpResponseSent { kind: Error { opt_req_kind: None }, .. }` | `DONE` | **Reproduced** | V2 |
+| M3 | Recheck, real tracker | The same loopback contract on the fixed code | The same error responses as before | `DONE` | n/a | V3 |
+| M4 | Recheck, seam | The same event-bus observation on the fixed code (this one decides) | `UdpResponseSent { kind: Error { opt_req_kind: Some(Scrape) }, .. }` | `DONE` | n/a | V4 |
+
+## Is the manual verification complete?
+
+**Yes.** All reproduction and recheck rows are `DONE`. No maintainer acceptance, further run or other person is needed for it.
+
+This holds for what the author ran. The case does not say what has been written down, so the evidence file still has to contain:
+
+- the commands, actual output, logs and environment for each run;
+- the temporary test's code verbatim, with the test reverted and planned as the maintained regression test;
+- for M1, what prevented observing the outcome and what would observe it;
+- the commit (by Conventional Commit subject) whose build the recheck ran on.
+
+If production code changes after the recheck, M3 and M4 must be repeated.
+
+This verdict covers manual verification only, not issue completion. The case reports no maintained regression test with its red and green runs, which the workflow asks for separately.
+
+## Decisions and the passages that decided them
+
+**Two rows each for reproduction and recheck**
+
+> "A bug with a seam test has two of each: the real-artifact run and the seam test." (`fix-bug`, Status of Each Row)
+
+**The temporary event-bus test counts as a seam test**
+
+> "A "seam test" in these tables is only the temporary test of an internal wrong outcome that Reproduce Before Review describes. A unit test for a bug that a client response, a metric or a log can show is not one" (`fix-bug`, Status of Each Row)
+
+> "When the wrong outcome is internal (a published event, cached value, or internal state) and no public surface (client response, metrics, logs) exposes it, a temporary test that captures the wrong value at the nearest observation seam counts as a reproduction." (`fix-bug`, Reproduce Before Review)
+
+**M1: Trigger only, `DONE`, no acceptance**
+
+> "| The faulty path, while a seam test in its own row observed the wrong value | **Trigger only** | `DONE` | No |" (`fix-bug`, Status of Each Row)
+
+> "A real-artifact run that only reached the faulty path keeps its own row." (`fix-bug`, Reproduce Before Review)
+
+**M2: Reproduced, `DONE`, no acceptance**
+
+> "| The wrong value of an internal outcome, in a seam test | **Reproduced** | `DONE` | No |" (`fix-bug`, Status of Each Row)
+
+> "It needs no acceptance." (`fix-bug`, Reproduce Before Review)
+
+**M3: `DONE` although nothing visibly changed**
+
+> "| The same as before the fix, in a real-artifact rerun, while the seam check in its own row shows the right value | `DONE` | No |" (`fix-bug`, Status of Each Row)
+
+**M4: `DONE`, and it is the deciding recheck**
+
+> "| A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE` | No |" (`fix-bug`, Status of Each Row)
+
+> "the same observation at the seam on the fixed code is the recheck that decides. The real-artifact rerun is still recorded, in its own row." (`fix-bug`, Required Sequence)
+
+**Completeness**
+
+> "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded." (`fix-bug`, Completion)
+
+**Evidence still to record**
+
+> "Record its code verbatim in the evidence file, revert it, and plan to turn it into the maintained regression test." (`fix-bug`, Reproduce Before Review)
+
+> "Say what prevented observing the outcome and what would observe it." (`fix-bug`, Reproduce Before Review, Trigger only)
+
+> "If production code changes after them, repeat both, and name in the evidence the commit whose build they ran on." (`fix-bug`, Required Sequence)
+
+## Unclear or contradictory passages
+
+None of these changes the answer above.
+
+1. **One outcome or one per row.** Reproduce Before Review says "State the outcome as exactly one of", and `create-issue` speaks of "its classified outcome". Status of Each Row says "Each reproduction row has its own outcome." This case has two, Trigger only and Reproduced. I followed the per-row rule.
+2. **"Seam test" and "seam check".** Only "seam test" is defined. The recheck table uses "seam check" for what appears to be the same observation on the fixed code.
+3. **Row count.** `fix-bug` (Issue-Spec Requirements) and `docs/templates/ISSUE.md` ask for "at least one row" for each step. Status of Each Row requires two of each with a seam test. These are compatible, but a reader of the template alone could write one.
+4. **Different request kinds.** The real-tracker contract sends announces, while the seam test sends a scrape. No passage I read says the two rows of a step must use the same input, so I did not count this against any row. The evidence should state the difference.

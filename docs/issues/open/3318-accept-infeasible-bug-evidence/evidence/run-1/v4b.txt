@@ -1,0 +1,40 @@
+**1. Result: REVIEW PASSED** (manual scenarios only; every other check assumed passed, as instructed)
+
+- **M1, reproduction: PASS.** The row is `DONE`, the outcome is Reproduced, and the wrong outcome (`database disk image is malformed`) was observed. No acceptance is needed.
+- **M2, final recheck: not a gap.** It is `BLOCKED`, which is the correct status for a step that could not be run, and the acceptance is recorded:
+  - **Record:** who (`example-maintainer`), date (2026-12-21), where (maintainer's session with the implementer), and what (the unobserved result and the reason).
+  - **Progress log and row:** there is a progress-log line, and the row's evidence cell names the accepted limitation.
+  - **Supporting detail:** the attempted command, the blocking constraint and the substitute evidence are recorded.
+  - **Reason:** it is valid, because the author does not have the environment needed.
+
+**2. What the author has to do:** nothing.
+
+**3. Deciding passages**
+
+M1:
+- `fix-bug/SKILL.md`, "Status of Each Row": "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |"
+- `review-task/SKILL.md`, Task Review Checklist, Verification: "is recorded in `manual-verification-evidence.md` with the actual commands or interactions, the observed output, the relevant logs and the conclusions."
+
+M2 status:
+- `fix-bug`, "Status of Each Row", recheck table: "| Nothing, because it could not be run | `BLOCKED` | Yes |"
+
+M2 not a gap:
+- `review-task`, Workflow step 8: "A `BLOCKED` reproduction or final recheck of a bug is not a gap when the acceptance that [Accepted Limitations] requires is recorded."
+- `fix-bug`, "Completion": "complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+M2 record:
+- `fix-bug`, "Acceptance": "Record it in the evidence section of the scenario and in one line of the progress log", followed by who, date, where and what.
+- Same section, on the place: "for example \"maintainer's session with the implementer\"".
+- Same section, on the row: "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+
+M2 reason and substitute evidence:
+- `fix-bug`, "Valid Reasons": "it needs an environment, hardware or a permission that the author does not have". Also: "Cost or effort alone is not a valid reason, and neither is a passing automated test." The regression test is therefore only substitute evidence, and the decommissioned server is the reason.
+- `fix-bug`, "Evidence Requirements": "the attempted commands, blocking constraint, and strongest substitute evidence".
+
+**4. Unclear or contradictory passages**
+
+- **"Finished artifact" against the reproduction.** `review-task` step 8 asks to confirm that "every mandatory manual scenario of the task under review was executed against the finished artifact", and the checklist says the same. A bug reproduction (M1) runs on the broken build by definition (`fix-bug` step 2 and the status table). Read literally, M1 could never satisfy this. I read the sentence as not applying to the reproduction row, but the text states no such exception. The step 8 exception for M2 covers only `BLOCKED` rows.
+- **"The relevant logs" and environment details.** V1 gives no tracker logs, no exact command for stopping the tracker and no toolchain or configuration details. `fix-bug` step 2 asks for "the exact command, toolchain/runtime, relevant output, and logs". I did not fail M1: the specification says these are extracts, and it does not show that any log was relevant. The workflow does not say what to record when there are no relevant logs.
+- **No matrix class for an accepted limitation.** `review-task` step 4 offers only `PASS`, `FAIL` and `PENDING`, and `PENDING` includes "without evidence", which gives `REVIEW FAILED` under Output. Step 8 says an accepted `BLOCKED` row "is not a gap", but not which class an acceptance criterion that depends on it should get.
+
+I read `review-task/SKILL.md`, `fix-bug/SKILL.md` (the only linked skill that bears on manual scenarios here) and the sample specification at `<scratch>/cases/case-f2.md`. I changed no files.

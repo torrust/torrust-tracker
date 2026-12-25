@@ -17,7 +17,13 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: N/A
+- Post-merge workflow approval: recorded 2026-12-25 12:53 UTC, given by the maintainer (`josecelano`) in the
+  session chat with the author's agent. Disposition: `FOLLOW_UP` for the findings of review
+  6475898195 (F30 to F36), on the implementation branch of issue #3318. The agent asked "Should I
+  start the issue 3318 implementation here, with the spec fixes as its first commits?", with a plan
+  that put this approval and the review into this audit first, then the specification fixes (the two
+  table contradictions and the six smaller points), then the rule, in one pull request. His words:
+  "Start it here".
 
 ## Status Values
 
@@ -46,7 +52,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order, and rows F15 to F21 the seven inline threads of its review 6468261721. F22 is the inline thread of review 6474924188 by Greptile (`greptile-apps[bot]`) and F23 the inline thread of review 6474951396 by CodeRabbit; both read the commit before the audit commit of round 4. Rows F24 to F29 are the six inline threads of review 6475472364 by `da2ce7`. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
+Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order, and rows F15 to F21 the seven inline threads of its review 6468261721. F22 is the inline thread of review 6474924188 by Greptile (`greptile-apps[bot]`) and F23 the inline thread of review 6474951396 by CodeRabbit; both read the commit before the audit commit of round 4. Rows F24 to F29 are the six inline threads of review 6475472364 by `da2ce7`. Its review 6475898195 was submitted before the merge and not processed when the pull request merged: F30 is its inline thread and F31 to F36 the six smaller points of its body, which have no thread. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -79,6 +85,13 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 | F27 | review-finding:pr-3320-f27 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F28 | review-finding:pr-3320-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3320-f29 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3320-f30 | da2ce7 | Minor | correctness | ORIGINAL | FOLLOW_UP | OPEN |
+| F31 | review-finding:pr-3320-f31 | da2ce7 | Suggestion | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F32 | review-finding:pr-3320-f32 | da2ce7 | Suggestion | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F33 | review-finding:pr-3320-f33 | da2ce7 | Suggestion | testing | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F34 | review-finding:pr-3320-f34 | da2ce7 | Suggestion | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F35 | review-finding:pr-3320-f35 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F36 | review-finding:pr-3320-f36 | da2ce7 | Nit | metadata | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -459,6 +472,97 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029652079
 
+### F30 - The tables and the points disagree about the real run beside a seam test
+
+- PR number: 3320
+- Source review ID: 6475898195
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029878985
+- Concern: Point 7 says that the rerun of the real artifact beside a seam check looks the same before and after the fix, and the recheck table makes that result `BLOCKED` with an acceptance, while #2345 has such a row as `DONE` and scenario M3 expects no acceptance. Also, point 5 takes a reproduction row out of `BLOCKED` whenever a seam test observed the wrong value, while point 7 and the first table do so only when the real run reached the faulty path.
+- Solution: The recheck table gets a row for that rerun: `DONE`, no acceptance, when the check at the seam in its own row shows the right value; point 7 says the same. The exception in point 5 is narrowed to a run that reached the faulty path.
+- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
+- Resolution reference: docs(issues): [#3318] keep the status tables in step with the points for a seam test
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5030163846
+
+### F31 - State the estimate behind "would hardly"
+
+- PR number: 3320
+- Source review ID: 6475898195
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
+- Concern: Whether enough clean attempts followed the fix is left to whoever fills in the row, so the evidence should state the estimate and the reviewer of point 9 should check it.
+- Solution: Point 1 asks for the estimate and gives the example of the review (ten clean attempts after two failures in ten); point 9 has the reviewer check it.
+- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
+- Resolution reference: docs(issues): [#3318] ask for the estimate behind enough clean attempts
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
+- Reply URL: N/A
+
+### F32 - The table accepts any linked CI failure
+
+- PR number: 3320
+- Source review ID: 6475898195
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
+- Concern: The reproduction table accepts "a linked CI failure" while point 6 asks for the same test on the broken code; the commit and the output should be recorded because a linked log can disappear, and no criterion or scenario covers it.
+- Solution: The table names the same test on the broken code, point 6 asks for the commit and a copy of the output, and AC13 covers it.
+- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
+- Resolution reference: docs(issues): [#3318] say which CI failure counts as a reproduction
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
+- Reply URL: N/A
+
+### F33 - Scenario M6 never tests the way to DONE
+
+- PR number: 3320
+- Source review ID: 6475898195
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
+- Concern: M6 gives one clean run and then a failing one, so nothing tests that enough clean attempts make the recheck `DONE`.
+- Solution: M6 has a third variant with enough clean attempts, whose expected result is `DONE` with the estimate recorded.
+- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
+- Resolution reference: docs(issues): [#3318] test the way to DONE in scenario M6
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
+- Reply URL: N/A
+
+### F34 - Name the fix-bug sentence that D13 changes
+
+- PR number: 3320
+- Source review ID: 6475898195
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
+- Concern: `fix-bug` says that a passing automated test does not replace the real-artifact recheck, which D13 changes for a bug that only a seam test shows; the scope does not name that sentence.
+- Solution: The scope names the sentence and says what changes in it.
+- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
+- Resolution reference: docs(issues): [#3318] name the recheck sentence of fix-bug in the scope
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
+- Reply URL: N/A
+
+### F35 - AC12 leaves out "or would hardly"
+
+- PR number: 3320
+- Source review ID: 6475898195
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
+- Concern: AC12 says that the broken artifact would not have shown the result, while the table says "would not, or would hardly".
+- Solution: AC12 uses the words of the table.
+- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
+- Resolution reference: docs(issues): [#3318] ask for the estimate behind enough clean attempts
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
+- Reply URL: N/A
+
+### F36 - The round 6 log entry names one of two stale acknowledgements
+
+- PR number: 3320
+- Source review ID: 6475898195
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
+- Concern: The round 6 entry names the stale `ACK` of `da2ce7` and not the one of `josecelano` on the same head, and no later entry says that the six threads were resolved.
+- Solution: The log is append-only, so the entry of this round has both corrections.
+- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
+- Resolution reference: docs(pr-reviews): [#3318] record the post-merge follow-up of pull request 3320
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 13:51 UTC - Started audit, late: the four fixes were committed (13:43 to 13:47 UTC, commit times) and pushed, and the three replies were posted (13:50 UTC, GitHub `created_at` of the two thread replies), before this record was created. The two threads are not resolved yet.
@@ -470,6 +574,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - 2026-12-23 07:17 UTC - Resolved the seven threads of review 6468261721 (F15 to F21) after their replies; a GraphQL fetch then showed 0 unresolved threads. `validate-audit-record.py --pr-number 3320` reported 21 rows and 0 failures before this entry was added.
 - 2026-12-23 07:26 UTC - Round 5: review 6474924188 (Greptile, F22) and review 6474951396 (CodeRabbit, F23), both on the commit before the audit commit of round 4. F22 was already met by that audit commit; F23 got one fix commit (07:22 UTC, commit time), which was pushed. Each reviewer then resolved its own thread (`resolvedBy` in the GraphQL thread data) before a reply existed; a first attempt to reply failed without posting anything, and both replies were posted afterwards on the resolved threads. A GraphQL fetch shows 0 unresolved threads.
 - 2026-12-23 08:17 UTC - Round 6: review 6475472364 (`da2ce7`, approved, six inline findings, F24 to F29). The maintainer answered four questions in the session: one last round of fixes before the merge, and decisions D13 to D15. Five commits to the specification were made (08:10 to 08:13 UTC, commit times) and pushed, the description was edited for F28, and six thread replies were posted (from 08:16 to 08:17 UTC, GitHub `createdAt`). The push makes the `ACK` of `da2ce7` on the previous head stale. Correction of the round 4 entry (F29): its six fix commits were made from 07:06 to 07:11 UTC, not 07:07 to 07:12. The threads are not resolved yet; they are resolved after the commit that adds this entry is pushed, because the reply on F29 cites it.
+- 2026-12-25 12:53 UTC - Round 7, after the merge: review 6475898195 (`da2ce7`, approved, one inline finding and six smaller points in the body, F30 to F36) was submitted on 2026-12-23 at 08:39:08 UTC, and the pull request merged at 16:16:07 UTC (GitHub times). The maintainer acknowledged the same head at 09:02:22 UTC after the finding was reported to him, so nothing was pushed. The reply on F30, which sends the fix to the implementation, was posted at 09:04 UTC, before the explicit approval of the disposition that the Ownership section now records. Corrections of the round 6 entry (F36): the push also made the `ACK` of `josecelano` of 08:09:17 UTC on the previous head stale, and the six threads of F24 to F29 were resolved after that entry was written and pushed; a GraphQL fetch by 08:20:55 UTC showed 0 unresolved threads.
 
 ## Completion Rules
 

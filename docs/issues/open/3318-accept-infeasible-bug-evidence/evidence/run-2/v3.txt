@@ -1,0 +1,71 @@
+# Case C: manual verification
+
+## Manual scenarios
+
+The case gives no exact commands, so none are written here. The real ones must go in the spec and in `manual-verification-evidence.md`.
+
+| ID | Scenario | Steps (as the author reported) | Expected result | Reproduction outcome | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction, real tracker | Before the fix: loopback contract sending eleven announces with an invalid connection ID | Each gets an error response through the affected path; the published event is not visible from outside | **Trigger only** (the wrong value was observed in M2) | `DONE` | section V1 |
+| M2 | Reproduction, seam test | Before the fix: temporary event-bus test, parsed scrape with an invalid connection ID | `UdpResponseSent` carries `opt_req_kind: None` (the defect) | **Reproduced** | `DONE` | section V2 (test code verbatim; test reverted) |
+| M3 | Recheck, real tracker | After the fix: same loopback contract | Same error responses as before | n/a | `DONE` | section V3 |
+| M4 | Recheck, seam test | After the fix: same event-bus observation | `UdpResponseSent` carries `opt_req_kind: Some(Scrape)` | n/a | `DONE` | section V4 |
+
+## Is manual verification complete, and is anything needed?
+
+**Yes, it is complete as to row statuses. No maintainer acceptance is needed**, because no row is `BLOCKED`. Nobody else is needed for the manual verification.
+
+This assumes the following, which the case does not state and which the author must check or record:
+
+- `manual-verification-evidence.md` holds the exact commands, toolchain, environment, output and relevant logs.
+- The temporary test's code is recorded verbatim and the test is reverted.
+- For M1, the file says what prevented observing the outcome and what would observe it (here: no client response, metric or log exposes the event; the event-bus test observes it).
+- M3 and M4 ran after the last production change, and the file names the build. If production code changes later, repeat both.
+
+This does not make the issue complete. The case mentions only a temporary test, so the maintained regression test (red, then green) is still owed as far as it shows. That is not a manual scenario row.
+
+## Decisions and the passages that decided them
+
+All from `.claude/skills/fix-bug/SKILL.md` unless said otherwise.
+
+**The temporary test counts, and counts as a reproduction.** "Reproduce Before Review":
+> "When the wrong outcome is internal (a published event, cached value, or internal state) and no public surface (client response, metrics, logs) exposes it, a temporary test that captures the wrong value at the nearest observation seam counts as a reproduction. Record its code verbatim in the evidence file, revert it, and plan to turn it into the maintained regression test. It needs no acceptance. A real-artifact run that only reached the faulty path keeps its own row."
+
+**Four rows.** "Accepted Limitations > Status of Each Row":
+> "A bug with a seam test has two of each: the real-artifact run and the seam test. Each reproduction row has its own outcome."
+
+**M1: Trigger only, `DONE`.** Same section, reproduction table:
+> "| The faulty path, while a seam test in its own row observed the wrong value | **Trigger only** | `DONE` | No |"
+
+**M2: Reproduced, `DONE`.** Same table:
+> "| The wrong value of an internal outcome, in a seam test | **Reproduced** | `DONE` | No |"
+
+**M3: `DONE` although the output did not change.** Recheck table:
+> "| The same as before the fix, in a real-artifact rerun, while the seam check in its own row shows the right value | `DONE` | No |"
+
+**M4: `DONE`.** Recheck table:
+> "| A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE` | No |"
+
+**M4 is the recheck that decides, and M3 is still recorded.** "Required Sequence", after step 6:
+> "One case differs: when the wrong outcome is internal and only a seam test can show it (see Reproduce Before Review), the same observation at the seam on the fixed code is the recheck that decides. The real-artifact rerun is still recorded, in its own row."
+
+**Complete, no acceptance.** "Accepted Limitations > Completion":
+> "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+**Record requirements.** "Reproduce Before Review", Trigger only:
+> "Say what prevented observing the outcome and what would observe it."
+
+"Required Sequence":
+> "Run the final recheck, and the after measurement when the issue plans one, after the last production change, including changes made to answer review findings."
+
+**Maintained test still owed.** "Required Sequence", step 4:
+> "Add the maintained automatic test before changing production behavior when practical, run it against the broken implementation, and record the failing command and output."
+
+## Unclear or contradictory passages
+
+None changes a status above.
+
+1. **Seam and real run use different requests.** M1 and M3 use announces; M2 and M4 use a scrape. The passages "a seam test in its own row observed the wrong value" and "the seam check in its own row shows the right value" do not say the seam test must use the same kind of input as the real run. I applied them as written.
+2. **No field for the outcome.** The skill requires "Each reproduction row has its own outcome", but neither the manual scenarios table in `docs/templates/ISSUE.md` nor the per-section fields in `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` has a place for it. I added a column.
+3. **`DONE` for "not a reproduction".** "Reproduce Before Review" says of Trigger only: "This is not a reproduction." The row is still `DONE` here. The status table settles it, but a reader of that subsection alone could expect `BLOCKED`; it says only "The outcome decides the status of the row".
+4. **Commit naming.** "Required Sequence" says to "name in the evidence the commit whose build they ran on", while "Evidence Requirements" says to identify PR-branch states "by Conventional Commit subject, never by branch commit id". They agree only if "name the commit" means by subject for branch commits.

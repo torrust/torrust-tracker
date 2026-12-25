@@ -1,0 +1,64 @@
+# Case C: manual verification
+
+Files read: `.claude/skills/fix-bug/SKILL.md` (FB), `.claude/skills/create-issue/SKILL.md` (CI), `docs/templates/ISSUE.md`, `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`, and `case-c.md`.
+
+## Manual scenarios table
+
+The case gives no exact commands, so none are invented here. The real table needs the commands actually performed. The "Reproduction outcome" column is added for this answer, because the template table has none.
+
+| ID | Scenario | Command/steps (as the case describes them) | Expected result | Status | Reproduction outcome | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction, real tracker (before the fix) | Existing loopback contract: eleven announces with an invalid connection ID | Error responses through the affected path; the event field is not visible to clients, metrics or logs | `DONE` | **Trigger only** | section V1 |
+| M2 | Reproduction, seam test (before the fix) | Temporary event-bus test on the processor: parsed scrape with an invalid connection ID | The defect shows: `Error { opt_req_kind: None }` | `DONE` | **Reproduced** | section V2 |
+| M3 | Recheck, real tracker (after the fix) | Same loopback contract | Same error responses as before | `DONE` | n/a | section V3 |
+| M4 | Recheck, seam test (after the fix) | Same event-bus observation | `Error { opt_req_kind: Some(Scrape) }` | `DONE` | n/a | section V4 |
+
+## Is the manual verification complete?
+
+**Yes.** All four rows are `DONE`. No maintainer acceptance is needed, and nothing or nobody else is needed **for the manual verification**.
+
+This does not mean the issue is complete. The case does not say that the following were done:
+
+- recording in `manual-verification-evidence.md` the commands, actual output and environment, and the temporary test's code verbatim, then reverting that test;
+- recording for M1 and M3 why the real run could not show the result, and the substitute evidence (here, the seam test);
+- the maintained regression test, with its red and green output;
+- naming the build the final recheck ran on, and running it after the last production change.
+
+## Decisions and the passages that decided them
+
+**Two reproduction rows and two recheck rows.** FB, "Status of Each Row":
+> "A bug with a seam test has two of each: the real-artifact run and the seam test. Each reproduction row has its own outcome."
+
+**The temporary test counts as a seam test.** FB, "Reproduce Before Review":
+> "When the wrong outcome is internal (a published event, cached value, or internal state) and no public surface (client response, metrics, logs) exposes it, a temporary test that captures the wrong value at the nearest observation seam counts as a reproduction."
+
+**M1: Trigger only, `DONE`, no acceptance.** FB, "Status of Each Row", first table:
+> "| The faulty path, while a seam test in its own row observed the wrong value | **Trigger only** | `DONE` | No |"
+
+Also FB, "Reproduce Before Review": "A real-artifact run that only reached the faulty path keeps its own row."
+
+**M2: Reproduced, `DONE`, no acceptance.** Same table:
+> "| The wrong value of an internal outcome, in a seam test | **Reproduced** | `DONE` | No |"
+
+Also: "It needs no acceptance."
+
+**M3: `DONE`, no acceptance.** FB, "Status of Each Row", second table:
+> "| The same as before the fix, in a real-artifact rerun, while the seam check in its own row shows the right value | `DONE` | No |"
+
+**M4: `DONE`, no acceptance.** Same table:
+> "| A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE` | No |"
+
+Also FB, "Required Sequence": "the same observation at the seam on the fixed code is the recheck that decides. The real-artifact rerun is still recorded, in its own row."
+
+**Complete.** FB, "Completion":
+> "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+## Unclear or contradictory passages
+
+None changes a result above, since the two status tables name this case directly.
+
+1. **"Could not show its result" versus `DONE`.** FB, "Accepted Limitations", says "An **accepted limitation** is a reproduction or a final recheck that could not show its result and that a maintainer explicitly accepted." M1 and M3 could not show the result, yet the tables make them `DONE` with no acceptance. The definition does not mention the seam-test exception.
+2. **"Infeasible step" wording.** FB, "Required Sequence", says that when the reproduction or recheck is infeasible, "its scenario is `BLOCKED`, never `DONE`". CI repeats this. A reader could call the real-tracker observation of the event infeasible and mark M1 and M3 `BLOCKED`. Neither passage says that a step that ran, backed by a seam-test row, is not "infeasible".
+3. **Evidence Requirements sentence.** "when the row of the reproduction or the final recheck is `BLOCKED`, also when the step ran and could not show its result, or when no maintained regression test is practical: ..." is hard to parse. I read "also when the step ran and could not show its result" as covering M1 and M3, so they need a recorded blocking constraint although they are `DONE`.
+4. **Where the outcome goes.** FB says the outcome and the row status "are separate records", but the manual scenarios table in `docs/templates/ISSUE.md` has no outcome column. Only "Reproduce Before Review" says to record it in `manual-verification-evidence.md`.
+5. **"Loopback contract" (from the case, not the workflow).** It may be an automated test. I counted it as a real-artifact run because the case says "on the real tracker". FB says "A passing automated test is not a substitute for the final real-artifact recheck", and does not say when a test that drives a real tracker counts as the real artifact. Step 2 does list "test binary" among real artifacts.

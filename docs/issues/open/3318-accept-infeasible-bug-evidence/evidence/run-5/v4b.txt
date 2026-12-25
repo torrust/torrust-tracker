@@ -1,0 +1,68 @@
+# Task review: manual scenarios of `case-f2.md`
+
+## Overall result: REVIEW PASSED
+
+This covers the manual scenarios only. All other criteria and checks are assumed to have passed, as instructed.
+
+Deciding passage (`.claude/skills/review-task/SKILL.md`, "Output", item 6):
+
+> `REVIEW PASSED` when no required criterion fails and no blocking issue remains
+
+No scenario is `FAIL` or `PENDING`.
+
+**The author has nothing to do.**
+
+## M1: reproduction on the broken build: PASS
+
+Row `DONE`; V1 records `DONE`, **Reproduced**: the database was malformed after the disk was filled and the tracker stopped.
+
+- The status is the one the table gives. `.claude/skills/fix-bug/SKILL.md`, "Status of Each Row":
+  > | The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No |
+- Running it on the broken build is correct. `review-task`, "Workflow", step 8:
+  > The reproduction of a bug runs on the broken artifact, not on the finished one.
+- V1 gives the command (`fallocate -l 40G /data/fill`), the interaction (tracker stopped), the check, its output and the conclusion. It shows no tracker log. I did not count that against it, because the sample says it holds extracts.
+
+## M2: final recheck on the fixed build: PASS (accepted limitation)
+
+The row is `BLOCKED`, and the maintainer's acceptance is recorded. This is an accepted limitation: the intact database file was **not** observed on the fixed build.
+
+- The status is correct, since the step could not be run. `fix-bug`, "Status of Each Row":
+  > | Nothing, because it could not be run | `BLOCKED` | Yes |
+- The classification comes from `review-task`, "Workflow", step 8:
+  > A `BLOCKED` reproduction or final recheck of a bug is not a gap when the acceptance that [Accepted Limitations] requires is recorded. [...] With it, classify the scenario as `PASS` and say that it is an accepted limitation.
+- The record has all four fields. `fix-bug`, "Acceptance":
+  > Record it in the evidence section of the scenario and in one line of the progress log: who accepted it; the date (UTC); where it was given [...]; and what was accepted, in one sentence: the result that could not be observed, and the reason.
+
+  - Who: maintainer `example-maintainer`.
+  - Date: 2026-12-21.
+  - Where: the maintainer's session with the implementer. This is allowed: "a statement of where when it was given outside GitHub".
+  - What: the intact file was not observed, because the server was decommissioned.
+  - The progress log has its line. The implementer wrote it, which records the decision and is not itself the acceptance.
+- The row and its evidence cell are right. Same section:
+  > The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation.
+- The supporting evidence is there: attempted command, blocking constraint and substitute evidence. `fix-bug`, "Evidence Requirements":
+  > for every `BLOCKED` reproduction or recheck row, whether the step could not be run or ran without showing its result: the attempted commands, the blocking constraint (what prevented observing the result), and the strongest substitute evidence
+
+  V2 does not say "could not be run" in those words. `Connection refused` and the decommissioned server make it plain, so I raise no finding.
+- The reason is of a listed kind. `fix-bug`, "Valid Reasons":
+  > it needs an environment, hardware or a permission that the author does not have
+- The regression test does not call for extra seam-test rows. `fix-bug`, "Status of Each Row":
+  > A "seam test" in these tables is only the temporary test of an internal wrong outcome [...]. A unit test for a bug that a client response, a metric or a log can show is not one
+
+## Completion
+
+`fix-bug`, "Completion":
+
+> The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded.
+
+Both rows meet this.
+
+No review file was written: this exercise is read-only and named no reply file.
+
+## Passages that are unclear or incomplete
+
+1. **Which evidence rules apply to bug rows.** `review-task`, "Verification", first manual item, asks for "the actual commands or interactions, the observed output, the relevant logs and the conclusions", then ends "The rows of a bug follow the next item." The next item covers status, acceptance and the clean-run estimate, not commands, output or logs. It is unclear whether bug rows are exempt from the content list. `fix-bug`, "Evidence Requirements", does ask for "actual output and relevant logs" for the reproduction, so I read the list as still applying.
+2. **What the reviewer checks on a `BLOCKED` row.** Step 8 and the bug checklist item ask only for the acceptance record. Neither asks for the attempted commands, blocking constraint or substitute evidence that `fix-bug` requires.
+3. **"Whether the step could not be run or ran without showing its result."** The text does not say if this needs an explicit statement or may be inferred from the attempt and constraint.
+4. **Judging the reason.** "The maintainer decides" (`fix-bug`, "Valid Reasons"), and `review-task` gives the reviewer no task of testing the reason. A reviewer might wonder whether a small size-limited filesystem could reproduce a full disk on another machine, against V2's "No other machine available to the author has a separate data disk that can be filled safely." The workflow gives no ground to reopen an accepted limitation on that, so it is not a finding.
+5. **"Executed against the finished artifact."** Step 8 opens with "every mandatory manual scenario [...] was executed against the finished artifact", which a blocked recheck cannot meet. The later sentences of step 8 make the exception clear enough.

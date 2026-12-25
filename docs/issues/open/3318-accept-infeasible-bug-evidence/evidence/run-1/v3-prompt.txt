@@ -1,0 +1,11 @@
+You are completing the verification part of a bug specification in the repository at your working directory, following its written workflow. This is a read-only exercise: change no file, run no build, touch nothing on GitHub or in git.
+
+Read in full: `.claude/skills/fix-bug/SKILL.md`, `.claude/skills/create-issue/SKILL.md`, `docs/templates/ISSUE.md`, `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`. Then read the case: `<scratch>/cases/case-c.md`. Read nothing else (in particular nothing under `docs/issues/` or `docs/pr-reviews/`): the exercise tests whether those four files are enough on their own.
+
+Do what the workflow text tells you, not what you think is sensible beyond it.
+
+Reply with, and only with:
+1. The manual scenarios table rows for everything the author ran (Markdown table), with the status of each and, for the rows before the fix, the reproduction outcome.
+2. Whether the issue can be completed now, and whether anything or anyone is still needed.
+3. For each decision above, the exact passage (quote, file and section) that decided it.
+4. Any passage you found unclear or contradictory.
