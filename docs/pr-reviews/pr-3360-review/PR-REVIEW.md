@@ -51,8 +51,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F1 | review-finding:pr-3360-f1 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3360-f2 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | SUPERSEDED |
 | F3 | review-finding:pr-3360-f3 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
-| F4 | review-finding:pr-3360-f4 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F4 | review-finding:pr-3360-f4 | coderabbitai[bot] | Minor | metadata | RE_RAISE_OF:F3 | FIXED | NON_RESOLVABLE |
 | F5 | review-finding:pr-3360-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3360-f6 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -151,6 +152,24 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#issuecomment-8075193342
 
+### F6 - The row of F4 is marked as an original finding
+
+- PR number: 3360
+- Source review ID: 6510073815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5056892004
+- Concern: F4 asks for the same change as F3, the thread state of F2, but its row recorded the
+  relationship `ORIGINAL`. The `process-pr-review` workflow records a later finding that asks for
+  the same change as a re-raise of the earlier one.
+- Solution: Changed the relationship of F4 to `RE_RAISE_OF:F3`. F3 came first: its comment is of
+  2026-12-25T19:52:24Z and the review that holds F4 is of 2026-12-25T19:53:27Z. The reviewer
+  marked the finding `P2`; the severity `Minor` is inferred from that mark.
+- Current-tree verification: read the Findings table: the relationship column of the row of F4
+  holds `RE_RAISE_OF:F3`; `validate-audit-record.py` reports no failure for F4.
+- Resolution reference: docs(pr-reviews): [#3353] record finding 6 of the review of PR 3360
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-25 13:09 UTC - Started audit. Review 6507902664 (`greptile-apps[bot]`) has one inline
@@ -184,6 +203,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
   conversation comment (2026-12-25T20:00:27Z) answers review 6510035683 and names F4 and F5 with
   their dispositions. A GraphQL read of the review threads before the resolution showed three
   threads, the one of F3 unresolved.
+- 2026-12-25 20:06 UTC - Review 6510073815 (`greptile-apps[bot]`) has one inline finding, F6.
+  Correction of the row of F4: its relationship was `ORIGINAL` and is now `RE_RAISE_OF:F3`. F6 is
+  `FIXED`; the reply follows the push.
 
 ## Completion Rules
 
