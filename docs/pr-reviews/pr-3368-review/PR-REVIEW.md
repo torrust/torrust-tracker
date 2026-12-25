@@ -48,8 +48,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3368-f1 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3368-f2 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3368-f1 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3368-f2 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -64,7 +64,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Ran `docs/issues/open/3364-key-removal-leaves-the-key-in-memory/evidence/v1-sqlite.sh` with an `unlock.held` file already in the run directory: it printed "lock held" and the removal of case B ended with `408`, as before. A run stopped after 4 seconds, during case B, left no marker file, and `pgrep` found no process of that run. The path that stops the script when the lock is not taken was not run.
 - Resolution reference: docs(issues): [#3364] clean up the SQLite lock helper of the reproduction
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#discussion_r5055323489
 
 ### F2 - V2 does not check that the row lock is held
 
@@ -77,11 +77,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Ran `docs/issues/open/3364-key-removal-leaves-the-key-in-memory/evidence/v2-database-servers.sh` for both databases: each printed "lock held" before the removal, which ended with `408`; the row was gone afterwards and the key still worked. The path that stops the script was not run.
 - Resolution reference: docs(issues): [#3364] confirm the row lock before the removal in the reproduction
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#discussion_r5055323608
 
 ## Processing Log
 
 - 2026-12-25 13:32 UTC - Started audit. Review 6508074414 by `greptile-apps[bot]` holds two inline findings, F1 and F2; its summary (comment 8067519444) repeats them. The CodeRabbit comment 8067475832 says that its review limit is reached, and review 6508054045 of `claude[bot]` is an automatic notice, so neither has a row.
+- 2026-12-25 13:38 UTC - The fixes are pushed. Replied on the threads of F1 and F2 and resolved both.
 
 ## Completion Rules
 
