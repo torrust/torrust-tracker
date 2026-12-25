@@ -9,6 +9,7 @@ semantic-links:
     - docs/security/analysis/README.md
     - docs/security/docker/README.md
     - docs/security/vulnerability-remediation.md
+    - docs/security/operator-guide.md
 ---
 
 # Security Overview
@@ -155,6 +156,7 @@ hardened, declined, or non-affecting), created at disclosure time.
 
 ## Related Documentation
 
+- [Security Guide for Operators](operator-guide.md) — what the tracker protects, what it does not, how to set it up securely, and the known gaps
 - [Confidential Vulnerability Remediation](vulnerability-remediation.md) — coordinated-disclosure process for privately reported vulnerabilities
 - [GitHub Security Scanner Findings](public-scanner-findings.md) — periodic review and clustering workflow for Code Scanning / Code Quality findings
 - [Docker Image Security](docker/README.md) — scanning instructions and scan history

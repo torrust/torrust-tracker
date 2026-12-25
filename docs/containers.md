@@ -618,6 +618,9 @@ If the database, user or permissions are not created the reason could be the MyS
 
 ### SSL Certificates
 
+> For the whole picture (what the tracker protects, what it does not, and the other settings to review), see the
+> [Security Guide for Operators](security/operator-guide.md).
+
 You can use a certificate for localhost. You can create your [localhost certificate](https://letsencrypt.org/docs/certificates-for-localhost/#making-and-trusting-your-own-certificates) and use it in the `storage` folder and the configuration file (`tracker.toml`). For example:
 
 The storage folder must contain your certificates. The host-mapped `./storage/tracker/lib` folder is mounted
