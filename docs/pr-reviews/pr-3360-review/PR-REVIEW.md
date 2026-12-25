@@ -50,7 +50,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | ---------- | ------------------------- | ------------------ | ---------------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3360-f1 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3360-f2 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | SUPERSEDED |
-| F3 | review-finding:pr-3360-f3 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3360-f3 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3360-f4 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F5 | review-finding:pr-3360-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
@@ -115,7 +115,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
   `NO_ACTION` and the thread state `SUPERSEDED`; `validate-audit-record.py` passes.
 - Resolution reference: docs(pr-reviews): [#3353] record findings 3 to 5 of the review of PR 3360
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5056885034
 
 ### F4 - The row of F2 records the wrong thread state (second reviewer)
 
@@ -130,7 +130,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: the same as F3.
 - Resolution reference: docs(pr-reviews): [#3353] record findings 3 to 5 of the review of PR 3360
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#issuecomment-8075193342
 
 ### F5 - The strategy of the specification leaves out the review audit
 
@@ -149,7 +149,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
   files, the specification and this record.
 - Resolution reference: docs(issues): [#3353] name the review audit in the strategy of the security guide spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#issuecomment-8075193342
 
 ## Processing Log
 
@@ -179,6 +179,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
   (`coderabbitai[bot]`) has two findings in its body, F4 and F5. Correction of the row of F2: its
   thread state was `RESOLVED` and is now `SUPERSEDED`, as F3 and F4 ask. All three are `FIXED`;
   the replies follow the push.
+- 2026-12-25 20:01 UTC - Pushed the fixes of F3, F4 and F5. Replied on the thread of F3
+  (2026-12-25T20:00:26Z) and resolved it; the resolution answered `isResolved: true`. One
+  conversation comment (2026-12-25T20:00:27Z) answers review 6510035683 and names F4 and F5 with
+  their dispositions. A GraphQL read of the review threads before the resolution showed three
+  threads, the one of F3 unresolved.
 
 ## Completion Rules
 
