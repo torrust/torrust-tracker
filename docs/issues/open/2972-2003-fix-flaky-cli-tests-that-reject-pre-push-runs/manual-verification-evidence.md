@@ -261,6 +261,70 @@ loop. Checked with a stand-in for `cargo` and a stand-in binary that writes a lo
 three rounds: the loop stopped after round 4 and the script exited 1. When it writes one in every round, the
 loop runs to the end, also with a failed round, and the script exits 0.
 
+### R7 - The affected tests print why they fail (T18)
+
+Since T18 a failing test of `wait-for-pr-review` prints each command that it ran, its output and the calls that
+the fake received. The F2 test puts the command and its output in the message of its assertions. To see these
+reports, the fake was held open for writing on purpose, in a local edit that was not committed: the fixture
+opened the script again and never closed it. Run on 2026-12-25 12:56 UTC with `rustc` 1.100.0 (stable) and
+`cargo test -p <package> --test cli`; the paths are shortened.
+
+F1, `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command`:
+
+```text
+the stream should hold exactly one JSON value: Error("trailing characters", line: 2, column: 1)
+command: PATH="<directory>:/usr/bin:/bin" "<target>/wait-for-pr-review" "--pr-number" "7" "--timeout-seconds" "900"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"wait_started","gh_command":"gh","pr_number":7,"watch":"all_except_author","reviewers":[],"timeout_seconds":900,"poll_interval_seconds":120}
+{"kind":"gh_identity","gh_command":"gh","gh_login":null}
+{"kind":"gh_unavailable","message":"`gh` cannot be started: Text file busy (os error 26)"}
+calls of the fake gh: []
+```
+
+F3, `it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity`:
+
+```text
+assertion `left == right` failed
+  left: Null
+ right: "some-account"
+command: PATH="/usr/bin:/bin" "<target>/wait-for-pr-review" "--pr-number" "7" "--gh-command" "<directory>/gh"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"wait_started","gh_command":"<directory>/gh","pr_number":7,"watch":"all_except_author","reviewers":[],"timeout_seconds":900,"poll_interval_seconds":120}
+{"kind":"gh_identity","gh_command":"<directory>/gh","gh_login":null}
+{"kind":"gh_unavailable","message":"`<directory>/gh` cannot be started: Text file busy (os error 26)"}
+calls of the fake gh: []
+```
+
+F2, `it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output`:
+
+```text
+command: cd "<directory>" && CARGO="<directory>/fake-cargo" "<target>/shipped-features-check" "--package" "b"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"runtime_error","message":"failed to run `cargo tree`: Text file busy (os error 26)","exit_code":1}
+```
+
+This shows two things. The reports name the cause when there is one, as AC4 asks. And a fake that is held open
+gives the null login of F3 and the runtime error of F2 every time. It does not show that the failures in the
+pre-push runs had this cause, because here the file was held open on purpose. In a short race only the first
+start fails: the later calls then work and the report has no `Text file busy`, but `api user` is missing from the
+calls. That is why the loops also use the patch.
+
+Design review of the change: the reports are in the fixture and not in the assertions, so no assertion of the
+poller tests changed. The sandbox owns the directory and the text of the runs. `RunningPoller` owns the child and
+its pipes, and ends the child when the test did not, so no poller outlives a failed test; before, a failed
+assertion left it running. The fixture still writes the script and the wait of F1 is still 500 ms, so the loops
+before the fix test the same race. One test checks the text of the report; it fails without the calls or the
+output.
+
 ## Failures and Follow-up
 
 None. The fixes have not started.
