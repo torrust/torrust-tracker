@@ -9,7 +9,7 @@ github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-working-rules-issue-skills"
 related-pr: 3349
-last-updated-utc: "2026-12-25 12:06"
+last-updated-utc: "2026-12-25 12:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -210,6 +210,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-23 21:27 UTC - AI assistant (Claude Code, Claude Opus 5.6) - After CodeRabbit's review of #3349: `open-pull-request` allows the pull request of a draft without an issue link, which B2 needs, and `create-issue` says that such a draft is not implemented before its issue exists. The searches of group B ran again on the present text.
 - 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer decided in the session chat (2026-12-25 12:04 UTC, after da2ce7's review 6487577531 of #3349) to hold the merge of #3349 and to take the `EPIC` entry of `.github/labels.json` out of it. A run of the label workflow deletes every label that the file does not list, and the merge would change the file that its push trigger names. The label file and the workflow go to a bug specification of its own. He also approved one sentence in `implement-task` for B1. B2 now names `create-feature-branch`, `open-pull-request` and `review-pr`, which have to agree with it.
 - 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 2026-12-23 21:11 UTC: what the GitHub documentation says about push access, the type and the labels is about a new issue. This session did not check who can set them on an existing issue.
+- 2026-12-25 12:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the findings of da2ce7's review 6487577531 of #3349: `create-feature-branch`, `open-pull-request` and `review-pr` agree with B2, `create-issue` counts the spec-only pull request among the steps of a scheduled draft, and `implement-task` asks for the merged specification. The searches of group B ran again on the present text.
 
 ## Acceptance Criteria
 
