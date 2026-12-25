@@ -8,8 +8,8 @@ epic: null
 github-issue: 3358
 spec-path: docs/issues/open/3358-label-workflow-trigger-and-missing-labels/ISSUE.md
 branch: "3358-label-workflow-trigger-and-missing-labels-spec"
-related-pr: null
-last-updated-utc: "2026-12-25 12:58"
+related-pr: 3359
+last-updated-utc: "2026-12-25 13:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -125,6 +125,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-25 12:12 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Drafted the specification.
 - 2026-12-25 12:58 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer approved the specification with D1, D2 and D3 as recommended, in the session chat on 2026-12-25. Created issue #3358 and moved the specification to `docs/issues/open/`. The issue has no type yet: the account that created it cannot set one.
+- 2026-12-25 13:03 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3359 for the specification.
 
 ## Acceptance Criteria
 
