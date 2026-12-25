@@ -75,6 +75,17 @@ fn of_kind<'a>(diagnostics: &'a [Value], kind: &str) -> Vec<&'a Value> {
     diagnostics.iter().filter(|record| record["kind"] == kind).collect()
 }
 
+/// The command and everything it printed, for the message of a failed assertion.
+#[cfg(unix)]
+fn report(command: &Command, output: &Output) -> String {
+    format!(
+        "command: {command:?}\n{}\nstdout:\n{}\nstderr:\n{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    )
+}
+
 #[test]
 fn it_should_fail_when_a_normal_dependency_of_the_shipped_package_enables_the_testing_feature_of_a_workspace_package() {
     // Arrange: `b` depends on `a` and on `c`, and `c` is the only one that enables `a`'s `testing` feature.
@@ -211,19 +222,20 @@ fn it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo
     fs::set_permissions(&fake_cargo, fs::Permissions::from_mode(0o755)).expect("make the fake cargo executable");
 
     // Act
-    let output = Command::new(env!("CARGO_BIN_EXE_shipped-features-check"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_shipped-features-check"));
+    command
         .args(["--package", "b"])
         .env("CARGO", &fake_cargo)
-        .current_dir(scratch.directory.path())
-        .output()
-        .expect("run shipped-features-check");
+        .current_dir(scratch.directory.path());
+    let output = command.output().expect("run shipped-features-check");
 
-    // Assert
-    assert_eq!(output.status.code(), Some(1));
-    assert_eq!(output.stdout, b"");
+    // Assert: the report says why the check ended, for example that the fake `cargo` could not be started.
+    let report = report(&command, &output);
+    assert_eq!(output.status.code(), Some(1), "{report}");
+    assert_eq!(output.stdout, b"", "{report}");
     let records = diagnostics(&output);
-    assert_eq!(records[0]["kind"], "runtime_error");
-    assert!(records[0]["message"].as_str().unwrap().contains("`b`"));
+    assert_eq!(records[0]["kind"], "runtime_error", "{report}");
+    assert!(records[0]["message"].as_str().unwrap().contains("`b`"), "{report}");
 }
 
 #[test]
