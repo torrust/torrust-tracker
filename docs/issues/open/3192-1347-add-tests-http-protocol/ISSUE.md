@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-scrape-and-builders"
 related-pr: 3300
-last-updated-utc: "2026-12-25 12:54"
+last-updated-utc: "2026-12-25 20:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -232,6 +232,7 @@ Probed 2026-12-03 at `939c3dd79`: F1, F2, F4 and F5 with a throwaway integration
 | F5 | Other syntax leniencies, not in the ADR inventory: a duplicated parameter (for example `port=1&port=2`) silently uses the first value; an integer may carry a leading `+` and leading zeros (`port=+1`, as `u16::from_str` allows); `+` in an info-hash is the byte `0x2b`, not a space. | Throwaway test: `port=1&port=2` gives port 1; `port=+1` gives port 1. | Maintainer decision (2026-12-08, Q3): duplicate parameters become one small issue in a separate session (`f5-duplicate-params`; this session is not responsible for it); a leading `+`, leading zeros and `+` in an info-hash are accepted as is, revisited only if the rejection counter (PR #3148) shows they matter; S1 tests them as accepted. | HANDED OFF (duplicates); DECIDED (the rest) |
 | F6 | The announce `Display` drops `PeerIp::DnsName` and `PeerIp::Invalid` without a trace, so the query string of such an `Announce` no longer carries the `ip` it was parsed from. By design for a client builder (the builder cannot produce them), but it limits the round-trip property to the other states. | Code reading. | No owner needed; recorded as the property's domain restriction. | NOTED |
 | F7 | An empty query segment (a trailing `&`, a doubled `&&`, a leading `&`, or an empty query) refuses the whole announce or scrape with the text `malformed query param` and an empty echo, so the client is not told what is wrong. The URL Standard's `application/x-www-form-urlencoded` parser skips empty sequences. | Throwaway test, 2026-12-14, at `3cdbe509a`: `a=1&`, `&a=1`, `a=1&&b=2`, `""` and `?` are all refused that way. | Maintainer decision (2026-12-14, gate 1 of `v1-query.md`): its own draft spec, handed off to a separate session; draft spec PR #3288, merged 2026-12-15 with option B decided (skip empty segments); no issue exists yet. Not tested here. | HANDED OFF |
+| F8 | `scrape_builder::QueryBuilder::default()` already holds a made-up info-hash (`9c38422213e30bff212b30c360d26f9a02136422`), and `add_info_hash` keeps it, so a caller who adds two info-hashes sends three. The contract test `should_accept_multiple_infohashes` of `axum-http-server` sends its first info-hash twice this way without noticing. Only tests use the builder. | Code reading, 2026-12-25. | Maintainer decision (2026-12-25, gate 1 of `v1-requests-scrape-builder.md`): changed in its own issue, together with the unused and repeated code of the same file; no issue exists yet. Not tested here. | RECORDED |
 
 Already owned elsewhere (not findings of this issue). State read on 2026-12-08: announce `port=0` is
 accepted by the HTTP parser (draft spec merged through PR #3144; PR #3170 moves it to `open/` for
@@ -341,7 +342,7 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 | 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | DONE |
 | 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | DONE |
 | 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | DONE |
-| 5 | `v1/requests/scrape_builder.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | PENDING |
+| 5 | `v1/requests/scrape_builder.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | DONE |
 | 6 | `v1/responses/announce/encoding.rs` | 3 | S3 | 132 / 161 | Test candidate (IPv6, compact); property candidate; finding F2 | PENDING |
 | 7 | `v1/responses/announce/deserialization.rs` | 3 | S3 | 0 / 19 | Test candidate; finding F3 | PENDING |
 | 8 | `v1/responses/announce/data.rs` | 3 | S3 | 7 / 13 | Test candidate (`AnnouncePolicy::default`) | PENDING |
@@ -399,6 +400,9 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-23 10:45 UTC - Claude Code (Opus 5.6) - PR #3300 merged (`e0535df38`); S1 is done. Slice S2 started on `3192-1347-add-tests-http-protocol-scrape-and-builders`. Re-measured unit-only coverage at `e0535df38`: unchanged (1,755 / 1,987 lines, 224 unit tests). Re-checked the owners: nothing changed since 2026-12-22. Wrote the `v1-requests-scrape.md` record (ledger row 4); it waits for gate 1 with one question, the untested use of `echo` in the messages of `announce.rs`.
 - 2026-12-25 12:51 UTC - Claude Code (Opus 5.6) - The maintainer approved the `v1-requests-scrape.md` record (gate 1), with the extra `echo` test for `announce.rs`. Rebased S2 on `torrust/develop` `bd8aebd13` (no change in the package). Applied the `scrape.rs` tests: 227 unit tests, `scrape.rs` 186 / 186 lines, and the four mutants that survived are killed. The file waits for the completed-file review (gate 2).
 - 2026-12-25 12:54 UTC - Claude Code (Opus 5.6) - The maintainer approved the completed `scrape.rs` result (gate 2); committed as its per-file commit. Ledger row 4 is done. Next: the record of `scrape_builder.rs` (ledger row 5).
+- 2026-12-25 12:56 UTC - Claude Code (Opus 5.6) - Wrote the `v1-requests-scrape-builder.md` record (ledger row 5). Six of ten mutants survive the existing tests. It waits for gate 1 with two questions: a new finding F8 (`QueryBuilder::default()` holds a made-up info-hash that `add_info_hash` keeps) and unused or repeated code.
+- 2026-12-25 19:44 UTC - Claude Code (Opus 5.6) - The maintainer approved the `v1-requests-scrape-builder.md` record (gate 1, "Approve plan") with both recommendations: F8 goes to the findings register and `lessons.md` for its own issue, with the unused setter and the repeated conversion loop. Applied: seven tests, no production change; 234 unit tests pass, `scrape_builder.rs` 109 / 112 lines, nine of ten mutants killed (the tenth is the unused setter). It waits for gate 2.
+- 2026-12-25 20:07 UTC - Claude Code (Opus 5.6) - The maintainer approved the completed `scrape_builder.rs` result (gate 2, "Approve scrape_builder"); committed as its per-file commit. Ledger row 5 is done. Next: the S2 part of the `announce.rs` record (ledger row 1).
 
 ## Open Design Questions
 

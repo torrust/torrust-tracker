@@ -21,6 +21,8 @@ the issue or draft that owns the work.
 | Finding F4 | Accept `event=` as no event. | Issue #3187, fixed by PR #3233. |
 | Finding F5 | Refuse an announce that repeats a scalar parameter. | Issue #3234, fixed by PR #3259. The other leniencies of F5 are decided as accepted and tested in S1. |
 | Finding F7, [query parser record](test-refactor-plans/v1-query.md) | Skip empty query segments instead of refusing the request with an empty echo. | Draft spec `docs/issues/drafts/http-query-empty-segments/ISSUE.md` (PR #3288, merged, option B decided); no issue exists yet. |
+| Finding F8, [scrape builder record](test-refactor-plans/v1-requests-scrape-builder.md) | Make `QueryBuilder::default()` hold no info-hash, so that `add_info_hash` sends only what the caller added, and correct the `axum-http-server` contract test that sends one twice. | No issue exists yet (2026-12-25). |
+| [Scrape builder record](test-refactor-plans/v1-requests-scrape-builder.md) | Remove `QueryParams::set_one_info_hash_param`, which has no caller, and let the two `TryFrom` conversions of `scrape_builder::Query` share one loop. | Same issue as F8; none exists yet (2026-12-25). |
 | [Query parser record](test-refactor-plans/v1-query.md) | Reword the `add-rust-dependency` skill step that runs `cargo update -p <crate>` for a crate that is already in the lockfile. | No owner yet. `cargo update -p quickcheck` downgraded `rand` from 0.10.5 to 0.8.8 for two unrelated crates; a plain build added only the two new entries. |
 
 ## Testing Lessons
