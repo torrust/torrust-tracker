@@ -1,0 +1,233 @@
+---
+semantic-links:
+  skill-links:
+    - write-markdown-docs
+  related-artifacts:
+    - docs/security/README.md
+    - docs/containers.md
+    - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
+    - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/cryptography-inventory.md
+    - docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
+    - SECURITY.md
+---
+
+# Security Guide for Operators
+
+This page is for the person who runs a tracker. It says what the tracker protects with
+cryptography, what it does not protect, how to set it up securely, and which gaps are known and
+not fixed yet.
+
+It comes from the [cryptography audit][audit] of December 2026. Every statement links to the
+code, to a finding of that audit, or to one of the audit's [sources][sources] (cited as S1, S2
+and so on).
+
+> **State of this page:** it describes the `develop` branch at commit `c56dcdcf5` (2026-12-25).
+> Four changes are decided for the next major release (4.0.0) and are **not merged yet**. They
+> are marked "Planned before 4.0.0" and listed in [Planned before 4.0.0](#planned-before-400).
+
+To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not open a public issue.
+
+## What the Tracker Protects
+
+| What                          | How                                                                                                                                                   | Evidence                                                                                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP tracker traffic          | TLS, only when the listener has a `tls_config` table. TLS 1.2 and 1.3 are accepted                                                                    | [`tls.rs`][code-tls], [`http_tracker.rs`][code-http-tracker], [finding 03][f03]                                                                       |
+| REST API traffic              | TLS, only when `[http_api]` has a `tls_config` table                                                                                                  | [`tracker_api.rs`][code-tracker-api]                                                                                                                  |
+| REST API access               | An access token that the operator defines. The comparison takes the same time for a right and a wrong token                                           | [`auth.rs`][code-auth], [inventory][inventory]                                                                                                        |
+| UDP tracker, spoofed senders  | The connection ID. It is an encrypted value that depends on the client address and the time, valid for 120 seconds by default. The key is random and new on every start | [`connection_cookie.rs`][code-cookie], [`udp_tracker.rs`][code-udp-tracker], S14                                                    |
+| Access to a private tracker   | With `private = true`, an HTTP announce needs a key: 32 random letters and digits                                                                     | [`peer_key.rs`][code-peer-key]                                                                                                                        |
+| Secrets in the request logs   | The logs show `***` in place of the key in the path and of the `token` query parameter                                                                | [`request_log.rs`][code-request-log]                                                                                                                  |
+
+## What the Tracker Does Not Protect
+
+- **Announces and scrapes over UDP are not encrypted.** The UDP tracker protocol defines no
+  encryption (S14). Anyone on the network path can read the info-hashes and the addresses of the
+  peers.
+- **Announces and scrapes over plain HTTP are not encrypted.** An HTTP tracker listener has no
+  TLS unless you add a `tls_config` table ([`http_tracker.rs`][code-http-tracker]).
+- **A private tracker has no UDP.** With `private = true` the UDP trackers do not start: the
+  UDP tracker does not support private access ([`src/app.rs`][code-app]).
+- **The health check API has no TLS option** ([finding 11][f11]). Its response includes the
+  `public_url` of each service.
+- **Database connections are not protected by default.** The configuration has no TLS setting
+  for MySQL and PostgreSQL. The driver uses TLS only when the server offers it, falls back to
+  plain text, and does not verify the server certificate ([finding 01][f01], S9, S10, S12).
+  SQLite, the default driver, has no network connection.
+- **The keys of a private tracker are stored as they are** in the database, and they travel in
+  the path of the announce URL ([finding 08][f08]). Anyone who can read the database or a backup
+  can use every key.
+- **All REST API tokens have the same permissions** ([`auth.rs`][code-auth]). The token is also
+  accepted in the URL (`?token=`), where it can end up in the logs of proxies and browsers
+  ([finding 07][f07]).
+- **Release images and crates are not signed** ([finding 10][f10]).
+
+## How to Set It Up Securely
+
+### 1. Serve the HTTP Tracker and the REST API over HTTPS
+
+There are two ways:
+
+- **TLS in the tracker.** Add a `tls_config` table with `ssl_cert_path` and `ssl_key_path` to
+  each `[[http_trackers]]` listener and to `[http_api]`. The steps are in
+  [containers.md, SSL Certificates](../containers.md#ssl-certificates).
+- **TLS in a reverse proxy.** The proxy holds the certificate and forwards the requests to the
+  tracker. An example is in
+  [containers.md, Caddy example](../containers.md#caddy-example). Two things to know:
+  - Set `core.net.on_reverse_proxy = true` only when the tracker really is behind a proxy. With
+    it, the tracker takes the peer address from the right-most value of the `X-Forwarded-For`
+    header ([`network.rs`][code-network], [`peer_ip_resolver.rs`][code-peer-ip]). Without a proxy
+    in front, a client could write that header itself.
+  - The connection from the proxy to the tracker is plain HTTP, unless that listener also has a
+    `tls_config`.
+
+About the certificate:
+
+- The tracker loads the certificate you give it. The key type is your choice.
+- RSA and elliptic-curve certificates are deprecated after 2030 and disallowed after 2035 by
+  NIST (S1, table 2). The audit does not recommend a replacement key type yet. The NSA advisory
+  names RSA 3072 and P-384 for root certificates (S3); whether that advice fits the certificate
+  of a tracker is not settled ([finding 06][f06]).
+
+On a private tracker, use only HTTPS announce URLs: the key is part of the URL
+([finding 08][f08]).
+
+### 2. Protect the REST API
+
+- **Replace the example token.** The example configurations use `MyAccessToken`. Create a random
+  token of 16 bytes or more ([finding 07][f07], S18):
+
+  ```sh
+  gpg --armor --gen-random 1 16
+  ```
+
+- **Keep the token out of the configuration file.** Pass it with the environment variable
+  `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__ACCESS_TOKENS__ADMIN`, as the
+  [README](../../README.md) shows.
+- **Send the token in the `Authorization` header, never in the URL** ([`auth.rs`][code-auth],
+  [finding 07][f07]):
+
+  ```sh
+  curl -H "Authorization: Bearer <token>" https://<host>:1212/api/v1/stats
+  ```
+
+- **Bind the API to a private interface.** Every token gives full access. The default address
+  in the code is `127.0.0.1:1212` ([`tracker_api.rs`][code-tracker-api]), but the example
+  configurations use `0.0.0.0:1212`. In a container, publish the port on a private host address,
+  for example `--publish 127.0.0.1:1212:1212/tcp`
+  ([containers.md, Sockets](../containers.md#sockets)).
+
+### 3. Keep the Health Check API Private
+
+- Leave it on its default address, `127.0.0.1:1313`
+  ([`health_check_api.rs`][code-health-check]), and do not publish its port. The health check of
+  the container image calls it on `localhost` inside the container
+  ([`Containerfile`](../../Containerfile)).
+- Do not put a key in the `public_url` of a service. The health check response repeats that URL
+  ([finding 11][f11]).
+
+### 4. Protect the Database
+
+- **SQLite:** there is no network connection. Protect the database file and its backups.
+- **MySQL and PostgreSQL, today:** the tracker cannot require or verify TLS
+  ([finding 01][f01]). Treat the connection as readable and changeable by anyone on the network
+  path between the tracker and the database, including the password exchange.
+- **MySQL and PostgreSQL, planned before 4.0.0:** a mandatory TLS `mode` for the database, with
+  no default. `verify_full` is the mode that protects against someone in the middle (S12). See
+  [Planned before 4.0.0](#planned-before-400).
+- **Private trackers:** restrict who can read the database, its dumps and its backups, because
+  the keys are stored as they are ([finding 08][f08]).
+
+### 5. Keep UDP Connection ID Validation On
+
+Leave `connection_id_validation = "strict"`, which is the default
+([`udp_tracker_server.rs`][code-udp-server]). The connection ID is what stops a sender with a
+spoofed address (S14). The `disabled` value removes that protection.
+
+## Planned Before 4.0.0
+
+Decided by the maintainer on 2026-12-10 ([release plan][release-plan]). **Not merged at the
+commit this page describes.** The details can change until each change is merged.
+
+| Change                                                                                             | What it means for you                                                                                    | Finding           |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------- |
+| The database TLS `mode` becomes mandatory for MySQL and PostgreSQL                                 | The tracker does not start with those drivers until you choose a mode                                    | [finding 01][f01] |
+| TLS 1.3 becomes the default minimum version, with an option to allow TLS 1.2                       | Clients that only speak TLS 1.2 are refused unless you allow them                                        | [finding 03][f03] |
+| The REST API stops accepting the token in the `token` query parameter                              | Only the `Authorization` header works                                                                    | [finding 07][f07] |
+| The installer that the container build downloads is pinned                                         | Nothing to do. It protects the release image                                                             | [finding 10][f10] |
+
+## Known Gaps
+
+These wait until after 4.0.0 ([release plan][release-plan]). The audit judged that none can be
+used remotely against a default installation: each one needs a position on the network path,
+read access to the database, a compromised third-party repository, or a future quantum computer.
+That judgement is the audit author's, from reading the code.
+
+| Gap                                                                                                    | Finding           |
+| ------------------------------------------------------------------------------------------------------ | ----------------- |
+| The post-quantum hybrid key exchange is preferred only by a default of the TLS library, not by the tracker's code | [finding 02][f02] |
+| Database connections use a second TLS library (OpenSSL), with its own settings                          | [finding 04][f04] |
+| MySQL without TLS protects the password only with RSA                                                   | [finding 05][f05] |
+| The documentation examples create RSA-2048 certificates                                                 | [finding 06][f06] |
+| The keys of a private tracker are stored as they are                                                    | [finding 08][f08] |
+| The UDP connection ID has no integrity check. Whether this needs a change is not decided                | [finding 09][f09] |
+| Base images and GitHub Actions are referenced by tag, and releases are not signed                       | [finding 10][f10] |
+| The health check API has no TLS option                                                                  | [finding 11][f11] |
+
+## Post-Quantum Position
+
+A quantum computer that is large enough breaks RSA and elliptic-curve cryptography. It does not
+break the symmetric ciphers and hashes of 128 bits or more (S1, section 4.1.3). For the tracker
+this means:
+
+- **TLS key exchange (the urgent part).** Traffic recorded today can be decrypted later (S1).
+  The tracker's TLS library supports the hybrid group `X25519MLKEM768` (S4), which adds a
+  post-quantum algorithm to a classical one. Since the update of the library to `rustls`
+  0.23.49, the tracker chooses that group whenever the client offers it, and a classical group
+  for the other clients. This was observed on a running tracker ([issue #3326][i3326]). The
+  preference is a default of the library version and the tracker has no setting for it, so a
+  later change of the dependency could undo it ([finding 02][f02]).
+- **TLS 1.2.** A TLS 1.2 connection cannot use the hybrid group, which exists only for TLS 1.3
+  (S4, [finding 03][f03]).
+- **Certificates.** They are still classical (RSA or elliptic curves). A forged certificate needs
+  a quantum computer at the time of the connection, so this is less urgent than key exchange.
+  The audit did not verify that any public certificate authority issues post-quantum
+  certificates, or that the tracker can load one ([finding 06][f06]).
+- **Database connections.** Their post-quantum behaviour depends on the OpenSSL version in the
+  container image, not on the tracker ([finding 04][f04]).
+- **UDP connection IDs, API tokens and tracker keys.** They use no RSA and no elliptic curves,
+  so nothing changes for them ([inventory][inventory]).
+
+The dates in use are those of NIST IR 8547: quantum-vulnerable algorithms are deprecated after
+2030 and disallowed after 2035 (S1). NIST announced a revised and more aggressive timeline on
+2026-12-03 (S2). What the project waits for is in the audit's [watch list][watch-list].
+
+[audit]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
+[sources]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md#sources
+[release-plan]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md#release-plan
+[watch-list]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md#watch-list
+[inventory]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/cryptography-inventory.md
+[f01]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md
+[f02]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md
+[f03]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/03-minimum-tls-version-not-decided.md
+[f04]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md
+[f05]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/05-database-authentication-pulls-rsa-and-md5.md
+[f06]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/06-documentation-recommends-rsa-2048-certificates.md
+[f07]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/07-rest-api-token-recommendations.md
+[f08]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/08-http-tracker-keys-stored-in-plain-text.md
+[f09]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/09-udp-connection-cookie-construction.md
+[f10]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md
+[f11]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/11-health-check-api-has-no-tls.md
+[i3326]: ../issues/closed/3326-rustls-deprecated-apis/ISSUE.md
+[code-tls]: ../../packages/axum-server/src/tls.rs
+[code-http-tracker]: ../../packages/configuration/src/v3_0_0/http_tracker.rs
+[code-tracker-api]: ../../packages/configuration/src/v3_0_0/tracker_api.rs
+[code-health-check]: ../../packages/configuration/src/v3_0_0/health_check_api.rs
+[code-network]: ../../packages/configuration/src/v3_0_0/network.rs
+[code-udp-tracker]: ../../packages/configuration/src/v3_0_0/udp_tracker.rs
+[code-udp-server]: ../../packages/configuration/src/v3_0_0/udp_tracker_server.rs
+[code-auth]: ../../packages/axum-rest-api-server/src/v1/middlewares/auth.rs
+[code-request-log]: ../../packages/axum-server/src/request_log.rs
+[code-cookie]: ../../packages/udp-core/src/connection_cookie.rs
+[code-peer-key]: ../../packages/tracker-core/src/authentication/key/peer_key.rs
+[code-peer-ip]: ../../packages/http-protocol/src/v1/services/peer_ip_resolver.rs
+[code-app]: ../../src/app.rs
