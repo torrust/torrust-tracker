@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence"
 related-pr: null
-last-updated-utc: "2026-12-25 19:56"
+last-updated-utc: "2026-12-25 20:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -303,6 +303,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-25 13:16 UTC - Claude Code (Claude Opus 5.6) - T2 to T5 done. The rule is in `fix-bug` ("Accepted Limitations"); `create-issue`, the two templates, `review-task`, `commit-changes` and `implement-task` point to it. `docs/testing.md` is unchanged: its "Verification types" say what evidence each activity needs, and nothing in them says that a bug fix without a reproduction cannot be completed. The six scenarios ran three times, because the first two runs showed wording that could be misread; all are `DONE` on the final text ([evidence](manual-verification-evidence.md)). T6: no retrospective, because the one reusable point, that a run by sessions which do not know the expected result finds misreadings that a read-back misses, is recorded with its three runs in the evidence.
 - 2026-12-25 19:48 UTC - Claude Code (Claude Opus 5.6) - Task review round 1 ([reply](agent-replies/task-reviewer-t6-r1.json)): the thirteen acceptance criteria pass, and the review failed on the missing retrospective. The entry above was wrong to say that none is needed: the work has a reusable lesson and changed the rule, so there is now an [implementation retrospective](implementation-retrospective.md). The other findings are corrected: the maintainer confirmed on 2026-12-25 that `IN_PROGRESS` replaces "else BLOCKED" of D14 (D16); `fix-bug` asks for the evidence of every `BLOCKED` reproduction or recheck, also one that ran; the evidence file has the reports of every run. The scenarios ran a fourth time on the corrected text, all as expected.
 - 2026-12-25 19:56 UTC - Claude Code (Claude Opus 5.6) - Task review round 2 ([reply](agent-replies/task-reviewer-t6-r2.json)): `REVIEW_PASSED`, with two minor findings, two nits and a suggestion. All five are corrected in the commit `docs(skills): [#3318] key the evidence of a bug step on its blocked row` and in the evidence file. That commit changes the wording of the rule and no status or condition, so there was no third round; the scenarios ran a fifth time on it, all as expected.
+- 2026-12-25 20:06 UTC - Claude Code (Claude Opus 5.6) - Rebased onto `develop`, which since pull request #3349 asks for a spec-only pull request when an acceptance criterion or a recorded decision of a merged specification changes. This branch has such changes (AC13 and D16) together with the implementation. The maintainer decided on 2026-12-25, in the session with the implementer, to keep one pull request, as approved before that rule existed. The task review replies cite two branch commits that the rebase replaced: `a211ee952` is `docs(issues): [#3318] record the manual verification of the accepted limitation rule`, and `96f930072` is `docs(issues): [#3318] record the task review, the retrospective and the last scenario run`.
 
 ## Acceptance Criteria
 
