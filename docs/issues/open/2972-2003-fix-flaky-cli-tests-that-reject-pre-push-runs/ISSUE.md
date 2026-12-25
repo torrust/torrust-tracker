@@ -8,8 +8,8 @@ epic: 2003
 github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-flaky-cli-tests"
-related-pr: null
-last-updated-utc: "2026-12-25 12:50"
+related-pr: 3372
+last-updated-utc: "2026-12-25 19:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -538,6 +538,7 @@ GPG.
 - 2026-12-25 16:14 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The design review (T4, T7, T10) is recorded, and the fixtures of T5, T8, T11 and T19 are changed. The loops after the fix had no failure in 11,583 rounds of `shipped-features-check` and 6,490 of `wait-for-pr-review`. T5, T8, T11 and T19 stay open until the maintainer has reviewed the test changes.
 - 2026-12-25 19:46 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test changes and approved them for commit and pull request on 2026-12-25 in the session. T5, T8, T11 and T19 are done.
 - 2026-12-25 19:51 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Final verification of the first pull request: `linter all` and the pre-push hook pass, M1 to M3 are done, and the branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`. T17 and M6 stay open for the second pull request.
+- 2026-12-25 19:54 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Opened PR #3372, the first implementation pull request (F1, F2, F3 and the hook fixture). The second one (F4) follows after its merge.
 
 ## Acceptance Criteria
 
