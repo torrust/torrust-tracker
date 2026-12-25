@@ -5,9 +5,13 @@
 | Priority        | Medium (author's proposal)                   |
 | Type of fix     | Our change: a default and an optional field  |
 | Quantum-related | Yes                                          |
-| Status          | Not started. No issue. Before the release    |
+| Status          | Issue #3357, specification written. Before the release |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
+
+Issue: #3357. Its specification is
+[`ISSUE.md`](../../3357-3286-tls-1-3-default-minimum-version/ISSUE.md); it settles the points this file
+leaves open and holds the evidence about clients and proxies.
 
 ## Problem
 
