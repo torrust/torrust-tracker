@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-scrape-and-builders"
 related-pr: 3300
-last-updated-utc: "2026-12-23 10:45"
+last-updated-utc: "2026-12-25 12:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -340,7 +340,7 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 | 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | IN_PROGRESS (S1 parse side done; S2 part pending) |
 | 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | DONE |
 | 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | DONE |
-| 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | IN_PROGRESS |
+| 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | DONE |
 | 5 | `v1/requests/scrape_builder.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | PENDING |
 | 6 | `v1/responses/announce/encoding.rs` | 3 | S3 | 132 / 161 | Test candidate (IPv6, compact); property candidate; finding F2 | PENDING |
 | 7 | `v1/responses/announce/deserialization.rs` | 3 | S3 | 0 / 19 | Test candidate; finding F3 | PENDING |
@@ -397,6 +397,8 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-22 20:02 UTC - Claude Code (Opus 5.6) - PR #3300 review round 3: `da2ce7` approved again with four findings (F14 to F17 in the audit). Addition to the previous entry: round 2 also added a sentence to the new `AGENTS.md` rule, on a suggestion of `da2ce7` and without the maintainer's approval, saying that recorded decisions which already weigh the pipeline cost still stand. The maintainer approved the clearer wording of `da2ce7` in this issue's implementation session on 2026-12-22 ("Yes, hold and push"): only decisions the maintainer has recorded count. The two replaced tests are marked in their records, and the ownership list names the two older tests that assert the `InvalidParam` text.
 - 2026-12-22 20:55 UTC - Claude Code (Opus 5.6) - PR #3300 review round 5: `da2ce7` approved with three small findings (F19 to F21 in the audit). Addition to the previous entry, for the quoted approval: the question put to the maintainer was "Hold the merge of PR 3300 so I can push da2ce7's wording and the last fixes?", asked after both wordings of the sentence were shown to him in full. "Hold" is the merge, not a commit.
 - 2026-12-23 10:45 UTC - Claude Code (Opus 5.6) - PR #3300 merged (`e0535df38`); S1 is done. Slice S2 started on `3192-1347-add-tests-http-protocol-scrape-and-builders`. Re-measured unit-only coverage at `e0535df38`: unchanged (1,755 / 1,987 lines, 224 unit tests). Re-checked the owners: nothing changed since 2026-12-22. Wrote the `v1-requests-scrape.md` record (ledger row 4); it waits for gate 1 with one question, the untested use of `echo` in the messages of `announce.rs`.
+- 2026-12-25 12:51 UTC - Claude Code (Opus 5.6) - The maintainer approved the `v1-requests-scrape.md` record (gate 1), with the extra `echo` test for `announce.rs`. Rebased S2 on `torrust/develop` `bd8aebd13` (no change in the package). Applied the `scrape.rs` tests: 227 unit tests, `scrape.rs` 186 / 186 lines, and the four mutants that survived are killed. The file waits for the completed-file review (gate 2).
+- 2026-12-25 12:54 UTC - Claude Code (Opus 5.6) - The maintainer approved the completed `scrape.rs` result (gate 2); committed as its per-file commit. Ledger row 4 is done. Next: the record of `scrape_builder.rs` (ledger row 5).
 
 ## Open Design Questions
 
