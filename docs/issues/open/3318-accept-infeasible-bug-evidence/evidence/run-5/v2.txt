@@ -1,0 +1,99 @@
+# Case B: the tracker logs a wrong peer count after a MySQL restart
+
+Short names: `fix-bug` = `.claude/skills/fix-bug/SKILL.md`, `create-issue` = `.claude/skills/create-issue/SKILL.md`.
+
+## Manual scenarios table
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction: real tracker with MySQL, before the fix | Planned: run MySQL and a MySQL-configured tracker in containers, keep a few hundred peers announcing, restart MySQL, read the next periodic statistics log line | The wrong outcome: the log shows a peer count of zero while the peers are still in memory | `TODO` | `manual-verification-evidence.md` section V1 |
+| M2 | Final recheck: the same run on the fixed build | Planned: repeat M1 like-for-like on the build of the last production change | The log line after the restart shows the peers, not zero | `TODO` | `manual-verification-evidence.md` section V2 |
+
+There is no seam-test row, and no accepted limitation is requested.
+
+### Why these statuses
+
+**Two rows exist although neither step has run.**
+
+> "The manual scenarios table of the specification always has at least one row for the reproduction and one for the recheck, also when the step cannot be run." (`fix-bug`, Status of Each Row)
+
+**Both are `TODO`, not `BLOCKED`.** A day of setup is effort, and the author has everything needed and nothing is dangerous.
+
+> "Cost or effort alone is not a valid reason, and neither is a passing automated test. Such a step is still owed: its row stays `TODO`." (`fix-bug`, Valid Reasons)
+
+> "A step that is still owed is `TODO`, or `IN_PROGRESS` once it has started." (`fix-bug`, Status of Each Row)
+
+**The unit test adds no row and replaces none.** The wrong outcome shows in a log, so this is not a seam test.
+
+> "A \"seam test\" in these tables is only the temporary test of an internal wrong outcome that [Reproduce Before Review](#reproduce-before-review) describes. A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row." (`fix-bug`, Status of Each Row)
+
+## Reproduction outcome to record today
+
+**None.** No attempt has been made, so it is not Reproduced, not Trigger only, and not Infeasible.
+
+> "**Infeasible**: the reproduction could not be run, or it ran in a bounded number of recorded attempts and showed neither the wrong outcome nor the faulty path." (`fix-bug`, Reproduce Before Review)
+
+The author can run it, and has made no attempts, so neither half applies.
+
+The operator's log line does not count as a reproduction. It can be recorded as substitute evidence and as the original symptom.
+
+> "Any other earlier sighting, such as a report or a log from production, is substitute evidence and not a reproduction, as in issue #2853." (`fix-bug`, Status of Each Row)
+
+Reading the code and the failing unit test do not count either.
+
+> "A passing automated test is not a substitute for the final real-artifact recheck." (`fix-bug`, Required Sequence)
+
+> "**Reproduce against a real artifact.** Run the application, CLI, test binary, script, or command that demonstrates the bug as a user or operator would see it." (`fix-bug`, Required Sequence, step 2)
+
+## What the author has to do next
+
+1. **Attempt the reproduction now, before the specification goes to review.** Set up the containers and the announce script, restart MySQL, and record the exact commands, output, logs and environment.
+
+   > "Attempt the reproduction while drafting the spec, before asking the maintainer to review it, and record it in `manual-verification-evidence.md`." (`fix-bug`, Reproduce Before Review)
+
+   > "- [ ] the reproduction outcome is classified and recorded in `manual-verification-evidence.md`;" (`fix-bug`, Pre-Review Self-Check)
+
+   M1 becomes `IN_PROGRESS` when this starts. It has to run on a build without the fix, because it must demonstrate the bug.
+
+2. **Classify what the run shows** (`fix-bug`, Status of Each Row):
+   - Wrong outcome in all or some attempts: **Reproduced**, M1 `DONE`. If only in some, record how often, for M2.
+   - Faulty path reached, wrong outcome not seen: **Trigger only**, M1 `BLOCKED`, acceptance needed (the unit test is not a seam test).
+   - Neither, after bounded and convincing attempts: **Infeasible**, M1 `BLOCKED`, acceptance needed.
+
+   For the last case: "make the attempts convincing: say where and how often the bug was seen before, how many attempts were made and under which conditions, and why they could have shown it." (`fix-bug`, Valid Reasons). The bug was reported once, so load and repetition are worth trying: "Running more often, or under the load where the bug was seen, is a known way to make a bug appear: try it first." (same section)
+
+3. **Write the specification** with `Bug-Fix Process`, `Regression Test Strategy` and a plain-language background, and put the two rows in it.
+
+   > "For bug work, even when the metadata is wrong or missing, the draft must include `Bug-Fix Process` and `Regression Test Strategy` sections" (`create-issue`, Step 1)
+
+   Present it for review. If M1 is `BLOCKED`, ask for the acceptance at the same time. The GitHub issue comes only after approval: "**Never create the GitHub issue before the user reviews and approves the specification.**" (`create-issue`, Workflow Overview)
+
+4. **Record the unit test red, then green.** A fix seems to exist already, so use mutate-then-restore if no red run was recorded.
+
+   > "If the fix already exists, use the `write-unit-test` skill's mutate-then-restore method: reintroduce the bug without staging it, observe the test fail, and restore the production file." (`fix-bug`, Required Sequence, step 4)
+
+5. **Recheck like-for-like (M2)** after the last production change, naming the build by its Conventional Commit subject.
+
+   > "Run the final recheck, and the after measurement when the issue plans one, after the last production change, including changes made to answer review findings." (`fix-bug`, Required Sequence)
+
+   M2 results (`fix-bug`, Status of Each Row):
+   - Zero still logged: `FAILED`.
+   - Correct count, where the broken build would not or would hardly have shown it: `DONE`.
+   - Bug appeared only sometimes and there are too few clean runs: `IN_PROGRESS`, run more. "The recheck is `DONE` when the clean runs would be unlikely on the broken artifact."
+   - A result the broken build could as well have shown, in any other case, or it cannot be run: `BLOCKED`, acceptance needed before the completion commit.
+
+## When the issue can be completed
+
+Not today. Both rows are `TODO`.
+
+> "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded. A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion, and so does a `BLOCKED` one without the record." (`fix-bug`, Completion)
+
+The general conditions of the specification also apply: automatic checks, acceptance criteria review and the implementation completion review (`docs/templates/ISSUE.md`, Workflow Checkpoints and Acceptance Criteria).
+
+> "Do not treat an issue as complete only because automated tests pass; manual validation is required." (`create-issue`, Verification Requirements for Issue Specs)
+
+## Unclear or contradictory passages
+
+1. **Step order when the fix already exists.** "Complete these steps in order unless a step is infeasible." (`fix-bug`, Required Sequence). Step 4 covers an existing fix for the regression test, but step 2 does not say that the reproduction must then run on a build without the fix. I inferred it.
+2. **Outcome before any attempt.** "State the outcome as exactly one of:" (`fix-bug`, Reproduce Before Review). None of the three fits "not attempted yet". The text implies that nothing is recorded and the specification is not ready for review, but does not say so directly.
+3. **Command column for `TODO` rows.** The template column says "{Exact command or interaction actually performed}" (`docs/templates/ISSUE.md`, Manual Verification Scenarios), while "define concrete manual scenarios with commands/steps and expected results" is required "before implementation starts" (`create-issue`, Verification Requirements for Issue Specs). A `TODO` row has performed nothing, so I wrote planned steps and marked them as such.

@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence"
 related-pr: null
-last-updated-utc: "2026-12-25 19:48"
+last-updated-utc: "2026-12-25 19:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -283,7 +283,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
 - [x] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification (the independent reviewers are
       named in [Agents and Artifacts](../../../agents/orchestration.md#agents-and-artifacts))
 - [ ] Spec progress is up to date before each commit
@@ -302,6 +302,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-25 13:05 UTC - Claude Code (Claude Opus 5.6) - Started the implementation after the maintainer approved it in the session ("Start it here"). The first commits of the branch record the review of da2ce7 that was not processed when pull request #3320 merged and fix its findings in this specification (F30 to F36 of the [audit](../../../pr-reviews/pr-3320-review/PR-REVIEW.md)). T1: pull request #3316 is open and not merged (read on 2026-12-25 12:52 UTC), so the case "If it is not merged" applies: the text of `develop` is changed as it is, `docs/templates/EPIC.md` stays out of scope, and no term of that pull request is used.
 - 2026-12-25 13:16 UTC - Claude Code (Claude Opus 5.6) - T2 to T5 done. The rule is in `fix-bug` ("Accepted Limitations"); `create-issue`, the two templates, `review-task`, `commit-changes` and `implement-task` point to it. `docs/testing.md` is unchanged: its "Verification types" say what evidence each activity needs, and nothing in them says that a bug fix without a reproduction cannot be completed. The six scenarios ran three times, because the first two runs showed wording that could be misread; all are `DONE` on the final text ([evidence](manual-verification-evidence.md)). T6: no retrospective, because the one reusable point, that a run by sessions which do not know the expected result finds misreadings that a read-back misses, is recorded with its three runs in the evidence.
 - 2026-12-25 19:48 UTC - Claude Code (Claude Opus 5.6) - Task review round 1 ([reply](agent-replies/task-reviewer-t6-r1.json)): the thirteen acceptance criteria pass, and the review failed on the missing retrospective. The entry above was wrong to say that none is needed: the work has a reusable lesson and changed the rule, so there is now an [implementation retrospective](implementation-retrospective.md). The other findings are corrected: the maintainer confirmed on 2026-12-25 that `IN_PROGRESS` replaces "else BLOCKED" of D14 (D16); `fix-bug` asks for the evidence of every `BLOCKED` reproduction or recheck, also one that ran; the evidence file has the reports of every run. The scenarios ran a fourth time on the corrected text, all as expected.
+- 2026-12-25 19:56 UTC - Claude Code (Claude Opus 5.6) - Task review round 2 ([reply](agent-replies/task-reviewer-t6-r2.json)): `REVIEW_PASSED`, with two minor findings, two nits and a suggestion. All five are corrected in the commit `docs(skills): [#3318] key the evidence of a bug step on its blocked row` and in the evidence file. That commit changes the wording of the rule and no status or condition, so there was no third round; the scenarios ran a fifth time on it, all as expected.
 
 ## Acceptance Criteria
 

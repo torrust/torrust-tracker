@@ -1,0 +1,80 @@
+# Case D: health check sometimes times out during shutdown
+
+## Result
+
+- **Reproduction outcome: Infeasible.**
+- **Reproduction row: `BLOCKED`. Recheck row: `BLOCKED`.** Both need a maintainer's acceptance.
+- **The issue cannot be completed now.** A maintainer of the repository has to accept the limitation, and the acceptance has to be recorded.
+
+## Manual verification scenarios
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| -- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1 | Reproduction on the broken build (outcome: Infeasible) | Start the tracker, send `SIGTERM`, send `GET /health_check` at once. 10 plain attempts, then 10 with 200 parallel requests and 10 under full CPU load | The bug: a request hangs until the client times out | `BLOCKED` | `manual-verification-evidence.md` section V1: all requests answered in under 20 ms, no log line shows the shutdown waiting for the health check service; accepted limitation: pending |
+| M2 | Like-for-like recheck on the fixed build | The same 30 attempts | Every request is answered before the client times out | `BLOCKED` | `manual-verification-evidence.md` section V2: all answered in under 20 ms, the same as the broken build; accepted limitation: pending |
+
+In sections V1 and V2 the `Accepted limitation` field reads `pending`.
+
+There are no seam-test rows. The wrong outcome is visible to a client, so the unit test is maintained regression evidence and replaces neither row.
+
+## Decisions and the passages that decided them
+
+All passages are from `.claude/skills/fix-bug/SKILL.md`.
+
+**Outcome Infeasible**
+- "Reproduce Before Review": "**Infeasible**: the reproduction could not be run, or it ran in a bounded number of recorded attempts and showed neither the wrong outcome nor the faulty path."
+- "Reproduce Before Review" rules out Trigger only: "**Trigger only**: the faulty code path was reached". No log line shows that it was.
+
+**The operators' sightings are substitute evidence, not a reproduction**
+- "Status of Each Row": "Any other earlier sighting, such as a report or a log from production, is substitute evidence and not a reproduction".
+
+**M1 is `BLOCKED`, not `FAILED` or `DONE`**
+- "Status of Each Row": "| Neither the wrong outcome nor the faulty path, in the recorded attempts | **Infeasible** | `BLOCKED` | Yes |"
+- Same section: "A reproduction that does not show the bug observed nothing, so it is never `FAILED`."
+
+**M2 is `BLOCKED`, not `DONE` or `IN_PROGRESS`**
+- "Status of Each Row": "| A result that the broken artifact could as well have shown, in any other case | `BLOCKED` | Yes |"
+- Same section: "This applies only to a bug that the reproduction showed at least once. For one that never appeared there is no such estimate: after the attempts that Valid Reasons asks for, its recheck is `BLOCKED` when it shows the same as the broken artifact did."
+
+**The unit test does not replace a row**
+- "Status of Each Row": "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row."
+- "Required Sequence": "A passing automated test is not a substitute for the final real-artifact recheck."
+
+**The reason can be offered to the maintainer**
+- "Valid Reasons": "the bug did not appear in the recorded attempts, and the author knows no way to make it appear."
+- Same section: "Running more often, or under the load where the bug was seen, is a known way to make a bug appear: try it first." The author ran more attempts and used the operators' load conditions. Whether that is enough is the maintainer's call ("The maintainer decides").
+
+**The issue cannot be completed**
+- "Completion": "A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion, and so does a `BLOCKED` one without the record."
+
+**One request, sent now**
+- "Acceptance": "Ask a maintainer of the repository as soon as the limitation is known".
+- Same section: "One acceptance may cover the reproduction and the recheck when it names both and the reason is the same."
+
+## Request to send (to a maintainer of the repository)
+
+> I ask you to accept a limitation in the verification of the bug "the health check sometimes times out during shutdown". It covers both the reproduction (M1) and the final recheck (M2), for the same reason. Both rows are `BLOCKED`, and the issue cannot be completed without your decision.
+>
+> **What could not be observed:** `GET /health_check` hanging until the client times out on the broken build, and therefore any difference between the broken and the fixed build.
+>
+> **Reason:** the bug did not appear in the recorded attempts, and I know no other way to make it appear.
+>
+> **Where and how often it was seen:** two operators, once each, in production, on machines I cannot use. There is no CI failure of it.
+>
+> **What I attempted:** start the tracker, send `SIGTERM`, send the request at once. I ran 10 plain attempts, then repeated them with 200 parallel requests and under full CPU load (30 attempts in total) on the broken build, and the same 30 on the fixed build. Every request on both builds was answered in under 20 ms. Exact commands: `<paste from the evidence file>`.
+>
+> **Limit of these attempts:** they used the load conditions the operators described, but no log line shows that the shutdown ever waited for the health check service, which is the faulty path. So I cannot show that they could have produced the bug.
+>
+> **Strongest substitute evidence:** the two operator reports; the cause found by reading the code (a lock is held while the service waits); and a unit test that holds the lock, fails before the fix and passes after it.
+>
+> Do you accept this limitation for both the reproduction and the recheck? Approving the specification or the pull request does not count as the acceptance, so please answer this question explicitly.
+
+After a yes, record in V1 and V2 who accepted, the date (UTC), where it was given and what was accepted, and add one line to the progress log. Both rows stay `BLOCKED`, and their evidence cells name the accepted limitation.
+
+## Unclear or contradictory passages
+
+1. **"Valid Reasons", how many attempts are enough.** "Running more often ... is a known way to make a bug appear: try it first" sets no bound. More attempts are always possible, so an author can never strictly "know no way". "Make the attempts convincing" leaves the number to judgement.
+2. **"Valid Reasons", "why they could have shown it".** When the faulty path was never reached, the author may have no honest argument for this. The text does not say whether the reason is then still valid or the step is still owed (`TODO`).
+3. **Where the outcome is recorded.** "Status of Each Row" says "The outcome and the status of the row are separate records", but the table in `docs/templates/ISSUE.md` ("Manual Verification Scenarios") has no outcome column, and the evidence template has no outcome field. I put it in the Scenario cell.
+4. **"Expected Result" of a reproduction row.** Neither template says whether it is the bug symptom or the correct behavior. I wrote the symptom for M1. "`FAILED` means that the run showed a result that contradicts the expected one" reads oddly with that choice, although the next sentence settles the status.
+5. **The case itself (not the workflow).** "Repeated the ten attempts with 200 parallel requests and with the machine under full CPU load" could mean one combined set (20 in total) or two sets. I followed "the same thirty attempts". The case gives no exact commands, toolchain or commit subject, which the evidence file needs. I assumed the fixed-build run followed the last production change ("Required Sequence").
