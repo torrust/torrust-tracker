@@ -1186,6 +1186,8 @@ mod tests {
         /// hold no source path (see
         /// `docs/adrs/20261118045443_errors_do_not_record_source_locations.md`).
         mod describing_a_rejected_query {
+            use rstest::rstest;
+
             use crate::test_helpers::assert_names_no_source_path;
             use crate::v1::query::Query;
             use crate::v1::requests::announce::{Announce, Event, ParseAnnounceQueryError};
@@ -1220,6 +1222,35 @@ mod tests {
                     response.failure_reason,
                     "Invalid announce request: missing query params for announce request: the URL has no query string"
                 );
+            }
+
+            /// Each value has a line break and is longer than the 64 characters a
+            /// reply may repeat. Only the repeated value is checked, not the text
+            /// around it.
+            #[rstest]
+            #[case::an_invalid_param(
+                format!("info_hash={VALID_INFO_HASH}&peer_id={VALID_PEER_ID}&port=\n{}", "v".repeat(100)),
+                format!(" \\n{}... ", "v".repeat(63))
+            )]
+            #[case::an_info_hash_of_the_wrong_length(
+                format!("info_hash=\n{}&peer_id={VALID_PEER_ID}&port=17548", "v".repeat(100)),
+                format!(" \\n{}... ", "v".repeat(63))
+            )]
+            #[case::a_peer_id_of_the_wrong_length(
+                format!("info_hash={VALID_INFO_HASH}&peer_id=\n{}&port=17548", "v".repeat(100)),
+                format!(" \\n{}... ", "v".repeat(63))
+            )]
+            #[case::a_malformed_percent_escape(
+                format!("info_hash=%zz\n{}&peer_id={VALID_PEER_ID}&port=17548", "v".repeat(100)),
+                format!(" %zz\\n{}... ", "v".repeat(60))
+            )]
+            fn it_should_cut_and_escape_the_value_that_a_message_repeats(
+                #[case] raw_query: String,
+                #[case] repeated_value: String,
+            ) {
+                let message = rejection_message(&raw_query);
+
+                assert!(message.contains(&repeated_value), "{message}");
             }
 
             #[test]
@@ -1292,6 +1323,144 @@ mod tests {
                     message,
                     "invalid param value -qB0000000000000000 for peer_id: it must percent-decode to exactly 20 bytes"
                 );
+            }
+        }
+
+        /// The query string a client sends. The examples expect literal texts, so
+        /// an error shared by the builder and the parser cannot hide here.
+        mod writing_the_query_string {
+
+            use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
+            use quickcheck::{Arbitrary, Gen};
+            use quickcheck_macros::quickcheck;
+            use rstest::rstest;
+            use torrust_info_hash::InfoHash;
+            use torrust_peer_id::PeerId;
+
+            use crate::v1::query::Query;
+            use crate::v1::requests::announce::{Announce, AnnounceBuilder, Compact, Event, NumberOfBytes, PeerIp};
+
+            #[test]
+            fn it_should_write_every_param_the_builder_was_given() {
+                let announce = AnnounceBuilder::default()
+                    .with_info_hash(&InfoHash([0xAA; 20]))
+                    .with_peer_id(&PeerId(*b"-RC3000-000000000001"))
+                    .with_port(6881)
+                    .with_ip(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1)))
+                    .with_downloaded(1)
+                    .with_uploaded(2)
+                    .with_left(3)
+                    .with_event(Event::Completed)
+                    .with_compact(Compact::Accepted)
+                    .with_numwant(50)
+                    .query();
+
+                let query_string = announce.to_string();
+
+                assert_eq!(
+                    query_string,
+                    "info_hash=%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA\
+                     &peer_id=%2DRC3000%2D000000000001&port=6881&ip=192.0.2.1\
+                     &downloaded=1&uploaded=2&left=3&event=completed&compact=1&numwant=50"
+                );
+            }
+
+            #[test]
+            fn it_should_write_only_the_mandatory_params_when_the_optional_ones_are_absent() {
+                let announce = Announce {
+                    info_hash: InfoHash([0xAA; 20]),
+                    peer_id: PeerId(*b"-RC3000-000000000001"),
+                    port: 6881,
+                    ip: PeerIp::Absent,
+                    downloaded: None,
+                    uploaded: None,
+                    left: None,
+                    event: None,
+                    compact: None,
+                    numwant: None,
+                };
+
+                let query_string = announce.to_string();
+
+                assert_eq!(
+                    query_string,
+                    "info_hash=%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA\
+                     &peer_id=%2DRC3000%2D000000000001&port=6881"
+                );
+            }
+
+            #[test]
+            fn it_should_remove_the_compact_param_that_the_builder_already_holds() {
+                let builder = AnnounceBuilder::default().with_compact(Compact::Accepted);
+
+                let announce = builder.without_compact().query();
+
+                assert_eq!(announce.compact, None);
+            }
+
+            #[rstest]
+            #[case::started(Event::Started, "started")]
+            #[case::stopped(Event::Stopped, "stopped")]
+            #[case::completed(Event::Completed, "completed")]
+            #[case::empty(Event::Empty, "empty")]
+            fn it_should_write_each_event_as_its_word(#[case] event: Event, #[case] expected: &str) {
+                assert_eq!(event.to_string(), expected);
+            }
+
+            #[rstest]
+            #[case::accepted(Compact::Accepted, "1")]
+            #[case::not_accepted(Compact::NotAccepted, "0")]
+            fn it_should_write_the_compact_preference_as_one_or_zero(#[case] compact: Compact, #[case] expected: &str) {
+                assert_eq!(compact.to_string(), expected);
+            }
+
+            /// Any announce a client can send. `PeerIp::DnsName` and
+            /// `PeerIp::Invalid` are left out: they do not keep the text they
+            /// were read from, so they cannot be written back.
+            #[derive(Clone, Debug)]
+            struct SendableAnnounce(Announce);
+
+            impl Arbitrary for SendableAnnounce {
+                fn arbitrary(g: &mut Gen) -> Self {
+                    let ips = [
+                        PeerIp::Absent,
+                        PeerIp::Empty,
+                        PeerIp::Literal(IpAddr::V4(Ipv4Addr::arbitrary(g))),
+                        PeerIp::Literal(IpAddr::V6(Ipv6Addr::arbitrary(g))),
+                        PeerIp::Literal(IpAddr::V6(Ipv4Addr::arbitrary(g).to_ipv6_mapped())),
+                    ];
+                    let events = [
+                        None,
+                        Some(Event::Started),
+                        Some(Event::Stopped),
+                        Some(Event::Completed),
+                        Some(Event::Empty),
+                    ];
+                    let compacts = [None, Some(Compact::Accepted), Some(Compact::NotAccepted)];
+
+                    Self(Announce {
+                        info_hash: InfoHash(std::array::from_fn(|_| u8::arbitrary(g))),
+                        peer_id: PeerId(std::array::from_fn(|_| u8::arbitrary(g))),
+                        port: u16::arbitrary(g),
+                        ip: g.choose(&ips).unwrap().clone(),
+                        downloaded: Option::<u64>::arbitrary(g).map(NumberOfBytes::new),
+                        uploaded: Option::<u64>::arbitrary(g).map(NumberOfBytes::new),
+                        left: Option::<u64>::arbitrary(g).map(NumberOfBytes::new),
+                        event: g.choose(&events).unwrap().clone(),
+                        compact: g.choose(&compacts).unwrap().clone(),
+                        numwant: Option::<u32>::arbitrary(g),
+                    })
+                }
+            }
+
+            #[quickcheck]
+            fn it_should_be_read_back_by_the_parser_as_the_same_announce(sendable: SendableAnnounce) -> bool {
+                let SendableAnnounce(announce) = sendable;
+
+                let read_back = Announce::try_from(announce.to_string().parse::<Query>().unwrap()).unwrap();
+
+                read_back == announce
             }
         }
 

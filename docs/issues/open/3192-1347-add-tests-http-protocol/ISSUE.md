@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-scrape-and-builders"
 related-pr: 3300
-last-updated-utc: "2026-12-25 20:07"
+last-updated-utc: "2026-12-25 21:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -338,7 +338,7 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 
 | Order | Source module | Rank | Slice | Unit-only lines | Initial hypothesis | State |
 | ---: | --- | ---: | --- | ---: | --- | --- |
-| 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | IN_PROGRESS (S1 parse side done; S2 part pending) |
+| 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | DONE |
 | 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | DONE |
 | 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | DONE |
 | 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | DONE |
@@ -403,6 +403,9 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-25 12:56 UTC - Claude Code (Opus 5.6) - Wrote the `v1-requests-scrape-builder.md` record (ledger row 5). Six of ten mutants survive the existing tests. It waits for gate 1 with two questions: a new finding F8 (`QueryBuilder::default()` holds a made-up info-hash that `add_info_hash` keeps) and unused or repeated code.
 - 2026-12-25 19:44 UTC - Claude Code (Opus 5.6) - The maintainer approved the `v1-requests-scrape-builder.md` record (gate 1, "Approve plan") with both recommendations: F8 goes to the findings register and `lessons.md` for its own issue, with the unused setter and the repeated conversion loop. Applied: seven tests, no production change; 234 unit tests pass, `scrape_builder.rs` 109 / 112 lines, nine of ten mutants killed (the tenth is the unused setter). It waits for gate 2.
 - 2026-12-25 20:07 UTC - Claude Code (Opus 5.6) - The maintainer approved the completed `scrape_builder.rs` result (gate 2, "Approve scrape_builder"); committed as its per-file commit. Ledger row 5 is done. Next: the S2 part of the `announce.rs` record (ledger row 1).
+- 2026-12-25 20:14 UTC - Claude Code (Opus 5.6) - Wrote the client-side section of the `v1-requests-announce.md` record (ledger row 1, S2 part). The existing tests kill one of 23 mutants; a throwaway draft of the planned tests kills all. It waits for gate 1 with one question (the default values of the builder).
+- 2026-12-25 21:04 UTC - Claude Code (Opus 5.6) - The maintainer approved the client side of the `v1-requests-announce.md` record (gate 1, "Approve plan"); the default values of the builder are not pinned. Applied: 14 test cases, one of them the round-trip property, no production change; 248 unit tests pass, `announce.rs` 712 / 714 lines, all 23 mutants killed. It waits for gate 2.
+- 2026-12-25 21:06 UTC - Claude Code (Opus 5.6) - The maintainer approved the completed client side of `announce.rs` (gate 2, "Approve announce.rs"); committed as its per-file commit. Ledger row 1 is done, and with it every file of S2. Next: close the slice and open its PR.
 
 ## Open Design Questions
 
