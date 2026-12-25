@@ -8,8 +8,8 @@ epic: 2392
 github-issue: 2906
 spec-path: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
 branch: "2906-fixed-port-metrics-test-concurrent-runs"
-related-pr: null
-last-updated-utc: "2026-12-25 19:50"
+related-pr: 3376
+last-updated-utc: "2026-12-25 20:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -210,6 +210,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   learned, that a process holding a port on `0.0.0.0` still blocks the test, is already in the
   helper's documentation. The maintainer reviewed the change in a Claude Code session on
   2026-12-25 and approved the commit, as the Commit Points table asks.
+- 2026-12-25 20:14 UTC - Claude Code (Claude Opus 5.5) - Opened the implementation PR #3376 against
+  `develop`.
 
 ## Acceptance Criteria
 
