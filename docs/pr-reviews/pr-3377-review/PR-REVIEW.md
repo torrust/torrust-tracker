@@ -74,7 +74,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5056992640
 - Concern: at the commit "docs(pr-reviews): [#2411] add the review audit of PR 3377" the audit gave F1 the thread state `RESOLVED` while its thread was still unresolved and unanswered, and its Reply URL was the placeholder `REPLY_URL_PENDING`, which the audit validator rejects.
 - Solution: valid for that commit. The next commit, "docs(pr-reviews): [#2411] record the reply to F1 of PR 3377", replaced the placeholder with the reply URL after the reply was posted and the thread was resolved, so the record and GitHub now agree. Next time the row keeps the thread state that GitHub shows until the reply and the resolution have happened.
-- Current-tree verification: `grep -c REPLY_URL_PENDING docs/pr-reviews/pr-3377-review/PR-REVIEW.md` prints `0`; the GraphQL `reviewThreads` query shows the F1 thread (`PRRT_kwDOGp2yqc7I-IFP`) with `isResolved: true`; `validate-audit-record.py --pr-number 3377` reported no failures before this row was added.
+- Current-tree verification: `grep -c '^- Reply URL: REPLY_URL_PENDING' docs/pr-reviews/pr-3377-review/PR-REVIEW.md` prints `0` (the search is limited to the Reply URL fields, because this entry names the placeholder); the GraphQL `reviewThreads` query shows the F1 thread (`PRRT_kwDOGp2yqc7I-IFP`) with `isResolved: true`; `validate-audit-record.py --pr-number 3377` reported no failures before this row was added.
 - Resolution reference: docs(pr-reviews): [#2411] record the reply to F1 of PR 3377
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5057002111
