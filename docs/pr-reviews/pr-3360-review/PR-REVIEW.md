@@ -49,7 +49,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference  | Reviewer           | Severity         | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------- | ------------------ | ---------------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3360-f1 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
-| F2 | review-finding:pr-3360-f2 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | RESOLVED |
+| F2 | review-finding:pr-3360-f2 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F3 | review-finding:pr-3360-f3 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3360-f4 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F5 | review-finding:pr-3360-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -95,6 +98,59 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5056826606
 
+### F3 - The row of F2 records the wrong thread state
+
+- PR number: 3360
+- Source review ID: 6510031095
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5056854596
+- Concern: The row of F2 recorded `NO_ACTION` with the thread state `RESOLVED`. The
+  `process-pr-review` workflow and the Completion Rules of this record ask for `SUPERSEDED` on a
+  no-change finding.
+- Solution: Changed the thread state of F2 to `SUPERSEDED`. The thread of F2 stays resolved on
+  GitHub. The reply on that thread was already posted and does not use the form
+  `Superseded by <FindingId>: <reason>.`, because no other finding replaces F2; it is left as
+  posted. The reviewer marked the finding `P2`; the severity `Minor` is inferred from that mark.
+- Current-tree verification: read the Findings table: the row of F2 ends with the disposition
+  `NO_ACTION` and the thread state `SUPERSEDED`; `validate-audit-record.py` passes.
+- Resolution reference: docs(pr-reviews): [#3353] record findings 3 to 5 of the review of PR 3360
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F4 - The row of F2 records the wrong thread state (second reviewer)
+
+- PR number: 3360
+- Source review ID: 6510035683
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3360#pullrequestreview-6510035683
+- Concern: The same concern as F3, raised by a second reviewer in the body of its review: the row
+  of F2 uses `NO_ACTION` with `RESOLVED`, and the Completion Rules ask for `SUPERSEDED`.
+- Solution: The change made for F3 answers it. The finding has no thread of its own, so its
+  thread state is `NON_RESOLVABLE`.
+- Current-tree verification: the same as F3.
+- Resolution reference: docs(pr-reviews): [#3353] record findings 3 to 5 of the review of PR 3360
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F5 - The strategy of the specification leaves out the review audit
+
+- PR number: 3360
+- Source review ID: 6510035683
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3360#pullrequestreview-6510035683
+- Concern: The strategy of the specification said that the spec-only pull request contains only
+  the specification, although the pull request also contains this record. A reader could take
+  the record for an unexpected change.
+- Solution: The strategy now says that the spec-only pull request contains the specification and
+  the audit record of its own reviews, and why. The finding is in the body of the review and has
+  no thread of its own, so its thread state is `NON_RESOLVABLE`.
+- Current-tree verification: `grep -n "contains this file and the audit" docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md`
+  prints one line, in the strategy; `git diff --name-only torrust/develop...HEAD` prints two
+  files, the specification and this record.
+- Resolution reference: docs(issues): [#3353] name the review audit in the strategy of the security guide spec
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-25 13:09 UTC - Started audit. Review 6507902664 (`greptile-apps[bot]`) has one inline
@@ -117,6 +173,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
   this pull request's author processes" read like a rule of this repository, which has none that
   limits whose reviews are processed. The review was left unprocessed until the maintainer
   decided; his decision above is the reason it stays out.
+- 2026-12-25 19:56 UTC - Review 6510001721 (`greptile-apps[bot]`, 2026-12-25T19:45:37Z) is one
+  more comment on the thread of F2, written before the push that added F2; it has no new finding.
+  Review 6510031095 (`greptile-apps[bot]`) has one inline finding, F3. Review 6510035683
+  (`coderabbitai[bot]`) has two findings in its body, F4 and F5. Correction of the row of F2: its
+  thread state was `RESOLVED` and is now `SUPERSEDED`, as F3 and F4 ask. All three are `FIXED`;
+  the replies follow the push.
 
 ## Completion Rules
 
