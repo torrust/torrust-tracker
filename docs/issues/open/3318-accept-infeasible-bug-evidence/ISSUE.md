@@ -71,7 +71,7 @@ The maintainer decided the direction on 2026-12-22, in a session that reviewed p
 
 ### In Scope
 
-- `.claude/skills/fix-bug/SKILL.md`: the rule below, in "Required Sequence" (the infeasibility sentence and step 6), "Evidence Requirements", "Issue-Spec Requirements for Bugs", "Reproduce Before Review" and the "Pre-Review Self-Check".
+- `.claude/skills/fix-bug/SKILL.md`: the rule below, in "Required Sequence" (the infeasibility sentence and step 6), "Evidence Requirements", "Issue-Spec Requirements for Bugs", "Reproduce Before Review" and the "Pre-Review Self-Check". The sentence "A passing automated test is not a substitute for the final real-artifact recheck" stays, and gets the one case that D13 decided: when only a seam test could show the wrong value, the observation at the seam on the fixed code is the recheck that decides.
 - `.claude/skills/create-issue/SKILL.md`: the "For bug work" paragraph only.
 - `docs/templates/ISSUE.md`: "Bug-Fix Process", the notes under "Manual Verification Scenarios", and the wording of the manual-verification workflow checkpoint and acceptance criterion so that an accepted limitation can satisfy them and the gate is stated by row status for a bug's reproduction and recheck rows only (point 5).
 - `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`: the fields of the acceptance record, under the scenario's status.
