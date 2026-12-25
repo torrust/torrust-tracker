@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: done
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
+github-issue: 3366
+spec-path: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
 branch: "fix/udp-receive-loop-per-datagram-errors"
-related-pr: null
-last-updated-utc: "2026-12-15 16:10"
+related-pr: 3294
+last-updated-utc: "2026-12-25 13:15"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,11 +23,12 @@ semantic-links:
 <!-- The two words above are fragments of the advisory id; kept inline, not in the shared dictionary. -->
 
 > **Disclosure.** This specification was written and implemented confidentially, under
-> `docs/security/vulnerability-remediation.md`. On 2026-12-15 the maintainer authorized disclosure
-> through a public pull request (see the progress log). The advisory **GHSA-rqfq-cwr6-pxmg** is
-> published after the merge; text below that speaks of confidentiality describes that earlier phase.
+> `docs/security/vulnerability-remediation.md`, and disclosed on 2026-12-15 through pull request
+> #3294. Advisory **GHSA-rqfq-cwr6-pxmg** was published on 2026-12-25. Text below that speaks of
+> confidentiality describes that earlier phase. Sanitized record:
+> `docs/security/analysis/reports/2026-12-15_udp-receive-loop-windows-oversized-datagram.md`.
 
-# Issue #[To be assigned] - UDP receive loop stops on a single per-datagram receive error (remote DoS on Windows)
+# Issue #3366 - UDP receive loop stops on a single per-datagram receive error (remote DoS on Windows)
 
 ## Goal
 
@@ -261,16 +262,16 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec (confidential: via the advisory, not a public issue, until disclosure)
-- [ ] (Optional) Spec-only PR — N/A while confidential; the remediation branch stays private
+- [x] GitHub issue created and issue number added to this spec (confidential: via the advisory, not a public issue, until disclosure; public issue #3366 created after disclosure)
+- [x] (Optional) Spec-only PR — N/A while confidential; the remediation branch stays private
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved to `docs/issues/closed/` (the close-out pull request closes #3366)
 
 ### Progress Log
 
@@ -282,6 +283,11 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 - 2026-12-15 13:50 UTC - AI agent (Claude Opus 5.5) - Rebased onto upstream `develop` (one doc-comment conflict), tests and linters green, Windows recheck of the rebased head green (run 49552590475). The maintainer pushed the branch to the private fork and opened PR #1 there. - Evidence: `manual-verification-evidence.md` V2, recheck after the rebase.
 - 2026-12-15 15:31 UTC - Maintainer - Decided in the session: no new release for this fix. The advisory names the fixing commit on `develop` instead of a patched version.
 - 2026-12-15 16:10 UTC - Maintainer - Decided in the session: disclose through a normal public pull request, merged with the usual merge tool, and publish the advisory after the merge. Reason: the advisory page offered no merge for the private fork's pull request (open, mergeable, required fields filled); it warned "This advisory may be blocked by repository rules". The maintainer disabled the ruleset with the creation, pull-request and deletion rules for a few minutes as a test; the warning then listed only the force-push and signed-commits rules, still with no merge, and he re-enabled it (all five `develop` rules read back at 16:02 UTC). The cause is not established; the maintainer will open an EPIC to investigate it and to document the security-advisory process.
+- 2026-12-15 16:52 UTC - AI agent (Claude Fable 5.2) - Opened public pull request #3294 as the contributor account. All checks passed on its head, including the new `platform-behaviour` workflow's Windows job; no review findings. - Evidence: PR #3294 checks.
+- 2026-12-15 19:13 UTC - Maintainer - Merged #3294 with the merge tool after `ACK` on the head: merge commit `536ec033724a258ab29c5f1d54e1c078a56d3e6d` on `develop`.
+- 2026-12-15 19:17 UTC - AI agent (Claude Opus 5.5) - Close-out: added the sanitized security report and its code pointer, linked #3294 here. - Evidence: `docs/security/analysis/reports/2026-12-15_udp-receive-loop-windows-oversized-datagram.md`.
+- 2026-12-25 13:14 UTC - Maintainer - Asked the agent in the session to publish the advisory with his account. The agent closed the private fork's pull request #1 without merging it, set the advisory's final text, CWE-755 and a finder credit for `da2ce7`, and published it (CVSS 7.5, affected `<= 3.0.0`, no patched version).
+- 2026-12-25 13:15 UTC - AI agent (Claude Opus 5.5) - Created public issue #3366 for the close-out and moved this spec to `docs/issues/closed/`. Acceptance criteria review: AC1 to AC4 hold, with the evidence in the table below and all checks of #3294 passing, the `platform-behaviour` Windows job included; the generic criteria are ticked on that evidence. Implementation completion review: no retrospective needed. The `Drop` allowlist stayed at the three planned errors and the design did not change; the one deviation from the plan, merging through a public pull request instead of the advisory's private fork, is recorded above and is investigated in #3321. - Evidence: PR #3294 checks, advisory GHSA-rqfq-cwr6-pxmg.
 
 ## Acceptance Criteria
 
@@ -293,11 +299,11 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
   is described.
 - [x] AC4: A platform-behaviour workflow exists with a `windows` job that runs the
   `platform_windows` tests, and it passes on the fixed code.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios executed and documented in `manual-verification-evidence.md`
-- [ ] Acceptance criteria re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation updated
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios executed and documented in `manual-verification-evidence.md`
+- [x] Acceptance criteria re-reviewed after implementation and reflect actual behavior
+- [x] Documentation updated
 
 ## Verification Plan
 
@@ -355,14 +361,14 @@ in the private repository, never on the public CI.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`.
+- Retrospective: not needed (assessed 2026-12-25, see the progress log).
 - Create `implementation-retrospective.md` if implementation reveals material design changes (for
   example, the `Drop` allowlist needing more members than the three identified), otherwise record
   in the progress log why none was needed.
 
 ## References
 
-- Private case record: draft advisory GHSA-rqfq-cwr6-pxmg (confidential).
+- Advisory: [GHSA-rqfq-cwr6-pxmg](https://github.com/torrust/torrust-tracker/security/advisories/GHSA-rqfq-cwr6-pxmg) (published 2026-12-25).
 - Origin: review comment by `da2ce7` on pull request #3230 (public, hypothesis only).
 - Upstream behaviour: rust-lang/rust#55794 (open; Unix truncates, Windows errors),
   tokio-rs/tokio#2017 (closed; WSAECONNRESET from `recv_from`).

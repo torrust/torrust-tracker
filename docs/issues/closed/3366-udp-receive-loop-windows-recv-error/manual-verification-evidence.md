@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
-last-updated-utc: "2026-12-15 16:10"
+issue-spec: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
+last-updated-utc: "2026-12-25 13:15"
 ---
 
 # Manual Verification Evidence
