@@ -23,7 +23,7 @@ when they are.
 | ID  | Outcome          | Basis                                                                                                       |
 | --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
 | F1  | Reproduced       | R8: F1 failed in 6 of 2,202 rounds. Each report has `Text file busy`.                                       |
-| F2  | Reproduced       | R1, fourth run: F2 failed in 1 of 147 rounds, with the assertion of its recorded pre-push failure.          |
+| F2  | Reproduced       | R1 and R9: F2 failed in 17 of 13,069 rounds. The 16 reports of R9 have `Text file busy`.                    |
 | F3  | Reproduced       | R1, third run: F3 failed in 1 of 28 rounds, with the output of its recorded pre-push failure.               |
 | F4  | Reproduced       | R1: 4 of 6,031 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
 
@@ -374,6 +374,23 @@ calls of the fake gh: []
 
 This is the failure of F1 itself, and it names its cause: the poller could not start the fake `gh`, for the lookup
 and then for `auth status`. So the poller had ended before the test sent `SIGTERM`. F1 is **reproduced**.
+
+### R9 - F2 before the fix (T6)
+
+In the first run of R8, F2 failed in 16 of 12,598 rounds, and no other test of its binary failed. All 16 reports
+have the same reason:
+
+```text
+command: cd "<directory>" && CARGO="<directory>/fake-cargo" "<target>/shipped-features-check" "--package" "b"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"runtime_error","message":"failed to run `cargo tree`: Text file busy (os error 26)","exit_code":1}
+```
+
+So the check could not start the fake `cargo`. The message has no `` `b` ``, which is why the last assertion of
+the test fails.
 
 ## Failures and Follow-up
 
