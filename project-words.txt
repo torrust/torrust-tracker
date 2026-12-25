@@ -511,6 +511,7 @@ promtool
 proot
 proptest
 proto
+psql
 ptsname
 pullrequestreview
 pushmirrors
