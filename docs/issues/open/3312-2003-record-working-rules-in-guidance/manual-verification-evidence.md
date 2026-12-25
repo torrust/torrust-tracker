@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-last-updated-utc: "2026-12-25 12:37"
+last-updated-utc: "2026-12-25 20:04"
 ---
 
 # Manual Verification Evidence
@@ -43,8 +43,8 @@ $ gh api repos/torrust/torrust-tracker/issues/2912 --jq '"#\(.number) type: \(.t
 ### V1 - Find each rule from its document (M1)
 
 - Goal: each rule is stated as AC1 says, and nothing near it says the opposite.
-- Initial state: each group is checked after its own edits. Group C is not implemented.
-- Status: `IN_PROGRESS` (groups A and B done)
+- Initial state: each group is checked after its own edits.
+- Status: `DONE`
 
 #### Group A: steps performed
 
@@ -283,7 +283,136 @@ docs/templates/REFACTOR-PLAN.md:6
 - B4: the rule under the table of `open-pull-request` and the paragraph after the diff check. `review-pr` and `process-pr-review` ask that a pull request fully resolves the issue; `review-pr` links to the rule for what that means.
 - B5 and B6: the Progress Log section of both templates. `cleanup-completed-issues` and `reopen-issue` take the date and the time from `date -u`. `create-adr` takes only the date for an ADR, which has no `last-updated-utc`.
 
+#### Group C: steps performed
+
+Date and time (UTC): 2026-12-25 20:04. Artifact under test: the tree at the commit `docs(issues): [#3312] record decision D6 in the specification of #2982`, on `develop` at `315649381`. It holds both group C commits, that one and `docs(skills): [#3312] add five working rules to process-pr-review`.
+
+1. Read `process-pr-review` in full, and in `wait-for-pr-review`, `merge-pull-request`, `review-pr`, `open-pull-request`, `watch-pull-request-checks`, the `pr-review-handler` agent and `docs/templates/PR-REVIEW-TEMPLATE.md` the passages about the same subjects.
+2. Searched the instructions, skills, agents and templates for text about the same subjects, after the edits. The output shows the file and line of each match; each matching line was read.
+
+```console
+$ git grep -nEi 'each review body|review bod(y|ies)|inline comment' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
+.claude/skills/process-pr-review/SKILL.md:53
+.claude/skills/process-pr-review/SKILL.md:82
+.claude/skills/process-pr-review/SKILL.md:83
+.claude/skills/process-pr-review/SKILL.md:84
+.claude/skills/process-pr-review/SKILL.md:85
+.claude/skills/process-pr-review/SKILL.md:86
+.claude/skills/process-pr-review/SKILL.md:123
+.claude/skills/process-pr-review/SKILL.md:162
+.claude/skills/process-pr-review/SKILL.md:212
+.claude/skills/process-pr-review/SKILL.md:398
+.claude/skills/process-pr-review/SKILL.md:439
+.claude/skills/review-pr/SKILL.md:169
+.claude/skills/wait-for-pr-review/SKILL.md:107
+.claude/skills/wait-for-pr-review/SKILL.md:115
+.claude/skills/wait-for-pr-review/SKILL.md:176
+.claude/skills/wait-for-pr-review/SKILL.md:177
+.claude/skills/wait-for-pr-review/SKILL.md:222
+docs/templates/PR-REVIEW-TEMPLATE.md:57
+docs/templates/PR-REVIEW-TEMPLATE.md:115
+docs/templates/REVIEW-FINDINGS.md:28
+docs/templates/REVIEW-FINDINGS.md:29
+```
+
+```console
+$ git grep -nEi 'placeholder|read (it )?back' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
+.claude/skills/create-issue/SKILL.md:132
+.claude/skills/create-issue/SKILL.md:269
+.claude/skills/create-issue/SKILL.md:390
+.claude/skills/create-markdown-template/SKILL.md:51
+.claude/skills/handle-errors-in-code/SKILL.md:170
+.claude/skills/process-pr-review/SKILL.md:142
+.claude/skills/process-pr-review/SKILL.md:198
+.claude/skills/update-dependencies/SKILL.md:91
+.claude/skills/update-dependencies/SKILL.md:278
+.claude/skills/update-github-workflow-actions/SKILL.md:70
+.claude/skills/update-github-workflow-actions/SKILL.md:86
+.claude/skills/use-rest-api/SKILL.md:51
+docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md:33
+docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md:41
+docs/templates/GITHUB-WORKFLOW-ACTIONS-UPDATE-PR.md:31
+docs/templates/GITHUB-WORKFLOW-ACTIONS-UPDATE-PR.md:37
+docs/templates/PACKAGE-README.md:4
+docs/templates/PR-REVIEW-TEMPLATE.md:17
+docs/templates/README.md:14
+docs/templates/RUNNER-HEALTH-REPORT.md:17
+```
+
+```console
+$ git grep -nEi 'after each push|every later push|audit.{0,40}(push|commit)|(push|commit).{0,40}audit|once the fixes are pushed|same push|one push' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
+.claude/agents/orchestrator.md:27
+.claude/skills/open-pull-request/SKILL.md:81
+.claude/skills/open-pull-request/SKILL.md:143
+.claude/skills/process-pr-review/SKILL.md:138
+.claude/skills/process-pr-review/SKILL.md:143
+.claude/skills/process-pr-review/SKILL.md:169
+.claude/skills/process-pr-review/SKILL.md:170
+.claude/skills/process-pr-review/SKILL.md:174
+.claude/skills/process-pr-review/SKILL.md:177
+.claude/skills/process-pr-review/SKILL.md:236
+.claude/skills/process-pr-review/SKILL.md:347
+.claude/skills/process-pr-review/SKILL.md:364
+.claude/skills/process-pr-review/SKILL.md:444
+.claude/skills/process-pr-review/SKILL.md:446
+.claude/skills/process-pr-review/SKILL.md:453
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:2
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:56
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:58
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:60
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:70
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:81
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:83
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:89
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:104
+.claude/skills/process-pr-review/scripts/test_validate_audit_record.py:108
+.claude/skills/process-pr-review/scripts/validate-audit-record.py:18
+.claude/skills/process-pr-review/scripts/validate-audit-record.py:210
+.claude/skills/update-github-workflow-actions/SKILL.md:86
+.claude/skills/wait-for-pr-review/SKILL.md:83
+.claude/skills/wait-for-pr-review/SKILL.md:190
+.claude/skills/wait-for-pr-review/SKILL.md:209
+.claude/skills/wait-for-pr-review/SKILL.md:229
+.claude/skills/wait-for-pr-review/SKILL.md:249
+.claude/skills/wait-for-pr-review/SKILL.md:253
+.claude/skills/watch-pull-request-checks/SKILL.md:120
+.claude/skills/watch-pull-request-checks/SKILL.md:165
+docs/templates/PR-REVIEW-RETROSPECTIVE.md:35
+```
+
+A fourth search, `git grep -nEi 'git grep|finds nothing|prints? nothing|no match'` on the same paths, has no match.
+
+#### Group C: result
+
+- C1: step 2 of `process-pr-review`. The template of the audit record asks for one row for every independent concern, which agrees.
+- C2 and C3: "Statements in Your Own Records". The part of C3 about the pull request body is in step 6.
+- C4: step 6, before the push, and step 9 for the push of the audit record. `merge-pull-request` and `review-pr` say that every later commit makes an `ACK` stale, which agrees. The push is not held back.
+- C5: step 9. `watch-pull-request-checks` asks to batch fixes into one push, and `wait-for-pr-review` counts a push of fixes as a round. The second push holds the audit record and no fix, so it is not a round, and neither rule changes. The specification of #2982 records the decision D6.
+- `cargo run --quiet --package agent-review-report-contract` printed `Agent review report contract check passed.` and exited 0.
+
 ### V2 - Run the `ACK` check of C4 (M2)
 
 - Goal: the documented command lists each `ACK` with its author and commit, from comments and review bodies.
-- Status: `TODO` (group C)
+- Date and time (UTC): 2026-12-25 20:04
+- Steps performed: took the command from the text of step 6 of `process-pr-review`, replaced `<PR_NUMBER>`, and ran it on merged pull requests. The account that ran it uses a wrapper command in the place of `gh`; nothing else changed. Then listed the source of each `ACK` of #2731.
+- #2731 has an `ACK` in a review body:
+
+```console
+josecelano: ACK be42c34d042afe33d8abddec7eda4b3829554caf
+```
+
+```console
+issues/2731/comments:
+pulls/2731/reviews:
+5787754934 josecelano ACK be42c34d042afe33d8abddec7eda4b3829554caf
+```
+
+- #3343 has two `ACK`s of its head in comments (the first line is cut after the commit):
+
+```console
+da2ce7: ACK fe892273954bc666349353c77a5fd13b416afe4a
+josecelano: ACK fe892273954bc666349353c77a5fd13b416afe4a
+```
+
+- Result: the command lists each `ACK` of the head commit with its author and the commit, from both places. It leaves out an `ACK` of an earlier commit, which is stale already: #3221 has eight `ACK`s in its comments, and the command lists the 2 that name the head.
+- Status: `DONE`
