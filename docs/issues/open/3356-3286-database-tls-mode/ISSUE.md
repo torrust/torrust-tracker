@@ -9,7 +9,7 @@ github-issue: 3356
 spec-path: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
 branch: "3356-database-tls-mode-spec"
 related-pr: 3362
-last-updated-utc: "2026-12-25 13:12"
+last-updated-utc: "2026-12-25 13:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -93,7 +93,8 @@ ca_cert_path = "/etc/torrust/tracker/db-ca.pem"
 
 - `mode` is one of `disabled`, `preferred`, `required`, `verify_ca`, `verify_full`. There is no
   default.
-- `ca_cert_path` is optional. It is a path to a PEM file with one or more CA certificates.
+- `ca_cert_path` is optional. It is a path to a PEM file with exactly one CA certificate (D7
+  says why not more).
 - The environment override follows the existing rule:
   `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE` and `...__TLS__CA_CERT_PATH`.
 - In the code, `ConnectionInfo` gains a `tls` field. Its type holds the mode as an enum and the
@@ -217,6 +218,16 @@ effect.
   startup. No extra connection check is added.
 - Before connecting, the tracker checks that `ca_cert_path` can be read and reports the path in
   the error. The driver's own error for a missing file does not name it.
+- In the same check, the tracker refuses to start when the file does not hold exactly one
+  certificate, and the error names the path and the number found. Evidence: `sqlx-core` loads
+  the file with `native_tls::Certificate::from_pem`
+  (`sqlx-core-0.8.6/src/net/tls/tls_native_tls.rs`), which on the OpenSSL backend is
+  `X509::from_pem` (`native-tls-0.2.18/src/imp/openssl.rs`) and reads only the first
+  certificate. A second CA in the file would be ignored without a message, and a server that
+  chains to it would fail verification with an error that does not say why. The alternative,
+  splitting the file in the tracker and adding every CA as a root, needs typed driver options
+  instead of the URL of D4, so it is not done here; it can be revisited when the driver moves to
+  `rustls` (finding 04). See [Open Questions](#open-questions), Q1.
 - The tracker logs one warning at startup when the mode does not verify the server:
   - `disabled`: the connection is not encrypted.
   - `preferred`: the connection may fall back to plain text, and the server is not verified.
@@ -253,7 +264,8 @@ effect.
 - A new page `docs/database-tls.md`, linked from `docs/index.md`. It has: the five modes and the
   table of D4, which mode to choose (`verify_full`; when a lower mode is acceptable, for example
   a database on the same host over loopback), how `ca_cert_path` and the system trust store
-  work, a worked example for MySQL and one for PostgreSQL, the PostgreSQL environment variables
+  work (including that the file holds one certificate), a worked example for MySQL and one for
+  PostgreSQL, the PostgreSQL environment variables
   of D6, and the errors an operator will see.
 - `docs/containers.md`: the MySQL and PostgreSQL sections show the `tls` table and link to the
   page.
@@ -364,7 +376,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | T1  | TODO   | Add the `tls` table to schema 3.0.0               | Types, deserialization, the D3 errors, both serializations, unit tests for every row of D3. Every `ConnectionInfo` in the workspace gets an explicit mode so the workspace builds. Depends on: nothing. |
 | T2  | TODO   | Put the mode and the CA in the connection URL     | The D4 mapping, with a unit test per mode and driver that parses the URL with the driver's own options type, plus the D5 tests. Depends on: T1. |
-| T3  | TODO   | Startup checks and the warning                    | The PostgreSQL environment check (D6), the `ca_cert_path` check and the warning (D7), with unit tests. Depends on: T1.    |
+| T3  | TODO   | Startup checks and the warning                    | The PostgreSQL environment check (D6), the `ca_cert_path` checks and the warning (D7), with unit tests, including a file with two certificates and a file with none. Depends on: T1.    |
 | T4  | TODO   | Default configurations and compose files          | D8. The container and qBittorrent E2E workflows pass. Depends on: T1.                                                     |
 | T5  | TODO   | Tests against MySQL and PostgreSQL with TLS       | D10: the fixtures, the cases and the workflow steps. Verified by running them locally and in the workflow. Depends on: T2. |
 | T6  | TODO   | Documentation                                     | D9. Verified by `linter all` and by following the two worked examples in M3 and M4. Depends on: T1 to T3.                 |
@@ -430,6 +442,10 @@ the model that produced them.
 - 2026-12-25 13:12 UTC - Claude Code (Claude Fable 5.2) - Added a D10 case after a review of pull request
   #3362: `preferred` against the server with TLS must connect encrypted. -
   `review-finding:pr-3362-f1`
+- 2026-12-25 13:36 UTC - Claude Code (Claude Fable 5.2) - Limited `ca_cert_path` to one certificate after a
+  second review of pull request #3362: the driver reads only the first certificate of the
+  file (read in the `native-tls` 0.2.18 source, not run). Left as an open question for the
+  maintainer. - `review-finding:pr-3362-f2`
 
 ## Acceptance Criteria
 
@@ -445,8 +461,8 @@ the model that produced them.
       `PGSSLMODE` in the environment does not change it either.
 - [ ] AC6: With the `postgresql` driver, the tracker does not start when `PGSSLROOTCERT`,
       `PGSSLCERT` or `PGSSLKEY` is set, and the error names the variable.
-- [ ] AC7: The tracker does not start when `ca_cert_path` cannot be read, and the error names
-      the path.
+- [ ] AC7: The tracker does not start when `ca_cert_path` cannot be read, or when the file does
+      not hold exactly one certificate, and the error names the path.
 - [ ] AC8: The tracker logs one warning at startup for `disabled`, `preferred` and `required`,
       and none for `verify_ca` and `verify_full`.
 - [ ] AC9: Every case of the D10 tables passes against real MySQL and PostgreSQL containers, in
@@ -541,7 +557,14 @@ Given by the maintainer in the agent session that wrote this specification, unle
 
 ## Open Questions
 
-None.
+For the maintainer, in the review of pull request #3362:
+
+1. **One certificate in `ca_cert_path` (D7).** A review of pull request #3362
+   (`review-finding:pr-3362-f2`) showed that the driver reads only the first certificate of the
+   file. Proposed, and written into this specification: the tracker refuses a file that does
+   not hold exactly one certificate. The alternative is to split the file in the tracker and
+   add every CA, which replaces the URL parameters of D4 with typed driver options. This choice
+   was made while processing the review, not by the maintainer.
 
 ## Risks and Trade-offs
 
@@ -559,6 +582,9 @@ None.
   first slice, and the cases run against the workflow's version matrix.
 - **A new dev-dependency (`rcgen`).** The alternative is committed fixture certificates, which
   expire and put a private key in the repository. `rcgen` stays out of the shipped binary.
+- **One CA certificate only.** An operator who rotates a CA, or whose database certificates
+  come from two CAs, cannot list both. Mitigation: the error says it, and the limit is revisited
+  with finding 04. See Q1.
 - **Refusing to start on PostgreSQL environment variables may surprise an operator** whose
   environment exports them for other tools. The error names the variable and the fix. Accepted in decision 2.
 - **`required` gives a false sense of safety.** It encrypts but does not stop an active
