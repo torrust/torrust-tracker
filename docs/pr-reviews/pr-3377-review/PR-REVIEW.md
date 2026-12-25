@@ -50,6 +50,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3377-f1 | greptile-apps[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3377-f2 | greptile-apps[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3377-f3 | greptile-apps[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -79,11 +80,25 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5057002111
 
+### F3 - The F2 verification search matches its own entry
+
+- PR number: 3377
+- Source review ID: 6510222488
+- Reviewer finding ID: P2 (Greptile's priority badge, not a finding ID)
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5057020893
+- Concern: the F2 entry said that `grep -c REPLY_URL_PENDING` on this record prints `0`, but the F2 entry itself names the placeholder twice, so the command prints `2` and a reader repeating the check gets a different result.
+- Solution: valid. The F2 verification now limits the search to the Reply URL fields and says why. The same wrong claim was in the reply to F2 on GitHub, which cannot be edited into a record; the reply to F3 corrects it.
+- Current-tree verification: `grep -c '^- Reply URL: REPLY_URL_PENDING' docs/pr-reviews/pr-3377-review/PR-REVIEW.md` prints `0`; the F3 thread (`PRRT_kwDOGp2yqc7I-RfX`) reports `isResolved: true` after the resolution.
+- Resolution reference: docs(pr-reviews): [#2411] limit the F2 placeholder search of PR 3377 to the Reply URL fields
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5057037935
+
 ## Processing Log
 
 - 2026-12-25 20:22 UTC - Started audit. Review 6510149773 by `greptile-apps[bot]` holds one inline finding, F1; its summary comment (8075548691) repeats it and has no other request. The CodeRabbit comment 8075508381 is a review-limit notice with no finding, and review 6510139583 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
 - 2026-12-25 20:26 UTC - The fix and this record are pushed. Replied to F1 on its thread and resolved the thread.
 - 2026-12-25 20:31 UTC - Review 6510189706 by `greptile-apps[bot]`, on the commit that added this record, holds one inline finding, F2: the record gave F1 the state `RESOLVED` before the reply existed. The next commit had already fixed it. Replied to F2 on its thread and resolved the thread before writing this entry.
+- 2026-12-25 20:39 UTC - Review 6510222488 by `greptile-apps[bot]` holds one inline finding, F3: the F2 verification search matched the F2 entry itself. Pushed the fix, replied to F3 (correcting the same claim in the reply to F2) and resolved the thread before writing this entry.
 
 ## Completion Rules
 
