@@ -63,11 +63,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -o "A sender that forges[^|]*" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints the new text, and `grep -c "each larger than the request"` on the same file prints `0`.
 - Resolution reference: docs(issues): [#2411] say that only a short UDP request gets a larger error reply in case A10
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL_PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5056985722
 
 ## Processing Log
 
 - 2026-12-25 20:22 UTC - Started audit. Review 6510149773 by `greptile-apps[bot]` holds one inline finding, F1; its summary comment (8075548691) repeats it and has no other request. The CodeRabbit comment 8075508381 is a review-limit notice with no finding, and review 6510139583 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
+- 2026-12-25 20:26 UTC - The fix and this record are pushed. Replied to F1 on its thread and resolved the thread.
 
 ## Completion Rules
 
