@@ -516,6 +516,22 @@ write and no child process. The change of `RunningPoller::drop` runs only when a
 its poller, and none did. The poller tests then ran once more with the change of `drop`, without the patch: 17 rounds in 55
 seconds, 0 failed.
 
+### V1, V2 and V3 - F1, F2 and F3 before and after the fix (M1, M2, M3)
+
+The commands, the toolchain, the load and the output are in R8 to R10 (before) and R12 (after).
+
+| Scenario | Failed rounds before the fix | Failed rounds after the fix | Result |
+| -------- | ---------------------------- | --------------------------- | ------ |
+| M1 (F1) | 6 of 2,307 | 0 of 6,490 | Passed |
+| M2 (F2) | 17 of 13,069 | 0 of 11,583 | Passed |
+| M3 (F3) | 3 of 2,307 | 0 of 6,490 | Passed |
+
+### V6 - The pre-push hook on the branch of the first pull request (M6)
+
+`./contrib/dev-tools/git/hooks/pre-push.sh` on 2026-12-25, 19:47 to 19:51 UTC, load average 22.88 at the start and
+21.65 at the end, `rustc` 1.100.1. All six steps passed, exit code 0. M6 stays open until the hook has also passed on
+the branch of the second pull request.
+
 ## Failures and Follow-up
 
 None for F1, F2 and F3. F4 is fixed in the second pull request.
