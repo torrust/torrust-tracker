@@ -336,9 +336,10 @@ api.example.com {
 }
 ```
 
-> **Tracker configuration required:** set `core.net.on_reverse_proxy = true` in the tracker
-> configuration so it reads the peer IP from the `X-Forwarded-For` header rather than the proxy's
-> TCP connection address. Without this setting, the tracker ignores the forwarded header and
+> **Tracker configuration required:** set `on_reverse_proxy = true` in the
+> `[http_trackers.network]` table of that HTTP tracker in the tracker configuration, so it reads
+> the peer IP from the `X-Forwarded-For` header rather than the proxy's TCP connection address.
+> Without this setting, the tracker ignores the forwarded header and
 > records the proxy's IP as every peer's address.
 
 If Caddy runs in a container, publish both protocols on `443`:
@@ -617,6 +618,9 @@ mysql> SELECT host, user FROM mysql.user;
 If the database, user or permissions are not created the reason could be the MySQL container volume can be corrupted. Delete it and start again the containers.
 
 ### SSL Certificates
+
+> For the whole picture (what the tracker protects, what it does not, and the other settings to review), see the
+> [Security Guide for Operators](security/operator-guide.md).
 
 You can use a certificate for localhost. You can create your [localhost certificate](https://letsencrypt.org/docs/certificates-for-localhost/#making-and-trusting-your-own-certificates) and use it in the `storage` folder and the configuration file (`tracker.toml`). For example:
 

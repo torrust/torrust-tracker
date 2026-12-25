@@ -1,0 +1,94 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t1",
+  "round": 1,
+  "created-utc": "2026-12-25 20:57",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. The page exists with its six parts, links all eleven findings, and describes the four planned changes as they are at develop c56dcdcf5. AC2 and AC3 fail. Blocker: the page tells operators to set `core.net.on_reverse_proxy = true`, a key that configuration schema 3.0.0 removed; the tracker refuses to start with it. The page also says private tracker keys are always random, which finding 08 contradicts, and attributes to finding 08 two recommendations that its file does not make. The V1 evidence says every link supports its statement, which is not true for these. T4/AC7 is pending because it belongs to the step after the pull request is opened.",
+  "findings": [
+    {
+      "severity": "Blocker",
+      "location": "docs/security/operator-guide.md 'Serve the HTTP Tracker and the REST API over HTTPS', reverse proxy bullet",
+      "description": "FAIL AC2. `core.net.on_reverse_proxy` does not exist in schema 3.0.0. `Core` has no `net` field and denies unknown fields (packages/configuration/src/v3_0_0/core.rs); the setting is per HTTP tracker, `HttpTracker.network` (packages/configuration/src/v3_0_0/http_tracker.rs:47-49, read in packages/http-core/src/services/announce.rs:71 and scrape.rs:86). The linked network.rs says 'Per-tracker network topology configuration'. A tracker started with `[core.net] on_reverse_proxy = true` exits with code 2: 'unknown field: found `net`'. With `[http_trackers.network] on_reverse_proxy = true` it starts. Remediation: name `on_reverse_proxy = true` in the `[http_trackers.network]` table of each `[[http_trackers]]` listener behind the proxy, and link http_tracker.rs."
+    },
+    {
+      "severity": "Major",
+      "location": "docs/security/operator-guide.md 'What the Tracker Protects', private tracker row",
+      "description": "FAIL AC2. 'a key: 32 random letters and digits' is overstated. Only `Key::random` generates random keys. `Key::new` accepts any 32 ASCII letters and digits, and `POST /keys` lets the operator supply the key; finding 08 says a supplied key can have low entropy, for example 32 repeated letters. Remediation: say the key has 32 letters and digits, random when the tracker generates it, and that a supplied key is checked only for length and characters."
+    },
+    {
+      "severity": "Major",
+      "location": "docs/security/operator-guide.md 'On a private tracker, use only HTTPS announce URLs' and 'Protect the Database', 'Private trackers: restrict who can read the database'",
+      "description": "FAIL AC3. Both are recommendations that cite finding 08, but the finding 08 file makes neither. It states the facts (the key travels in the URL path; whoever reads the database, a backup or a dump can use every key) and its ideas are about hashing and supplied keys. The advice is sensible, but the criterion and the Out of Scope section allow only what the file says. Remediation: reword them as those facts, or have the maintainer widen AC3 and the Out of Scope item in the specification."
+    },
+    {
+      "severity": "Major",
+      "location": "docs/issues/open/3353-3286-security-guide-for-operators/manual-verification-evidence.md V1 Observed Result and Conclusion; ISSUE.md M1 status",
+      "description": "The claim 'Every statement of the page has a link, and each link supports its statement' is not true. The `on_reverse_proxy` row checked that the field exists, not the `core.net` path; the key row recorded `Key::random` and missed supplied keys. Remediation: after correcting the page, repeat M1 for the changed statements and record the correction and its result in V1. For configuration keys, check the full path, best by starting the tracker with it."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/security/operator-guide.md 'What the Tracker Protects', REST API access row",
+      "description": "AC2. 'The comparison takes the same time for a right and a wrong token' is overstated: the linked inventory adds 'The token length is observable'. Remediation: say the time does not depend on the content of the token, and that its length is observable."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/security/operator-guide.md 'What the Tracker Protects' UDP row and 'Keep UDP Connection ID Validation On'",
+      "description": "AC2. 'The connection ID is what stops a sender with a spoofed address' reads as a guarantee. The linked connection_cookie.rs says the check is probabilistic, with no MAC, and finding 09 says a forged cookie defeats it and the likelihood was not calculated. The page mentions the missing integrity check only later, in Known Gaps. Remediation: say 'makes it unlikely that a sender with a spoofed address is accepted' and link finding 09 there."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/security/operator-guide.md 'Post-Quantum Position', last paragraph",
+      "description": "AC2. 'NIST announced a revised and more aggressive timeline on 2026-12-03' reads as if the timeline was published. The EPIC says NIST 'will soon release' it, and its watch list waits for the publication. Remediation: 'NIST announced on 2026-12-03 that it will soon release a revised and more aggressive timeline (S2)'."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/security/operator-guide.md 'Bind the API to a private interface' and 'Serve the HTTP Tracker and the REST API over HTTPS'",
+      "description": "AC2. Two statements have no supporting link: 'the example configurations use `0.0.0.0:1212`' (true: share/default/config/tracker.development.sqlite3.toml:56) and 'The connection from the proxy to the tracker is plain HTTP, unless that listener also has a `tls_config`' (finding 03 supports it). Remediation: link the example file and finding 03."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md 'Implementation Completion Review'",
+      "description": "Completion-review finding. The section still says 'Retrospective: `Not yet assessed`', while the progress log of 20:55 says none was needed and the checkpoint is ticked. Remediation: make the section agree after the fixes; the log's reason ('the only discovery') must also cover the `core.net` error found here."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/security/operator-guide.md 'Keep the Health Check API Private'",
+      "description": "'Leave it on its default address, `127.0.0.1:1313`' is right for the code default, but the shipped share/default/config/tracker.container.no-persistence.toml:39-40 binds it to `0.0.0.0:1313`. Remediation: add that note, as the page does for the REST API."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/containers.md:339; src/lib.rs:199",
+      "description": "Older than this branch: both still show the removed `core.net` setting, and the guide sends operators to that Caddy example. Remediation: correct docs/containers.md with this work or in a follow-up, so the linked steps do not repeat the error; src/lib.rs is code documentation, outside this issue's scope."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md 'Risks and Trade-offs', third risk",
+      "description": "It says the page tells the reader that the audit tested nothing at runtime for the TLS key exchange. The page now says the opposite, because issue #3326 observed it. Remediation: update the risk."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md AC7 / T4",
+      "description": "PENDING, does not fail the review: the line in the audit EPIC's progress log needs the pull request link and belongs to the later task T4."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "Scope: `git diff --stat torrust/develop...HEAD` shows 6 files, all under docs/, as claimed. No scope creep. Function length, nesting and test design do not apply: no code or tests changed.",
+    "AC1 PASS: the page exists and has the six parts (protects, does not protect, set up, planned before 4.0.0, known gaps, post-quantum position).",
+    "AC2 FAIL: the linked code files and all eleven finding files, the inventory and the EPIC were read against the page. The statements in the findings above are wrong, overstated or without a supporting link. No other unsupported statement was found.",
+    "AC3 FAIL: findings 06 and 09 are respected (the `strict` advice is supported by udp_tracker_server.rs, which the page links). Two recommendations cite finding 08 and are not in its file.",
+    "AC4 PASS: a count of the reference links f01 to f11 in the page gives at least one use for each.",
+    "AC5 PASS: `git log -1 torrust/develop` and `git merge-base torrust/develop HEAD` both give c56dcdcf5, the commit the page states. The greps of V3 were repeated: no TLS field in v3 database.rs, no version setting in tls.rs, `params.token` still read in auth.rs, and Containerfile lines 27 and 46 still take cargo-binstall from `main`. All four are marked as planned.",
+    "AC6 PASS: the branch adds the link in docs/index.md and docs/security/README.md, and also in docs/containers.md.",
+    "AC7 PENDING: belongs to T4, after the pull request is opened.",
+    "`linter all`: NOT RUN by this review, on the caller's instruction; the caller reports it passing. Its checkbox was left unticked.",
+    "Manual scenarios: M2 repeated with the recorded command, 31 lines, all OK. M3 repeated, same results. M1 does not hold, see findings, so the manual verification checkbox was left unticked.",
+    "Runtime check of the reverse proxy key, with the existing target/debug/torrust-tracker (built 2026-12-25 13:04; last change of packages/configuration/src 2026-12-11) and two temporary configurations outside the repository that differ only in this setting. `[core.net] on_reverse_proxy = true`: exit 2, 'unknown field: found `net`, expected one of `announce_policy`, `database`, ...'. `[http_trackers.network] on_reverse_proxy = true`: 'Started HTTP tracker', then stopped by the 4 s timeout.",
+    "TLS key exchange: Cargo.lock has rustls 0.23.49, and V2 of the evidence of issue #3326 records X25519MLKEM768 negotiated by a running tracker when offered after X25519. The page's statement is supported.",
+    "Limit: the external sources (S1 to S18) were not opened; statements that cite them were compared with what the audit files say.",
+    "Specification updates: ticked AC1, AC4, AC5 and AC6 in the Acceptance Criteria list. Nothing else was changed."
+  ]
+}

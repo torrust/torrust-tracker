@@ -19,6 +19,7 @@ semantic-links:
     - docs/release_process.md
     - docs/release-process/tracker.md
     - docs/release-process/workspace-packages.md
+    - docs/security/operator-guide.md
     - docs/self-hosted-runner.md
     - docs/self-hosted-runner-reports/README.md
     - docs/testing/README.md
@@ -56,6 +57,7 @@ Operational and development guides for working with the tracker.
 | [release-process/workspace-packages.md](release-process/workspace-packages.md)                                                                                                     | Workspace package and standalone crate release                             |
 | [schemas/README.md](schemas/README.md)                                                                                                                                             | Generated JSON Schemas (frontmatter, agent replies): regeneration and drift checks |
 | [security/README.md](security/README.md)                                                                                                                                           | Security processes, analysis catalogs, scanning, and disclosure routing    |
+| [security/operator-guide.md](security/operator-guide.md) | What the tracker protects, what it does not, how to set it up securely, and the known gaps |
 | [self-hosted-runner.md](self-hosted-runner.md)                                                                                                                                     | Set up and operate the self-hosted CI runner for the container test jobs   |
 | [self-hosted-runner-reports/README.md](self-hosted-runner-reports/README.md) | Periodic health reports for the self-hosted CI runner: CPU, disk space, and cleanup |
 | [testing.md](testing.md)                                                                                                                                                           | Test-layer selection strategy, evidence boundaries, and validation owners  |
