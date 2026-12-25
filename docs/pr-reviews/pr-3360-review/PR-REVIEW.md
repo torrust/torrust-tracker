@@ -53,7 +53,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F3 | review-finding:pr-3360-f3 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3360-f4 | coderabbitai[bot] | Minor | metadata | RE_RAISE_OF:F3 | FIXED | NON_RESOLVABLE |
 | F5 | review-finding:pr-3360-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F6 | review-finding:pr-3360-f6 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3360-f6 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -168,7 +168,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
   holds `RE_RAISE_OF:F3`; `validate-audit-record.py` reports no failure for F4.
 - Resolution reference: docs(pr-reviews): [#3353] record finding 6 of the review of PR 3360
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5056920610
 
 ## Processing Log
 
@@ -206,6 +206,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-25 20:06 UTC - Review 6510073815 (`greptile-apps[bot]`) has one inline finding, F6.
   Correction of the row of F4: its relationship was `ORIGINAL` and is now `RE_RAISE_OF:F3`. F6 is
   `FIXED`; the reply follows the push.
+- 2026-12-25 20:10 UTC - Pushed the fix of F6, replied on its thread (2026-12-25T20:09:43Z) and
+  resolved it; the resolution answered `isResolved: true`. A GraphQL read of the review threads
+  before the resolution showed four threads, the one of F6 unresolved.
 
 ## Completion Rules
 
