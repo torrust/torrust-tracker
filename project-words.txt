@@ -294,6 +294,7 @@ evente
 eventfd
 exploitability
 factsheet
+fallocate
 fastrand
 fdbased
 fdget

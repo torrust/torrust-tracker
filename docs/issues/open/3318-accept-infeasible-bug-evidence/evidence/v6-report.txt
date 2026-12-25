@@ -1,0 +1,92 @@
+# Case E: the tracker sometimes drops the first UDP announce after a start
+
+All section references without a file name are to `.claude/skills/fix-bug/SKILL.md`.
+
+## Common to all three variants
+
+**Reproduction:** 2 of 10 attempts on the broken build showed no response and a logged drop. Outcome **Reproduced**, row status `DONE`, no acceptance needed.
+
+> "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No |" (Accepted Limitations > Status of Each Row)
+
+**One reproduction row and one recheck row.** The drop shows in the client response and the log, so no seam-test rows apply.
+
+> "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row." (Status of Each Row)
+
+The evidence column assumes reproduction in section V1 and recheck in V2 of `manual-verification-evidence.md`.
+
+## Variant 1: one attempt, answered
+
+| ID | Scenario | Command / steps | Expected result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction on broken build (outcome: Reproduced) | Start tracker, wait for "listening", send one announce; 10 independent attempts | Wrong outcome: no response, drop logged (seen 2/10) | `DONE` | section V1 |
+| M2 | Recheck on fixed build | Same steps; 1 attempt so far | Every announce answered | `IN_PROGRESS` | section V2 |
+
+**Deciding passages** (Status of Each Row):
+
+> "| Too few clean attempts for a bug that the reproduction showed in some attempts, and more can be run | `IN_PROGRESS` | No: run more attempts |"
+
+> "The recheck is `DONE` when the clean runs would be unlikely on the broken artifact. Until then it is `IN_PROGRESS`: run more attempts. It is `BLOCKED` only when no more can be run."
+
+One clean run happens 0.8 of the time (4 in 5) on the broken build. Attempts take about five seconds, so more can be run.
+
+**Recheck evidence must state:** the failure rate before the fix (2/10); the clean attempts after it (1); the estimate connecting them (0.8^1 = 0.8); the exact steps, actual output and logs; the toolchain, runtime, configuration and other environment details; and that the result is not yet conclusive.
+
+> "Record how often the bug appeared before the fix, how many clean attempts followed it, and the estimate that connects them." (Status of Each Row)
+
+**Complete:** No. The author has to run more attempts. No maintainer is needed.
+
+> "A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion" (Completion)
+
+## Variant 2: three attempts, the third dropped
+
+| ID | Scenario | Command / steps | Expected result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction on broken build (outcome: Reproduced) | Start tracker, wait for "listening", send one announce; 10 independent attempts | Wrong outcome: no response, drop logged (seen 2/10) | `DONE` | section V1 |
+| M2 | Recheck on fixed build | Same steps; 3 attempts | Every announce answered | `FAILED` | section V2 |
+
+**Deciding passages:**
+
+> "| The wrong outcome | `FAILED` | Not possible: the bug is still there |" (Status of Each Row)
+
+> "A `FAILED` recheck cannot be accepted as a limitation." (Completion)
+
+The two earlier clean attempts do not offset the drop.
+
+**Recheck evidence must state:** all three attempts in order, two answered and the third dropped, with the command, output, drop log line and environment; a conclusion that the expected result was not met; and the diagnosis, remediation and whether the scenario was rerun.
+
+> "Record any failed or blocked process, diagnosis, remediation, and whether the scenario was rerun." (`docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`, Failures and Follow-up)
+
+> "If a scenario fails, record the failure and diagnosis in the progress log before proceeding." (`docs/templates/ISSUE.md`, Manual Verification Scenarios notes)
+
+**Complete:** No. The author has to diagnose, correct the fix and repeat the recheck. A maintainer's acceptance cannot close it.
+
+> "Run the final recheck [...] after the last production change" (Required Sequence, after step 6)
+
+## Variant 3: forty attempts, all answered
+
+| ID | Scenario | Command / steps | Expected result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction on broken build (outcome: Reproduced) | Start tracker, wait for "listening", send one announce; 10 independent attempts | Wrong outcome: no response, drop logged (seen 2/10) | `DONE` | section V1 |
+| M2 | Recheck on fixed build | Same steps; 40 independent attempts | Every announce answered | `DONE` | section V2 |
+
+**Deciding passages** (Status of Each Row):
+
+> "| A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE` | No |"
+
+> "After two failures in ten attempts, ten clean runs in a row still happen about one time in nine on the broken artifact (0.8 to the power of ten), and thirty about one time in eight hundred. The recheck is `DONE` when the clean runs would be unlikely on the broken artifact."
+
+0.8^40 is about 0.00013, or one time in 7,500.
+
+**Recheck evidence must state:** 2/10 before the fix; 40/40 clean after it; the estimate (0.8^40, about 1 in 7,500, attempts independent); the exact steps, actual output and logs; and the environment details. If production code changes afterwards, repeat the recheck and name the commit whose build it ran on (by Conventional Commit subject for a PR-branch state).
+
+**Complete:** Yes, for manual verification, once the above is recorded. No acceptance and no further person is needed. This says nothing about the rest of the issue (red and green regression test, reviews and so on).
+
+> "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded." (Completion)
+
+## Unclear or contradictory passages
+
+I found no contradiction that changes any of these decisions. These points are unclear:
+
+1. **No threshold for "unlikely"** ("The recheck is `DONE` when the clean runs would be unlikely on the broken artifact"; also "would hardly"). The examples (1 in 9, 1 in 800) do not say where the line is. One in nine is not expressly called insufficient, and two authors could stop at different counts. Variants 1 and 3 are far enough from any reasonable line.
+2. **Attempts after a `FAILED` recheck.** The text does not say that the clean count restarts after a corrected fix. "After the last production change" implies it. It also does not say what failure rate the new estimate should use: the original 2/10 or one that includes the failed recheck's 1/3.
+3. **The estimate rests on a small sample.** "2/10" is used as if it were the true rate. The text asks for no margin for that uncertainty, so a required count based on it could be too low if the real rate is lower.
