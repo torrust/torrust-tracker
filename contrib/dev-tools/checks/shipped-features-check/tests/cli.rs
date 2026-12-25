@@ -10,6 +10,13 @@ use std::process::{Command, Output};
 use serde_json::Value;
 use tempfile::TempDir;
 
+/// The fake `cargo`, an executable file of the repository.
+///
+/// A test must never write a script and then start it: a child that a parallel test forks can still hold the
+/// script open for writing, and the kernel then refuses to start it ("Text file busy"). See issue #2972.
+#[cfg(unix)]
+const FAKE_CARGO: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/fake-cargo.sh");
+
 /// A scratch workspace with the members `a` (has the `testing` and `internal` features), `c` (a library
 /// that depends on `a`) and `b` (the shipped package).
 struct Scratch {
@@ -214,18 +221,13 @@ fn it_should_fail_when_the_shipped_package_enables_a_feature_that_implies_the_te
 fn it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output() {
     // Arrange: a `cargo` whose `tree` prints a line in a format the check does not read as a workspace package, as if
     // a new Cargo version printed paths differently. Passing the check on that output would hide a real violation.
-    use std::os::unix::fs::PermissionsExt as _;
-
     let scratch = Scratch::new("", "");
-    let fake_cargo = scratch.directory.path().join("fake-cargo");
-    write(scratch.directory.path(), "fake-cargo", "#!/bin/sh\necho 'b v0.1.0|testing'\n");
-    fs::set_permissions(&fake_cargo, fs::Permissions::from_mode(0o755)).expect("make the fake cargo executable");
 
     // Act
     let mut command = Command::new(env!("CARGO_BIN_EXE_shipped-features-check"));
     command
         .args(["--package", "b"])
-        .env("CARGO", &fake_cargo)
+        .env("CARGO", FAKE_CARGO)
         .current_dir(scratch.directory.path());
     let output = command.output().expect("run shipped-features-check");
 
