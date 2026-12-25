@@ -21,7 +21,7 @@ sections of the scenarios M1 to M6 of the specification (V1 to V6) are added wit
 
 | ID  | Outcome          | Basis                                                                                                       |
 | --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| F1  | Reproduced       | R8: F1 failed in 6 of 2,202 rounds. Each report has `Text file busy`.                                       |
+| F1  | Reproduced       | R8: F1 failed in 6 of 2,202 rounds. Five of the six reports have `Text file busy`.                          |
 | F2  | Reproduced       | R1 and R9: F2 failed in 17 of 13,069 rounds. The 16 reports of R9 have `Text file busy`.                    |
 | F3  | Reproduced       | R1 and R10: F3 failed in 3 of 2,307 rounds. The two of R10 have `Text file busy`.                           |
 | F4  | Reproduced       | R1: 4 of 6,031 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
@@ -355,7 +355,7 @@ output of the failed test or among the dropped lookup errors. 27 of its 41 tests
 added: the fixture is the common part, not one test. The failures of `clippy-allow-reasons` belong to the second
 pull request.
 
-F1 failed in 6 rounds, three in each run. All six reports are the same, except for the directory:
+F1 failed in 6 rounds, three in each run. Five of the six reports are the same, except for the directory:
 
 ```text
 the stream should hold exactly one JSON value: Error("trailing characters", line: 2, column: 1)
@@ -371,7 +371,22 @@ calls of the fake gh: []
 ```
 
 This is the failure of F1 itself, and it names its cause: the poller could not start the fake `gh`, for the lookup
-and then for `auth status`. So the poller had ended before the test sent `SIGTERM`. F1 is **reproduced**.
+and then for `auth status`. So the poller had ended before the test sent `SIGTERM`.
+
+The sixth report (fourth loop of the second run, round 141) is different. Its last lines, with the calls shortened:
+
+```text
+{"kind":"gh_identity","gh_command":"gh","gh_login":null}
+{"kind":"interrupted","message":"interrupted by a signal"}
+calls of the fake gh: ["auth status", <the four calls of "api ..." for the pull request>]
+```
+
+Here only the lookup failed to start, as in F3. The later calls worked, so the poller was still running when the
+test sent `SIGTERM`. The test failed because the poller had printed the `gh_identity` record before the signal. The
+report itself has no `Text file busy`. The patch recorded one such error in that round, and F1 was the only failed
+test in it. That error names the command `gh` without its directory, so it does not identify the test by itself.
+
+F1 is **reproduced**, and the five other reports show the cause by themselves.
 
 ### R9 - F2 before the fix (T6)
 

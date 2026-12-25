@@ -210,7 +210,8 @@ the evidence).
 - `Text file busy` was recorded in the real poller tests on 2026-12-23, in two of 13 rounds with the
   temporary patch. In both, another test than F1 or F3 failed (section R6 of the evidence).
 - On 2026-12-25, with the reports of T18 and the temporary patch, F1 failed 6 times, F2 16 times and F3 twice,
-  each time with `Text file busy` for the fake command of the same test.
+  each time in a round with a recorded `Text file busy`. The report of the failed test itself shows that error in
+  5, 16 and 1 of them. In the other F3 failure, the recorded lookup error names the directory of that test.
 - The recorded pre-push failures themselves do not single out H1: exit code `1` is returned for every failure
   that ends the poller, a null login follows any failed lookup, and the F2 message also fits a failed
   `cargo tree`. They have the same assertions as the failures of the loops.
