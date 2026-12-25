@@ -9,7 +9,7 @@ github-issue: 3353
 spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
 branch: "3353-3286-security-guide-for-operators"
 related-pr: null
-last-updated-utc: "2026-12-25 20:59"
+last-updated-utc: "2026-12-25 21:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -214,13 +214,18 @@ the model that produced them.
   name in the note of the Caddy example of `docs/containers.md`, which the page links. The
   documentation of `src/lib.rs` has the same outdated setting and is left for a follow-up. -
   `agent-replies/task-reviewer-t1-r1.json`
+- 2026-12-25 21:03 UTC - Claude Code (Claude Fable 5.2) - The task review of round 2 passed, with four
+  minor findings, all applied: the page names the certificate that finding 06 leaves open, the
+  evidence names the correction commits and the repeated M2, the completion review gives a
+  reason that covers the failed first review, and the Caddy note is rewrapped. -
+  `agent-replies/task-reviewer-t1-r2.json`
 
 ## Acceptance Criteria
 
 - [x] AC1: `docs/security/operator-guide.md` exists and has the six parts listed in scope.
-- [ ] AC2: Every statement of the page about the tracker's behaviour links to code, to a
+- [x] AC2: Every statement of the page about the tracker's behaviour links to code, to a
       finding file, or to a source of the EPIC's sources list.
-- [ ] AC3: The page recommends nothing for findings 06, 08 and 09 beyond what their files say.
+- [x] AC3: The page recommends nothing for findings 06, 08 and 09 beyond what their files say.
 - [x] AC4: Each of the eleven findings is linked from the page at least once.
 - [x] AC5: The page states the commit of `develop` it describes. The changes of findings 01, 03
       and 07 and the installer pin of finding 10 are described as merged only if they are
@@ -228,7 +233,7 @@ the model that produced them.
 - [x] AC6: `docs/index.md` and `docs/security/README.md` link to the page.
 - [ ] AC7: The progress log of the audit EPIC has a line with the link to this work.
 - [ ] `linter all` exits with code `0`
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
@@ -283,7 +288,7 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: none needed. The progress-log entry of 2026-12-25 20:55 UTC gives the reason.
+- Retrospective: none needed. The implementation followed the plan. The lesson of the failed first task review, that a check of a setting must find where the configuration puts it and not only that its name exists, is recorded in "Failures and Follow-up" of `manual-verification-evidence.md`.
 
 ## References
 

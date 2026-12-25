@@ -1,0 +1,57 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t1",
+  "round": 2,
+  "created-utc": "2026-12-25 21:02",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. The Blocker and the three Major findings of round 1 are resolved, and AC1 to AC6 hold on the current tree. The page now names `on_reverse_proxy` in `[http_trackers.network]`, describes supplied keys correctly, and states only facts under finding 08. Three Minor findings and one Nit remain; none makes the page unsafe to follow. One Minor, about finding 06, was already there in round 1 and that review missed it. `linter all` was not run by this review, on the caller's instruction; the result relies on the caller's statement that it passes. AC7 belongs to T4, after the pull request is opened.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/security/operator-guide.md 'About the certificate', second bullet",
+      "description": "The page says it is not settled whether the NSA advice 'fits the certificate of a tracker' and links finding 06. That file says it about 'a self-signed test certificate', the one in the documentation example, not about an operator's certificate. The sentence recommends nothing, so AC3 holds, and it is not about the tracker's behaviour, so AC2 holds. Not reported in round 1. Remediation: write 'whether that advice fits the self-signed certificate of the documentation example is not settled'. Adjust the matching V1 row if needed."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3353-3286-security-guide-for-operators/manual-verification-evidence.md, Environment and V2",
+      "description": "The record still describes the first version of the page. 'Artifact under test' names only the commit that added the page, although V1 was repeated on the corrected text. V2 records 31 lines, but the correction added two links and the same command now prints 33. All 33 are OK, so the V2 conclusion holds. Remediation: name the correction commit as the artifact of the repeated run, and record V2 again with 33 lines."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md 'Implementation Completion Review'",
+      "description": "Round-1 finding resolved only in part. The section now says no retrospective was needed and points to the progress-log entry of 20:55, whose reason is that the two outdated statements were 'the only discovery'. The first review then found the removed `core.net` setting and other unsupported statements, so that reason is no longer complete. Remediation: give a reason that covers the failed first run, for example that the lesson (check the full path of a setting, not only that the field exists) is recorded in 'Failures and Follow-up' of the evidence file."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/containers.md, note after the Caddy example",
+      "description": "The edited note has one line much longer than the others of the paragraph. Remediation: rewrap it."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md AC7 / T4",
+      "description": "PENDING, does not fail the review: the line in the audit EPIC's progress log needs the pull request link and belongs to the later task T4."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "Scope: `git diff --name-only 419a24b12..HEAD` lists docs/containers.md, the page, ISSUE.md, the evidence file and the round-1 reply. The containers.md change corrects the example the page links, as round 1 suggested. `src/lib.rs` is unchanged and the evidence file records it for a follow-up. No code or tests changed, so the code checks do not apply.",
+    "Round-1 Blocker (reverse proxy key): RESOLVED. The page and the Caddy note name `[http_trackers.network]`. http_tracker.rs has `network: Network`, mod.rs:85 names `http_trackers.network.on_reverse_proxy`, and round 1 started a tracker with that table. The only `core.net` left in the page is the sentence that says schema 3.0.0 does not have it.",
+    "Round-1 Major (random keys): RESOLVED. The page separates generated and supplied keys, as peer_key.rs and finding 08 do.",
+    "Round-1 Major (finding 08 advice): RESOLVED. Both sentences now state facts from the file: the key is in the URL path; a leak of the database, a dump or a backup is an access leak.",
+    "Round-1 Major (evidence V1): RESOLVED. 'Failures and Follow-up' records that the first run was wrong and why, and the table has rows for the corrected statements.",
+    "Round-1 Minor and lower findings: token length, connection ID, NIST wording, missing links, health check note, containers.md and the third risk are RESOLVED. The completion review is resolved in part, see findings.",
+    "AC1 PASS: the six parts are present.",
+    "AC2 PASS: the whole page was read again and compared with the code, finding files, inventory and EPIC read in round 1, plus the files behind the new wording. Every statement about the tracker's behaviour has support. Cargo.lock still has sqlx 0.8.6, native-tls 0.2.18, rsa 0.9.10 and rustls 0.23.49, which the database and TLS statements rely on.",
+    "AC3 PASS: no recommendation is made for findings 06, 08 and 09 beyond their files. `connection_id_validation = strict` is supported by the documentation in udp_tracker_server.rs. The SQLite line 'Protect the database file and its backups' is read as general database advice, not as a recommendation for finding 08, which it does not cite.",
+    "AC4 PASS: each of f01 to f11 is referenced at least once.",
+    "AC5 PASS: develop and the merge base are still c56dcdcf5. The V3 greps give the same results: no TLS field in database.rs, no version setting in tls.rs, `params.token` read in auth.rs:88, cargo-binstall from `main` at Containerfile:27 and :46.",
+    "AC6 PASS: the links are in docs/index.md and docs/security/README.md, unchanged since round 1.",
+    "AC7 PENDING: belongs to T4.",
+    "Manual scenarios PASS: M1 repeated by the author for the changed statements and re-checked here; M2 re-run here with the recorded command, 33 lines, all OK; M3 re-run here with the same results. The record needs the update in the findings.",
+    "`linter all`: NOT RUN by this review, on the caller's instruction; its checkbox was left unticked.",
+    "Limit: the external sources (S1 to S18) were not opened; statements that cite them were compared with what the audit files say. No tracker was started in this round.",
+    "Specification updates: ticked AC2, AC3 and the manual verification criterion. The 'Acceptance criteria are re-reviewed' criterion and the workflow checkpoints were left for after T4."
+  ]
+}
