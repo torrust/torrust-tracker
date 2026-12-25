@@ -9,7 +9,7 @@ github-issue: 3356
 spec-path: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
 branch: "3356-database-tls-mode-spec"
 related-pr: 3362
-last-updated-utc: "2026-12-25 13:07"
+last-updated-utc: "2026-12-25 13:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -280,6 +280,7 @@ For each of MySQL and PostgreSQL, against a container started with TLS and a tes
 | `verify_ca`   | Right CA, host name not in the certificate         | Connects            |
 | `verify_ca`   | Another CA                                         | Fails               |
 | `required`    | No CA                                              | Connects, encrypted |
+| `preferred`   | No CA                                              | Connects, encrypted |
 | `disabled`    | Server that accepts only TLS connections           | Fails               |
 
 And against a container started without TLS:
@@ -426,6 +427,9 @@ the model that produced them.
   to attach #3356 to #3286 as a GitHub sub-issue returned 404 for the contributor account, so
   that link is left to a maintainer. - [Decisions](#decisions)
 - 2026-12-25 13:07 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3362. - PR #3362
+- 2026-12-25 13:12 UTC - Claude Code (Claude Fable 5.2) - Added a D10 case after a review of pull request
+  #3362: `preferred` against the server with TLS must connect encrypted. -
+  `review-finding:pr-3362-f1`
 
 ## Acceptance Criteria
 
