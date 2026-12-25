@@ -1,0 +1,262 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: planned
+priority: p2
+epic: 3286
+github-issue: 3353
+spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
+branch: "3353-3286-security-guide-for-operators-spec"
+related-pr: null
+last-updated-utc: "2026-12-25 12:56"
+semantic-links:
+  skill-links:
+    - create-issue
+    - write-markdown-docs
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/write-markdown-docs/SKILL.md
+    - docs/security/README.md
+    - docs/index.md
+    - docs/containers.md
+    - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #3353 - Add a security guide for operators to the documentation
+
+**Parent EPIC:** #3286 - Audit the tracker's cryptography and prepare it for post-quantum
+migration. Its spec is
+[cryptography audit and post-quantum readiness](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md).
+The parent was proposed by the session that wrote the audit on 2026-12-14. The maintainer
+confirms it, with the rest of this specification, in the review of the spec-only pull request.
+
+## Goal
+
+The documentation has one short page that tells an operator what the tracker protects with
+cryptography, what it does not, how to set it up securely, and which gaps are known and
+postponed. The page exists before the next major tracker release (4.0.0).
+
+## Background
+
+The cryptography audit was merged as a draft EPIC on 2026-12-11 (pull request #3217). Its
+[Release Plan](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md#release-plan) records
+the maintainer's decision of 2026-12-10: most findings wait until after the release, and before
+the release the documentation gets "a short security section in the documentation, which says
+what is secure, what is not, and how to set the tracker up".
+
+Today that information is spread over the audit's eleven finding files, `docs/containers.md`,
+the README and module documentation. `docs/security/` describes processes for maintainers
+(triage, scanning, disclosure), not how to run a tracker.
+
+Classification: `task`. It adds documentation and changes no behaviour.
+
+## Scope
+
+### In Scope
+
+- A new page, `docs/security/operator-guide.md`, with these parts:
+  - what the tracker protects (TLS for the HTTP tracker and the REST API, the REST API token,
+    the UDP connection ID, the keys of a private tracker, secrets in request logs);
+  - what it does not protect (announces over plain HTTP and UDP, the health check API,
+    database connections, stored keys, unsigned releases);
+  - how to set it up securely with what exists (TLS in the tracker or in a reverse proxy, the
+    API token, private interfaces for the API and the health check, the database, UDP
+    connection ID validation);
+  - the changes planned before 4.0.0 in other issues (findings 01, 03, 07 and the installer
+    pin of finding 10), marked as planned until each is merged;
+  - the known gaps that are postponed, each with a link to its finding file;
+  - the post-quantum position.
+- Links to the page from `docs/index.md`, `docs/security/README.md` and the "SSL Certificates"
+  section of `docs/containers.md`.
+- A line in the progress log of the audit EPIC with the link to this work.
+
+### Out of Scope
+
+- Any change of behaviour, configuration or code.
+- Fixing a finding. Each finding gets its own issue.
+- Changing the token recipe in the README (part of finding 07) and the certificate example
+  (finding 06).
+- Recommendations that the audit marks as lacking a source (findings 06, 08 and 09). The page
+  only repeats what those finding files say.
+- Server-side database settings (for example, making the database server refuse connections
+  without TLS). They would help today, but the audit lists no source for them.
+- The maintained cryptography inventory in `docs/security/` and the cryptographic-agility ADR.
+  The EPIC plans them for later.
+
+## Architectural Decisions
+
+- Related ADRs: none.
+- ADRs to create: none known. The page records no decision; it reports decisions that the
+  audit EPIC already records.
+
+Decisions of this specification, for the maintainer to confirm:
+
+1. **Place: `docs/security/operator-guide.md`.** The EPIC names `docs/security/` as the future
+   home of security documentation. `SECURITY.md` stays the disclosure policy.
+   `docs/containers.md` keeps its how-to steps, and the new page links to them instead of
+   repeating them.
+2. **Evidence rule.** Every statement links to code, to a finding file or to a source of the
+   EPIC's sources list (cited by ID). Code is linked by file, without line numbers, because
+   line numbers go stale.
+3. **Merged versus planned.** The page states the commit of `develop` it describes. A change
+   that is decided and not merged is marked "Planned before 4.0.0". The pull request that
+   merges such a change updates the page (see [Risks and Trade-offs](#risks-and-trade-offs)).
+
+## Design and Ownership Review
+
+Not applicable.
+
+## Bug-Fix Process
+
+Not applicable.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task                                      | Notes / Expected Output                                                                                                            |
+| --- | ------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | TODO   | Write `docs/security/operator-guide.md`   | The page has the parts listed in scope. Verified by M1 and M2                                                                      |
+| T2  | TODO   | Link the page                             | `docs/index.md`, `docs/security/README.md` and `docs/containers.md` link to it. Depends on T1                                    |
+| T3  | TODO   | Re-check `develop` before the pull request | Findings 01, 03 and 07: what is merged is described as it is, the rest stays marked as planned. The stated commit is updated      |
+| T4  | TODO   | Update the audit EPIC's progress log      | One line with the link to the issue and the pull request. Depends on T1                                                            |
+
+Strategy: a spec-only pull request first (maintainer's decision of 2026-12-25, given in the
+working session of this issue), then one documentation pull request from the branch
+`3353-3286-security-guide-for-operators`. The work is small and has no coupling with code. The
+spec-only pull request contains only this file. The page arrives with the documentation pull
+request, which also adds `docs/security/operator-guide.md` to the related artifacts of this
+file: the frontmatter validator refuses an artifact that is not tracked yet.
+
+## Commit Points
+
+| Task   | Coherent change set                              | Commit policy                         |
+| ------ | ------------------------------------------------ | ------------------------------------- |
+| T1, T2 | The page and the links to it                     | Commit after `linter all` passes      |
+| T3     | Corrections after re-checking `develop`, if any  | Commit with T1 if done before it      |
+| T4     | The EPIC progress log line and this spec's state | Commit after the pull request is open |
+
+Use a Conventional Commit message with the `docs` type, and sign every commit with GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/3286-security-guide-for-operators/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
+- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+Append one line per meaningful update. When an AI agent did the work, name its model after the
+agent, for example `GitHub Copilot (Claude Opus 5.5)`, so later reviews can relate outcomes to
+the model that produced them.
+
+- 2026-12-11 12:23 UTC - Claude Code (Claude Fable 5.2) - Drafted this specification and a first
+  version of the page from `develop` at commit `f7a20180c`. At that commit none of the changes
+  of findings 01, 03 and 07 is merged. - `docs/security/operator-guide.md`
+- 2026-12-14 20:12 UTC - Claude Code (Claude Fable 5.2) - The audit EPIC got its GitHub issue, #3286, on
+  2026-12-14. Made this draft a subissue of it (`epic: 3286`, folder prefix `3286-`), pending
+  the maintainer's confirmation. Pull request #3287, which moves the EPIC folder to
+  `docs/issues/open/`, is open and not merged. - #3286
+- 2026-12-22 17:39 UTC - Claude Code (Claude Fable 5.2) - Pull request #3287 was merged (commit `1d1933c71`).
+  Rebased this work on `develop` and pointed the links of the page and of this specification
+  at `docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/`. Re-checked
+  `develop` at that commit: none of the changes of findings 01, 03 and 07 is merged, so the
+  page still marks them as planned. - #3287
+- 2026-12-25 12:56 UTC - Claude Code (Claude Fable 5.2) - The maintainer chose a spec-only pull request
+  first (2026-12-25, in the working session of this issue). Created issue #3353 and moved this
+  specification to `docs/issues/open/3353-3286-security-guide-for-operators/`. The first version
+  of the page stays on a local branch and is not part of the spec-only pull request, so the link
+  of the first entry of this log became plain text until the page is merged. The contributor
+  account could not link #3353 as a sub-issue of #3286 (the API answered 404) nor set the issue
+  type; both are left to a maintainer. - #3353
+
+## Acceptance Criteria
+
+- [ ] AC1: `docs/security/operator-guide.md` exists and has the six parts listed in scope.
+- [ ] AC2: Every statement of the page about the tracker's behaviour links to code, to a
+      finding file, or to a source of the EPIC's sources list.
+- [ ] AC3: The page recommends nothing for findings 06, 08 and 09 beyond what their files say.
+- [ ] AC4: Each of the eleven findings is linked from the page at least once.
+- [ ] AC5: The page states the commit of `develop` it describes. The changes of findings 01, 03
+      and 07 are described as merged only if they are merged at that commit; otherwise they
+      are marked as planned.
+- [ ] AC6: `docs/index.md` and `docs/security/README.md` link to the page.
+- [ ] AC7: The progress log of the audit EPIC has a line with the link to this work.
+- [ ] `linter all` exits with code `0`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+
+No tests apply: no code changes.
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID  | Scenario                                 | Human-oriented command/steps                                                                                                                             | Expected Result                                                                 | Status | Evidence                                     |
+| --- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| M1  | Every claim has evidence                 | Read the page statement by statement. For each one, open the linked file or source and check that it says what the page says                             | No statement without a link, and no link that does not support its statement    | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | Links resolve                            | List every relative link of the page and check that its target exists at the head of the branch                                                          | Every target exists                                                             | TODO   | `manual-verification-evidence.md` section V2 |
+| M3  | Merged versus planned matches `develop`  | At the head of `develop`, check the three places: a TLS field in `[core.database]`, a TLS version setting in `tls_config`, and the `token` query parameter in the REST API authentication middleware | The page describes each as it is at that commit | TODO   | `manual-verification-evidence.md` section V3 |
+
+### Disposable Verification Scripts
+
+None planned.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1   | TODO                   |          |
+| AC2   | TODO                   |          |
+| AC3   | TODO                   |          |
+| AC4   | TODO                   |          |
+| AC5   | TODO                   |          |
+| AC6   | TODO                   |          |
+| AC7   | TODO                   |          |
+
+## Risks and Trade-offs
+
+- **The page goes stale when findings 01, 03 and 07 merge.** Three other sessions work on them
+  now. Mitigation: the page states its commit and marks those changes as planned, and each of
+  those pull requests should update the page when it merges. If one merges before this pull
+  request, this pull request describes it as merged (T3).
+- **Links to the finding files break if the audit EPIC folder moves again**, for example to
+  `docs/issues/closed/` when the EPIC is closed. Whoever moves it fixes the links of the page in
+  the same change. The local link checker of `linter all` fails until they are fixed.
+- **The page inherits the audit's limits.** The audit read the code and tested nothing at
+  runtime. The page says so where it matters (the TLS key exchange).
+- **A security page can read as a guarantee.** The page lists what is not protected before it
+  says how to set the tracker up, and it links to every known gap.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
+## References
+
+- Parent EPIC: #3286, `docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md`
+- Related PRs: #3217 (the audit draft), #3287 (the move of the EPIC to `docs/issues/open/`)
