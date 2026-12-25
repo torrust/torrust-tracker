@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p1
 epic: 2003
-github-issue: null
-spec-path: docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
-branch: "2003-acceptance-criteria-guard-spec"
-related-pr: null
-last-updated-utc: "2026-12-22 19:03"
+github-issue: 3374
+spec-path: docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
+branch: "3374-check-acceptance-criteria-before-archiving-a-spec-spec"
+related-pr: 3379
+last-updated-utc: "2026-12-25 20:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -35,7 +35,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Check the Acceptance Criteria Before a Specification Is Archived
+# Issue #3374 - Check the Acceptance Criteria Before a Specification Is Archived
 
 **Parent EPIC:** #2003 - Overhaul: Automation Tools and AI Agent Guardrails. The maintainer asked
 on 2026-12-14 for a guard for this gap and approved drafting this specification as a subissue
@@ -114,8 +114,23 @@ agent remembering it. The EPIC's first design principle is to maximize determini
 
 ## Decisions for the Maintainer
 
-The first task waits for these decisions. Each has a recommendation. D8 asks whether the work may
-start at all before the EPIC's architecture decision.
+**Answered.** On 2026-12-25 the maintainer accepted the recommended option (a) of all eight
+decisions, D1 to D8, in a working session with the AI assistant that wrote this specification, not
+in a GitHub comment. The options below are kept as they were presented to him:
+
+| Decision | Answer                                                                                                   |
+| -------- | -------------------------------------------------------------------------------------------------------- |
+| D1       | (a) The check applies at the archive only; skill text covers the closing pull request.                   |
+| D2       | (a) `Acceptance Criteria` and `Workflow Checkpoints`, plus the `Acceptance Verification` table.          |
+| D3       | (a) The box stays unticked and its list item ends with `(not applicable: <reason>)`.                     |
+| D4       | (a) A new mode of `frontmatter-validator`; T1 confirms it after reading the tool.                        |
+| D5       | (a) The specifications already archived stay as they are.                                                |
+| D6       | (a) The check reads the boxes only and does not require a recorded task review.                          |
+| D7       | (a) Every archived specification is checked; the unmet criteria of one closed without being done are marked. The rule for legacy copies is accepted with it. |
+| D8       | (a) The work goes ahead of the EPIC's architecture decision as an approved exception, for the pre-commit step and for the CI step. |
+
+Each decision had a recommendation. D8 asked whether the work may start at all before the EPIC's
+architecture decision.
 
 ### D1: Where the Hard Check Applies
 
@@ -225,7 +240,7 @@ task review is required for it (D6 (a), and the exemption of D6 (b)).
 
 The EPIC keeps new checks out of scope until its design decision is approved, and its
 `Gates (2026-10-03)` entry gives that decision the questions of where a check runs and how one is
-added. D1 and D4 ask those same questions for this check. This draft is not a Scope exception: it
+added. D1 and D4 ask those same questions for this check. This work is not a Scope exception: it
 implements a new check and changes hook and CI invocations.
 
 - **(a) Go ahead as an approved exception (recommended).** The gap repeats on every closed issue,
@@ -310,8 +325,8 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
 - [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -327,6 +342,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 
 - 2026-12-14 18:48 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Drafted this specification at the maintainer's request, after the #3175 session reported that its specification was archived with unticked acceptance criteria. The numbers in Background were measured on `develop` at `3cdbe509a`.
 - 2026-12-22 19:03 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Changed the draft after two reviews by da2ce7 on PR #3277 (reviews 6388631927 and 6466380341): added D8 (may the work go ahead of the EPIC's architecture decision, hook and CI step); D7 no longer rests on `status` and recommends checking every archived specification; a table row passes only as `DONE` or with a marker; the marker ends the list item; the CI step runs on pull requests only; M1 uses a copy of the #3175 folder; T1 lists more cases and T4 covers who ticks an EPIC's criteria. No decision is answered yet.
+- 2026-12-25 20:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer accepted the recommended option (a) of D1 to D8 on 2026-12-25, in a working session, not in a GitHub comment. Recorded the answers, created issue #3374 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. T1 stays `TODO`: its rule table and the confirmation of D4 are still to be written. No implementation is scheduled yet.
 
 ## Acceptance Criteria
 
