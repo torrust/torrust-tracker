@@ -338,9 +338,8 @@ the model that produced them.
 - 2026-12-25 13:09 UTC - Claude Code (Claude Fable 5.2) - Opened the specification pull request, #3363. - #3363
 
 - 2026-12-25 19:45 UTC - Claude Code (Claude Fable 5.2) - The maintainer confirmed the corrected D2 in the agent session
-  that wrote this specification (2026-12-25), after reading the change in the specification pull request. He
-  also set the type (`Feature`) and the parent (#3286) of the GitHub issue #3357, so the note above that both
-  are missing no longer holds. - #3363
+  that wrote this specification (2026-12-25). He also set the type (`Feature`) and the parent (#3286) of the
+  GitHub issue #3357, so the note above that both are missing no longer holds. - #3363
 
 ## Acceptance Criteria
 
