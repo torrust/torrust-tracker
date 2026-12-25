@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
-last-updated-utc: "2026-12-25 20:59"
+last-updated-utc: "2026-12-25 21:03"
 ---
 
 # Manual Verification Evidence
@@ -15,8 +15,10 @@ and the state of `develop`.
 
 - Date and time (UTC): 2026-12-25, 20:40 to 20:51; V1 was repeated for the corrected statements at 20:57.
 - Artifact under test: the page `docs/security/operator-guide.md` as added by the commit
-  "docs(security): [#3353] add the security guide for operators", on a branch cut from `develop`
-  at commit `c56dcdcf5`.
+  "docs(security): [#3353] add the security guide for operators" and corrected by the commits
+  "docs(security): [#3353] correct the statements of the security guide that the task review
+  found unsupported" and "docs(security): [#3353] name the certificate that finding 06 leaves
+  open", on a branch cut from `develop` at commit `c56dcdcf5`.
 - Operating system / environment: Linux 7.0.0-56-generic, x86_64. Commands ran from the root of
   the repository checkout.
 - Prerequisites and setup performed: none. No tracker was started: the page is documentation and
@@ -57,7 +59,7 @@ there.
 | The connection from the proxy to the tracker is plain HTTP unless the listener has a `tls_config` | finding 03 | "A proxy that forwards plain HTTP to the tracker is not affected"; the tracker side uses TLS "only if the tracker listener has a `tls_config`" |
 | The UDP connection ID exists against spoofed addresses and has no integrity check | finding 09 | "it exists so that a client with a spoofed" address cannot use the tracker (S14); "There is no integrity check (MAC)" |
 | One example configuration binds the health check API to `0.0.0.0:1313` | `share/default/config/tracker.container.no-persistence.toml` | line 40: `bind_address = "0.0.0.0:1313"` |
-| RSA and elliptic-curve certificates: deprecated after 2030, disallowed after 2035; no replacement recommended; S3 names RSA 3072 and P-384 for root certificates | finding 06 | finding 06 quotes S1 table 2 with both dates, and says that whether the S3 advice fits is not settled |
+| RSA and elliptic-curve certificates: deprecated after 2030, disallowed after 2035; no replacement recommended; S3 names RSA 3072 and P-384 for root certificates | finding 06 | finding 06 quotes S1 table 2 with both dates, and says that whether the S3 advice fits a self-signed test certificate is not settled |
 | Example token `MyAccessToken`, example address `0.0.0.0:1212`, default address `127.0.0.1:1212` | `share/default/config/tracker.development.sqlite3.toml`, `tracker_api.rs` | the example file has both values; the default in code is `Ipv4Addr::LOCALHOST`, port 1212 |
 | A token of 16 bytes or more | finding 07 | finding 07 asks for "16 bytes or more (128 bits)" and cites S18 |
 | The environment variable for the token | `README.md` | `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__ACCESS_TOKENS__ADMIN` is in the README |
@@ -111,7 +113,7 @@ Met, with the limit stated above.
 
 #### Observed Result
 
-Step 1 printed 31 lines, all starting with `OK`, and none with `MISSING`. Step 2:
+Step 1 printed 33 lines, all starting with `OK`, and none with `MISSING` (run again at 21:02, on the corrected page; the first version of the page gave 31). Step 2:
 
 ```text
 286:### Sockets
@@ -198,6 +200,11 @@ Each was checked again, confirmed and corrected in the page, and V1 was repeated
   strongly than the audit files state them.
 - Two statements had no link: the example address `0.0.0.0:1212` and the plain HTTP connection
   from the proxy to the tracker.
+
+The task review of round 2 (`agent-replies/task-reviewer-t1-r2.json`) passed and left one more
+statement to correct: the page said it is not settled whether the advice of S3 fits "the
+certificate of a tracker", but finding 06 says that only of the self-signed test certificate of
+the documentation example. The page now names that certificate.
 
 The note of the Caddy example in `docs/containers.md`, which the page links, named the same
 removed setting; it is corrected in its own commit, "docs(containers): [#3353] name the
