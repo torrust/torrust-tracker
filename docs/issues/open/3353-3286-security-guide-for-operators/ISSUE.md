@@ -9,7 +9,7 @@ github-issue: 3353
 spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
 branch: "3353-3286-security-guide-for-operators-spec"
 related-pr: null
-last-updated-utc: "2026-12-25 13:09"
+last-updated-utc: "2026-12-25 19:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -131,7 +131,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 Strategy: a spec-only pull request first (maintainer's decision of 2026-12-25, given in the
 working session of this issue), then one documentation pull request from the branch
 `3353-3286-security-guide-for-operators`. The work is small and has no coupling with code. The
-spec-only pull request contains only this file. The page arrives with the documentation pull
+spec-only pull request contains this file and the audit record of its own reviews,
+`docs/pr-reviews/pr-3360-review/PR-REVIEW.md`, which the `process-pr-review` workflow requires
+on a pull request with review findings. The page arrives with the documentation pull
 request, which also adds `docs/security/operator-guide.md` to the related artifacts of this
 file: the frontmatter validator refuses an artifact that is not tracked yet.
 
@@ -191,6 +193,9 @@ the model that produced them.
   that T3, AC5 and M3 checked only findings 01, 03 and 07, although the scope also lists the
   installer pin of finding 10 as planned before 4.0.0. Added the installer pin to the three of
   them and to the first risk. - `review-finding:pr-3360-f1`
+- 2026-12-25 19:56 UTC - Claude Code (Claude Fable 5.2) - A review of the spec-only pull request found
+  that the strategy said the pull request contains only this file, although it also carries the
+  audit record of its reviews. The strategy now names both files. - `review-finding:pr-3360-f5`
 
 ## Acceptance Criteria
 
