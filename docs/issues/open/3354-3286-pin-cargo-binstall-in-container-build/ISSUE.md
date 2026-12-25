@@ -9,7 +9,7 @@ github-issue: 3354
 spec-path: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
 branch: "3354-pin-cargo-binstall-in-container-build-spec"
 related-pr: null
-last-updated-utc: "2026-12-25 12:57"
+last-updated-utc: "2026-12-25 13:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -291,6 +291,11 @@ the model that produced them.
   entries above follow the move. The issue could not be linked as a sub-issue of #3286 with the
   contributor account (the API answered 404): that link is a maintainer action.
   `cargo-binstall` `v1.31.0` is still the latest release. - #3354
+- 2026-12-25 13:10 UTC - Claude Code (Claude Fable 5.2) - Applied the finding of the CodeRabbit review of
+  pull request #3361: a cached install layer prints no checksum line, so M1 now rebuilds the two
+  stages without cache and the notes say how M4 is recorded when CI reuses the layer. The audit
+  record is `docs/pr-reviews/pr-3361-review/PR-REVIEW.md`. -
+  [Manual Verification Scenarios](#manual-verification-scenarios)
 
 ## Acceptance Criteria
 
@@ -325,10 +330,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                              | Human-oriented command/steps                                                                                                                                       | Expected Result                                                                                           | Status | Evidence                                     |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | The image builds with the pin         | `docker build --target release --tag torrust-tracker:release --file Containerfile .` on x86_64, then run the image and query the health check                       | Build succeeds; the log shows `/tmp/cargo-binstall.tgz: OK` in `chef` and `tester`; the tracker starts    | TODO   | `manual-verification-evidence.md` section V1 |
+| M1  | The image builds with the pin         | `docker build --no-cache-filter chef,tester --progress=plain --target release --tag torrust-tracker:release --file Containerfile .` on x86_64, then run the image and query the health check                       | Build succeeds; the install step runs in `chef` and `tester` (not `CACHED`) and the log shows `/tmp/cargo-binstall.tgz: OK` in both; the tracker starts    | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | A changed archive stops the build     | `docker build --target tester --build-arg CARGO_BINSTALL_SHA256_X86_64=<64 zeros> --file Containerfile .`, and the same for `--target chef`                         | Build fails at the `sha256sum -c` step with `FAILED`; nothing is unpacked                                 | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | The aarch64 checksum is the right one | Download the `aarch64` archive of the pinned release, run `sha256sum`, compare with the `ARG` value and with the asset digest GitHub reports                        | The three values are equal                                                                                | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | CI builds the image                   | Read the `Container` workflow run of the pull request                                                                                                              | `Test (Docker)` passes; its build log shows the checksum line                                             | TODO   | `manual-verification-evidence.md` section V4 |
+| M4  | CI builds the image                   | Read the `Container` workflow run of the pull request                                                                                                              | `Test (Docker)` passes; the checksum line is shown as the cache note below says                                           | TODO   | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
@@ -337,6 +342,17 @@ Notes:
   script allowed. It cannot be built on the author's machine (no QEMU emulation installed), so M3
   checks the value and the shell logic is the same for both branches. This limit is stated in the
   evidence file.
+- **Build cache.** A cached install layer does not run `sha256sum` again, so a successful build
+  can have no checksum line in its log. M1 therefore rebuilds the two stages with
+  `--no-cache-filter chef,tester` and prints the full log with `--progress=plain`. M2 needs no
+  such flag: the wrong checksum is a build argument the install step uses, so the step has no
+  cached layer and runs. For M4 the `Container` workflow can reuse layers (the GitHub Actions
+  cache on GitHub-hosted runners, the local BuildKit cache on the self-hosted runner). If the
+  build log of the run shows the install step with the line `/tmp/cargo-binstall.tgz: OK`, that
+  is the evidence. If it shows the step as `CACHED`, the evidence records that, and names
+  another run of the same workflow, on a commit with the same install instruction and the same
+  three `ARG` values, whose log shows the line; if there is none, M4 is recorded as passed for
+  the build and as not shown for the checksum line, and M1 carries that part.
 - Record the Docker and BuildKit versions with each command result.
 
 ### Acceptance Verification
