@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: 2392
 github-issue: 2906
 spec-path: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
-branch: "2392-audit-follow-up-issues-spec"
-related-pr: null
-last-updated-utc: "2026-12-15 19:35"
+branch: "2906-fixed-port-metrics-test-concurrent-runs"
+related-pr: 3376
+last-updated-utc: "2026-12-25 20:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -74,12 +74,13 @@ Where it can happen:
 ### In Scope
 
 - Make concurrent runs of `metrics-fixed-ports` not collide, keeping listeners on configured
-  non-zero ports. Candidate approach, still undecided: the maintainer approved the draft in the
-  review of PR #2891 but left this approach open, to be decided before T2 (see Architectural
-  Decisions). If chosen, it would bind the four fixed ports on a random loopback address from
+  non-zero ports. Approach, decided by the maintainer on 2026-12-25 (see Architectural
+  Decisions): bind the four fixed ports on a random loopback address from
   `torrust_tracker_test_helpers::random::loopback_ipv4()` (#2393) instead of `0.0.0.0`, so two
-  runs would use different addresses with the same ports. It would be Linux only, like the
-  #2393 tests that use the helper, so the test would be ignored off Linux.
+  runs use different addresses with the same ports. It is Linux only, like the #2393 tests that
+  use the helper, so the test is ignored off Linux.
+- Update the sentence of `tests/AGENTS.md` that says fixed-port binaries must not run
+  concurrently, so that it describes the loopback address (maintainer's answer of 2026-12-25).
 - Document in the test why the ports are fixed and how concurrent runs avoid each other.
 
 ### Out of Scope
@@ -93,12 +94,13 @@ Where it can happen:
 - Related ADRs: none.
 - ADRs to create: none expected.
 - Using `loopback_ipv4()` here extends the helper beyond the #2393 tests (nine at first, eight
-  since PR #3289). The EPIC records that only those tests use it. Approving the
-  draft did not approve the extension: before T2 starts, the maintainer approves it or picks another
-  option (for example deleting the test if `metrics-port-zero` already covers the same contract,
-  after the disable-first decision of 2026-11-14).
-- If the test is deleted, `tests/AGENTS.md` changes too: it names `tests/metrics/fixed_ports.rs` as
-  the canonical pattern for a new integration-test binary.
+  since PR #3289). Approving the draft did not approve the extension. The maintainer approved it on
+  2026-12-25, in a Claude Code session, with the words "OK, use the loopback helper": the test
+  binds its four fixed ports on a random loopback address and is ignored off Linux. Deleting the
+  test was the other option considered and is rejected, so `tests/AGENTS.md` keeps naming
+  `tests/metrics/fixed_ports.rs` as the canonical pattern for a new integration-test binary.
+- The wildcard bind is not part of this test's contract: it covers listeners on configured
+  non-zero ports and the aggregate metrics (maintainer's answer of 2026-12-25).
 
 ## Design and Ownership Review
 
@@ -150,9 +152,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Reproduce on the current `develop` | Held-port and paired-run failures recorded (V1). |
-| T2 | TODO | Isolate the fixed-port listeners per run | Starts after the maintainer decides the approach (Architectural Decisions); test documents why the ports are fixed. |
-| T3 | TODO | Recheck | 20 paired runs, all green (V2); `linter all` passes. |
+| T1 | DONE | Reproduce on the current `develop` | Held-port and paired-run failures recorded (V1 rerun at `bd8aebd13`: 20 of 20 pairs had one failure). |
+| T2 | DONE | Isolate the fixed-port listeners per run | Bind on a random loopback address (decided 2026-12-25, Architectural Decisions); test documents why the ports are fixed. |
+| T3 | DONE | Recheck | 20 paired runs, all green (V2: 40 of 40 passed); `linter all` passes. |
 
 ## Commit Points
 
@@ -168,11 +170,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Folder-style spec drafted in `docs/issues/drafts/2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -188,15 +190,37 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-11-17 15:52 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Scope now
   describes the candidate approach in the conditional (Copilot's review of PR #2910).
 - 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Checked the spec against `develop`: the problem and the line references still hold. Updated the count of #2393 tests that use the loopback helper (PR #3289 replaced one) and recorded that deleting the test would also change `tests/AGENTS.md`.
+- 2026-12-25 19:42 UTC - Claude Code (Claude Opus 5.5) - The maintainer decided the approach on
+  2026-12-25 in a Claude Code session, with the words "OK, use the loopback helper": bind the four
+  fixed ports on a random address from `loopback_ipv4()` instead of `0.0.0.0`, and ignore the test
+  off Linux. That is also his approval to use the helper beyond the #2393 tests; deleting the test
+  is rejected. Asked about the remaining points the same day, he chose to update the sentence of
+  `tests/AGENTS.md` on concurrent fixed-port binaries and confirmed that the wildcard bind is not
+  part of the test's contract. Checked the spec against `develop` at `bd8aebd13`: the test and the
+  helper are unchanged. Scope, Architectural Decisions, Risks and T2 updated.
+- 2026-12-25 19:44 UTC - Claude Code (Claude Opus 5.5) - T1 done: reproduced at `bd8aebd13`, the
+  held port fails the test and 20 of 20 paired runs had one failure (V1 rerun in
+  `manual-verification-evidence.md`).
+- 2026-12-25 19:50 UTC - Claude Code (Claude Opus 5.5) - T2 and T3 done. The test binds its four
+  fixed ports on a random loopback address, is ignored off Linux, and says why in its module
+  comment; `tests/AGENTS.md` describes the pattern. The prose-first review and V2 (40 of 40 runs
+  passed in 20 pairs) are in `manual-verification-evidence.md`; `linter all` passes. Completion
+  review: AC1-AC3 are met with the evidence in Acceptance Verification. No retrospective is needed:
+  the work followed the decided approach and changed no assumption of the spec; the one point
+  learned, that a process holding a port on `0.0.0.0` still blocks the test, is already in the
+  helper's documentation. The maintainer reviewed the change in a Claude Code session on
+  2026-12-25 and approved the commit, as the Commit Points table asks.
+- 2026-12-25 20:14 UTC - Claude Code (Claude Opus 5.5) - Opened the implementation PR #3376 against
+  `develop`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: Two runs of `metrics-fixed-ports` started at the same time on one Linux machine both
+- [x] AC1: Two runs of `metrics-fixed-ports` started at the same time on one Linux machine both
   pass (20 paired runs).
-- [ ] AC2: The test still starts listeners on configured non-zero ports and checks the same
+- [x] AC2: The test still starts listeners on configured non-zero ports and checks the same
   aggregate metrics.
-- [ ] AC3: The test documents why its ports are fixed and how concurrent runs avoid each other.
-- [ ] `linter all` exits with code `0`
+- [x] AC3: The test documents why its ports are fixed and how concurrent runs avoid each other.
+- [x] `linter all` exits with code `0`
 
 ## Verification Plan
 
@@ -212,7 +236,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | V1 | Reproduce | Hold `0.0.0.0:17091`, run the test; run the built binary twice at once, 20 times | Fails with `AddrInUse` | DONE | `manual-verification-evidence.md` |
-| V2 | Recheck | Run the built binary twice at once, 20 times | 40 of 40 pass | TODO | `manual-verification-evidence.md` |
+| V2 | Recheck | Run the built binary twice at once, 20 times | 40 of 40 pass | DONE | `manual-verification-evidence.md` |
 
 Evidence policy: every recorded command result names the toolchain that produced it (for example
 `cargo +stable test`), and the evidence file is created from
@@ -222,20 +246,20 @@ Evidence policy: every recorded command result names the toolchain that produced
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | V2 |
-| AC2 | TODO | Diff review |
-| AC3 | TODO | Diff review |
+| AC1 | DONE | V2 in `manual-verification-evidence.md`: 20 paired runs, 40 of 40 passed, none with `AddrInUse`. |
+| AC2 | DONE | Diff review: the four listeners keep ports `17091`-`17094` and their metrics settings; only the address changes, from `0.0.0.0` to a random `127.a.b.c`. The scenario functions and their assertions are unchanged. |
+| AC3 | DONE | Diff review: the module comment of `tests/metrics/fixed_ports.rs` says why the ports are fixed and how concurrent runs avoid each other; `tests/AGENTS.md` describes the same pattern. |
 
 ## Risks and Trade-offs
 
 - **Linux only.** The loopback range trick does not work on macOS or the BSDs; the test would be
   ignored there. CI runs no tests off Linux.
-- **Coverage of `0.0.0.0`.** The test stops binding the wildcard address. If binding `0.0.0.0` is
-  part of the contract, record that and choose another option.
+- **Coverage of `0.0.0.0`.** The test stops binding the wildcard address. The maintainer confirmed
+  on 2026-12-25 that binding `0.0.0.0` is not part of this test's contract.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed (progress-log entry of 2026-12-25 19:50 UTC)
 - If the work invalidates an assumption of this spec, changes its design materially, or finds
   something reusable, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this folder; otherwise add a progress-log
