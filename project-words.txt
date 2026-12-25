@@ -7,6 +7,7 @@ Addy
 Agentic
 Aideq
 Arvid
+Asio
 Avicora
 Azureus
 Beránek
@@ -21,6 +22,7 @@ CALLSITE
 CDLA
 CISA
 CNSA
+CURLOPT
 Celano
 Cinstrument
 Cockburn
@@ -67,6 +69,7 @@ IPV6
 Icelake
 Intermodal
 Irwe
+JSSE
 Jakub
 Javohir
 Joakim
@@ -130,7 +133,9 @@ SIEM
 SIGABRT
 SIGUSR
 SLSA
+SSLVERSION
 SUBSESSIONS
+Schannel
 Seedable
 Shareaza
 Shor
@@ -145,6 +150,7 @@ TARGETARCH
 TSIG
 Tebibytes
 Tera
+Tixati
 Torrentstorm
 Trackon
 Trixie
@@ -495,6 +501,7 @@ parseable
 pathlib
 pathonly
 pathspecs
+pbxproj
 peekable
 peerkey
 peerlist
