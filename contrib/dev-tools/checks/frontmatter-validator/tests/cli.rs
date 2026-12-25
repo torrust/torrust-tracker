@@ -4,8 +4,6 @@
 //! ceiling directory, so a test run from a git hook can never read or change the real repository.
 
 use std::fs;
-#[cfg(unix)]
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -40,6 +38,13 @@ fn relocated_fixture(fixture: &str, spec_path: &str, status: &str) -> String {
         .replace(&from_spec_path, &format!("spec-path: {spec_path}"))
         .replace("status: planned", &format!("status: {status}"))
 }
+
+/// The directory of the pre-commit hook, an executable file of the repository.
+///
+/// A test must never write a script and then start it: a child that a parallel test forks can still hold the
+/// script open for writing, and the kernel then refuses to start it ("Text file busy"). See issue #2972.
+#[cfg(unix)]
+const HOOKS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/hooks");
 
 /// Inherited variables that would redirect git away from the disposable repository.
 const GIT_ENVIRONMENT: &[&str] = &[
@@ -140,21 +145,12 @@ impl Repository {
     /// Runs `git commit` with a pre-commit hook that runs the built validator in `--staged` mode.
     #[cfg(unix)]
     fn commit_through_the_validator_hook(&self, arguments: &[&str]) -> Output {
-        let hooks = self.root().join(".git/hooks");
-        let hook = hooks.join("pre-commit");
-        fs::create_dir_all(&hooks).unwrap();
-        fs::write(
-            &hook,
-            format!("#!/bin/sh\nexec '{}' --staged\n", env!("CARGO_BIN_EXE_frontmatter-validator")),
-        )
-        .unwrap();
-        fs::set_permissions(&hook, fs::Permissions::from_mode(0o755)).unwrap();
-
         isolated(Command::new("git"), self.root())
             .args(["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c"])
-            .arg(format!("core.hooksPath={}", hooks.display()))
+            .arg(format!("core.hooksPath={HOOKS}"))
             .args(["commit", "--quiet", "--no-gpg-sign", "--message", "change"])
             .args(arguments)
+            .env("FRONTMATTER_VALIDATOR", env!("CARGO_BIN_EXE_frontmatter-validator"))
             .output()
             .unwrap()
     }
