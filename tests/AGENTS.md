@@ -109,8 +109,11 @@ Cargo may run these binaries in parallel. Each binary binds to port `0`
 (OS-assigned ephemeral ports) by default, uses its own `TempDir` workspace,
 and passes its workspace file through the explicit configuration-path API, so
 no base-source environment conflict occurs. Fixed-port binaries (e.g., `metrics-fixed-ports`)
-use distinct non-overlapping ports and must not run concurrently with other
-binaries that use the same ports.
+use distinct non-overlapping ports, and bind them on a random loopback address from
+`torrust_tracker_test_helpers::random::loopback_ipv4()` instead of `0.0.0.0`. Two runs of the
+same binary on one machine (for example from two checkouts) then use the same ports on different
+addresses and do not collide. Only Linux routes the whole `127.0.0.0/8` range to the loopback
+interface, so such a test is ignored on other systems.
 
 ### Child-Process Configuration Isolation
 
@@ -256,7 +259,8 @@ is in the draft issue
    workspace setup and tracker startup, then call `fixture.shutdown().await` after the final
    scenario. Use the remaining helpers for port discovery.
 4. **Use port `0` by default**: Bind services to port `0` unless the scenario specifically
-   requires distinct fixed addresses.
+   requires distinct fixed addresses. Bind fixed ports on a random loopback address, as
+   `tests/metrics/fixed_ports.rs` does.
 5. **Extract bound ports**: Query the registar or `AppContainer` to discover actual socket addresses.
 6. **Document the purpose**: Add clear doc comments explaining what application-level behavior is
    being tested.

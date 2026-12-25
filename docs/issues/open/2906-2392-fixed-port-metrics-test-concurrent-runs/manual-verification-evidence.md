@@ -1,16 +1,17 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
-last-updated-utc: "2026-12-25 19:44"
+last-updated-utc: "2026-12-25 19:50"
 ---
 
 # Manual Verification Evidence
 
 ## Purpose
 
-Record the real-artifact reproduction made while drafting this issue (V1). The recheck (V2) is
-added when the issue is implemented. This is evidence from commands actually performed; nothing
-here is simulated.
+Record the real-artifact reproduction made while drafting this issue (V1), its rerun on the
+`develop` the implementation starts from (T1), the design review of the test change (T2) and the
+recheck after it (V2). This is evidence from commands actually performed; nothing here is
+simulated.
 
 ## Preserving Verification Artifacts
 
@@ -123,6 +124,72 @@ V1b: in every pair exactly one run exited `101` and the other `0`. Run a failed 
 
 The collision still happens on `bd8aebd13`: 20 of 20 pairs had one failure.
 
+### T2 design review - prose-first Arrange-Act-Assert
+
+The change is one increment: the four `bind_address` values of `FIXED_PORT_CONFIG` use a
+`{FIXED_PORTS_IP}` placeholder, which `fixed_port_config()` fills with the address the runner
+draws from `random::loopback_ipv4()`; the runner is ignored off Linux, and the module comment says
+why the ports are fixed and how concurrent runs avoid each other. The temporary prose written for
+the runner:
+
+- Arrange: the tracker starts with two HTTP and two UDP listeners on the fixed ports
+  `17091`-`17094` of a loopback address that no other run uses; the first listener of each
+  protocol has metrics disabled.
+- Act: one announce reaches every listener (two HTTP, two UDP after a connect).
+- Assert: the aggregate statistics count only the metrics-enabled listener of each protocol, and
+  the application shuts down cleanly.
+
+Comparison with the code:
+
+- The one causal initial-state difference this issue adds, the per-run address, is visible in the
+  runner's Arrange as `let fixed_ports_ip = random::loopback_ipv4();` and passed by name to
+  `fixed_port_config(fixed_ports_ip)`. The fixed ports and the metrics policy stay visible in the
+  configuration constant, as before.
+- No fixture changed: `TrackerApplicationFixture` still owns the workspace, startup deadline and
+  shutdown. `fixed_port_config()` names one action (fill the address into the configuration),
+  like the fixture's `{STORAGE_PATH}` substitution.
+- The production Act (the announces) and the independently specified expected counts are
+  unchanged and stay in the two scenario functions (AC2). The runner's existing layout, where the
+  scenario calls sit under `// Act` and each scenario holds its own assertions, is kept as it is:
+  changing it is outside this issue.
+- The prose was then removed; what the code cannot say (why the ports are fixed, why another
+  address avoids the collision, why Linux only) is kept as the module comment (AC3).
+
+### V2 - Recheck after the change
+
+- Goal: show that two runs of `metrics-fixed-ports` started at the same time on one machine both
+  pass.
+- Date and time (UTC): 2026-12-25 19:48:59 to 19:49:20
+- Artifact under test: `develop` at `bd8aebd13` with the T2 change to `tests/metrics/fixed_ports.rs`
+  (uncommitted at the time of the run, committed unchanged in the T2-T3 commit)
+- Operating system / environment: Linux 7.0.0-56-generic, stable Rust toolchain
+  `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1`
+- Initial state: nothing listening on ports `17091`-`17094`; the binary rebuilt with
+  `cargo +stable test --test metrics-fixed-ports --no-run` at the same path as in the V1 rerun
+  (SHA-256 starting `ee876473af5174ee`); `cargo +stable test --test metrics-fixed-ports` passed
+  once before
+- Status: `DONE`
+
+#### Steps Performed
+
+1. V2a, two runs at the same time, 20 times: the V1b loop, unchanged.
+2. V2b, the ports held on `127.0.0.1`: a Python TCP listener on `127.0.0.1:17091` and a UDP socket
+   on `127.0.0.1:17093` stayed open while the binary ran once (the V1a script with these two
+   binds instead of `0.0.0.0:17091`).
+
+#### Observed Result
+
+V2a: every pair printed `exit a=0 b=0`. 40 runs, 40 with
+`test result: ok. 1 passed; 0 failed`, 0 with `AddrInUse`.
+
+V2b: exit status `0`, `test result: ok. 1 passed; 0 failed`.
+
+#### Conclusion
+
+Two concurrent runs on one machine no longer collide (AC1), and a process holding the same ports
+on `127.0.0.1` does not block the test either. A process that holds one of these ports on
+`0.0.0.0` still does, as the helper's documentation says; nothing in the suite does that.
+
 ## Failures and Follow-up
 
-None. V2 (the recheck after the fix) is recorded when the issue is implemented.
+None.

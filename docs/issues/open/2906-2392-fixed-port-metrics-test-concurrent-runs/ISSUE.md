@@ -9,7 +9,7 @@ github-issue: 2906
 spec-path: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
 branch: "2906-fixed-port-metrics-test-concurrent-runs"
 related-pr: null
-last-updated-utc: "2026-12-25 19:44"
+last-updated-utc: "2026-12-25 19:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -153,8 +153,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | DONE | Reproduce on the current `develop` | Held-port and paired-run failures recorded (V1 rerun at `bd8aebd13`: 20 of 20 pairs had one failure). |
-| T2 | TODO | Isolate the fixed-port listeners per run | Bind on a random loopback address (decided 2026-12-25, Architectural Decisions); test documents why the ports are fixed. |
-| T3 | TODO | Recheck | 20 paired runs, all green (V2); `linter all` passes. |
+| T2 | DONE | Isolate the fixed-port listeners per run | Bind on a random loopback address (decided 2026-12-25, Architectural Decisions); test documents why the ports are fixed. |
+| T3 | DONE | Recheck | 20 paired runs, all green (V2: 40 of 40 passed); `linter all` passes. |
 
 ## Commit Points
 
@@ -170,11 +170,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Folder-style spec drafted in `docs/issues/drafts/2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -201,15 +201,24 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-25 19:44 UTC - Claude Code (Claude Opus 5.5) - T1 done: reproduced at `bd8aebd13`, the
   held port fails the test and 20 of 20 paired runs had one failure (V1 rerun in
   `manual-verification-evidence.md`).
+- 2026-12-25 19:50 UTC - Claude Code (Claude Opus 5.5) - T2 and T3 done. The test binds its four
+  fixed ports on a random loopback address, is ignored off Linux, and says why in its module
+  comment; `tests/AGENTS.md` describes the pattern. The prose-first review and V2 (40 of 40 runs
+  passed in 20 pairs) are in `manual-verification-evidence.md`; `linter all` passes. Completion
+  review: AC1-AC3 are met with the evidence in Acceptance Verification. No retrospective is needed:
+  the work followed the decided approach and changed no assumption of the spec; the one point
+  learned, that a process holding a port on `0.0.0.0` still blocks the test, is already in the
+  helper's documentation. The maintainer reviewed the change in a Claude Code session on
+  2026-12-25 and approved the commit, as the Commit Points table asks.
 
 ## Acceptance Criteria
 
-- [ ] AC1: Two runs of `metrics-fixed-ports` started at the same time on one Linux machine both
+- [x] AC1: Two runs of `metrics-fixed-ports` started at the same time on one Linux machine both
   pass (20 paired runs).
-- [ ] AC2: The test still starts listeners on configured non-zero ports and checks the same
+- [x] AC2: The test still starts listeners on configured non-zero ports and checks the same
   aggregate metrics.
-- [ ] AC3: The test documents why its ports are fixed and how concurrent runs avoid each other.
-- [ ] `linter all` exits with code `0`
+- [x] AC3: The test documents why its ports are fixed and how concurrent runs avoid each other.
+- [x] `linter all` exits with code `0`
 
 ## Verification Plan
 
@@ -225,7 +234,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | V1 | Reproduce | Hold `0.0.0.0:17091`, run the test; run the built binary twice at once, 20 times | Fails with `AddrInUse` | DONE | `manual-verification-evidence.md` |
-| V2 | Recheck | Run the built binary twice at once, 20 times | 40 of 40 pass | TODO | `manual-verification-evidence.md` |
+| V2 | Recheck | Run the built binary twice at once, 20 times | 40 of 40 pass | DONE | `manual-verification-evidence.md` |
 
 Evidence policy: every recorded command result names the toolchain that produced it (for example
 `cargo +stable test`), and the evidence file is created from
@@ -235,9 +244,9 @@ Evidence policy: every recorded command result names the toolchain that produced
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | V2 |
-| AC2 | TODO | Diff review |
-| AC3 | TODO | Diff review |
+| AC1 | DONE | V2 in `manual-verification-evidence.md`: 20 paired runs, 40 of 40 passed, none with `AddrInUse`. |
+| AC2 | DONE | Diff review: the four listeners keep ports `17091`-`17094` and their metrics settings; only the address changes, from `0.0.0.0` to a random `127.a.b.c`. The scenario functions and their assertions are unchanged. |
+| AC3 | DONE | Diff review: the module comment of `tests/metrics/fixed_ports.rs` says why the ports are fixed and how concurrent runs avoid each other; `tests/AGENTS.md` describes the same pattern. |
 
 ## Risks and Trade-offs
 
@@ -248,7 +257,7 @@ Evidence policy: every recorded command result names the toolchain that produced
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed (progress-log entry of 2026-12-25 19:50 UTC)
 - If the work invalidates an assumption of this spec, changes its design materially, or finds
   something reusable, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this folder; otherwise add a progress-log
