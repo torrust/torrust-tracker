@@ -338,7 +338,8 @@ api.example.com {
 
 > **Tracker configuration required:** set `on_reverse_proxy = true` in the
 > `[http_trackers.network]` table of that HTTP tracker in the tracker configuration, so it reads
-> the peer IP from the `X-Forwarded-For` header rather than the proxy's TCP connection address. Without this setting, the tracker ignores the forwarded header and
+> the peer IP from the `X-Forwarded-For` header rather than the proxy's TCP connection address.
+> Without this setting, the tracker ignores the forwarded header and
 > records the proxy's IP as every peer's address.
 
 If Caddy runs in a container, publish both protocols on `443`:
