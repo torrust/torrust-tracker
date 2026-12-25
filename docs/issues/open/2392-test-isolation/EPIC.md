@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-23 08:56"
+last-updated-utc: "2026-12-25 12:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,7 +25,7 @@ semantic-links:
     - docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md
     - docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md
     - docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
-    - docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
+    - docs/issues/closed/3303-flaky-logging-debug-record-test/ISSUE.md
     - docs/issues/open/1840-improve-pr-workflow-performance-epic/EPIC.md
     - docs/issues/closed/2386-1840-self-hosted-runner-minimum-capacity/ISSUE.md
     - docs/issues/closed/2132-add-sigterm-to-main/native-shutdown-test-plan.md
@@ -122,7 +122,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 11 | #2943 - Keep `figment::Jail` tests from changing the environment other tests see | `docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md` | TODO | Bug, found by #2907. The `Jail` tests of `packages/configuration` clear and set the process environment and change the current directory while tests of the same binary that do not use `Jail` run. The order 2 audit classified this resource (G2) as isolated; this issue corrects that row and rechecks G1. The maintainer chooses the design in its T2. Independent of the other orders. |
 | 12 | #3171 - Fix the flaky UDP listener release test | `docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md` | DONE | Bug. `app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` failed 7 of 300 whole-binary runs with `AddrInUse`, never alone. T1 supports, without a direct observation, that a child process of a concurrent `tracker_checker` test holds an inherited copy of the socket for a moment. Fixed in PR 3289: an abandoned startup now returns and logs how its started components stopped, and three tests assert those outcomes instead of rebinding the port. Independent of the other orders. |
 | 13 | #2986 - Replace the fixed listener-start sleep in the tracker-core `TestEnv` | `docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md` | DONE | Task. Removes the 100 ms sleep in `TestEnv::run_jobs`: the listeners subscribe before they are spawned, so buffered events reach them. Proved by a test that publishes right after `started()` and by repeated runs. Linked as a subissue by the maintainer on 2026-12-11. |
-| 14 | #3303 - Fix the flaky `bootstrap::logging` debug-record test | `docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md` | IN_PROGRESS | Bug, found by the repeated runs of order 12. `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` failed 2 of 1000 runs of the lib test binary built with `--workspace --all-features`. The cause is process-global state (rule 5): `tracing` keeps one maximum level per process, and a test that reloads its level can leave a stale one for another test. The order 2 audit (G3) covers the global subscriber and the captured-log buffer, not this level. Gates AC2. PR 3309 makes the tests that install a subscriber run one at a time. Independent of the other orders. |
+| 14 | #3303 - Fix the flaky `bootstrap::logging` debug-record test | `docs/issues/closed/3303-flaky-logging-debug-record-test/ISSUE.md` | DONE | Bug, found by the repeated runs of order 12. `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` failed 2 of 1000 runs of the lib test binary built with `--workspace --all-features`. The cause is process-global state (rule 5): `tracing` keeps one maximum level per process, and a test that reloads its level can leave a stale one for another test. The order 2 audit (G3) covers the global subscriber and the captured-log buffer, not this level. Gates AC2. Fixed in PR 3309: every test of the lib test binary that installs a subscriber holds one lock; a stress test fails without it, and 2 x 1000 runs of the binary had no failure. Independent of the other orders. |
 
 ## Delivery Strategy
 
@@ -386,6 +386,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-22 20:23 UTC - Claude Code (Claude Opus 5.5) - Third review of PR #3307 by da2ce7. The #3171 lesson in Phase 4 now also covers tests that expect a released address to be dead, and names what the #3171 tests prove (the `Cancelled` outcome). The order 14 paragraph lists its runs as examples and adds the `cargo llvm-cov` run of `generate_coverage_pr.yaml`; the entry of 19:37 UTC said it listed every run.
 - 2026-12-23 07:05 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 (#3303) is IN_PROGRESS: PR 3309 takes one lock in every test of the lib test binary that installs a subscriber.
 - 2026-12-23 08:56 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 row: the cause is stated as known, and covers a test that does not reload (review of PR 3309).
+- 2026-12-25 12:51 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 (#3303) is DONE: PR 3309 merged on 2026-12-23; the spec moved to `closed/`.
 
 ## Acceptance Criteria
 
@@ -405,7 +406,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
 | AC1 | TODO | Waits for the maintainer to link order 14 (#3303). GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. |
-| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Stays TODO until orders 6 and 14 are done and both suites have been rerun. No subissue owns the reruns yet: #3303 reruns only the `torrust-tracker` lib test binary, and #2906 one integration-test binary. |
+| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14, fixed in PR #3309. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Stays TODO until orders 6 and 14 are done and both suites have been rerun. No subissue owns the reruns yet: #3303 reruns only the `torrust-tracker` lib test binary, and #2906 one integration-test binary. |
 | AC3 | TODO | Orders 3 and 4 `manual-verification-evidence.md` |
 | AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. The inventory does not list the process-wide `tracing` maximum level of order 14 (its finding G3 covers the global subscriber and the captured-log buffer); AC4 stays DONE because order 14 now tracks it. |
 | AC5 | TODO | Documentation PR of Phase 4; no subissue owns it yet |

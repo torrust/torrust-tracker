@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p2
 epic: 2392
 github-issue: 3303
-spec-path: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
+spec-path: docs/issues/closed/3303-flaky-logging-debug-record-test/ISSUE.md
 branch: "3303-flaky-logging-debug-record-test-spec"
-related-pr: null
-last-updated-utc: "2026-12-23 08:56"
+related-pr: 3309
+last-updated-utc: "2026-12-25 12:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -179,10 +179,10 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Implementation completion review recorded
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Implementation completion review recorded
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -209,14 +209,20 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 - 2026-12-23 08:56 UTC - Claude Code (Claude Sonnet 5.6) - After the rebase onto a
   newer `develop`, repeated V3 with the dependency versions now locked: red in 30 of 30 runs, alone
   and as the module. Status set to `in-progress`. - `manual-verification-evidence.md`
+- 2026-12-25 12:51 UTC - Claude Code (Claude Sonnet 5.6) - PR 3309 merged and #3303 closed; spec archived to
+  `docs/issues/closed/`. - `ISSUE.md`
+- 2026-12-25 12:52 UTC - Task reviewer (Claude Sonnet 5.6) - Verified AC1 to AC3: the only
+  `with_default` in `src/` is in the helper; `bootstrap::` (133 tests, then 20 more runs) and the lib
+  binary (248 tests) pass; the red proof (AC2) and the 1000-run loops (AC3) were checked against
+  the recorded evidence, not rerun. - `ISSUE.md`
 
 ## Acceptance Criteria
 
-- [ ] AC1: Every test of the lib test binary that installs a subscriber holds the lock for the
+- [x] AC1: Every test of the lib test binary that installs a subscriber holds the lock for the
       whole scenario.
-- [ ] AC2: The stress regression test fails against the helper without the lock (recorded red) and
+- [x] AC2: The stress regression test fails against the helper without the lock (recorded red) and
       passes with it.
-- [ ] AC3: The whole `torrust-tracker` lib test binary passes at least 1000 runs built with default
+- [x] AC3: The whole `torrust-tracker` lib test binary passes at least 1000 runs built with default
       features and at least 1000 runs built with `--workspace --all-features`, as four parallel loops
       of 250 consecutive runs per feature set. The number of runs and loops is recorded. These loops
       are a weak recheck, not the proof of the fix: at the rate measured before the fix (1 in 1600,
@@ -225,7 +231,7 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
       (AC2) for two tests that reload their level, and V5 for a subscriber without a level hint.
 - [x] `linter all` exits with code `0`
 - [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -247,9 +253,9 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 
 | AC ID | Status | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | `src/bootstrap/logging/test_support.rs` (`with_exclusive_subscriber`); no other `with_default` call is left in `src/` |
-| AC2 | TODO | V3 |
-| AC3 | TODO | V4 |
+| AC1 | DONE | `src/bootstrap/logging/test_support.rs` (`with_exclusive_subscriber`); no other `with_default` call is left in `src/` |
+| AC2 | DONE | V3 |
+| AC3 | DONE | V4 |
 
 ## Risks and Trade-offs
 
@@ -264,7 +270,11 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not created; the lessons are here. The plan locked only the tests of the module
+  that failed, on an assumption about subscribers without a level hint that the isolated program did
+  not test at a size able to show the failure. Review of PR 3309 found it, and V5 reproduced it.
+  When a fix serializes access to process-global state, cover every user of the state in the test
+  binary, and treat a run with no failure as evidence only if its size could have produced one.
 
 ## References
 

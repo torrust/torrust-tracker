@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
-last-updated-utc: "2026-12-23 08:56"
+issue-spec: docs/issues/closed/3303-flaky-logging-debug-record-test/ISSUE.md
+last-updated-utc: "2026-12-25 12:51"
 ---
 
 # Manual Verification Evidence
