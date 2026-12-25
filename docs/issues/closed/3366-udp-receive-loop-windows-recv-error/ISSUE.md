@@ -24,8 +24,8 @@ semantic-links:
 
 > **Disclosure.** This specification was written and implemented confidentially, under
 > `docs/security/vulnerability-remediation.md`, and disclosed on 2026-12-15 through pull request
-> #3294 and advisory **GHSA-rqfq-cwr6-pxmg**. Text below that speaks of confidentiality describes
-> that earlier phase. Sanitized record:
+> #3294. Advisory **GHSA-rqfq-cwr6-pxmg** was published on 2026-12-25. Text below that speaks of
+> confidentiality describes that earlier phase. Sanitized record:
 > `docs/security/analysis/reports/2026-12-15_udp-receive-loop-windows-oversized-datagram.md`.
 
 # Issue #3366 - UDP receive loop stops on a single per-datagram receive error (remote DoS on Windows)
