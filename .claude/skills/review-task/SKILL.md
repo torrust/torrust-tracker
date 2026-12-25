@@ -40,7 +40,9 @@ an issue/task is complete and ready to be pushed.
    as the result rule in the Output section says. A `BLOCKED` reproduction or final recheck of a bug is
    not a gap when the acceptance that
    [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations) requires is recorded. Without that
-   record, the task does not pass: name the missing acceptance.
+   record, the task does not pass: name the missing acceptance and classify the scenario as `PENDING`.
+   With it, classify the scenario as `PASS` and say that it is an accepted limitation. The reproduction
+   of a bug runs on the broken artifact, not on the finished one.
 9. Record the review (see [Recording The Review](#recording-the-review)), then report the overall
    result with remediation for any gaps.
 
@@ -64,7 +66,7 @@ an issue/task is complete and ready to be pushed.
       interactions, the observed output, the relevant logs and the conclusions. A scenario that
       belongs to a later task is listed as `PENDING` with that reason. Output of automated tests or
       of a disposable script is not manual evidence.
-- [ ] For a bug, the reproduction and the final recheck each have a row, and its status is the one that
+- [ ] For a bug, the reproduction and the final recheck each have at least one row, and its status is the one that
       the tables of [fix-bug](../fix-bug/SKILL.md#status-of-each-row) give. Every `BLOCKED` one has the
       acceptance record: who, date, where and what. For a bug that appeared in only some attempts, the
       evidence states the estimate behind the clean runs, and I checked it.

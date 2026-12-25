@@ -215,7 +215,7 @@ Notes:
   `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these
   scenarios. Record actual prerequisites, actions, commands, program output,
   relevant tracker logs, and outcomes there.
-- For a bug, keep one row for the initial reproduction and one for the final recheck, also when a step
+- For a bug, keep at least one row for the initial reproduction and one for the final recheck, also when a step
   cannot be run. Their statuses, and the acceptance that a `BLOCKED` one needs, are in the
   "Accepted Limitations" section of `.claude/skills/fix-bug/SKILL.md`.
 - If a scenario fails, record the failure and diagnosis in the progress log before proceeding.

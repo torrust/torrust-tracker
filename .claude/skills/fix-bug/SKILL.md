@@ -60,10 +60,10 @@ issue is not complete until a maintainer accepts it: see [Accepted Limitations](
    [Accepted Limitations](#accepted-limitations).
 
 A passing automated test is not a substitute for the final real-artifact recheck. The recheck proves
-that the artifact-level symptom observed at the start is gone. One case differs: when only a seam test
-could show the wrong value (see [Reproduce Before Review](#reproduce-before-review)), the same
-observation at the seam on the fixed code is the recheck that decides. The real-artifact rerun is
-still recorded, in its own row.
+that the artifact-level symptom observed at the start is gone. One case differs: when the wrong outcome
+is internal and only a seam test can show it (see [Reproduce Before Review](#reproduce-before-review)),
+the same observation at the seam on the fixed code is the recheck that decides. The real-artifact
+rerun is still recorded, in its own row.
 
 Run the final recheck, and the after measurement when the issue plans one, after the last
 production change, including changes made to answer review findings. If production code changes
@@ -113,14 +113,20 @@ to finish, and no new condition, for any other scenario.
 
 ### Status of Each Row
 
-Both rows are always in the manual scenarios table of the specification, also when the step cannot be
-run. The outcome of the reproduction and the status of its row are separate records: a blocked recheck
-does not change the outcome of the reproduction.
+The manual scenarios table of the specification always has at least one row for the reproduction and one
+for the recheck, also when the step cannot be run. A bug with a seam test has two of each: the
+real-artifact run and the seam test. Each reproduction row has its own outcome. The outcome and the
+status of the row are separate records: a blocked recheck does not change the outcome of the
+reproduction. A step that is still owed is `TODO`, or `IN_PROGRESS` once it has started.
+
+A "seam test" in these tables is only the temporary test of an internal wrong outcome that
+[Reproduce Before Review](#reproduce-before-review) describes. A unit test for a bug that a client
+response, a metric or a log can show is not one, and does not replace either row.
 
 | What the reproduction showed                                                              | Outcome          | Row status | Acceptance needed |
 | ----------------------------------------------------------------------------------------- | ---------------- | ---------- | ----------------- |
 | The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |
-| The wrong value, in a seam test                                                           | **Reproduced**   | `DONE`     | No                |
+| The wrong value of an internal outcome, in a seam test                                    | **Reproduced**   | `DONE`     | No                |
 | The faulty path, while a seam test in its own row observed the wrong value                | **Trigger only** | `DONE`     | No                |
 | The faulty path, and nothing observed the wrong outcome                                   | **Trigger only** | `BLOCKED`  | Yes               |
 | Neither the wrong outcome nor the faulty path, in the recorded attempts                   | **Infeasible**   | `BLOCKED`  | Yes               |
@@ -131,6 +137,7 @@ does not change the outcome of the reproduction.
 | The wrong outcome                                                                                  | `FAILED`   | Not possible: the bug is still there |
 | A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE`     | No                                   |
 | The same as before the fix, in a real-artifact rerun, while the seam check in its own row shows the right value | `DONE` | No                          |
+| Too few clean attempts for a bug that appears only sometimes, and more can be run                  | `IN_PROGRESS` | No: run more attempts             |
 | A result that the broken artifact could as well have shown, in any other case                      | `BLOCKED`  | Yes                                  |
 | Nothing, because it could not be run                                                               | `BLOCKED`  | Yes                                  |
 
@@ -146,9 +153,12 @@ does not change the outcome of the reproduction.
   attempts followed it, and the estimate that connects them. After two failures in ten attempts, ten
   clean runs in a row still happen about one time in nine on the broken artifact (0.8 to the power of
   ten), and thirty about one time in eight hundred. The recheck is `DONE` when the clean runs would be
-  unlikely on the broken artifact. Until then, run more attempts; it is `BLOCKED` when no more can be run.
+  unlikely on the broken artifact. Until then it is `IN_PROGRESS`: run more attempts. It is `BLOCKED` only
+  when no more can be run.
 - **A recorded CI failure** counts as **Reproduced** only when the same test failed on the broken code. Link
   the run, name the commit it ran on, and copy the relevant output, because a linked log can disappear.
+  Any other earlier sighting, such as a report or a log from production, is substitute evidence and not
+  a reproduction, as in issue #2853.
 
 ### Valid Reasons
 
@@ -229,7 +239,7 @@ work as a bug:
   and any infeasibility constraints.
 
 The issue spec must also require issue-local `manual-verification-evidence.md` for the initial
-reproduction and final recheck, and its manual scenarios table must have a row for each. If one of them
+reproduction and final recheck, and its manual scenarios table must have at least one row for each. If one of them
 is not possible, the file records the attempted commands, blocking constraint, and strongest substitute
 evidence, and [Accepted Limitations](#accepted-limitations) applies.
 
@@ -274,7 +284,7 @@ Before presenting a bug spec for review, confirm:
 
 - [ ] the background contains the plain-language explanation;
 - [ ] the reproduction outcome is classified and recorded in `manual-verification-evidence.md`;
-- [ ] the manual scenarios table has a row for the reproduction and one for the final recheck, and a
+- [ ] the manual scenarios table has at least one row for the reproduction and one for the final recheck, and a
       `BLOCKED` reproduction comes with a request for the maintainer's acceptance;
 - [ ] the plan has a regression-test task that is proven red before the fix, or by
       mutate-then-restore when the fix already exists;
