@@ -256,6 +256,11 @@ start). Without the patch, for 8 seconds, that loop stopped after round 1 and th
 patch, for 30 seconds, all loops ran to the end without a failed round (877, 99 and 10 rounds) and the script
 exited 0. The last round of the poller had 27 lookup errors. These rounds are not in the totals of R1 either.
 
+On 2026-12-25 12:51 UTC the check was extended to every round, because a later build can replace the binary during a long
+loop. Checked with a stand-in for `cargo` and a stand-in binary that writes a lookup error only in its first
+three rounds: the loop stopped after round 4 and the script exited 1. When it writes one in every round, the
+loop runs to the end, also with a failed round, and the script exits 0.
+
 ## Failures and Follow-up
 
 None. The fixes have not started.
