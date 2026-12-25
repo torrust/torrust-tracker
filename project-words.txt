@@ -52,6 +52,8 @@ Freebox
 Frigyes
 Frostegård
 GHSA
+GNUTLS
+GODEBUG
 Garnham
 Gibibytes
 Gloaguen
