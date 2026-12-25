@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p1
 epic: 2003
 github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
+branch: "2972-fix-flaky-cli-tests"
 related-pr: null
-last-updated-utc: "2026-12-23 10:28"
+last-updated-utc: "2026-12-25 12:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -288,7 +288,7 @@ are proposed here, and merging this specification accepts them:
   time), not the workspace test run that option A of D1 names. Their length is set by the failures to
   expect (see "Regression Test Strategy").
 - If the cause of F2 or F3 cannot be shown by a failure of that test itself, it stays open, because it is
-  reproduced and D2 is only about failures that are not. The same holds for F1 if it fails before the fix.
+  reproduced and D2 is only about failures that are not. The same holds for F1 if it fails again before the fix.
 - The poller keeps dropping the error of a failed login lookup, so AC4 asks F1 and F3 to show the calls
   that the fake received instead of that error. The loops read the error through a temporary edit.
 
@@ -461,7 +461,7 @@ seen in any real test, D4 is applied to every fixture with the pattern, because 
 known cause of failures. That alone does not show the cause of F2 or F3: each of them needs a failure of
 its own, in the loops or the hook repetitions before the fix, whose output or recorded lookup error is
 `Text file busy`. F1 is not reproduced yet. While that is so, such a failure of any test that uses its
-fixture is enough. If F1 itself fails before the fix, it needs a failure of its own, as F2 and F3 do.
+fixture is enough. If F1 fails again before the fix, it needs a failure of its own, as F2 and F3 do.
 
 T13 to T16 are the second pull request. Its loops (M4) also run with the patch, so points 5 and 7 hold for
 it too. T17 is done in both pull requests. T12 is done and is committed with this specification.
@@ -471,12 +471,13 @@ Two outcomes that this plan allows change the tasks of an item:
 - **The cause is not shown.** This outcome is decided for each of F1, F2 and F3 on its own. It begins
   only after the loops of T3, T6 and T9 had the number of rounds in the table of "Regression Test
   Strategy", and the 20 repetitions of the pre-push test step (point 4 above) followed, all without the
-  evidence that the paragraph above asks for and without another cause. If F1 itself never failed, it
-  follows decision D2, option A: the infeasibility record says what was tried, T18 has already delivered
-  the clear failure report of AC4, and the item is closed. F2 and F3 are reproduced, and so is F1 if it
-  failed in the loops or the repetitions, so D2 does not cover them: the task of the item (T5, T8 or T11)
-  is `BLOCKED`, also when D4 or D5 is already applied to its test, this issue stays open, and the
-  maintainer decides how to go on. If no real test showed `Text file busy`, D4 is not applied: T5 then changes only the wait (D5), and T19 is `BLOCKED` too.
+  evidence that the paragraph above asks for and without another cause. If F1 did not fail again before
+  the fix, it follows decision D2, option A: the infeasibility record says what was tried, T18 has
+  already delivered the clear failure report of AC4, and the item is closed. F2 and F3 are reproduced,
+  and so is F1 if it failed again before the fix, so D2 does not cover them: the task of the item (T5,
+  T8 or T11) is `BLOCKED`, also when D4 or D5 is already applied to its test, this issue stays open,
+  and the maintainer decides how to go on. If no real test showed `Text file busy`, D4 is not applied:
+  T5 then changes only the wait (D5), and T19 is `BLOCKED` too.
 - **F3 is not identified** (T2). T9, T10 and T11 are dropped and marked not applicable with the
   reason of T2, and M3 is not run.
 
@@ -507,9 +508,9 @@ GPG.
 ### Workflow Checkpoints
 
 - [ ] Folder-style spec drafted in `docs/issues/drafts/{short-description}/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -532,6 +533,7 @@ GPG.
 - 2026-12-23 09:20 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the review of `coderabbitai[bot]` on PR #3332: F2 and F3 each need a failure of their own to show their cause, and `evidence/start_probe.rs` accepts a relative directory. Correction to the entry of 2026-12-22 20:21 UTC: in that run another test of `clippy-allow-reasons` failed with the same kind of error, not F4. F4 itself failed in two rounds, both in the run of 18:53 UTC.
 - 2026-12-23 10:28 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the fifth review of `da2ce7` on PR #3332; the maintainer asked for this sixth round of fixes in the session. The pre-push repetitions come before the fixture change, the patch is removed before every commit and T17 checks that, and `evidence/loop.sh` keeps the lookup errors of each failed round. The run that checked the script recorded `Text file busy` in two failed rounds of the real poller tests, but not for F2 or F3.
 - 2026-12-23 16:28 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the second review of `coderabbitai[bot]` and the sixth of `da2ce7` on PR #3332; the maintainer asked for this seventh round of fixes in the session. F1 stays open like F2 and F3 if it fails before the fix and its cause is not shown, T17 checks both pull requests for the patch, and `evidence/loop.sh` stops the poller loop when the patch is missing. Section R6 of the evidence no longer gives the recorded lookup error as the reason of the two failed tests. No test or tool is changed yet.
+- 2026-12-25 12:50 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The specification was merged with PR #3332 on 2026-12-23, and the maintainer said to start the implementation in the session ("Start now"). The first pull request begins with the two findings that were left for it: the loop checks for the patch after every round, and one condition, "F1 fails again before the fix", is used in every place.
 
 ## Acceptance Criteria
 
@@ -600,7 +602,7 @@ outcomes that this plan allows:
   of the changed test, made on purpose in a local edit that is not committed, whose message shows
   the command it ran and the error text (AC4). The scenario is then `DONE`. With option B of D2,
   the scenario is `BLOCKED` and the issue stays open.
-- The test fails before the fix, but its cause is not shown. The scenario is `BLOCKED` and the issue stays
+- The test fails again before the fix, but its cause is not shown. The scenario is `BLOCKED` and the issue stays
   open (see "The cause is not shown" in the implementation plan).
 - T2 closes F3 as not identified. M3 has no test name to run. Its status is `BLOCKED`, with a
   link to the reason T2 recorded, and it does not block closing the issue (AC1).
