@@ -77,7 +77,8 @@ For bug work, including work whose metadata or labels do not say `bug`, use
 completed sequence:
 
 - analysis of the defect and local hypothesis;
-- real-artifact reproduction, or infeasibility with attempted commands;
+- real-artifact reproduction, or infeasibility with attempted commands and a `BLOCKED` scenario that
+  needs a maintainer's acceptance (see "Accepted Limitations" in the skill);
 - regression-test boundary selection;
 - red regression-test evidence when feasible;
 - production fix;
@@ -139,7 +140,7 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md` (for a bug, each reproduction and recheck row is `DONE`, or `BLOCKED` with a recorded accepted limitation)
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -178,7 +179,7 @@ A reviewer ticks a criterion once it is verified, for example the task reviewer 
 - [ ] AC2: {Behavior/outcome that must be true}
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md` (for a bug, each reproduction and recheck row is `DONE`, or `BLOCKED` with a recorded accepted limitation)
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [ ] Documentation is updated when behavior/workflow changes
 
@@ -214,6 +215,9 @@ Notes:
   `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these
   scenarios. Record actual prerequisites, actions, commands, program output,
   relevant tracker logs, and outcomes there.
+- For a bug, keep one row for the initial reproduction and one for the final recheck, also when a step
+  cannot be run. Their statuses, and the acceptance that a `BLOCKED` one needs, are in the
+  "Accepted Limitations" section of `.claude/skills/fix-bug/SKILL.md`.
 - If a scenario fails, record the failure and diagnosis in the progress log before proceeding.
 
 ### Disposable Verification Scripts

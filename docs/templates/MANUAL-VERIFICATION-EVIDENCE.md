@@ -62,6 +62,13 @@ cost a review round.
 - Goal:
 - Initial state:
 - Status: `TODO` / `IN_PROGRESS` / `DONE` / `FAILED` / `BLOCKED`
+- Accepted limitation: {Only for a `BLOCKED` reproduction or final recheck of a bug; delete it
+  otherwise. The rule is in the "Accepted Limitations" section of `.claude/skills/fix-bug/SKILL.md`.
+  Write `pending` until the maintainer answers.}
+  - Accepted by: {maintainer}
+  - Date (UTC): {YYYY-MM-DD}
+  - Where: {URL of the comment, or a statement of where it was given outside GitHub}
+  - What: {the result that could not be observed, and the reason}
 
 #### Steps Performed
 
