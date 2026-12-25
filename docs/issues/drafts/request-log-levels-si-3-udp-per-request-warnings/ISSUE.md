@@ -9,13 +9,13 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-3-udp-per-request-warnings-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:13"
+last-updated-utc: "2026-12-24 12:12"
 semantic-links:
   skill-links:
     - create-issue
   related-artifacts:
     - docs/issues/drafts/request-log-levels/EPIC.md
-    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - docs/issues/closed/1166-review-tracing-levels/ISSUE.md
     - .claude/skills/create-issue/SKILL.md
     - packages/udp-server/src/server/request_buffer.rs
     - packages/udp-server/src/server/processor.rs
@@ -30,10 +30,10 @@ semantic-links:
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decision 6, for the log lines; inventory rows U7 and U8. The counter for a reply that could not be sent is not here: by the maintainer's [decision of 2026-12-15](../../open/1166-review-tracing-levels/ISSUE.md#later-decision-2026-12-15-the-counters-are-split-out) it is in the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md). The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Implements: decision 6, for the log lines; inventory rows U7 and U8. The counter for a reply that could not be sent is not here: by the maintainer's [decision of 2026-12-15](../../closed/1166-review-tracing-levels/ISSUE.md#later-decision-2026-12-15-the-counters-are-split-out) it is in the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md). The decisions and the inventory are in the [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md).
 - Depends on: the ADR of issue #1166.
 - Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
-- Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
+- Evidence of today's behavior: the [runtime check of #1166](../../closed/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
 
 ## Goal
 
@@ -69,7 +69,7 @@ Decision 6: a condition that repeats per request is a state and a counter. Under
 
 ## Architectural Decisions
 
-- Related decisions: the [maintainer's decisions of 2026-12-14](../../open/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
+- Related decisions: the [maintainer's decisions of 2026-12-14](../../closed/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
 - ADRs to create: none known.
 
 During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand. If a decision of the EPIC does not hold in the code, stop, record the finding and ask the maintainer.
@@ -80,7 +80,7 @@ Not applicable at draft time. The session that completes this draft fills it in 
 
 ## Bug-Fix Process
 
-The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
+The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
 
 - Defect: two conditions that last for a time write one `WARN` line per request, at the rate of the traffic, and one of them carries the whole payload.
 - Reproduction: not done yet. The runtime check of #1166 did not run rows U7 and U8, which need a load or a fault. The session that completes this draft reproduces them, or records why it cannot, before the specification is reviewed.
@@ -210,5 +210,5 @@ After implementation, compare the result with this specification. Record invalid
 ## References
 
 - Parent EPIC (draft): [EPIC.md](../request-log-levels/EPIC.md)
-- Decisions and inventory: [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
-- Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)
+- Decisions and inventory: [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md)
+- Runtime check: [manual-verification-evidence.md](../../closed/1166-review-tracing-levels/manual-verification-evidence.md)

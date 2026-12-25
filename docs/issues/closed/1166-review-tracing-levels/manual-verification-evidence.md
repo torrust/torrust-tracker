@@ -1,14 +1,14 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/1166-review-tracing-levels/ISSUE.md
-last-updated-utc: "2026-12-14 15:58"
+issue-spec: docs/issues/closed/1166-review-tracing-levels/ISSUE.md
+last-updated-utc: "2026-12-24 12:12"
 ---
 
 # Manual Verification Evidence
 
 ## Purpose
 
-Record the run of scenario M1 of the issue #1166 specification: the inventory of log lines was read
+Record scenarios M1 and M2 of the issue #1166 specification. M1 is a run: the inventory of log lines was read
 from the code, and this run checks it on a running tracker before the drafts and the ADR are
 written. Every command, reply and record below was produced by the run; nothing is invented.
 
@@ -33,7 +33,7 @@ written. Every command, reply and record below was produced by the run; nothing 
 
 ## Verification Processes
 
-The steps ran one after another in the order below, from one shell.
+The steps of V1 ran one after another in the order below, from one shell. V2 is a reading.
 
 ### V1 - The inventory matches the running tracker
 
@@ -45,7 +45,7 @@ The steps ran one after another in the order below, from one shell.
 #### Steps Performed
 
 1. UDP packets, sent with [`evidence/m1-send-udp.py`](evidence/m1-send-udp.py)
-   (from the repository root: `python3 -I docs/issues/open/1166-review-tracing-levels/evidence/m1-send-udp.py`;
+   (from the repository root: `python3 -I docs/issues/closed/1166-review-tracing-levels/evidence/m1-send-udp.py`;
    at the time of the run the same script was a scratch file named `send.py` in the tracker's
    working folder). It sends, in order: a 16-byte packet with action `9` (transaction 1001);
    an announce with connection id `0` (1002); a connect (1003); an announce with the connection id
@@ -113,3 +113,28 @@ the NDJSON file.
 - Not checked by this run: rows U3, U5 to U10, H3 to H5, A3, A4, C3 and C4 (failures inside the
   tracker, overload, discarded and banned packets), which need a fault or a load the run did not
   create.
+
+### V2 - The ADR covers the inventory
+
+- Goal: confirm that each inventory row is changed by a rule of the ADR, kept by a rule of it, or
+  named in it as outside its scope (AC3).
+- Initial state: `develop` at `8252b71be`, the merge of pull request 3331.
+- Date and time (UTC): 2026-12-24 12:12.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Read the table "What the rules do to each line" of
+   `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` beside the
+   inventory tables of the specification, row by row.
+2. Compared the row identifiers of both with a short script, to be sure that none is missing.
+
+#### Result
+
+- The inventory has 26 rows (U1 to U11, H1 to H5, A1 to A5, C1 to C5) and the table of the ADR has the
+  same 26 identifiers, in 25 lines because U4 and H2 share one.
+- Changed by a rule (22): U1 to U4, U7 to U9, U11, H1, H2, H4, H5, A1 to A5, C1 to C5. U9 and C3 keep
+  their level and gain fields. C4 keeps its level and gains a line for a UDP tracker that does not
+  reply in time.
+- Kept by a rule (3): U5, U6 and H3.
+- Outside the ADR, by name (1): U10, which is about the listener and not about a request.

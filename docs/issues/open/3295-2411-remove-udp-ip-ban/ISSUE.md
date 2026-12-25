@@ -9,7 +9,7 @@ github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 17:48"
+last-updated-utc: "2026-12-24 12:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -18,7 +18,7 @@ semantic-links:
     - docs/issues/open/3295-2411-remove-udp-ip-ban/research-other-trackers.md
     - docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md
     - docs/issues/open/144-api-v2-correct-response-codes/EPIC.md
-    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - docs/issues/closed/1166-review-tracing-levels/ISSUE.md
     - docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
     - packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md
     - docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md
@@ -166,7 +166,7 @@ and `disabled` continues with the request. T1 gives that ADR the status `Partly 
 
 ### Overlap with other open issues
 
-- [#1166](../1166-review-tracing-levels/ISSUE.md) (log levels) decided the level of the connection-ID
+- [#1166](../../closed/1166-review-tracing-levels/ISSUE.md) (log levels) decided the level of the connection-ID
   line (D3) and plans it for the UDP follow-up of its own EPIC. Whichever work lands first makes the
   change; the other only checks it. Its inventory also lists the `DEBUG` line for a packet dropped by
   the ban (U6), which disappears here, and it counts the ban counters among the metrics that cover a
