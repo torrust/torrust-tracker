@@ -295,7 +295,7 @@ GitHub issue. Its pull request follows Step 6, with these differences:
 - **Body**: say that no GitHub issue exists yet. Write `Related to #<number>` only for the parent EPIC
   or another related issue.
 - **Implementation**: it does not start when this pull request merges. It starts after the maintainer
-  schedules the work and the issue exists (Steps 3 to 5).
+  schedules the work and the issue exists (Steps 3 to 6).
 
 ### Step 3: Create the GitHub Issue
 
@@ -328,8 +328,9 @@ For an EPIC, replace the `type` line with `-f 'labels[]=EPIC'`. Add a `labels[]`
 label that applies.
 
 GitHub drops the type and the labels without an error when the account has no push access to the
-repository. When the output does not show what you sent, do not create the issue again: ask
-a maintainer to run the command that applies.
+repository. When the command succeeds but the output does not show the type and the labels that you
+sent, do not create the issue again: ask a maintainer to run the command that applies. When the command
+fails, check whether the issue exists before you run it again.
 
 ```bash
 gh api --method PATCH repos/torrust/torrust-tracker/issues/{number} -f type="{type}" --jq '.type.name'
