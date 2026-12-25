@@ -9,7 +9,7 @@ github-issue: 2982
 spec-path: docs/issues/open/2982-2278-review-round-tool/ISSUE.md
 branch: "2982-review-round-tool"
 related-pr: null
-last-updated-utc: "2026-12-03 15:51"
+last-updated-utc: "2026-12-25 20:01"
 semantic-links:
   skill-links:
     - create-issue
@@ -135,7 +135,7 @@ The EPIC also sets two limits this tool must respect:
 
 ## Open Decisions
 
-None of these is decided. Each has a recommendation for the maintainer.
+D6 is decided (Option B). None of the others is. Each of them has a recommendation for the maintainer.
 
 ### D1: Language
 
@@ -190,14 +190,14 @@ Recommendation: decide both in a short design note in this specification's folde
 - **Option B: `publish` pushes twice** (fixes, then the audit commit with the URLs) and says so.
 - **Option C: leave the order to order 9**, which generates those fields, and let `publish` only print the URLs.
 
-Option B needs a hand-over that the other options do not need. The audit commit holds the reply URLs, the URLs exist only after `publish` posted the replies, and the tool never commits (Out of Scope). So the author must make that commit in the middle of `publish`. This applies only if D6 selects Option B; the choice stays open. The design note (T3) then defines the exact commands and messages, within these limits:
+Option B needs a hand-over that the other options do not need. The audit commit holds the reply URLs, the URLs exist only after `publish` posted the replies, and the tool never commits (Out of Scope). So the author must make that commit in the middle of `publish`. D6 selects Option B, so this applies. The design note (T3) defines the exact commands and messages, within these limits:
 
 - `publish` stops after the first push and the replies. Whether it resolves the threads before or after the audit commit is for the design note. It prints the reply URL of each thread and says that the author must record them in the audit record and commit.
 - The author records the URLs and creates the audit commit, signed. The design note says how the tool knows that this commit belongs to the round, for example by the work list of `start`.
 - The second push is a push like the first: `publish` does not make it when `check` did not pass on the current `HEAD` (Design and Ownership Review). So the author runs `check` again on the `HEAD` that has the audit commit, and then lets `publish` finish.
 - When the audit commit is missing, `publish` makes no second push, says that the round is not finished and names the missing commit. It posts no reply twice (AC8).
 
-Recommendation: none yet. This is the decision with the most effect on the review loop, and it changes a rule of `process-pr-review` that order 5 also touches. T2 puts it to the maintainer with the three options.
+Decision: **Option B**, two pushes. The maintainer decided it on 2026-12-16 in the session chat of issue #3312. The rule is in `process-pr-review`, step 9: right after the replies of a round, the audit record is committed with their URLs and pushed, also when that push holds nothing else. T2 does not ask this question again.
 
 ### D7: How the tool is allowed to change GitHub
 
@@ -305,6 +305,7 @@ For the tasks that add tests, use the `write-unit-test` skill and do the design 
 ### Progress Log
 
 - 2026-12-03 13:32 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Specification written after the GitHub issue, which was filed on 2026-11-19 without one, to synchronize the repository with GitHub. Not yet reviewed by the maintainer. Claims checked on `develop` at `939c3dd79`.
+- 2026-12-25 20:01 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Recorded the maintainer's decision for D6: Option B, two pushes (2026-12-16, in the session chat of issue #3312). The other decisions stay open.
 
 ## Acceptance Criteria
 
@@ -383,7 +384,7 @@ None planned.
 - **Template replies can read as empty.** A reply built from a template may say less than a reviewer needs. Mitigation: the author writes the reason; the template only adds the copied facts (D5).
 - **The agent may bypass the tool.** The retrospective's own lesson is that written rules were broken. Mitigation: D8 keeps the manual path, but `pr-review-handler` is told to use the tool, and M5 checks its report.
 - **Effort.** This is a large issue: a new command with three steps, fakes for two boundaries, and changes in five skills or agents.
-- **Assumption:** a round can be published with one push. D6 shows that the audit record's reply URLs may need a second one.
+- **A round with fixes needs two pushes** (D6): the second one holds the audit record with the reply URLs, and makes an `ACK` on the first one stale.
 - **Assumption:** `github-review-threads` can be used as a library by another crate. It has a `src/lib.rs`; T3 confirms that its public interface is enough.
 
 ## Implementation Completion Review
