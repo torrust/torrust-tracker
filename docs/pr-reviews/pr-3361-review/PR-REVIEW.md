@@ -63,11 +63,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `.github/workflows/container.yaml`: the `Build Tracker Image` step sets `cache-from` and `cache-to` to the GitHub Actions cache on GitHub-hosted runners. Ran `docker build --help` (Docker with buildx v0.26.1) and found the `--no-cache-filter` option. Read the M1 and M4 rows and the "Build cache" note in the spec after the change. `linter markdown` passed.
 - Resolution reference: docs(issues): make the #3354 verification plan account for cached install layers
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3361#issuecomment-8067250452
 
 ## Processing Log
 
 - 2026-12-25 13:12 UTC - Started audit. Review 6507905742 by `coderabbitai[bot]` holds one finding, F1, in its body, so it has no thread. The Greptile summary (comment 8067077873) has no finding, and review 6507893146 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
+- 2026-12-25 13:16 UTC - The fix is pushed. Answered F1 in a conversation comment (8067250452, created 13:16:27 UTC).
 
 ## Completion Rules
 
