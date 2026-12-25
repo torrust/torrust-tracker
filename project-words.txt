@@ -99,6 +99,10 @@ Osmani
 PATHSPECS
 PEERFLAG
 PGID
+PGSSLCERT
+PGSSLKEY
+PGSSLMODE
+PGSSLROOTCERT
 PRRT
 PUID
 Pando
@@ -495,6 +499,7 @@ peersld
 peerslee
 penalise
 pessimize
+pgpass
 pgrep
 pids
 pinentry
@@ -520,6 +525,7 @@ qbittorrent
 qstr
 quickcheck
 randomised
+rcgen
 readelf
 readlink
 realpath
@@ -637,6 +643,7 @@ sysstat
 taiki
 taplo
 taskkill
+tcpdump
 tdelete
 tdyne
 tempfile
