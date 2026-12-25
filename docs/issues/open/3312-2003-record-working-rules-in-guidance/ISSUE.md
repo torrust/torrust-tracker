@@ -8,8 +8,8 @@ epic: 2003
 github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-working-rules-review-process"
-related-pr: 3349
-last-updated-utc: "2026-12-25 20:04"
+related-pr: 3373
+last-updated-utc: "2026-12-25 20:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -180,7 +180,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
@@ -212,6 +212,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 2026-12-23 21:11 UTC: what the GitHub documentation says about push access, the type and the labels is about a new issue. This session did not check who can set them on an existing issue.
 - 2026-12-25 12:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the findings of da2ce7's review 6487577531 of #3349: `create-feature-branch`, `open-pull-request` and `review-pr` agree with B2, `create-issue` counts the spec-only pull request among the steps of a scheduled draft, and `implement-task` asks for the merged specification. The searches of group B ran again on the present text.
 - 2026-12-25 20:04 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3349 (group B) was merged on 2026-12-25 at 19:54 UTC. T4: implemented C1 to C5 in `process-pr-review`, and recorded D6 in the specification of #2982. T5: M1 is done for group C, and M2 is done. The label file and its workflow, which left this issue, are now issue #3358. No retrospective is needed: that was the only material discovery, and it has its own issue.
+- 2026-12-25 20:09 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3373 for group C, the last of the three implementation pull requests. The pre-push checks passed on its first push.
 
 ## Acceptance Criteria
 
