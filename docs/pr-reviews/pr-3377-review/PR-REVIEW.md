@@ -49,6 +49,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3377-f1 | greptile-apps[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3377-f2 | greptile-apps[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,10 +66,24 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5056985722
 
+### F2 - The audit recorded F1 as resolved before the reply existed
+
+- PR number: 3377
+- Source review ID: 6510189706
+- Reviewer finding ID: P2 (Greptile's priority badge, not a finding ID)
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5056992640
+- Concern: at the commit "docs(pr-reviews): [#2411] add the review audit of PR 3377" the audit gave F1 the thread state `RESOLVED` while its thread was still unresolved and unanswered, and its Reply URL was the placeholder `REPLY_URL_PENDING`, which the audit validator rejects.
+- Solution: valid for that commit. The next commit, "docs(pr-reviews): [#2411] record the reply to F1 of PR 3377", replaced the placeholder with the reply URL after the reply was posted and the thread was resolved, so the record and GitHub now agree. Next time the row keeps the thread state that GitHub shows until the reply and the resolution have happened.
+- Current-tree verification: `grep -c REPLY_URL_PENDING docs/pr-reviews/pr-3377-review/PR-REVIEW.md` prints `0`; the GraphQL `reviewThreads` query shows the F1 thread (`PRRT_kwDOGp2yqc7I-IFP`) with `isResolved: true`; `validate-audit-record.py --pr-number 3377` reported no failures before this row was added.
+- Resolution reference: docs(pr-reviews): [#2411] record the reply to F1 of PR 3377
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5057002111
+
 ## Processing Log
 
 - 2026-12-25 20:22 UTC - Started audit. Review 6510149773 by `greptile-apps[bot]` holds one inline finding, F1; its summary comment (8075548691) repeats it and has no other request. The CodeRabbit comment 8075508381 is a review-limit notice with no finding, and review 6510139583 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
 - 2026-12-25 20:26 UTC - The fix and this record are pushed. Replied to F1 on its thread and resolved the thread.
+- 2026-12-25 20:31 UTC - Review 6510189706 by `greptile-apps[bot]`, on the commit that added this record, holds one inline finding, F2: the record gave F1 the state `RESOLVED` before the reply existed. The next commit had already fixed it. Replied to F2 on its thread and resolved the thread before writing this entry.
 
 ## Completion Rules
 
