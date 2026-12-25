@@ -1,0 +1,117 @@
+# Failed rounds of the loops before the fix (sections R8 to R10 of the evidence).
+# <package> <round>: <failed tests> | <start errors in the test output> | <start errors dropped by the login lookup>
+
+## Three packages, one hour: wait-for-pr-review
+wait-for-pr-review 26: it_should_not_wait_for_a_hung_gh_call_when_a_signal_arrives | Text file busy | Text file busy x1
+wait-for-pr-review 31: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 55: it_should_end_at_the_deadline_when_gh_exits_but_a_descendant_keeps_its_pipes_open | Text file busy | Text file busy x1
+wait-for-pr-review 70: it_should_print_the_review_that_arrives_after_the_wait_began_as_one_json_object_and_exit_zero | Text file busy | Text file busy x1
+wait-for-pr-review 75: it_should_stop_on_sigterm_with_an_interrupted_record_and_exit_one | Text file busy | Text file busy x1
+wait-for-pr-review 97: it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated | Text file busy | Text file busy x1
+wait-for-pr-review 101: it_should_name_the_command_in_a_gh_api_error | Text file busy | Text file busy x1
+wait-for-pr-review 129: it_should_stop_on_sigterm_during_the_lookup_without_running_another_command | Text file busy | Text file busy x1
+wait-for-pr-review 134: it_should_not_run_auth_status_for_a_command_named_by_gh_command, it_should_name_the_command_in_a_gh_api_error | Text file busy | Text file busy x2
+wait-for-pr-review 157: it_should_give_the_command_its_output_and_the_calls_of_the_fake_in_the_report_of_a_failed_test | Text file busy | Text file busy x1
+wait-for-pr-review 160: it_should_stop_on_sigterm_with_an_interrupted_record_and_exit_one | Text file busy | Text file busy x1
+wait-for-pr-review 167: it_should_still_print_the_result_when_only_the_progress_record_cannot_be_written | none | Text file busy x1
+wait-for-pr-review 188: it_should_stop_on_sigterm_during_the_lookup_without_running_another_command | Text file busy | Text file busy x1
+wait-for-pr-review 189: it_should_run_auth_status_for_the_default_gh, it_should_stop_on_sigint_with_an_interrupted_record_and_exit_one | Text file busy | Text file busy x2
+wait-for-pr-review 203: it_should_not_run_auth_status_for_a_command_named_by_gh_command | Text file busy | Text file busy x2
+wait-for-pr-review 243: it_should_give_the_command_its_output_and_the_calls_of_the_fake_in_the_report_of_a_failed_test | none | Text file busy x1
+wait-for-pr-review 260: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 356: it_should_watch_only_the_listed_logins_when_a_reviewer_is_given | Text file busy | Text file busy x1
+wait-for-pr-review 359: it_should_stop_on_sigterm_when_gh_exits_but_a_descendant_keeps_its_pipes_open | Text file busy | Text file busy x1
+wait-for-pr-review 363: it_should_end_at_the_deadline_when_gh_exits_but_a_descendant_keeps_its_pipes_open | Text file busy | Text file busy x1
+wait-for-pr-review 382: it_should_run_to_a_result_when_the_timeout_is_the_maximum | Text file busy | Text file busy x1
+wait-for-pr-review 417: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 442: it_should_stop_on_sigint_with_an_interrupted_record_and_exit_one | Text file busy | Text file busy x1
+wait-for-pr-review 459: it_should_run_auth_status_for_the_default_gh | Text file busy | Text file busy x1
+wait-for-pr-review 578: it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 595: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 661: it_should_name_the_command_in_a_gh_api_error | Text file busy | Text file busy x1
+wait-for-pr-review 663: it_should_still_print_the_result_when_only_the_progress_record_cannot_be_written | none | Text file busy x1
+wait-for-pr-review 695: it_should_report_an_already_merged_pull_request_immediately, it_should_stop_on_sigterm_during_the_lookup_without_running_another_command | Text file busy | Text file busy x2
+wait-for-pr-review 702: it_should_report_a_head_change_at_once_when_the_checked_out_commit_is_not_the_head_even_with_a_cursor | Text file busy | Text file busy x1
+wait-for-pr-review 726: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 727: it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated | Text file busy | Text file busy x1
+wait-for-pr-review 761: it_should_not_report_a_review_again_when_resumed_from_its_cursor | Text file busy | Text file busy x1
+wait-for-pr-review 895: it_should_report_a_timeout_as_a_result_with_exit_zero_when_nothing_happens | Text file busy | Text file busy x2
+wait-for-pr-review 931: it_should_give_the_command_its_output_and_the_calls_of_the_fake_in_the_report_of_a_failed_test | none | Text file busy x1
+wait-for-pr-review 957: it_should_print_the_review_that_arrives_after_the_wait_began_as_one_json_object_and_exit_zero, it_should_report_a_null_login_when_the_lookup_fails_and_still_print_the_result | Text file busy | Text file busy x2
+
+## Three packages, one hour: shipped-features-check
+shipped-features-check 1065: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 1540: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 3034: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 3168: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 3283: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 7181: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 7823: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 7953: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 8483: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 10898: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 10997: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 11444: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 11844: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 11886: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 12080: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+shipped-features-check 12092: it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output | Text file busy | none
+
+## Four loops of the poller, 15 minutes: loop 1
+wait-for-pr-review 4: it_should_run_auth_status_for_the_default_gh | Text file busy | Text file busy x1
+wait-for-pr-review 59: it_should_not_wait_for_a_hung_gh_call_when_a_signal_arrives | Text file busy | Text file busy x1
+wait-for-pr-review 76: it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated | Text file busy | Text file busy x1
+wait-for-pr-review 77: it_should_stop_on_sigterm_when_gh_exits_but_a_descendant_keeps_its_pipes_open | Text file busy | Text file busy x1
+wait-for-pr-review 96: it_should_stop_on_sigterm_when_gh_exits_but_a_descendant_keeps_its_pipes_open | Text file busy | Text file busy x1
+wait-for-pr-review 104: it_should_not_wait_for_a_hung_gh_call_when_a_signal_arrives | Text file busy | Text file busy x1
+wait-for-pr-review 105: it_should_give_the_command_its_output_and_the_calls_of_the_fake_in_the_report_of_a_failed_test, it_should_not_wait_for_a_hung_gh_call_when_a_signal_arrives | Text file busy | Text file busy x2
+wait-for-pr-review 108: it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity | none | Text file busy x1
+wait-for-pr-review 181: it_should_print_the_review_that_arrives_after_the_wait_began_as_one_json_object_and_exit_zero | Text file busy | Text file busy x1
+wait-for-pr-review 184: it_should_stop_on_sigterm_when_gh_exits_but_a_descendant_keeps_its_pipes_open | Text file busy | Text file busy x1
+wait-for-pr-review 215: it_should_watch_only_the_listed_logins_when_a_reviewer_is_given | Text file busy | Text file busy x1
+wait-for-pr-review 227: it_should_print_the_review_that_arrives_after_the_wait_began_as_one_json_object_and_exit_zero | Text file busy | Text file busy x1
+wait-for-pr-review 233: it_should_name_the_command_in_a_gh_api_error | Text file busy | Text file busy x1
+wait-for-pr-review 254: it_should_report_a_head_change_at_once_when_the_checked_out_commit_is_not_the_head_even_with_a_cursor | Text file busy | Text file busy x1
+wait-for-pr-review 256: it_should_not_run_auth_status_for_a_command_named_by_gh_command | Text file busy | Text file busy x1
+wait-for-pr-review 268: it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated | Text file busy | Text file busy x1
+
+## Four loops of the poller, 15 minutes: loop 2
+wait-for-pr-review 5: it_should_report_a_timeout_as_a_result_with_exit_zero_when_nothing_happens | Text file busy | Text file busy x1
+wait-for-pr-review 10: it_should_not_run_auth_status_for_a_command_named_by_gh_command | Text file busy | Text file busy x1
+wait-for-pr-review 75: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 114: it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 122: it_should_not_report_a_review_again_when_resumed_from_its_cursor | Text file busy | Text file busy x1
+wait-for-pr-review 128: it_should_report_a_head_change_at_once_when_the_checked_out_commit_is_not_the_head_even_with_a_cursor | Text file busy | Text file busy x1
+wait-for-pr-review 144: it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 166: it_should_stop_on_sigterm_with_an_interrupted_record_and_exit_one | Text file busy | Text file busy x1
+wait-for-pr-review 175: it_should_report_an_already_merged_pull_request_immediately | Text file busy | Text file busy x1
+wait-for-pr-review 182: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 234: it_should_give_the_command_its_output_and_the_calls_of_the_fake_in_the_report_of_a_failed_test | none | Text file busy x1
+wait-for-pr-review 235: it_should_watch_only_the_listed_logins_when_a_reviewer_is_given | Text file busy | Text file busy x1
+wait-for-pr-review 258: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 267: it_should_run_auth_status_for_the_default_gh | Text file busy | Text file busy x1
+
+## Four loops of the poller, 15 minutes: loop 3
+wait-for-pr-review 14: it_should_report_a_timeout_as_a_result_with_exit_zero_when_nothing_happens | Text file busy | Text file busy x1
+wait-for-pr-review 37: it_should_end_a_stalled_lookup_at_its_own_bound_and_still_print_the_result | Text file busy | Text file busy x1
+wait-for-pr-review 64: it_should_not_report_a_review_again_when_resumed_from_its_cursor | Text file busy | Text file busy x1
+wait-for-pr-review 77: it_should_end_at_the_deadline_when_gh_exits_but_a_descendant_keeps_its_pipes_open | Text file busy | Text file busy x1
+wait-for-pr-review 98: it_should_not_run_auth_status_for_a_command_named_by_gh_command | Text file busy | Text file busy x1
+wait-for-pr-review 126: it_should_run_the_command_named_by_gh_command_for_every_call_when_it_is_not_on_the_path | Text file busy | Text file busy x1
+wait-for-pr-review 166: it_should_still_print_the_result_when_only_the_progress_record_cannot_be_written | none | Text file busy x1
+wait-for-pr-review 193: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 240: it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline, it_should_not_wait_for_a_hung_gh_call_when_a_signal_arrives | Text file busy | Text file busy x2
+wait-for-pr-review 244: it_should_stop_on_sigterm_during_the_lookup_without_running_another_command | Text file busy | Text file busy x1
+wait-for-pr-review 258: it_should_report_a_head_change_at_once_when_the_checked_out_commit_is_not_the_head_even_with_a_cursor | Text file busy | Text file busy x1
+wait-for-pr-review 260: it_should_not_wait_for_a_hung_gh_call_when_a_signal_arrives | Text file busy | Text file busy x1
+wait-for-pr-review 268: it_should_report_a_reviewer_no_list_names_and_skip_the_authors_own_review_when_no_reviewer_is_given | Text file busy | Text file busy x1
+
+## Four loops of the poller, 15 minutes: loop 4
+wait-for-pr-review 16: it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity | Text file busy | Text file busy x1
+wait-for-pr-review 97: it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_baseline | Text file busy | Text file busy x1
+wait-for-pr-review 109: it_should_report_a_head_change_at_once_when_the_checked_out_commit_is_not_the_head_even_with_a_cursor | Text file busy | Text file busy x1
+wait-for-pr-review 141: it_should_stop_on_sigterm_during_the_lookup_without_running_another_command | none | Text file busy x1
+wait-for-pr-review 165: it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated | Text file busy | Text file busy x1
+wait-for-pr-review 207: it_should_give_the_command_its_output_and_the_calls_of_the_fake_in_the_report_of_a_failed_test | Text file busy | Text file busy x1
+wait-for-pr-review 211: it_should_leave_stdout_empty_and_exit_one_when_an_api_request_fails, it_should_report_a_head_change_at_once_when_the_checked_out_commit_is_not_the_head_even_with_a_cursor | Text file busy | Text file busy x2
+wait-for-pr-review 259: it_should_stop_on_sigterm_during_the_lookup_without_running_another_command | Text file busy | Text file busy x1
