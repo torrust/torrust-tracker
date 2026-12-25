@@ -3,7 +3,7 @@ name: create-feature-branch
 description: Create a feature branch named by the branch conventions. Use when starting work on an issue or creating a new branch.
 metadata:
   author: torrust
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Creating Feature Branches
@@ -26,6 +26,10 @@ conventions.
 
 For a spec-only branch, use `{issue-number}-{short-description}-spec`. Reserve the base
 issue branch name for the later implementation branch so the two phases do not collide.
+
+A draft specification that has no issue yet has no number to start with. Its branch uses a `chore/` form
+with the `-spec` suffix, as
+[create-issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue) describes.
 
 Alternative formats (no tracked issue):
 
