@@ -482,7 +482,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Solution: The recheck table gets a row for that rerun: `DONE`, no acceptance, when the check at the seam in its own row shows the right value; point 7 says the same. The exception in point 5 is narrowed to a run that reached the faulty path.
 - Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
 - Resolution reference: docs(issues): [#3318] keep the status tables in step with the points for a seam test
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5030163846
 
 ### F31 - State the estimate behind "would hardly"
@@ -495,7 +495,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Solution: Point 1 asks for the estimate and gives the example of the review (ten clean attempts after two failures in ten); point 9 has the reviewer check it.
 - Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
 - Resolution reference: docs(issues): [#3318] ask for the estimate behind enough clean attempts
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: N/A
 
 ### F32 - The table accepts any linked CI failure
@@ -508,7 +508,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Solution: The table names the same test on the broken code, point 6 asks for the commit and a copy of the output, and AC13 covers it.
 - Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
 - Resolution reference: docs(issues): [#3318] say which CI failure counts as a reproduction
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: N/A
 
 ### F33 - Scenario M6 never tests the way to DONE
@@ -521,7 +521,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Solution: M6 has a third variant with enough clean attempts, whose expected result is `DONE` with the estimate recorded.
 - Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
 - Resolution reference: docs(issues): [#3318] test the way to DONE in scenario M6
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: N/A
 
 ### F34 - Name the fix-bug sentence that D13 changes
@@ -534,7 +534,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Solution: The scope names the sentence and says what changes in it.
 - Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
 - Resolution reference: docs(issues): [#3318] name the recheck sentence of fix-bug in the scope
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: N/A
 
 ### F35 - AC12 leaves out "or would hardly"
@@ -547,7 +547,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Solution: AC12 uses the words of the table.
 - Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
 - Resolution reference: docs(issues): [#3318] ask for the estimate behind enough clean attempts
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: N/A
 
 ### F36 - The round 6 log entry names one of two stale acknowledgements
@@ -560,7 +560,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Solution: The log is append-only, so the entry of this round has both corrections.
 - Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
 - Resolution reference: docs(pr-reviews): [#3318] record the post-merge follow-up of pull request 3320
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: N/A
 
 ## Processing Log
