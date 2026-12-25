@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
-branch: "3318-accept-infeasible-bug-evidence-spec"
+branch: "3318-accept-infeasible-bug-evidence"
 related-pr: null
-last-updated-utc: "2026-12-23 08:13"
+last-updated-utc: "2026-12-25 13:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -217,6 +217,7 @@ Changed in answer to a review finding and **not put to the maintainer as a quest
 - The manual scenario M5 (an intermittent bug that never appears) was added for D9 and D10, and M6 (a bug that appears only sometimes) for D14.
 - Point 1 says that a recheck which shows the wrong outcome on the fixed artifact is `FAILED` also after an **Infeasible** or **Trigger only** reproduction. It applies the definition of D7 to the sentence of D9, whose quoted answer names only `DONE` and `BLOCKED`.
 - The two tables of "Status of each row" and AC12 restate points 1, 5, 7 and 8 for every case. They were added on the suggestion of a review.
+- After the merge of pull request #3320, the last review of da2ce7 led to more changes: the third row of the recheck table and the narrower exception in point 5, the estimate in point 1 and its check in point 9, the evidence of a CI failure in point 6, AC13 and the three variants of M6. The maintainer approved making these fixes on 2026-12-25 ("Start it here", to a plan that named the two table contradictions and "the six smaller points"); the wording was not put to him.
 
 ## Architectural Decisions
 
@@ -241,8 +242,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                             | Notes / Expected Output                                                                                                                                                                                              |
 | --- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Check pull request #3316 and choose the base text | A progress-log line that says whether #3316 is merged and which of the two cases in "Relation to Issue #3216 and Pull Request #3316" applies. Verified by reading `develop`. No dependency.                          |
-| T2  | TODO   | Write the rule in `fix-bug`                      | The ten points and the two tables of "Proposed Rule" in the sections named in the scope; #2853 and #2673 cited as examples. Verified by `linter all` and a read-back of the changed sections against the ten points; scenarios M1 to M3, M5 and M6 run in T5. Depends on T1.                                             |
+| T1  | DONE   | Check pull request #3316 and choose the base text | A progress-log line that says whether #3316 is merged and which of the two cases in "Relation to Issue #3216 and Pull Request #3316" applies. Verified by reading `develop`. No dependency.                          |
+| T2  | DONE   | Write the rule in `fix-bug`                      | The ten points and the two tables of "Proposed Rule" in the sections named in the scope; #2853 and #2673 cited as examples. Verified by `linter all` and a read-back of the changed sections against the ten points; scenarios M1 to M3, M5 and M6 run in T5. Depends on T1.                                             |
 | T3  | TODO   | Align `create-issue` and the two templates       | The "For bug work" paragraph, `docs/templates/ISSUE.md` and `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` state the status and the record and point to `fix-bug`. Verified by `linter all` and a read-back against `fix-bug`; M1 runs in T5. Depends on T2. |
 | T4  | TODO   | Align review, completion and testing guidance    | `review-task`, `commit-changes`, `implement-task` and, if needed, `docs/testing.md` agree with the rule; a file that already agrees is left unchanged and the log says so. Verified by `linter all` and a read-back against `fix-bug`; M4 runs in T5. Depends on T2. |
 | T5  | TODO   | Run the manual scenarios and record the evidence | `manual-verification-evidence.md` with sections V1 to V6. Depends on T2 to T4.                                                                                                                                       |
@@ -264,9 +265,9 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer (draft approved on 2026-12-22; spec-only PR pending)
+- [x] Spec reviewed and approved by user/maintainer (draft approved on 2026-12-22; pull request #3320 acknowledged by the maintainer on 2026-12-23)
 - [x] GitHub issue created (#3318) and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation (#3320, 2026-12-23)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Every manual verification scenario is `DONE` and recorded in issue-local `manual-verification-evidence.md`
@@ -289,6 +290,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-23 07:10 UTC - Claude Code (Claude Fable 5.2) - Changed the rule for the second review of da2ce7 on pull request #3320 (seven findings) after the maintainer answered four more questions in the session (D9 to D12). "Changes after the approval of the draft" now quotes every question and the chosen answer, and lists what was not asked as a question of its own.
 - 2026-12-23 07:21 UTC - Claude Code (Claude Fable 5.2) - Point 1: an observed wrong result in the recheck is `FAILED` before `BLOCKED` applies (finding of a CodeRabbit review of pull request #3320 on the previous text).
 - 2026-12-23 08:13 UTC - Claude Code (Claude Opus 5.6) - Changed the rule for the third review of da2ce7 on pull request #3320 after the maintainer answered three more questions in the session (D13 to D15) and chose one last round of fixes before the merge. Added the two tables of row statuses, AC12 and scenario M6.
+- 2026-12-25 13:05 UTC - Claude Code (Claude Opus 5.6) - Started the implementation after the maintainer approved it in the session ("Start it here"). The first commits of the branch record the review of da2ce7 that was not processed when pull request #3320 merged and fix its findings in this specification (F30 to F36 of the [audit](../../../pr-reviews/pr-3320-review/PR-REVIEW.md)). T1: pull request #3316 is open and not merged (read on 2026-12-25 12:52 UTC), so the case "If it is not merged" applies: the text of `develop` is changed as it is, `docs/templates/EPIC.md` stays out of scope, and no term of that pull request is used.
 
 ## Acceptance Criteria
 
