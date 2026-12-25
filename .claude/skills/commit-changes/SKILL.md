@@ -165,7 +165,9 @@ Run these before you stage, so a commit never lands under a stale or wrong issue
    a criterion itself). When the specification is out of date, update it first. For a completion
    commit, check that the manual verification the specification requires is backed by the
    issue-local `manual-verification-evidence.md`, not only by test output or a disposable script
-   (see the [verification types](../../../docs/testing.md#verification-types)).
+   (see the [verification types](../../../docs/testing.md#verification-types)). A `BLOCKED` reproduction or
+   final recheck of a bug stops the completion commit unless its acceptance is recorded (see
+   [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations)).
 2. **The branch's issue number has an open specification.** When the branch name starts with an
    issue number (for example `42-some-description`), `docs/issues/open/` must hold a file or folder
    that starts with that number. When it does not, the issue may be closed (look in
