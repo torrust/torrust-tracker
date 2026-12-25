@@ -8,8 +8,8 @@ epic: 3286
 github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
-related-pr: null
-last-updated-utc: "2026-12-25 12:58"
+related-pr: 3363
+last-updated-utc: "2026-12-25 13:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -334,6 +334,8 @@ the model that produced them.
   `docs/issues/open/`. T8 done: finding 03 and the audit EPIC link the issue. On GitHub the issue has no type and
   no parent yet: the contributor account that created it cannot set them (the sub-issue request for #3286
   returned 404), so a maintainer sets both. - <https://github.com/torrust/torrust-tracker/issues/3357>
+
+- 2026-12-25 13:09 UTC - Claude Code (Claude Fable 5.2) - Opened the specification pull request, #3363. - #3363
 
 ## Acceptance Criteria
 
