@@ -3,7 +3,7 @@ doc-type: test-refactor-plan-guidance
 issue: 3192
 package: torrust-tracker-http-protocol
 status: in-progress
-last-updated-utc: "2026-12-25 21:06"
+last-updated-utc: "2026-12-25 21:07"
 ---
 
 # `http-protocol` File Test Plan Guidance
@@ -36,7 +36,7 @@ changes nor work on another file until the maintainer approves it. Files with no
 | 3 | [percent-encoding.md](percent-encoding.md) (ledger row 3) | S1 | DONE (gate 1 and gate 2 on 2026-12-15) |
 | 4 | [v1-requests-scrape.md](v1-requests-scrape.md) (ledger row 4) | S2 | DONE (gate 1 on 2026-12-25, gate 2 on 2026-12-25) |
 | 5 | [v1-requests-scrape-builder.md](v1-requests-scrape-builder.md) (ledger row 5) | S2 | DONE (gate 1 on 2026-12-25, gate 2 on 2026-12-25) |
-| 6 | [v1-requests-announce.md](v1-requests-announce.md#client-side-slice-s2) (ledger row 1, client side) | S2 | DONE (gate 1 on 2026-12-25; gate 2 on 2026-12-25) |
+| 6 | [v1-requests-announce.md](v1-requests-announce.md#client-side-slice-s2) (ledger row 1, client side) | S2 | DONE (gate 1 on 2026-12-25, gate 2 on 2026-12-25) |
 
 ## Shared Guardrails
 

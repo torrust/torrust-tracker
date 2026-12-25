@@ -6,7 +6,7 @@ epic: null
 github-issue: 1347
 spec-path: docs/issues/open/1347-overhaul-packages-testing/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-23 10:45"
+last-updated-utc: "2026-12-25 21:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -124,7 +124,7 @@ above) or not applicable.
 
 | Order | Package | Unit-only lines (2026-11-09) | Risk | Recommendation | Blockers and notes |
 | ----- | ------- | ---------------------------- | ---- | -------------- | ------------------ |
-| 1 | `http-protocol` | 79.0% (1068 / 1352) | High: parses untrusted network input (bencode, request parsing) | Subissue #3192 (row 15) started; property tests, no fuzzing (maintainer decision of 2026-12-08) | None. Largest gaps: `requests/announce.rs`, `responses/announce/encoding.rs`, `requests/scrape_builder.rs` |
+| 1 | `http-protocol` | 79.0% (1068 / 1352) | High: parses untrusted network input (bencode, request parsing) | Subissue #3192 (row 15) started; property tests, no fuzzing (maintainer decision of 2026-12-08) | None. Largest gaps after S2: `responses/scrape/deserialization.rs`, `responses/announce/encoding.rs`, `responses/announce/deserialization.rs` |
 | 1 | `udp-protocol` | 83.1% (443 / 533) | High: parses untrusted UDP bytes | New subissue, one per protocol or combined (maintainer's choice); round-trip and malformed-packet tests | None. Largest gaps: `request.rs`, `response.rs`, `announce.rs`, `common.rs` |
 | 2 | `configuration` | 91.0% (2934 / 3224) | Medium-high: parses and validates operator configuration, published | New small subissue (validation and error paths, logging, database configuration) | None |
 | 3 | REST API support packages: `rest-api-application` (0%), `rest-api-runtime-adapter` (31.3%), `rest-api-protocol` (78.6%) | see the left | Medium | One grouped subissue | Their code is exercised by the `axum-rest-api-server` integration tests, which per-package coverage does not attribute |
@@ -166,7 +166,7 @@ level or determine whether unit coverage is adequate.
 | `torrust-tracker-axum-rest-api-server` | [#2637](../../closed/2637-1347-add-tests-axum-rest-api-server/ISSUE.md) | Lines: 87.98%; regions: 84.10%; functions: 83.42% | Lines: 97.67%; regions: 97.13%; functions: 95.48% | Lines: +9.69 pp; regions: +13.03 pp; functions: +12.06 pp | [Coverage evidence](../../closed/2637-1347-add-tests-axum-rest-api-server/coverage-evidence.md) |
 | `torrust-tracker-primitives` | [#2824](../../closed/2824-1347-add-tests-primitives/ISSUE.md) | Lines: 60.56%; regions: 67.94%; functions: 57.23% | Lines: 94.07%; regions: 95.30%; functions: 94.17% | Lines: +33.51 pp; regions: +27.36 pp; functions: +36.94 pp | [Coverage evidence](../../closed/2824-1347-add-tests-primitives/coverage-evidence.md) |
 | `torrust-tracker-core` | [#2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md) | Lines: 81.15%; regions: 79.59%; functions: 73.35% | Lines: 88.87%; regions: 88.16%; functions: 84.22% (after S5) | Lines: +7.72 pp; regions: +8.57 pp; functions: +10.87 pp | [Coverage evidence](../../closed/2902-1347-add-tests-tracker-core/coverage-evidence.md) |
-| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Lines: 88.32%; regions: 89.08%; functions: 85.76% (after S1) | Lines: +6.92 pp; regions: +7.60 pp; functions: +7.69 pp | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
+| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Lines: 94.07%; regions: 94.61%; functions: 93.21% (after S2) | Lines: +12.67 pp; regions: +13.12 pp; functions: +15.14 pp | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
 
 ### Unit-Only Coverage
 
@@ -183,7 +183,7 @@ weak unit-only result with aggregate, integration, example, or end-to-end covera
 | `torrust-tracker-axum-rest-api-server` | [#2637](../../closed/2637-1347-add-tests-axum-rest-api-server/ISSUE.md) | Lines: 63.87%; regions: 63.98%; functions: 51.34% | Lines: 96.67%; regions: 96.38%; functions: 93.97% | Lines: +32.80 pp; regions: +32.40 pp; functions: +42.63 pp | [Coverage evidence](../../closed/2637-1347-add-tests-axum-rest-api-server/coverage-evidence.md) |
 | `torrust-tracker-primitives` | [#2824](../../closed/2824-1347-add-tests-primitives/ISSUE.md) | Lines: 60.56%; regions: 67.94%; functions: 57.23% | Lines: 94.07%; regions: 95.30%; functions: 94.17% | Lines: +33.51 pp; regions: +27.36 pp; functions: +36.94 pp | [Coverage evidence](../../closed/2824-1347-add-tests-primitives/coverage-evidence.md) |
 | `torrust-tracker-core` | [#2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md) | Lines: 79.32%; regions: 78.62%; functions: 71.98% | Lines: 88.87%; regions: 88.16%; functions: 84.22% (after S5) | Lines: +9.55 pp; regions: +9.54 pp; functions: +12.24 pp | [Coverage evidence](../../closed/2902-1347-add-tests-tracker-core/coverage-evidence.md) |
-| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Lines: 88.32%; regions: 89.08%; functions: 85.76% (after S1) | Lines: +6.92 pp; regions: +7.60 pp; functions: +7.69 pp | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
+| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Lines: 94.07%; regions: 94.61%; functions: 93.21% (after S2) | Lines: +12.67 pp; regions: +13.12 pp; functions: +15.14 pp | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
 
 ## Delivery Strategy
 
@@ -419,6 +419,7 @@ For each subissue implementation, the completion policy is:
 - 2026-12-15 19:53 UTC - Claude Code (Opus 5.5) - #3192 S1 was re-measured after review round 1 of PR #3300 changed a test generator in `query.rs`: lines 88.29% (1,749 / 1,981), regions 89.04%, functions 85.71%, 224 unit tests. Both coverage tables carry these values, which replace the 17:16 UTC ones.
 - 2026-12-22 17:53 UTC - Claude Code (Opus 5.6) - #3192 S1 was re-measured after review round 2 of PR #3300 split one length test in `percent_encoding.rs`: lines 88.32% (1,755 / 1,987), regions 89.08%, functions 85.76%, 224 unit tests. Both coverage tables carry the new values.
 - 2026-12-23 10:45 UTC - Claude Code (Opus 5.6) - #3192 S1 merged through PR #3300 (`e0535df38`); S2 (the scrape parser and the request builders) started. The coverage values are unchanged.
+- 2026-12-25 21:07 UTC - Claude Code (Opus 5.6) - #3192 S2 (the scrape parser, the scrape query builder and the client side of `announce.rs`) re-measured `http-protocol` unit-only (= aggregate) at lines 94.07% (2,000 / 2,126), regions 94.61%, functions 93.21%, 248 unit tests. Both coverage tables carry the new values.
 
 ## Acceptance Criteria
 

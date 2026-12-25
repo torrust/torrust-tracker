@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-scrape-and-builders"
 related-pr: 3300
-last-updated-utc: "2026-12-25 21:06"
+last-updated-utc: "2026-12-25 21:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -406,6 +406,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-25 20:14 UTC - Claude Code (Opus 5.6) - Wrote the client-side section of the `v1-requests-announce.md` record (ledger row 1, S2 part). The existing tests kill one of 23 mutants; a throwaway draft of the planned tests kills all. It waits for gate 1 with one question (the default values of the builder).
 - 2026-12-25 21:04 UTC - Claude Code (Opus 5.6) - The maintainer approved the client side of the `v1-requests-announce.md` record (gate 1, "Approve plan"); the default values of the builder are not pinned. Applied: 14 test cases, one of them the round-trip property, no production change; 248 unit tests pass, `announce.rs` 712 / 714 lines, all 23 mutants killed. It waits for gate 2.
 - 2026-12-25 21:06 UTC - Claude Code (Opus 5.6) - The maintainer approved the completed client side of `announce.rs` (gate 2, "Approve announce.rs"); committed as its per-file commit. Ledger row 1 is done, and with it every file of S2. Next: close the slice and open its PR.
+- 2026-12-25 21:07 UTC - Claude Code (Opus 5.6) - Closed slice S2: re-measured from a clean workspace, unit-only (= aggregate) lines 94.07% (2,000 / 2,126), regions 94.61%, functions 93.21%, 248 unit tests. The coverage evidence and both EPIC tables carry the values. Next: the S2 PR.
 
 ## Open Design Questions
 

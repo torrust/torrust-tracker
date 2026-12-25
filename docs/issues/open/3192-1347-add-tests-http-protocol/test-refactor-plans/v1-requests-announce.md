@@ -4,7 +4,7 @@ issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/v1/requests/announce.rs
 status: done
-last-updated-utc: "2026-12-25 21:06"
+last-updated-utc: "2026-12-25 21:07"
 ---
 
 # `v1/requests/announce.rs` File Test Plan
@@ -162,7 +162,7 @@ above.
 
 ## Client Side (Slice S2)
 
-Status: **applied**: the maintainer approved this section (gate 1) on 2026-12-25; and the completed file (gate 2)
+Status: **applied**: the maintainer approved this section (gate 1) on 2026-12-25 and the completed file (gate 2)
 on 2026-12-25. The parts up to the question are the approved plan.
 
 ### Current State Of The Client Side

@@ -86,6 +86,29 @@ uncovered lines of `query.rs` are the `shrink` of the never-panics property's ge
 calls only after a failure. Unit-only coverage was already 100% for `query.rs` and `percent_encoding.rs` at the
 baseline; their work was breadth and test design, recorded with mutation evidence in their decision records.
 
+### S2 (the scrape parser and the request builders: `scrape.rs`, `scrape_builder.rs`, `announce.rs` client side), 2026-12-25
+
+Measured on branch `3192-1347-add-tests-http-protocol-scrape-and-builders` at the commit with subject
+`test(http-protocol): [#3192] cover the announce a client sends and the echo limit of its errors`, with
+`cargo-llvm-cov 0.9.1` and stable Rust 1.100.1, the same commands and filter as the baseline:
+
+| Scope | Tests | Lines | Regions | Functions |
+| --- | ---: | ---: | ---: | ---: |
+| Unit-only (`--all-features --lib`) = aggregate | 248 unit | 2,000 / 2,126 (94.07%) | 2,280 / 2,410 (94.61%) | 302 / 324 (93.21%) |
+
+Change from S1: lines +5.75 pp, regions +5.52 pp, functions +7.45 pp. Change from the baseline: lines +12.67 pp,
+regions +13.12 pp, functions +15.14 pp. All 24 new unit tests come from this slice. The files of the slice:
+
+| Source file | Lines | Regions | Functions |
+| --- | ---: | ---: | ---: |
+| `v1/requests/announce.rs` | 712 / 714 (99.7%) | 786 / 796 (98.7%) | 103 / 103 (100.0%) |
+| `v1/requests/scrape.rs` | 186 / 186 (100.0%) | 205 / 205 (100.0%) | 30 / 30 (100.0%) |
+| `v1/requests/scrape_builder.rs` | 109 / 112 (97.3%) | 129 / 133 (97.0%) | 23 / 24 (95.8%) |
+
+The two uncovered lines of `announce.rs` are the unreachable `panic!` arms of two test helpers. The three of
+`scrape_builder.rs` are `QueryParams::set_one_info_hash_param`, which has no caller and is recorded in
+[lessons.md](lessons.md) with finding F8.
+
 ## Per-file inventory (unit-only = aggregate)
 
 Order is by risk rank (see the spec), not alphabetical. Rank 1 is parsing of untrusted client input.
