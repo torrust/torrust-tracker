@@ -136,7 +136,7 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] Folder-style spec drafted in `docs/issues/drafts/{short-description}/ISSUE.md`
 - [ ] Spec reviewed and approved by user/maintainer
 - [ ] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -155,9 +155,17 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 agent, for example `GitHub Copilot (Claude Opus 5.5)`, so later reviews can relate outcomes to
 the model that produced them.
 
+The log is append-only: never change or delete an entry. Correct a wrong entry with a new dated entry
+that names the one it corrects.
+
 Spec progress logs follow the rules in "Statements in Your Own Records" of
 `.claude/skills/process-pr-review/SKILL.md`, including when to write an entry about a push, reply
 or resolution and where its time comes from.
+
+Take `last-updated-utc` and the time of an entry from the clock (`date -u`), read right before the
+edit. An entry about an event whose time Git, the command output or GitHub gives takes that time
+instead. A decision given in a session takes `date -u` when it is recorded, and the entry also names
+the date of the decision when that is another day. No time is later than the commit that records it.
 
 - YYYY-MM-DD HH:MM UTC - {Role/Agent (model)} - {Update summary} - {Links to evidence}
 

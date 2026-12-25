@@ -3,7 +3,7 @@ name: review-pr
 description: "Review an existing pull request against the review checklist: code style, tests, docs. Use when the PR exists; review-task checks a branch without one."
 metadata:
   author: torrust
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Reviewing a Pull Request
@@ -41,7 +41,8 @@ decision (see [Decision Round](../../../docs/discussions/AGENTS.md#decision-roun
       [Issue Linking Rules](../open-pull-request/SKILL.md#issue-linking-rules) of `open-pull-request`
       give for the PR type: `Related to #<number>` for a spec-only PR or one that informs the issue
       or delivers part of it, and a closing keyword such as `Closes #<number>` only when the PR
-      fully resolves the issue
+      fully resolves the issue. A PR for work without an issue needs no link, and the body of a draft
+      specification without an issue says that none exists yet
 - [ ] Target branch is `develop` (not `main`)
 
 ### Code Quality

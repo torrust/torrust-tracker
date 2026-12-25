@@ -58,8 +58,9 @@ instead.
    - Use the `create-issue` skill and the normal spec-first workflow.
    - Create one issue per root cause or independently deliverable remediation unit, not one issue
      per alert and not one umbrella issue for the whole Security tab.
-   - Apply `Security` and the appropriate issue-type and priority labels. Security findings are
-     not automatically `p1`; priority follows demonstrated impact and urgency.
+   - Set the issue type (`Bug` or `Task`), and apply the `Security` label and the appropriate
+     priority label, as [create-issue](../create-issue/SKILL.md#create-the-issue) describes. Security
+     findings are not automatically `p1`; priority follows demonstrated impact and urgency.
 7. **Update the inventory.**
    - Link every source alert to its cluster and disposition.
    - Link affecting or hardening clusters to their issue specs.

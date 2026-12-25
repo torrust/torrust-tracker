@@ -3,10 +3,11 @@ name: implement-task
 description: "Implement one task of an approved issue spec with TDD, manual evidence and signed commits. Use when implementing a task of an approved spec; a bug's analysis follows fix-bug."
 metadata:
   author: torrust
-  version: "1.0"
+  version: "1.1"
   semantic-links:
     related-artifacts:
       - .claude/agents/implementer.md
+      - .claude/skills/create-issue/SKILL.md
       - .claude/skills/commit-changes/SKILL.md
       - .claude/skills/write-unit-test/SKILL.md
       - .claude/skills/fix-bug/SKILL.md
@@ -21,6 +22,10 @@ Use this skill when an issue specification is approved and one of its tasks, or 
 implemented on a local branch. It holds the sequence of an implementation. The practices inside each
 step belong to other skills, which are linked and not copied. The session that implements follows it
 itself, or through the [`implementer`](../../agents/implementer.md) agent, which preloads it.
+
+The specification is merged into `develop` before the implementation starts, unless its progress log
+records that the maintainer agreed that the task is really simple (see
+[Step 6](../create-issue/SKILL.md#step-6-spec-only-pr) of `create-issue`).
 
 Follow `AGENTS.md` for the repository's rules: the Beck rules of simple design, the quality gate
 (`./contrib/dev-tools/git/hooks/pre-commit.sh`), the code style and the engineering policies.

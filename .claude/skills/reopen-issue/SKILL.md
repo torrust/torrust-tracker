@@ -85,7 +85,7 @@ git mv docs/issues/closed/<folder> docs/issues/open/
 Then update the moved spec:
 
 - **Frontmatter**: set `status` to `planned` or `in-progress`, `spec-path` to the `open/` path, and
-  `last-updated-utc` to the current time. Specs archived before the v1 schema must be migrated to
+  `last-updated-utc` to the current date and time, from `date -u`. Specs archived before the v1 schema must be migrated to
   v1 in `open/` (`schema-version: 1`, `epic: null` where applicable, quoted `last-updated-utc`, no
   trailing slash in `related-artifacts`). Follow the migration checklist in
   [`contrib/dev-tools/checks/frontmatter-validator/README.md`](../../../contrib/dev-tools/checks/frontmatter-validator/README.md).

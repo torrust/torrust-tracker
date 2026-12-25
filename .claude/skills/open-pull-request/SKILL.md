@@ -3,7 +3,7 @@ name: open-pull-request
 description: "Open a pull request from a feature branch with the GitHub CLI: fork base and head, title and body conventions, checks after. Use when asked to open a PR or submit a branch for review."
 metadata:
   author: torrust
-  version: "1.5"
+  version: "1.6"
 ---
 
 # Open a Pull Request
@@ -188,7 +188,7 @@ PR body must include:
 - Summary of changes
 - Files/packages touched
 - Validation performed
-- Issue link (see rules below)
+- Issue link, unless the PR is for work without an issue (see [Issue Linking Rules](#issue-linking-rules))
 
 PR body must not include:
 
@@ -206,10 +206,18 @@ Choose the correct keyword based on what the PR contains:
 | **Related** — PR informs the issue or implements part of it, without resolving it       | `Related to #N` | `Related to #1780` |
 | **Implementation** — PR implements the issue (whether or not it also includes the spec) | `Closes #N`     | `Closes #1780`     |
 
-> **Rule:** only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue.
+> **Rule:** only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue. The last
+> implementation PR of an issue does, also when it leaves a known gap, if each known gap is recorded as
+> a follow-up: in a specification that is updated, in a new draft, or in an issue created with its open
+> specification. A gap that only a GitHub comment or an issue body names is not recorded.
 > A spec-only PR does **not** resolve the issue — use `Related to #N` to avoid auto-closing it.
 > Exception: the spec-only PR that records a legacy issue which is already done (the `create-issue` skill, "Legacy
 > Issues") puts the spec in `docs/issues/closed/` and says `Closes #N`, because merging it closes the issue.
+
+A PR for work without an issue, such as a trivial dependency update, has no issue link. When that work is
+a draft specification, the body says that no GitHub issue exists yet, and it says `Related to #N` only for
+the parent EPIC or another related issue, as
+[create-issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue) describes.
 
 The keyword closes the issue wherever it appears in the body, including a sentence that only
 mentions it (for example "the link will change to `Closes #N` later"): the merge tool copies the
@@ -256,13 +264,13 @@ Before writing the PR body, check the diff:
 git diff <upstream-remote>/develop...HEAD --name-only
 ```
 
-- Diff touches only `docs/issues/` → spec-only → use `Related to #N` (`Closes #N` only for the closed spec of a legacy issue that is already done)
+- Diff touches only `docs/issues/` → spec-only → use `Related to #N` (`Closes #N` only for the closed spec of a legacy issue that is already done; a draft without an issue follows the paragraph under the table)
 - Diff touches source code, tests, or other non-spec files → implementation → use `Closes #N`
 - Diff touches both spec and implementation → combined → use `Closes #N`
 
-A `Closes #N` above holds only when the PR fully resolves the issue (see the rule under the table):
-a PR that implements one slice of an issue that later PRs finish, or that only informs the issue,
-uses `Related to #N`.
+A `Closes #N` above holds only when the PR fully resolves the issue (see the rule under the table,
+which also covers a known gap recorded as a follow-up): a PR that implements one slice of an issue
+that later PRs finish, or that only informs the issue, uses `Related to #N`.
 
 ## Option A (Preferred): GitHub CLI
 
@@ -319,7 +327,7 @@ problem with the agent or the harness, not with the code.
 - [ ] Head branch is correct
 - [ ] CI workflows started
 - [ ] The issue spec records the PR number, when it has a place for it, and that commit is pushed
-- [ ] Issue linked with the correct keyword (`Related to` for a spec-only PR or one that does not resolve the issue, `Closes` for a PR that resolves it, including the closed spec of a legacy issue that is already done)
+- [ ] Issue linked with the correct keyword (`Related to` for a spec-only PR or one that does not resolve the issue, `Closes` for a PR that resolves it, including the closed spec of a legacy issue that is already done), or the PR is for work without an issue, and the body of a draft specification says that no issue exists yet
 - [ ] Title, body and branch commit messages scanned with the closing-keyword commands from [Issue Linking Rules](#issue-linking-rules); every match is an issue this PR closes
 - [ ] PR body still matches branch diff and commit history after final rebases/edits
 - [ ] The review loop is running (or the contributor said not to run it)

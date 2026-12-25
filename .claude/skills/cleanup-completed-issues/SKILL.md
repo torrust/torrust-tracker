@@ -180,11 +180,11 @@ Note: `git mv` on a directory moves all files inside it atomically.
 
 After moving, update the spec's YAML frontmatter to reflect the closed state:
 
-| Field              | Before                  | After                    |
-| ------------------ | ----------------------- | ------------------------ |
-| `status`           | `open`, `planned`, etc. | `done`                   |
-| `spec-path`        | `docs/issues/open/...`  | `docs/issues/closed/...` |
-| `last-updated-utc` | previous date           | current date             |
+| Field              | Before                  | After                              |
+| ------------------ | ----------------------- | ---------------------------------- |
+| `status`           | `open`, `planned`, etc. | `done`                             |
+| `spec-path`        | `docs/issues/open/...`  | `docs/issues/closed/...`           |
+| `last-updated-utc` | previous date and time  | current date and time (`date -u`) |
 
 For directories with multiple files, update at minimum the main `ISSUE.md` or
 `EPIC.md` plus any supplementary files whose frontmatter references the
@@ -218,7 +218,7 @@ When modifying an affected document that has YAML frontmatter, keep its metadata
 
 - preserve its existing `status` unless its actual lifecycle state changed;
 - update any changed `spec-path` or `semantic-links.related-artifacts` value; and
-- set `last-updated-utc` to the current date when that field exists.
+- set `last-updated-utc` to the current date and time, from `date -u`, when that field exists.
 
 Do not rewrite immutable historical records (for example, past PR review summaries) merely
 because they accurately record the path that existed at the time. Update them only when they
