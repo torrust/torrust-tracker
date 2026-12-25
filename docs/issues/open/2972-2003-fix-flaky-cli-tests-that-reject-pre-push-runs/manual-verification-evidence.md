@@ -9,28 +9,26 @@ last-updated-utc: "2026-12-22 21:27"
 ## Purpose
 
 Record the reproduction attempts made before any fix, and later the verification of the fixes. The
-scenarios M1 to M6 of the specification have not been run yet; their sections (V1 to V6) are added
-when they are.
+sections of the scenarios M1 to M6 of the specification (V1 to V6) are added with the final verification.
 
 ## Environment and Prerequisites
 
-- Artifact under test: the test binaries of the unchanged tools. The branch changes documentation only.
-- Operating system: Linux 7.0.0-48-generic, 32 CPUs
+- Artifact under test: the test binaries of the tools. The tools do not change; their fixtures do, from R11 on.
+- Operating system: Linux 7.0.0-48-generic for R1 to R6 and 7.0.0-56-generic from R7 on, 32 CPUs
 - Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`; `git version 2.53.0`
 
 ## Reproduction Outcome Before Any Fix
 
 | ID  | Outcome          | Basis                                                                                                       |
 | --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| F1  | Trigger only     | R1: the fake command failed to start in another test of the binary. F1 itself did not fail.                 |
-| F2  | Reproduced       | R1, fourth run: F2 failed in 1 of 147 rounds, with the assertion of its recorded pre-push failure.          |
-| F3  | Reproduced       | R1, third run: F3 failed in 1 of 28 rounds, with the output of its recorded pre-push failure.               |
+| F1  | Reproduced       | R8: F1 failed in 6 of 2,202 rounds. Five of the six reports have `Text file busy`.                          |
+| F2  | Reproduced       | R1 and R9: F2 failed in 17 of 13,069 rounds. The 16 reports of R9 have `Text file busy`.                    |
+| F3  | Reproduced       | R1 and R10: F3 failed in 3 of 2,307 rounds. The two of R10 have `Text file busy`.                           |
 | F4  | Reproduced       | R1: 4 of 6,031 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
 
-What prevents a full observation for F1, and hides the reason of the F2 and F3 failures: the tests do not print the diagnostics of the tool, so
-the reason why the command did not start is lost. Task T18 adds that output, and T3, T6 and T9 then
-repeat the attempts. For F1 and F3 the tool itself drops the reason, so those loops also need the patch
-of section R5.
+In the runs of R1 the tests did not print the diagnostics of the tool, so the reason was lost. Task T18 added that
+output, and T3, T6 and T9 repeated the attempts (R8 to R10). For F1 and F3 the tool itself drops the error of the
+login lookup, so those loops also used the patch of section R5.
 
 ### R1 - Loops of the real test binaries
 
@@ -256,6 +254,299 @@ start). Without the patch, for 8 seconds, that loop stopped after round 1 and th
 patch, for 30 seconds, all loops ran to the end without a failed round (877, 99 and 10 rounds) and the script
 exited 0. The last round of the poller had 27 lookup errors. These rounds are not in the totals of R1 either.
 
+On 2026-12-25 12:51 UTC the check was extended to every round, because a later build can replace the binary during a long
+loop. Checked with a stand-in for `cargo` and a stand-in binary that writes a lookup error only in its first
+three rounds: the loop stopped after round 4 and the script exited 1. When it writes one in every round, the
+loop runs to the end, also with a failed round, and the script exits 0.
+
+### R7 - The affected tests print why they fail (T18)
+
+Since T18 a failing test of `wait-for-pr-review` prints each command that it ran, its output and the calls that
+the fake received. The F2 test puts the command and its output in the message of its assertions. To see these
+reports, the fake was held open for writing on purpose, in a local edit that was not committed: the fixture
+opened the script again and never closed it. Run on 2026-12-25 12:56 UTC with `rustc` 1.100.1 (stable) and
+`cargo test -p <package> --test cli`; the paths are shortened.
+
+F1, `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command`:
+
+```text
+the stream should hold exactly one JSON value: Error("trailing characters", line: 2, column: 1)
+command: PATH="<directory>:/usr/bin:/bin" "<target>/wait-for-pr-review" "--pr-number" "7" "--timeout-seconds" "900"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"wait_started","gh_command":"gh","pr_number":7,"watch":"all_except_author","reviewers":[],"timeout_seconds":900,"poll_interval_seconds":120}
+{"kind":"gh_identity","gh_command":"gh","gh_login":null}
+{"kind":"gh_unavailable","message":"`gh` cannot be started: Text file busy (os error 26)"}
+calls of the fake gh: []
+```
+
+F3, `it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity`:
+
+```text
+assertion `left == right` failed
+  left: Null
+ right: "some-account"
+command: PATH="/usr/bin:/bin" "<target>/wait-for-pr-review" "--pr-number" "7" "--gh-command" "<directory>/gh"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"wait_started","gh_command":"<directory>/gh","pr_number":7,"watch":"all_except_author","reviewers":[],"timeout_seconds":900,"poll_interval_seconds":120}
+{"kind":"gh_identity","gh_command":"<directory>/gh","gh_login":null}
+{"kind":"gh_unavailable","message":"`<directory>/gh` cannot be started: Text file busy (os error 26)"}
+calls of the fake gh: []
+```
+
+F2, `it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output`:
+
+```text
+command: cd "<directory>" && CARGO="<directory>/fake-cargo" "<target>/shipped-features-check" "--package" "b"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"runtime_error","message":"failed to run `cargo tree`: Text file busy (os error 26)","exit_code":1}
+```
+
+This shows two things. The reports name the cause when there is one, as AC4 asks. And a fake that is held open
+gives the null login of F3 and the runtime error of F2 every time. It does not show that the failures in the
+pre-push runs had this cause, because here the file was held open on purpose. In a short race only the first
+start fails: the later calls then work and the report has no `Text file busy`, but `api user` is missing from the
+calls. That is why the loops also use the patch.
+
+Design review of the change: the reports are in the fixture and not in the assertions, so no assertion of the
+poller tests changed. The sandbox owns the directory and the text of the runs. `RunningPoller` owns the child and
+its pipes, and ends the child when the test did not, so no poller outlives a failed test; before, a failed
+assertion left it running. The fixture still writes the script and the wait of F1 is still 500 ms, so the loops
+before the fix test the same race. One test checks the text of the report; it fails without the calls or the
+output.
+
+### R8 - The loops before the fix, and F1 (T3)
+
+`evidence/loop.sh` with `evidence/lookup-error.patch` applied, the fixtures unchanged and the reports of T18 in
+place. `rustc 1.100.1 (20ddd0171 2026-11-25)`, Linux 7.0.0-56-generic, 32 CPUs, on 2026-12-25.
+
+First run, 12:57 to 13:57 UTC, 3,600 seconds, load average 14.9 before and 9.5 after:
+
+```text
+$ bash docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh 3600 <directory> clippy-allow-reasons shipped-features-check wait-for-pr-review
+shipped-features-check: rounds=12598 failed=16
+clippy-allow-reasons: rounds=100409 failed=37
+wait-for-pr-review: rounds=1098 failed=36
+```
+
+Each number is above the one that "Regression Test Strategy" asks for (3,300, 10,600 and 740). F3 did not fail
+in this run. So a second run followed, with four loops of the poller tests at the same time, 13:58 to 14:13 UTC,
+900 seconds each:
+
+```text
+$ bash <the same script> 900 <directory of its own> wait-for-pr-review    # four at the same time
+wait-for-pr-review: rounds=276 failed=16
+wait-for-pr-review: rounds=276 failed=14
+wait-for-pr-review: rounds=276 failed=13
+wait-for-pr-review: rounds=276 failed=8
+```
+
+[`evidence/failed-rounds-before-the-fix.txt`](evidence/failed-rounds-before-the-fix.txt) lists each failed round
+of the poller and of `shipped-features-check` with its tests and errors. `Text file busy` was recorded in each of the 87 failed rounds of the poller, in the
+output of the failed test or among the dropped lookup errors. 27 of its 41 tests failed at least once, one of them the test that T18
+added: the fixture is the common part, not one test. The failures of `clippy-allow-reasons` belong to the second
+pull request.
+
+F1 failed in 6 rounds, three in each run. Five of the six reports are the same, except for the directory:
+
+```text
+the stream should hold exactly one JSON value: Error("trailing characters", line: 2, column: 1)
+command: PATH="<directory>:/usr/bin:/bin" "<target>/wait-for-pr-review" "--pr-number" "7" "--timeout-seconds" "900"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"wait_started","gh_command":"gh","pr_number":7,"watch":"all_except_author","reviewers":[],"timeout_seconds":900,"poll_interval_seconds":120}
+{"kind":"gh_identity","gh_command":"gh","gh_login":null}
+{"kind":"gh_unavailable","message":"`gh` cannot be started: Text file busy (os error 26)"}
+calls of the fake gh: []
+```
+
+This is the failure of F1 itself, and it names its cause: the poller could not start the fake `gh`, for the lookup
+and then for `auth status`. So the poller had ended before the test sent `SIGTERM`.
+
+The sixth report (fourth loop of the second run, round 141) is different. Its last lines, with the calls shortened:
+
+```text
+{"kind":"gh_identity","gh_command":"gh","gh_login":null}
+{"kind":"interrupted","message":"interrupted by a signal"}
+calls of the fake gh: ["auth status", <the four calls of "api ..." for the pull request>]
+```
+
+Here only the lookup failed to start, as in F3. The later calls worked, so the poller was still running when the
+test sent `SIGTERM`. The test failed because the poller had printed the `gh_identity` record before the signal. The
+report itself has no `Text file busy`. The patch recorded one such error in that round, and F1 was the only failed
+test in it. That error names the command `gh` without its directory, so it does not identify the test by itself.
+
+F1 is **reproduced**, and the five other reports show the cause by themselves.
+
+### R9 - F2 before the fix (T6)
+
+In the first run of R8, F2 failed in 16 of 12,598 rounds, and no other test of its binary failed. All 16 reports
+have the same reason:
+
+```text
+command: cd "<directory>" && CARGO="<directory>/fake-cargo" "<target>/shipped-features-check" "--package" "b"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"runtime_error","message":"failed to run `cargo tree`: Text file busy (os error 26)","exit_code":1}
+```
+
+So the check could not start the fake `cargo`. The message has no `` `b` ``, which is why the last assertion of
+the test fails.
+
+### R10 - F3 before the fix (T9), and the length of the loops after it
+
+F3 failed in two rounds of the second run of R8. The dropped lookup error names the fake command of the same
+test, because the directory is different for every test. In the first of the two only one start failed:
+
+```text
+assertion `left == right` failed
+  left: Null
+ right: "some-account"
+command: PATH="/usr/bin:/bin" "<target>/wait-for-pr-review" "--pr-number" "7" "--gh-command" "<directory>/gh"
+exit status: 0
+stdout:
+{"kind":"pr_merged","head_sha":"abc1234"}
+stderr:
+{"kind":"wait_started","gh_command":"<directory>/gh","pr_number":7,"watch":"all_except_author","reviewers":[],"timeout_seconds":900,"poll_interval_seconds":120}
+{"kind":"gh_identity","gh_command":"<directory>/gh","gh_login":null}
+calls of the fake gh: [four calls of "api ...", no "api user"]
+
+the dropped lookup error, recorded through the patch:
+<process id> <directory>/gh: `<directory>/gh` cannot be started: Text file busy (os error 26)
+```
+
+In the other one, the start failed again in the next call, so the report itself also has `Text file busy`, as in
+F1. Without the patch the first failure would show only that `api user` is missing from the calls.
+
+F1, F2 and F3 now each have a failure of their own that shows the cause, so the 20 repetitions of the pre-push
+test step (option B of D1) are not needed. The patch was removed from the working tree before this was committed.
+
+All recorded rounds before the fix (R1, R8), and the rounds in which the same rate would give seven failures:
+
+| Item | Failed rounds | Rounds for seven failures |
+| ---- | ------------- | ------------------------- |
+| F1   | 6 of 2,307    | 2,700                     |
+| F2   | 17 of 13,069  | 5,400                     |
+| F3   | 3 of 2,307    | 5,400                     |
+
+Written down before the loops after the fix: the loop of three packages runs for at least 5,400 rounds of
+`shipped-features-check`, and the four loops of the poller run for at least 5,400 rounds together. Both have the
+load of the run before the fix that they are compared with. The expected result is no failed round of these two
+binaries.
+
+### R11 - Design review of the fixture fix (T4, T7, T10, T19)
+
+F1, F2 and F3 have the same cause (R8 to R10). The hook fixture of `frontmatter-validator` has the same pattern.
+It was not seen to fail. The fix is the one of D4 in each case: the script is an executable file of the
+repository, so no test opens it for writing.
+
+| Fixture | Before | After |
+| ------- | ------ | ----- |
+| Fake `gh` (F1, F3) | Written into the directory of each test | `tests/fixtures/fake-gh.sh`. Each directory has a symbolic link `gh` to it. The script finds its data next to the link, through `$0`. |
+| Fake `cargo` (F2) | Written into the scratch workspace | `tests/fixtures/fake-cargo.sh`. `CARGO` names the file itself: the script has no data, so it needs no link. |
+| Pre-commit hook | Written into `.git/hooks` with the path of the validator in it | `tests/fixtures/hooks/pre-commit`. The path of the validator comes from the variable `FRONTMATTER_VALIDATOR`, so the content is constant. |
+
+Alternatives that were compared:
+
+- A lock around every write and every start in the test binary. It works only while every test, also a new one,
+  uses it, and it makes the tests wait for each other.
+- A child process that writes the script, so that the test process never has it open. It adds a process for each
+  test and keeps a script that is the same every time.
+- A retry of the failed start. AC6 excludes it, and it would hide a real failure to start.
+
+The ownership points of the specification:
+
+- **Who creates and removes.** Git owns the scripts and no test changes them. Each test owns its temporary
+  directory with the link, the data and the log of the calls, and `TempDir` removes it, also when the test fails.
+- **Who starts the children.** The test starts the poller, the check or `git`, and that program starts the script.
+  `output()` waits for its child. `RunningPoller` waits in `finish`, or in `Drop` when the test fails.
+- **No child outlives its test.** The review found one that did. When a test failed during a stalled call, `Drop`
+  sent only `SIGKILL` to the poller, and the fake `gh` went on for up to 30 seconds. A poller that was started by
+  hand showed it: after `SIGKILL` its `gh api user` was still in the process list, after `SIGTERM` it was not.
+  `Drop` now sends `SIGTERM`, waits up to 5 seconds, and only then kills. A temporary test that failed on purpose
+  during the lookup then ended with the `interrupted` record, and its fake `gh` was gone. One exception
+  stays on purpose: the scenario `auth-leaves-pipe-open` starts a `sleep 20` that must outlive its parent.
+- **Deadlines.** F1 waits for the logged call for 5 seconds at most, and then fails with the name of the call. The
+  lookup ends by itself after 10 seconds, so the signal arrives inside it. `finish` waits for the end of the
+  poller, which its own `--timeout-seconds` bounds.
+
+Checkpoint after the first fixed test: `Sandbox::with_pull` is the only place that creates the fake `gh`, so the
+fix of F1 is also the fix of F3 and of the other tests of that binary. The other two fixtures have one user each,
+so no shared helper was added.
+
+Prose-first comparison of the changed tests. F1: *arrange* a `gh` whose identity lookup stalls, and wait until
+that lookup has started; *act* by sending `SIGTERM`; *assert* exit code 1, one `interrupted` record and no further
+command. The code now says the second part of the arrangement itself, which a sleep did not. F2: *arrange* a
+`cargo` that prints an unknown format; *act* by running the check; *assert* a runtime error that names the package.
+The hook tests kept their prose. No test was added or removed: 41, 10 and 42.
+
+Each fixture was broken on purpose, one at a time, and restored:
+
+| Change | Result |
+| ------ | ------ |
+| The fake `gh` does not log its calls | F1 fails: `the fake gh did not log api user within 5s` |
+| The fake `gh` is not executable | F1 fails, but the poller had found the real `gh` of the machine in the `PATH` and used its login. See below. |
+| The hook is not executable | One of the two hook tests fails, the one that expects the hook to reject |
+| The fake `cargo` is not executable | F2 fails, and its report has `Permission denied` |
+| The poller goes on after the signal (`report_identity` in `main.rs`) | F1 fails: a `gh_identity` record is printed after the signal |
+
+The second row is a risk of the new fixture: before, each test set the mode itself, and now a checkout that lost
+the executable bit would run the real `gh`. The poller only reads from GitHub, but a test must not use the login of
+a developer. `Sandbox::with_pull` now checks the mode before it starts anything. With the bit removed again, F1
+fails with `fake-gh.sh must be executable`, and no command runs.
+
+### R12 - The loops after the fix (T5, T8, T11)
+
+The same script, patch and machine as in R8, on 2026-12-25, with the lengths that R10 set before. The patch was
+removed afterwards.
+
+| Loop | Time (UTC) | Rounds | Failed |
+| ---- | ---------- | ------ | ------ |
+| Three packages, 2,000 s: `shipped-features-check` | 14:17 to 14:51 | 11,583 | 0 |
+| Three packages, 2,000 s: `wait-for-pr-review` | 14:17 to 14:51 | 614 | 0 |
+| Three packages, 2,000 s: `clippy-allow-reasons` (F4, not fixed yet) | 14:17 to 14:51 | 63,577 | 19 |
+| Four loops of the poller, 4,800 s | 14:51 to 16:11 | 4 x 1,469 = 5,876 | 0 |
+
+At the rates before the fix, these rounds would have about 17 failures of F1, 15 of F2 and 8 of F3. None of the
+140 lookup errors that the patch recorded is `Text file busy`. All of them come from tests that make the lookup fail.
+
+What differs from the run before the fix: the load average was 1.5 at the start instead of 14.9, so other programs
+used the machine less. The loops made their own load: the poller ran at the same rate as before (0.31 rounds a
+second in both), and the shared-folder failures of F4 went on.
+
+Two changes were made after these loops. `Sandbox::with_pull` checks the mode of the fake `gh`, which adds no
+write and no child process. The change of `RunningPoller::drop` runs only when a test fails before it finishes
+its poller, and none did. The poller tests then ran once more with the change of `drop`, without the patch: 17 rounds in 55
+seconds, 0 failed.
+
+### V1, V2 and V3 - F1, F2 and F3 before and after the fix (M1, M2, M3)
+
+The commands, the toolchain, the load and the output are in R8 to R10 (before) and R12 (after).
+
+| Scenario | Failed rounds before the fix | Failed rounds after the fix | Result |
+| -------- | ---------------------------- | --------------------------- | ------ |
+| M1 (F1) | 6 of 2,307 | 0 of 6,490 | Passed |
+| M2 (F2) | 17 of 13,069 | 0 of 11,583 | Passed |
+| M3 (F3) | 3 of 2,307 | 0 of 6,490 | Passed |
+
+### V6 - The pre-push hook on the branch of the first pull request (M6)
+
+`./contrib/dev-tools/git/hooks/pre-push.sh` on 2026-12-25, 19:47 to 19:51 UTC, load average 22.88 at the start and
+21.65 at the end, `rustc` 1.100.1. All six steps passed, exit code 0. M6 stays open until the hook has also passed on
+the branch of the second pull request.
+
 ## Failures and Follow-up
 
-None. The fixes have not started.
+None for F1, F2 and F3. F4 is fixed in the second pull request.

@@ -1,48 +1,27 @@
 //! Runs the real binary against a fake `gh` script, to pin the command-line contract:
 //! one JSON result on stdout, NDJSON diagnostics on stderr, and exit codes 0, 1, and 2.
 
-// The fake `gh` is a `/bin/sh` script made executable with Unix permissions, and the signal scenarios
+// The fake `gh` is a `/bin/sh` script that each test reaches through a symbolic link, and the signal scenarios
 // send `kill`, so these scenarios have no Windows equivalent. The crate still builds on every target.
 #![cfg(unix)]
 
-use std::fs;
+use std::cell::RefCell;
+use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, Read};
-use std::os::unix::fs::PermissionsExt;
-use std::process::{Child, Command, Output, Stdio};
+use std::os::unix::fs::{PermissionsExt, symlink};
+use std::process::{Child, ChildStderr, Command, ExitStatus, Output, Stdio};
 use std::time::{Duration, Instant};
+use std::{fs, thread};
 
 use serde_json::Value;
 use tempfile::TempDir;
 
-const FAKE_GH: &str = r#"#!/bin/sh
-dir="$(dirname "$0")"
-echo "$*" >> "$dir/calls"
-case "$*" in
-  "api user")
-    if [ -f "$dir/user-hangs" ]; then sleep 30; fi
-    if [ -f "$dir/user.json" ]; then cat "$dir/user.json"; else echo "no user" >&2; exit 1; fi ;;
-  "auth status")
-    if [ -f "$dir/auth-fails" ]; then echo "You are not logged in" >&2; exit 1; fi
-    if [ -f "$dir/auth-hangs" ]; then sleep 30; fi
-    if [ -f "$dir/auth-leaves-pipe-open" ]; then (trap '' HUP; sleep 20 &); fi
-    exit 0 ;;
-  "api repos/torrust/torrust-tracker/pulls/7")
-    if [ -f "$dir/api-fails" ]; then echo "HTTP 502" >&2; exit 1; fi
-    n=$(cat "$dir/pull-calls" 2>/dev/null || echo 0)
-    echo $((n + 1)) > "$dir/pull-calls"
-    if [ -f "$dir/pull-hangs-later" ] && [ "$n" -ge 1 ]; then sleep 30; fi
-    cat "$dir/pull.json" ;;
-  "api --paginate --slurp repos/torrust/torrust-tracker/pulls/7/reviews?per_page=100")
-    n=$(cat "$dir/review-calls" 2>/dev/null || echo 0)
-    echo $((n + 1)) > "$dir/review-calls"
-    if [ "$n" -eq 0 ]; then echo '[[]]'; else cat "$dir/reviews-later.json"; fi ;;
-  "api repos/torrust/torrust-tracker/commits/1111111")
-    echo '{"sha": "1111111000000000000000000000000000000000", "commit": {"committer": {"date": "2026-10-28T06:00:00Z"}}}' ;;
-  "api --paginate --slurp repos/torrust/torrust-tracker/issues/7/comments?per_page=100") echo '[[]]' ;;
-  "api --paginate --slurp repos/torrust/torrust-tracker/pulls/7/comments?per_page=100") echo '[[]]' ;;
-  *) echo "unexpected gh call: $*" >&2; exit 1 ;;
-esac
-"#;
+/// The fake `gh`, an executable file of the repository.
+///
+/// A test must never write a script and then start it. While one thread has the script open for writing, a child
+/// that another thread forks holds a copy of the open file until it executes its own program, and the kernel
+/// refuses to start the script in that time ("Text file busy"). See issue #2972.
+const FAKE_GH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/fake-gh.sh");
 
 const OPEN_PULL: &str = r#"{"head": {"sha": "abc1234"}, "state": "open", "merged": false}"#;
 const MERGED_PULL: &str = r#"{"head": {"sha": "abc1234"}, "state": "closed", "merged": true}"#;
@@ -54,20 +33,48 @@ const OPEN_PULL_BY_CONTRIBUTOR: &str =
 const AUTHOR_REPLY_THEN_NEW_BOT_REVIEW: &str = r#"[[{"id": 5, "user": {"login": "contributor"}, "state": "COMMENTED", "commit_id": "abc1234", "html_url": "https://example.test/review/5", "submitted_at": "2026-10-28T06:30:00Z"}, {"id": 6, "user": {"login": "new-reviewer[bot]"}, "state": "COMMENTED", "commit_id": "abc1234", "html_url": "https://example.test/review/6", "submitted_at": "2026-10-28T07:00:00Z"}]]"#;
 const REVIEW_BY_DA2CE7: &str = r#"[[{"id": 5, "user": {"login": "da2ce7"}, "state": "APPROVED", "commit_id": "abc1234", "html_url": "https://example.test/review/5", "submitted_at": "2026-10-28T07:00:00Z"}]]"#;
 
+/// How long a test waits for a call of the fake `gh`. The identity lookup ends by itself after 10 seconds, and a
+/// test that sends a signal during the lookup must do so well before that.
+const CALL_DEADLINE: Duration = Duration::from_secs(5);
+
+/// How long a poller that its test did not finish may take to stop after `SIGTERM`, before it is killed.
+const STOP_DEADLINE: Duration = Duration::from_secs(5);
+
+/// The directory of the fake `gh` and its data. It keeps what every command that ran in it printed, and prints
+/// that when its test fails, because the assertions alone do not say why the poller ended as it did.
 struct Sandbox {
     directory: TempDir,
+    runs: RefCell<String>,
+}
+
+impl Drop for Sandbox {
+    #[expect(
+        clippy::print_stderr,
+        reason = "the test harness shows captured output only for a failed test, which is what this is for"
+    )]
+    fn drop(&mut self) {
+        if thread::panicking() {
+            eprintln!("{}", self.report());
+        }
+    }
 }
 
 impl Sandbox {
     fn with_pull(pull: &str) -> Self {
+        // Without this check, a fake that cannot be executed is skipped in the `PATH`, and the poller runs the real
+        // `gh` of the machine with the login of the developer.
+        let mode = fs::metadata(FAKE_GH).unwrap().permissions().mode();
+        assert!(mode & 0o111 != 0, "{FAKE_GH} must be executable");
+
         let directory = TempDir::new().unwrap();
-        let gh = directory.path().join("gh");
-        fs::write(&gh, FAKE_GH).unwrap();
-        fs::set_permissions(&gh, fs::Permissions::from_mode(0o755)).unwrap();
+        symlink(FAKE_GH, directory.path().join("gh")).unwrap();
         fs::write(directory.path().join("pull.json"), pull).unwrap();
         fs::write(directory.path().join("reviews-later.json"), REVIEW_BY_DA2CE7).unwrap();
 
-        Self { directory }
+        Self {
+            directory,
+            runs: RefCell::default(),
+        }
     }
 
     fn with_later_reviews(self, reviews: &str) -> Self {
@@ -93,6 +100,11 @@ impl Sandbox {
         self.directory.path().join("gh").display().to_string()
     }
 
+    /// Runs the poller with the fake `gh` reachable only through `--gh-command`.
+    fn run_without_fake_on_path(&self, arguments: &[&str]) -> Output {
+        self.output_of(&mut Self::command_without_fake_on_path(arguments))
+    }
+
     /// A poller command whose `PATH` does not contain the fake `gh`, so `--gh-command` is the only route to it.
     fn command_without_fake_on_path(arguments: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_wait-for-pr-review"));
@@ -109,6 +121,18 @@ impl Sandbox {
             .collect()
     }
 
+    /// Waits until the fake `gh` has logged `call`. The fake logs a call before it answers or stalls.
+    fn wait_for_call(&self, call: &str) {
+        let started = Instant::now();
+        while !self.calls().iter().any(|logged| logged == call) {
+            assert!(
+                started.elapsed() < CALL_DEADLINE,
+                "the fake gh did not log `{call}` within {CALL_DEADLINE:?}"
+            );
+            thread::sleep(Duration::from_millis(10));
+        }
+    }
+
     /// How many times the fake `gh` served the pull request endpoint (not `gh auth status`).
     fn pull_calls(&self) -> u32 {
         fs::read_to_string(self.directory.path().join("pull-calls"))
@@ -116,7 +140,29 @@ impl Sandbox {
     }
 
     fn run(&self, arguments: &[&str]) -> Output {
-        self.command(arguments).output().unwrap()
+        self.output_of(&mut self.command(arguments))
+    }
+
+    fn output_of(&self, command: &mut Command) -> Output {
+        let output = command.output().unwrap();
+        self.keep_run(&format!("{command:?}"), output.status, &output.stdout, &output.stderr);
+        output
+    }
+
+    fn keep_run(&self, command: &str, status: ExitStatus, stdout: &[u8], stderr: &[u8]) {
+        writeln!(
+            self.runs.borrow_mut(),
+            "command: {command}\n{status}\nstdout:\n{}\nstderr:\n{}",
+            String::from_utf8_lossy(stdout).trim_end(),
+            String::from_utf8_lossy(stderr).trim_end(),
+        )
+        .unwrap();
+    }
+
+    /// Everything that ran in this sandbox: the commands with their output, and the calls that the fake `gh`
+    /// received. A call that is missing here is a fake that did not start.
+    fn report(&self) -> String {
+        format!("{}calls of the fake gh: {:?}", self.runs.borrow(), self.calls())
     }
 }
 
@@ -136,6 +182,23 @@ fn kinds(output: &Output) -> Vec<String> {
         .iter()
         .map(|record| record["kind"].as_str().unwrap().to_owned())
         .collect()
+}
+
+#[test]
+fn it_should_give_the_command_its_output_and_the_calls_of_the_fake_in_the_report_of_a_failed_test() {
+    let sandbox = Sandbox::with_pull(OPEN_PULL);
+    sandbox.flag("api-fails");
+    sandbox.run(&["--pr-number", "7"]);
+
+    let report = sandbox.report();
+
+    assert!(report.contains(r#""--pr-number" "7""#), "no command in: {report}");
+    assert!(report.contains("exit status: 1"), "no exit status in: {report}");
+    assert!(report.contains(r#""kind":"gh_api_error""#), "no stderr in: {report}");
+    assert!(
+        report.contains(r#"calls of the fake gh: ["api user", "auth status""#),
+        "no calls in: {report}"
+    );
 }
 
 #[test]
@@ -469,7 +532,7 @@ fn it_should_report_a_timeout_when_a_gh_call_hangs_past_the_deadline_after_the_b
 fn with_full_stderr(sandbox: &Sandbox, arguments: &[&str]) -> Output {
     let full = fs::OpenOptions::new().write(true).open("/dev/full").unwrap();
 
-    sandbox.command(arguments).stderr(Stdio::from(full)).output().unwrap()
+    sandbox.output_of(sandbox.command(arguments).stderr(Stdio::from(full)))
 }
 
 #[cfg(target_os = "linux")]
@@ -505,49 +568,102 @@ fn it_should_still_print_the_result_when_only_the_progress_record_cannot_be_writ
     assert_eq!(json(&output.stdout)["kind"], "pr_merged");
 }
 
-fn send(signal: &str, child: &Child) {
-    let status = Command::new("kill").args([signal, &child.id().to_string()]).status().unwrap();
-    assert!(status.success());
+/// A poller that runs while its test goes on. The child never outlives this value.
+struct RunningPoller<'sandbox> {
+    sandbox: &'sandbox Sandbox,
+    command: String,
+    child: Child,
+    stderr: BufReader<ChildStderr>,
+    /// The part of stderr that was already read, for the report of the sandbox.
+    records_read: String,
 }
 
-/// Starts the poller, waits until it has installed its signal handlers, and returns the child.
-fn start_and_wait_until_running(sandbox: &Sandbox, arguments: &[&str]) -> (Child, BufReader<std::process::ChildStderr>) {
-    let mut child = sandbox
-        .command(arguments)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    let mut stderr = BufReader::new(child.stderr.take().unwrap());
-    let mut first = String::new();
-    stderr.read_line(&mut first).unwrap();
-    assert_eq!(json(first.as_bytes())["kind"], "wait_started");
-    // The identity record follows at once: the fake answers `api user` immediately.
-    let mut identity = String::new();
-    stderr.read_line(&mut identity).unwrap();
-    assert_eq!(json(identity.as_bytes())["kind"], "gh_identity");
+impl<'sandbox> RunningPoller<'sandbox> {
+    fn start(sandbox: &'sandbox Sandbox, arguments: &[&str]) -> Self {
+        let mut command = sandbox.command(arguments);
+        let mut child = command.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let stderr = BufReader::new(child.stderr.take().unwrap());
 
-    (child, stderr)
+        Self {
+            sandbox,
+            command: format!("{command:?}"),
+            child,
+            stderr,
+            records_read: String::new(),
+        }
+    }
+
+    /// Starts the poller and waits until it has installed its signal handlers and looked up its identity.
+    fn start_and_wait_until_running(sandbox: &'sandbox Sandbox, arguments: &[&str]) -> Self {
+        let mut poller = Self::start(sandbox, arguments);
+        assert_eq!(poller.next_record()["kind"], "wait_started");
+        // The identity record follows at once: the fake answers `api user` immediately.
+        assert_eq!(poller.next_record()["kind"], "gh_identity");
+        poller
+    }
+
+    fn next_record(&mut self) -> Value {
+        let mut line = String::new();
+        self.stderr.read_line(&mut line).unwrap();
+        self.records_read.push_str(&line);
+        json(line.as_bytes())
+    }
+
+    fn send(&self, signal: &str) {
+        let status = Command::new("kill")
+            .args([signal, &self.child.id().to_string()])
+            .status()
+            .unwrap();
+        assert!(status.success());
+    }
+
+    /// Waits for the end of the poller. Returns its exit code, its stdout and the stderr that was not read yet.
+    fn finish(mut self) -> (Option<i32>, String, String) {
+        self.collect()
+    }
+
+    fn collect(&mut self) -> (Option<i32>, String, String) {
+        let mut stdout = String::new();
+        if let Some(mut pipe) = self.child.stdout.take() {
+            pipe.read_to_string(&mut stdout).unwrap();
+        }
+        let mut rest = String::new();
+        self.stderr.read_to_string(&mut rest).unwrap();
+        let status = self.child.wait().unwrap();
+        self.records_read.push_str(&rest);
+        self.sandbox
+            .keep_run(&self.command, status, stdout.as_bytes(), self.records_read.as_bytes());
+
+        (status.code(), stdout, rest)
+    }
 }
 
-fn finish(mut child: Child, mut stderr: BufReader<std::process::ChildStderr>) -> (Option<i32>, String, String) {
-    let mut stdout = String::new();
-    child.stdout.take().unwrap().read_to_string(&mut stdout).unwrap();
-    let mut rest = String::new();
-    stderr.read_to_string(&mut rest).unwrap();
-    let status = child.wait().unwrap();
-
-    (status.code(), stdout, rest)
+impl Drop for RunningPoller<'_> {
+    /// Ends a poller that its test did not finish, for example because an assertion failed.
+    ///
+    /// The poller gets the chance to handle `SIGTERM` first, because it then also ends the `gh` call that it is
+    /// waiting for. After `SIGKILL` alone, a fake `gh` that stalls would outlive the test.
+    fn drop(&mut self) {
+        if self.child.stdout.is_some() {
+            drop(Command::new("kill").args(["-TERM", &self.child.id().to_string()]).status());
+            let started = Instant::now();
+            while started.elapsed() < STOP_DEADLINE && matches!(self.child.try_wait(), Ok(None)) {
+                thread::sleep(Duration::from_millis(10));
+            }
+            drop(self.child.kill());
+            self.collect();
+        }
+    }
 }
 
 #[test]
 fn it_should_stop_on_sigterm_with_an_interrupted_record_and_exit_one() {
     let sandbox = Sandbox::with_pull(OPEN_PULL);
-    let (child, stderr) = start_and_wait_until_running(&sandbox, &["--pr-number", "7", "--poll-interval-seconds", "60"]);
+    let poller = RunningPoller::start_and_wait_until_running(&sandbox, &["--pr-number", "7", "--poll-interval-seconds", "60"]);
     let started = Instant::now();
 
-    send("-TERM", &child);
-    let (code, stdout, rest) = finish(child, stderr);
+    poller.send("-TERM");
+    let (code, stdout, rest) = poller.finish();
 
     assert_eq!(code, Some(1));
     assert_eq!(stdout, "");
@@ -558,10 +674,10 @@ fn it_should_stop_on_sigterm_with_an_interrupted_record_and_exit_one() {
 #[test]
 fn it_should_stop_on_sigint_with_an_interrupted_record_and_exit_one() {
     let sandbox = Sandbox::with_pull(OPEN_PULL);
-    let (child, stderr) = start_and_wait_until_running(&sandbox, &["--pr-number", "7", "--poll-interval-seconds", "60"]);
+    let poller = RunningPoller::start_and_wait_until_running(&sandbox, &["--pr-number", "7", "--poll-interval-seconds", "60"]);
 
-    send("-INT", &child);
-    let (code, stdout, rest) = finish(child, stderr);
+    poller.send("-INT");
+    let (code, stdout, rest) = poller.finish();
 
     assert_eq!(code, Some(1));
     assert_eq!(stdout, "");
@@ -572,11 +688,11 @@ fn it_should_stop_on_sigint_with_an_interrupted_record_and_exit_one() {
 fn it_should_not_wait_for_a_hung_gh_call_when_a_signal_arrives() {
     let sandbox = Sandbox::with_pull(OPEN_PULL);
     sandbox.flag("auth-hangs");
-    let (child, stderr) = start_and_wait_until_running(&sandbox, &["--pr-number", "7"]);
+    let poller = RunningPoller::start_and_wait_until_running(&sandbox, &["--pr-number", "7"]);
     let started = Instant::now();
 
-    send("-TERM", &child);
-    let (code, _, rest) = finish(child, stderr);
+    poller.send("-TERM");
+    let (code, _, rest) = poller.finish();
 
     assert_eq!(code, Some(1));
     assert_eq!(json(rest.trim().as_bytes())["kind"], "interrupted");
@@ -611,13 +727,13 @@ fn it_should_end_at_the_deadline_when_gh_exits_but_a_descendant_keeps_its_pipes_
 fn it_should_stop_on_sigterm_when_gh_exits_but_a_descendant_keeps_its_pipes_open() {
     let sandbox = Sandbox::with_pull(OPEN_PULL);
     sandbox.flag("auth-leaves-pipe-open");
-    let (child, stderr) = start_and_wait_until_running(&sandbox, &["--pr-number", "7", "--timeout-seconds", "900"]);
+    let poller = RunningPoller::start_and_wait_until_running(&sandbox, &["--pr-number", "7", "--timeout-seconds", "900"]);
     // Let the poller reach the point where `gh` has exited and only the descendant is left.
-    std::thread::sleep(Duration::from_millis(500));
+    thread::sleep(Duration::from_millis(500));
     let started = Instant::now();
 
-    send("-TERM", &child);
-    let (code, stdout, rest) = finish(child, stderr);
+    poller.send("-TERM");
+    let (code, stdout, rest) = poller.finish();
 
     assert_eq!(code, Some(1));
     assert_eq!(stdout, "");
@@ -632,9 +748,7 @@ fn it_should_stop_on_sigterm_when_gh_exits_but_a_descendant_keeps_its_pipes_open
 fn it_should_run_the_command_named_by_gh_command_for_every_call_when_it_is_not_on_the_path() {
     let sandbox = Sandbox::with_pull(MERGED_PULL);
 
-    let output = Sandbox::command_without_fake_on_path(&["--pr-number", "7", "--gh-command", &sandbox.fake_path()])
-        .output()
-        .unwrap();
+    let output = sandbox.run_without_fake_on_path(&["--pr-number", "7", "--gh-command", &sandbox.fake_path()]);
 
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(json(&output.stdout)["kind"], "pr_merged");
@@ -649,9 +763,7 @@ fn it_should_not_run_auth_status_for_a_command_named_by_gh_command() {
     let sandbox = Sandbox::with_pull(MERGED_PULL);
     sandbox.flag("auth-fails");
 
-    let output = Sandbox::command_without_fake_on_path(&["--pr-number", "7", "--gh-command", &sandbox.fake_path()])
-        .output()
-        .unwrap();
+    let output = sandbox.run_without_fake_on_path(&["--pr-number", "7", "--gh-command", &sandbox.fake_path()]);
 
     assert_eq!(
         output.status.code(),
@@ -677,9 +789,7 @@ fn it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity() {
     fs::write(sandbox.directory.path().join("user.json"), r#"{"login": "some-account"}"#).unwrap();
     let fake = sandbox.fake_path();
 
-    let output = Sandbox::command_without_fake_on_path(&["--pr-number", "7", "--gh-command", &fake])
-        .output()
-        .unwrap();
+    let output = sandbox.run_without_fake_on_path(&["--pr-number", "7", "--gh-command", &fake]);
 
     let records = stderr_records(&output);
     assert_eq!(records[0]["kind"], "wait_started");
@@ -742,9 +852,7 @@ fn it_should_name_the_command_in_a_gh_api_error() {
     sandbox.flag("api-fails");
     let fake = sandbox.fake_path();
 
-    let output = Sandbox::command_without_fake_on_path(&["--pr-number", "7", "--gh-command", &fake])
-        .output()
-        .unwrap();
+    let output = sandbox.run_without_fake_on_path(&["--pr-number", "7", "--gh-command", &fake]);
 
     assert_eq!(output.status.code(), Some(1));
     let last = stderr_records(&output).pop().unwrap();
@@ -779,21 +887,13 @@ fn it_should_exit_two_when_gh_command_is_empty() {
 fn it_should_stop_on_sigterm_during_the_lookup_without_running_another_command() {
     let sandbox = Sandbox::with_pull(OPEN_PULL);
     sandbox.flag("user-hangs");
-    let mut child = sandbox
-        .command(&["--pr-number", "7", "--timeout-seconds", "900"])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    let mut stderr = BufReader::new(child.stderr.take().unwrap());
-    let mut first = String::new();
-    stderr.read_line(&mut first).unwrap();
-    assert_eq!(json(first.as_bytes())["kind"], "wait_started");
-    // The lookup stalls for 30 seconds, so the poller is inside it now.
-    std::thread::sleep(Duration::from_millis(500));
+    let mut poller = RunningPoller::start(&sandbox, &["--pr-number", "7", "--timeout-seconds", "900"]);
+    assert_eq!(poller.next_record()["kind"], "wait_started");
+    // The lookup has started, and it stalls until the poller ends it at its bound of 10 seconds.
+    sandbox.wait_for_call("api user");
 
-    send("-TERM", &child);
-    let (code, stdout, rest) = finish(child, stderr);
+    poller.send("-TERM");
+    let (code, stdout, rest) = poller.finish();
 
     assert_eq!(code, Some(1));
     assert_eq!(stdout, "");

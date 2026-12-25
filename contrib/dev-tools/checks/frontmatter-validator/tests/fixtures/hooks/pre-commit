@@ -1,0 +1,3 @@
+#!/bin/sh
+# The pre-commit hook of the tests in `../../cli.rs`: validates the index that git hands to a hook.
+exec "$FRONTMATTER_VALIDATOR" --staged

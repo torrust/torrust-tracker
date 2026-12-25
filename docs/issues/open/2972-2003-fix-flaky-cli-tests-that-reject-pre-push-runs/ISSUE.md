@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p1
 epic: 2003
 github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
-related-pr: null
-last-updated-utc: "2026-12-23 10:28"
+branch: "2972-fix-flaky-cli-tests"
+related-pr: 3372
+last-updated-utc: "2026-12-25 19:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -193,7 +193,8 @@ record, is a different failure. That time is the last activity of the reporting 
 The report may still have meant another test that checks the record. All of them use the same fixture,
 so the plan does not depend on it.
 
-**H1 is very likely the cause of F1, F2 and F3.**
+**H1 is the cause of F1, F2 and F3.** The loops of 2026-12-25 show it for each of them (sections R8 to R10 of
+the evidence).
 
 - Two rows have the kind `gh_unavailable`. The poller reports it when it cannot start the command, and
   also when waiting for a started command fails (`wait_for` in `gh.rs`).
@@ -208,14 +209,12 @@ so the plan does not depend on it.
   19,200 starts failed.
 - `Text file busy` was recorded in the real poller tests on 2026-12-23, in two of 13 rounds with the
   temporary patch. In both, another test than F1 or F3 failed (section R6 of the evidence).
-- Not yet shown: the cause of F2 and F3 themselves, because the tests do not print the reason that the
-  poller reports. For F1 and F3 the poller does not report it either: `report_identity` in `main.rs`
-  drops the error of a failed login lookup and prints a null login. The other rows fit H1 but do not single it
-  out: exit code `1` is returned for every
-  failure that ends the poller, a null login follows any failed lookup, and the F2 message also fits a
-  failed `cargo tree`. A start can fail for other reasons too, for example no free process.
-- F1 itself is in none of the logs and did not fail in the 105 recorded rounds. That it has the same
-  cause is an inference from the shared fixture.
+- On 2026-12-25, with the reports of T18 and the temporary patch, F1 failed 6 times, F2 16 times and F3 twice,
+  each time in a round with a recorded `Text file busy`. The report of the failed test itself shows that error in
+  5, 16 and 1 of them. In the other F3 failure, the recorded lookup error names the directory of that test.
+- The recorded pre-push failures themselves do not single out H1: exit code `1` is returned for every failure
+  that ends the poller, a null login follows any failed lookup, and the F2 message also fits a failed
+  `cargo tree`. They have the same assertions as the failures of the loops.
 
 The mechanism: while one test thread has the script open for writing, another thread forks a child.
 The child holds a copy of the open file until it executes its own program. If the script is started in
@@ -288,7 +287,7 @@ are proposed here, and merging this specification accepts them:
   time), not the workspace test run that option A of D1 names. Their length is set by the failures to
   expect (see "Regression Test Strategy").
 - If the cause of F2 or F3 cannot be shown by a failure of that test itself, it stays open, because it is
-  reproduced and D2 is only about failures that are not. The same holds for F1 if it fails before the fix.
+  reproduced and D2 is only about failures that are not. The same holds for F1 if it fails again before the fix.
 - The poller keeps dropping the error of a failed login lookup, so AC4 asks F1 and F3 to show the calls
   that the fake received instead of that error. The loops read the error through a temporary edit.
 
@@ -402,7 +401,8 @@ one failure each and can be far off. For that reason the loops before the fix (T
 to the numbers of this table, in every case, also when `Text file busy` appears early; one run covers
 the three tasks. The numbers for the loop after the fix are then calculated again from all recorded
 rounds before the fix, and written down before that loop starts. F1 has no rate of its own; it shares the binary, the
-fixture and the loop of F3.
+fixture and the loop of F3. These numbers were calculated on 2026-12-25 and are in section R10 of the evidence:
+5,400 rounds of `shipped-features-check` and 5,400 of `wait-for-pr-review`.
 
 When the cause is at a seam that a unit test can reach (for example the helper that creates a
 fixture root, or the helper that writes and starts a script), add a deterministic unit test at that
@@ -419,23 +419,23 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 | --- | ------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | DONE   | Decide D1 to D5 with the maintainer                       | The five decisions are recorded in this specification.                                                                                                                                          |
 | T2  | DONE   | F3: find out which test "gh_identity" is                | The test name, with its source (the session's report or a new failing run), is recorded here. If it cannot be found, F3 is closed as not identified and the reason is recorded.                 |
-| T3  | TODO   | F1: reproduce the `SIGTERM` lookup test failure         | Command, rounds, failures and the failure output in `manual-verification-evidence.md`, or the infeasibility record.                                                                             |
-| T4  | TODO   | F1: design review of the fix                            | The cause is named. The fix is compared with at least one alternative. The ownership points of the Design and Ownership Review are written down.                                                |
-| T5  | TODO   | F1: fix and recheck                                     | The loop of T3 runs again with no failure. Evidence recorded.                                                                                                                                   |
-| T6  | TODO   | F2: reproduce the `shipped-features-check` test failure | As T3.                                                                                                                                                                                          |
-| T7  | TODO   | F2: design review of the fix                            | As T4. Says whether the cause is the same as F1's.                                                                                                                                              |
-| T8  | TODO   | F2: fix and recheck                                     | As T5, with the loop of T6.                                                                                                                                                                     |
-| T9  | TODO   | F3: reproduce the failure of the test found in T2       | As T3. Depends on T2.                                                                                                                                                                           |
-| T10 | TODO   | F3: design review of the fix                            | As T4. Says whether the cause is the same as F1's.                                                                                                                                              |
-| T11 | TODO   | F3: fix and recheck                                     | As T5, with the loop of T9.                                                                                                                                                                     |
+| T3  | DONE   | F1: reproduce the `SIGTERM` lookup test failure         | Command, rounds, failures and the failure output in `manual-verification-evidence.md`, or the infeasibility record.                                                                             |
+| T4  | DONE   | F1: design review of the fix                            | The cause is named. The fix is compared with at least one alternative. The ownership points of the Design and Ownership Review are written down.                                                |
+| T5  | DONE   | F1: fix and recheck                                     | The loop of T3 runs again with no failure. Evidence recorded.                                                                                                                                   |
+| T6  | DONE   | F2: reproduce the `shipped-features-check` test failure | As T3.                                                                                                                                                                                          |
+| T7  | DONE   | F2: design review of the fix                            | As T4. Says whether the cause is the same as F1's.                                                                                                                                              |
+| T8  | DONE   | F2: fix and recheck                                     | As T5, with the loop of T6.                                                                                                                                                                     |
+| T9  | DONE   | F3: reproduce the failure of the test found in T2       | As T3. Depends on T2.                                                                                                                                                                           |
+| T10 | DONE   | F3: design review of the fix                            | As T4. Says whether the cause is the same as F1's.                                                                                                                                              |
+| T11 | DONE   | F3: fix and recheck                                     | As T5, with the loop of T9.                                                                                                                                                                     |
 | T12 | DONE   | F4: reproduce the `clippy-allow-reasons` test failure   | Section R1 of the evidence file: `evidence/loop.sh`, 4 failures in 6,031 rounds, with the `git` error text.                                                                                                                                                |
 | T13 | TODO   | F4: make the fixture failure explain itself             | The `git` helper's assertion message has the command and its stderr. Creating a fixture root that already exists fails with a message that names the path. A test shows each message.           |
 | T14 | TODO   | F4: design review of the fix                            | As T4. Compares a unique root from the `tempfile` crate (as the two other test files use) with keeping the hand-made name.                                                                      |
 | T15 | TODO   | F4: fix and recheck                                     | As T5, with the loop of T12: `evidence/loop.sh`, the same three packages, with the rounds of "Regression Test Strategy".                                                                                                                                                                    |
 | T16 | TODO   | Update the EPIC record                                  | The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and its register row is updated when F4 is done.                                                                |
-| T17 | TODO   | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. These checks are done for each of the two pull requests, after its last loop and before it is opened: its branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`, so the temporary patch is not in it. Acceptance criteria reviewed.                                                                                                                 |
-| T18 | TODO   | Print the tool's diagnostics when an affected test fails | Runs first, before T3. The tests of `wait-for-pr-review` and `shipped-features-check` that use a fake command show the command, everything the tool printed and, for the poller, the calls that the fake received (AC4).                                       |
-| T19 | TODO   | Hook fixture of `frontmatter-validator`                 | Runs with T5, T8 and T11. The fixture no longer writes a script and starts it (D4), or the evidence says why it is safe.                                                                       |
+| T17 | IN_PROGRESS | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. These checks are done for each of the two pull requests, after its last loop and before it is opened: its branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`, so the temporary patch is not in it. Acceptance criteria reviewed.                                                                                                                 |
+| T18 | DONE   | Print the tool's diagnostics when an affected test fails | Runs first, before T3. The tests of `wait-for-pr-review` and `shipped-features-check` that use a fake command show the command, everything the tool printed and, for the poller, the calls that the fake received (AC4).                                       |
+| T19 | DONE   | Hook fixture of `frontmatter-validator`                 | Runs with T5, T8 and T11. The fixture no longer writes a script and starts it (D4), or the evidence says why it is safe.                                                                       |
 
 With decision D3, T18, T3 to T11 and T19 are one work stream and one pull request, in this order:
 
@@ -461,7 +461,7 @@ seen in any real test, D4 is applied to every fixture with the pattern, because 
 known cause of failures. That alone does not show the cause of F2 or F3: each of them needs a failure of
 its own, in the loops or the hook repetitions before the fix, whose output or recorded lookup error is
 `Text file busy`. F1 is not reproduced yet. While that is so, such a failure of any test that uses its
-fixture is enough. If F1 itself fails before the fix, it needs a failure of its own, as F2 and F3 do.
+fixture is enough. If F1 fails again before the fix, it needs a failure of its own, as F2 and F3 do.
 
 T13 to T16 are the second pull request. Its loops (M4) also run with the patch, so points 5 and 7 hold for
 it too. T17 is done in both pull requests. T12 is done and is committed with this specification.
@@ -471,12 +471,13 @@ Two outcomes that this plan allows change the tasks of an item:
 - **The cause is not shown.** This outcome is decided for each of F1, F2 and F3 on its own. It begins
   only after the loops of T3, T6 and T9 had the number of rounds in the table of "Regression Test
   Strategy", and the 20 repetitions of the pre-push test step (point 4 above) followed, all without the
-  evidence that the paragraph above asks for and without another cause. If F1 itself never failed, it
-  follows decision D2, option A: the infeasibility record says what was tried, T18 has already delivered
-  the clear failure report of AC4, and the item is closed. F2 and F3 are reproduced, and so is F1 if it
-  failed in the loops or the repetitions, so D2 does not cover them: the task of the item (T5, T8 or T11)
-  is `BLOCKED`, also when D4 or D5 is already applied to its test, this issue stays open, and the
-  maintainer decides how to go on. If no real test showed `Text file busy`, D4 is not applied: T5 then changes only the wait (D5), and T19 is `BLOCKED` too.
+  evidence that the paragraph above asks for and without another cause. If F1 did not fail again before
+  the fix, it follows decision D2, option A: the infeasibility record says what was tried, T18 has
+  already delivered the clear failure report of AC4, and the item is closed. F2 and F3 are reproduced,
+  and so is F1 if it failed again before the fix, so D2 does not cover them: the task of the item (T5,
+  T8 or T11) is `BLOCKED`, also when D4 or D5 is already applied to its test, this issue stays open,
+  and the maintainer decides how to go on. If no real test showed `Text file busy`, D4 is not applied:
+  T5 then changes only the wait (D5), and T19 is `BLOCKED` too.
 - **F3 is not identified** (T2). T9, T10 and T11 are dropped and marked not applicable with the
   reason of T2, and M3 is not run.
 
@@ -507,9 +508,9 @@ GPG.
 ### Workflow Checkpoints
 
 - [ ] Folder-style spec drafted in `docs/issues/drafts/{short-description}/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -532,6 +533,13 @@ GPG.
 - 2026-12-23 09:20 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the review of `coderabbitai[bot]` on PR #3332: F2 and F3 each need a failure of their own to show their cause, and `evidence/start_probe.rs` accepts a relative directory. Correction to the entry of 2026-12-22 20:21 UTC: in that run another test of `clippy-allow-reasons` failed with the same kind of error, not F4. F4 itself failed in two rounds, both in the run of 18:53 UTC.
 - 2026-12-23 10:28 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the fifth review of `da2ce7` on PR #3332; the maintainer asked for this sixth round of fixes in the session. The pre-push repetitions come before the fixture change, the patch is removed before every commit and T17 checks that, and `evidence/loop.sh` keeps the lookup errors of each failed round. The run that checked the script recorded `Text file busy` in two failed rounds of the real poller tests, but not for F2 or F3.
 - 2026-12-23 16:28 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the second review of `coderabbitai[bot]` and the sixth of `da2ce7` on PR #3332; the maintainer asked for this seventh round of fixes in the session. F1 stays open like F2 and F3 if it fails before the fix and its cause is not shown, T17 checks both pull requests for the patch, and `evidence/loop.sh` stops the poller loop when the patch is missing. Section R6 of the evidence no longer gives the recorded lookup error as the reason of the two failed tests. No test or tool is changed yet.
+- 2026-12-25 12:50 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The specification was merged with PR #3332 on 2026-12-23, and the maintainer said to start the implementation in the session ("Start now"). The first pull request begins with the two findings that were left for it: the loop checks for the patch after every round, and one condition, "F1 fails again before the fix", is used in every place.
+- 2026-12-25 12:56 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - T18 is done: a failing test that uses a fake command prints the command, its output and, for the poller, the calls that the fake received. The reports are shown in section R7 of the evidence with a fake that is held open on purpose. No fixture is fixed yet.
+- 2026-12-25 14:15 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - T3, T6 and T9 are done. F1, F2 and F3 each failed in the loops before the fix with `Text file busy`, so H1 is shown for all three and the pre-push repetitions are not needed. F3 needed a second run with four loops of the poller tests. The lengths of the loops after the fix are recorded. No fixture is fixed yet.
+- 2026-12-25 16:14 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The design review (T4, T7, T10) is recorded, and the fixtures of T5, T8, T11 and T19 are changed. The loops after the fix had no failure in 11,583 rounds of `shipped-features-check` and 6,490 of `wait-for-pr-review`. T5, T8, T11 and T19 stay open until the maintainer has reviewed the test changes.
+- 2026-12-25 19:46 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test changes and approved them for commit and pull request on 2026-12-25 in the session. T5, T8, T11 and T19 are done.
+- 2026-12-25 19:51 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Final verification of the first pull request: `linter all` and the pre-push hook pass, M1 to M3 are done, and the branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`. T17 and M6 stay open for the second pull request.
+- 2026-12-25 19:54 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Opened PR #3372, the first implementation pull request (F1, F2, F3 and the hook fixture). The second one (F4) follows after its merge.
 
 ## Acceptance Criteria
 
@@ -600,19 +608,19 @@ outcomes that this plan allows:
   of the changed test, made on purpose in a local edit that is not committed, whose message shows
   the command it ran and the error text (AC4). The scenario is then `DONE`. With option B of D2,
   the scenario is `BLOCKED` and the issue stays open.
-- The test fails before the fix, but its cause is not shown. The scenario is `BLOCKED` and the issue stays
+- The test fails again before the fix, but its cause is not shown. The scenario is `BLOCKED` and the issue stays
   open (see "The cause is not shown" in the implementation plan).
 - T2 closes F3 as not identified. M3 has no test name to run. Its status is `BLOCKED`, with a
   link to the reason T2 recorded, and it does not block closing the issue (AC1).
 
 | ID  | Scenario                             | Human-oriented command/steps                                                                                                                                                                                              | Expected Result                                                              | Status | Evidence                                     |
 | --- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | F1 before and after the fix          | From the repository root: `bash docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh <seconds> <empty directory> clippy-allow-reasons shipped-features-check wait-for-pr-review`. Count the rounds of `wait-for-pr-review` in which `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command` fails. | Before: at least one failure with its output. After: no failure.             | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | F2 before and after the fix          | The same loop. Count the rounds of `shipped-features-check` in which `it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output` fails. | As M1.                                                                       | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | F3 before and after the fix          | The same loop. Count the rounds of `wait-for-pr-review` in which the test found in T2 fails. | As M1.                                                                       | TODO   | `manual-verification-evidence.md` section V3 |
+| M1  | F1 before and after the fix          | From the repository root: `bash docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh <seconds> <empty directory> clippy-allow-reasons shipped-features-check wait-for-pr-review`. Count the rounds of `wait-for-pr-review` in which `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command` fails. | Before: at least one failure with its output. After: no failure.             | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | F2 before and after the fix          | The same loop. Count the rounds of `shipped-features-check` in which `it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output` fails. | As M1.                                                                       | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | F3 before and after the fix          | The same loop. Count the rounds of `wait-for-pr-review` in which the test found in T2 fails. | As M1.                                                                       | DONE   | `manual-verification-evidence.md` section V3 |
 | M4  | F4 before and after the fix          | The same loop. Count the failed rounds of `clippy-allow-reasons`. | As M1. A failure before the fix of T13 may show only `Git command failed`.   | TODO   | `manual-verification-evidence.md` section V4 |
 | M5  | The F4 failure message               | Make one fixture `git` command fail on purpose in a temporary local edit (not committed) and run `cargo test -p clippy-allow-reasons --test cli`.                                                                          | The failure message shows the `git` command and its stderr.                  | TODO   | `manual-verification-evidence.md` section V5 |
-| M6  | The pre-push hook                    | Run `./contrib/dev-tools/git/hooks/pre-push.sh` on the fixed branch.                                                                                                                                                       | Every step passes.                                                           | TODO   | `manual-verification-evidence.md` section V6 |
+| M6  | The pre-push hook                    | Run `./contrib/dev-tools/git/hooks/pre-push.sh` on the fixed branch.                                                                                                                                                       | Every step passes.                                                           | IN_PROGRESS   | `manual-verification-evidence.md` section V6 |
 
 Notes:
 
