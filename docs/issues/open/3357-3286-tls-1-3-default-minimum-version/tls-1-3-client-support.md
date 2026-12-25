@@ -101,7 +101,7 @@ These matter for the REST API listener.
 | Statement | Source | Read |
 | --------- | ------ | ---- |
 | TLS 1.3 was published in August 2018 | [RFC 8446](https://www.rfc-editor.org/info/rfc8446) | Read |
-| RFC 9325 (BCP 195, November 2022), section 3.1.1: implementations must support TLS 1.2, and should support TLS 1.3 and prefer it. **A TLS 1.3-only default goes further than this recommendation**; the opt-in is what keeps the tracker able to follow it | [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325.html) | Read |
+| RFC 9325 (BCP 195, November 2022), section 3.1.1: implementations must support TLS 1.2 (MUST), should support TLS 1.3 (SHOULD) and, if they implement it, must prefer it over earlier versions (MUST). **A TLS 1.3-only default goes further than the RFC**; the opt-in is what keeps the tracker able to follow it | [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325.html) | Read |
 | NIST SP 800-52 revision 2 (August 2019) requires support for TLS 1.3 by 2024-01-01 | [NIST SP 800-52r2](https://csrc.nist.gov/pubs/sp/800/52/r2/final) | Read |
 | `rustls` does not implement cipher suites without forward secrecy or MAC-then-encrypt cipher suites. So its TLS 1.2 has no RSA key exchange and no CBC suites; those two names are a conclusion, the page does not use them | [`rustls` manual, features](https://docs.rs/rustls/latest/rustls/manual/_04_features/index.html) | Read |
 | Of the top one million domains that answered, 10.51% lack TLS 1.3 and 1.11% accept only TLS 1.3 (2026-09-22). This is about servers, not about clients | [F5 Labs](https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web) | Read |

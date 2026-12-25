@@ -451,7 +451,7 @@ None planned.
   mitigation is the per-listener opt-in, the documentation of who is affected, and the upgrade step in the
   migration guide.
 - **The default goes further than RFC 9325 (BCP 195).** Its section 3.1.1 says that implementations must support
-  TLS 1.2 and should prefer TLS 1.3. The tracker still supports TLS 1.2, behind the opt-in, but does not accept it
+  TLS 1.2, should support TLS 1.3 and, if they implement it, must prefer it. The tracker still supports TLS 1.2, behind the opt-in, but does not accept it
   by default. The ADR records this as a known and wanted difference.
 - **The client evidence is incomplete.** Some clients have no public statement about their TLS library. The
   evidence file marks each row with how it was read, and the documentation uses only the rows with a source.
