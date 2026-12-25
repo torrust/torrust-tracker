@@ -50,7 +50,11 @@ Follow `AGENTS.md` for the repository's rules: the Beck rules of simple design, 
    error handling, follow [`handle-errors-in-code`](../handle-errors-in-code/SKILL.md). For container
    artifacts, check the base images. Update the Rust documentation of a changed public API and of the
    invariants the code does not show. Keep shell for orchestration and move non-trivial logic to Rust.
-5. **Verify against the finished artifact.** Run the manual scenarios of the specification and record
+5. **Verify against the finished artifact.** Reassess each scope when implementation changes
+   the plan. A new runtime change invalidates prior approval for that scope. Add scenarios for
+   it and run all applicable scenarios against the finished artifact. Mark any scenario that
+   cannot run `BLOCKED`. For approved scopes, collect the named substitute evidence and link
+   its results in the applicability record for independent review. For executed scenarios, record
    the actual commands, output, logs and conclusions in the issue-local
    `manual-verification-evidence.md`; for a bug, include the first reproduction and the final
    like-for-like recheck. The output of automated tests is not manual evidence. Do not leave meaningful

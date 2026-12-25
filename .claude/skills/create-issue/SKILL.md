@@ -173,7 +173,8 @@ or write `Not applicable` as the template instructs.
 The draft must also include a verification policy that is explicit and enforceable:
 
 - Automatic checks to run after implementation (`linter all`, relevant tests, pre-push checks when applicable)
-- Mandatory manual verification scenarios that describe real human-oriented feature use or bug reproduction, with status tracked in the spec and actual commands, output, and relevant logs recorded in issue-local `manual-verification-evidence.md`
+- A [manual verification applicability](#manual-verification-applicability) assessment for each
+  scope, with scenarios for runtime changes and a separate record for each proposed exclusion
 - Toolchain-qualified validation evidence for every recorded command result when a toolchain or runtime can affect behavior; for example, name the `nightly Rust toolchain` for `cargo +nightly fmt --all -- --check`
 - When a disposable verification script is proposed, its issue-local path, concrete automatic-test rationale, removal/retention owner, and, for Python, why Rust is unsuitable for that script
 - A post-implementation acceptance criteria review step
@@ -396,8 +397,10 @@ When creating or updating issue/epic specs, ensure these requirements are presen
 before implementation starts:
 
 1. **Automatic verification**: list required automated checks.
-2. **Manual verification**: define concrete manual scenarios with commands/steps and expected results.
-3. **Evidence tracking**: include status/evidence fields for manual scenarios.
+2. **Manual verification**: identify each scope and define human-oriented scenarios with concrete steps
+   and expected results for every runtime-observable change, including bug reproduction.
+3. **Evidence tracking**: track scenario status and evidence in the spec. Include an applicability
+   record for each scope proposed for non-applicability.
 4. **Post-implementation AC review**: explicitly require acceptance criteria to be re-reviewed
    against observed behavior before closing the issue.
 5. **Implementation completion review**: require an evidence-based review after
@@ -405,7 +408,33 @@ before implementation starts:
    material design changes, or meaningful deviations from the plan; otherwise
    record why none was needed in the issue progress log.
 
-Do not treat an issue as complete only because automated tests pass; manual validation is required.
+### Manual Verification Applicability
+
+Assess each distinct scope within each issue or epic subissue. If it changes behavior observable
+at runtime, require actual execution against the finished artifact. Record commands or interactions,
+output, relevant logs and conclusions in issue-local `manual-verification-evidence.md`. If execution
+is impossible, mark the scenario `BLOCKED` until it can run. An infeasible bug reproduction or
+recheck still follows the infeasibility rule in [fix-bug](../fix-bug/SKILL.md).
+
+For a scope with no runtime-observable change, the author may propose non-applicability. Record:
+
+- The exact scope and why it changes no runtime-observable behavior.
+- Named substitute evidence and references to its results.
+- Explicit maintainer approval with an attributable decision reference.
+- The independent task reviewer's conclusion on coverage and evidence against the final diff.
+
+Leave future results and decisions pending at drafting time. A proposal stays pending until the
+maintainer explicitly approves it. A change label, passing tests, cost or inability to run a
+scenario cannot justify non-applicability. A later runtime change invalidates approval for the
+affected scope and requires real scenarios.
+
+For mixed work, require both outcomes by scope. Keep the manual verification criterion `TODO`
+until every applicable scenario passes with execution evidence and every other scope has a
+complete, approved record confirmed by independent review. All other criteria still apply.
+
+A specification created before this section was added keeps its existing manual verification section
+and is reviewed against it. The applicability record is required only for specifications created or
+re-planned afterwards.
 
 ## Naming Convention
 
