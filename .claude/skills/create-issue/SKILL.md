@@ -415,7 +415,7 @@ complete, approved record confirmed by independent review. All other criteria st
 
 A specification created before this section was added keeps its existing manual verification section
 and is reviewed against it. The applicability record is required only for specifications created or
-re-planned afterwards.
+re-planned (scope or implementation plan changed) afterwards.
 
 ## Naming Convention
 
