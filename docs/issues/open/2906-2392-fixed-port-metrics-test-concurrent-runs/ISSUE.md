@@ -9,7 +9,7 @@ github-issue: 2906
 spec-path: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
 branch: "2906-fixed-port-metrics-test-concurrent-runs"
 related-pr: 3376
-last-updated-utc: "2026-12-25 20:14"
+last-updated-utc: "2026-12-28 10:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -142,9 +142,16 @@ The defect is in the test, not in tracker behavior. Follow
 
 ## Regression Test Strategy
 
-No new test. The guard is the paired-run recheck: before the change one run fails in every pair,
-so 20 green pairs after the change is strong evidence. Record both in
+No new test at first: the guard was the paired-run recheck (before the change one run fails in
+every pair, so 20 green pairs after the change is strong evidence), recorded in
 `manual-verification-evidence.md`.
+
+Changed by the maintainer on 2026-12-28, after the review of PR #3376 (progress log): the test
+itself also guards the fix. Before the tracker starts, the test holds the same four ports on a
+second loopback address, which plays the part of another run; the tracker then starts only if its
+listeners are on an address of their own, so a return to `0.0.0.0` fails a single run. The test
+also asserts that the listeners are on the run's address at ports `17091`-`17094`, so it no longer
+passes with port `0`.
 
 ## Implementation Plan
 
@@ -212,6 +219,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   2026-12-25 and approved the commit, as the Commit Points table asks.
 - 2026-12-25 20:14 UTC - Claude Code (Claude Opus 5.5) - Opened the implementation PR #3376 against
   `develop`.
+- 2026-12-28 10:57 UTC - Claude Code (Claude Fable 5.2) - da2ce7 reviewed PR #3376
+  (<https://github.com/torrust/torrust-tracker/pull/3376#pullrequestreview-6514341749>). The
+  maintainer decided three of its findings on 2026-12-28 in a Claude Code session, with the words
+  "Apply all three" in answer to these recommendations: add to the test a guard that holds the
+  four ports on a second loopback address before the tracker starts; assert that the listeners are
+  on the run's address at ports `17091`-`17094`; and clear the ticks of AC1-AC3 and of the `linter all` line,
+  which the author of the work had ticked against the repository's rule. Regression Test Strategy
+  updated; the other changes follow in their own commits.
 
 ## Acceptance Criteria
 
