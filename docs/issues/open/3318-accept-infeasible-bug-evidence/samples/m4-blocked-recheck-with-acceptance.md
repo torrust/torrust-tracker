@@ -27,6 +27,9 @@ The disk was filled with `fallocate -l 40G /data/fill`, and the tracker was stop
   - Accepted by: maintainer `example-maintainer`
   - Date (UTC): 2026-12-21
   - Where: maintainer's session with the implementer
+  - Maintainer's words:
+    - Question: "The final recheck of M2 cannot be run: the test server was decommissioned and no other machine has a data disk that can be filled safely. Do you accept that the fix is completed without observing the intact database file on the fixed build?"
+    - Answer: "Yes, I accept that limitation."
   - What: that the database file stays intact on a full disk could not be observed on the fixed build, because the only server with a disk that can be filled safely was decommissioned
 - Attempted: `ssh test-server` on 2026-12-20 at 10:02 UTC, answered `Connection refused`.
 - Blocking constraint: the test server was decommissioned after V1. No other machine available to the

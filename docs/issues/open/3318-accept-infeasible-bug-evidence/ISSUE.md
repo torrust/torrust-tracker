@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence"
 related-pr: 3375
-last-updated-utc: "2026-12-28 10:36"
+last-updated-utc: "2026-12-28 10:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -313,6 +313,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-25 20:06 UTC - Claude Code (Claude Opus 5.6) - Rebased onto `develop`, which since pull request #3349 asks for a spec-only pull request when an acceptance criterion or a recorded decision of a merged specification changes. This branch has such changes (AC13 and D16) together with the implementation. The maintainer decided on 2026-12-25, in the session with the implementer, to keep one pull request, as approved before that rule existed. The task review replies cite two branch commits that the rebase replaced: `a211ee952` is `docs(issues): [#3318] record the manual verification of the accepted limitation rule`, and `96f930072` is `docs(issues): [#3318] record the task review, the retrospective and the last scenario run`.
 - 2026-12-25 20:11 UTC - Claude Code (Claude Opus 5.6) - Implementation pull request opened: [#3375](https://github.com/torrust/torrust-tracker/pull/3375).
 - 2026-12-28 10:36 UTC - Claude Code (Claude Fable 5.2) - Review of da2ce7 on pull request #3375 (its audit record is `docs/pr-reviews/pr-3375-review/PR-REVIEW.md`). The maintainer decided on 2026-12-28, in the session with the implementer, to add the reviewer's suggestion to this pull request: the record of an acceptance given outside GitHub quotes the question and the answer (D17, point 4, AC14, a third variant of M4). This changes a recorded decision of a merged specification in the implementation pull request; the question he answered named the pull request. The other findings change wording only: the review checklist keeps the evidence of a bug row, and `implement-task` asks for the acceptance when a row is `BLOCKED`.
+- 2026-12-28 10:41 UTC - Claude Code (Claude Fable 5.2) - The scenarios ran a sixth time, on the text with the changes for the review of pull request #3375, with a new session for the third variant of M4 (a record given in a session without the quoted words): all as expected ([evidence](manual-verification-evidence.md)). The first session of that variant noted that `review-task` said "the maintainer's quoted words" where `fix-bug` says the question and the answer; `review-task` now uses the same words, and the three sessions of M4 were repeated on that text. AC14 is not ticked: the task reviewer checks it.
 
 ## Acceptance Criteria
 

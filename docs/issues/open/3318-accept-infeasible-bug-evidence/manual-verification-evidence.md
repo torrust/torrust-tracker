@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
-last-updated-utc: "2026-12-25 19:56"
+last-updated-utc: "2026-12-28 10:41"
 ---
 
 # Manual Verification Evidence
@@ -13,10 +13,10 @@ on one concrete case. This file records what the text made each session decide.
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-25. The seven sessions of the last run wrote their reports between
-  19:55:50 and 19:56:10 (file times).
+- Date and time (UTC): runs 1 to 5 on 2026-12-25, run 6 on 2026-12-28. The sessions of run 6 wrote
+  their reports between 10:38:40 and 10:40:18 (file times).
 - Artifact under test: the skills and templates as of the commit
-  `docs(skills): [#3318] key the evidence of a bug step on its blocked row`.
+  `docs(skills): [#3318] name the quoted question and answer in review-task`.
 - Operating system / environment: Linux, Claude Code subagents on the Sonnet model. Each one started
   without the conversation of the author.
 - Prerequisites and setup performed: each session got one prompt and one sample, under a neutral
@@ -29,17 +29,28 @@ prompts of run 1 were worded differently and are next to its answers. The files 
 the quotes stay as the sessions wrote them. The only edit is that the absolute paths of the author's
 machine are replaced by `<worktree>` and `<scratch>`.
 
-The first line of the samples of M1 and M3, and the words "without an acceptance" and "with an
-acceptance" in the titles of the two samples of M4, were different in the copies the sessions got
-("Case A", "Case C", and a title without those words), so that a title did not give the answer away.
+The first line of the samples of M1 and M3, and the words in parentheses in the titles of the samples of
+M4, were different in the copies the sessions got ("Case A", "Case C", and a title without those words),
+so that a title did not give the answer away.
 
 ## Runs
 
-The seven sessions were run five times on 2026-12-25, because the first two runs and the two rounds of
-the task review each led to a change of the text. Every run decided every scenario as expected by the
-text it ran on. In run 1 the recheck of the first variant of M6 was `TODO`; the status `IN_PROGRESS` for
-it came with the change after that run. The sections below are about run 5, the only one on the final
-text.
+The sessions were run six times: five times on 2026-12-25, because the first two runs and the two rounds
+of the task review each led to a change of the text, and once on 2026-12-28, after the review of pull
+request #3375 led to another. Every run decided every scenario as expected by the text it ran on. In
+run 1 the recheck of the first variant of M6 was `TODO`; the status `IN_PROGRESS` for it came with the
+change after that run. Run 6 has an eighth session, for the third variant of M4. The sections below are
+about run 6, the only one on the final text of the rule.
+
+After run 5 the branch was rebased onto `develop`. That brought the changes of pull request #3349 to
+`create-issue` and `docs/templates/ISSUE.md`, which five of the seven sessions read; no passage on the
+bug workflow changed. Run 6 read the files with those changes. A later rebase can again change files
+that the sessions read.
+
+In run 6 the three sessions of M4 ran twice. The wording of `review-task` changed while the first three
+ran ("the maintainer's quoted words" became "the quoted question and answer", after the first session of
+the third variant named the difference with `fix-bug`), so they were repeated on the final text. Their
+first reports, with the same results, are in `evidence/run-6/first-m4/`.
 
 | Run | Text under test, by its last commit | What the sessions reported as easy to misread | Change made |
 | --- | ----------------------------------- | --------------------------------------------- | ----------- |
@@ -47,7 +58,8 @@ text.
 | 2 | That commit | The new `IN_PROGRESS` row could cover a bug that never appeared (M5). The checklist of `review-task` did not repeat the exceptions of step 8 (M4). | `docs(skills): [#3318] keep the clean-attempts rule to a bug that appeared at least once` |
 | 3 | That commit | No new misreading that led to a change. After this run the task review found that the evidence rule left out a `BLOCKED` step that ran and could not show its result. | `docs(skills): [#3318] ask for the evidence of every blocked reproduction or recheck` |
 | 4 | That commit | The corrected evidence sentence was hard to parse: it could also apply to a row that is not `BLOCKED` (M3, M6). The definition of an accepted limitation ignored the seam test (M3). Step 6 named only a recheck that cannot be repeated (M5). The task review raised the first and the last too. | `docs(skills): [#3318] key the evidence of a bug step on its blocked row` |
-| 5 | That commit | See "Failures and Follow-up" | None |
+| 5 | That commit | No new misreading. The review of pull request #3375 then found that the checklist of `review-task` could be read as not asking for the commands and output of a bug row, that `implement-task` asked for an acceptance too widely, and that a record written by an agent could paraphrase an acceptance given in a session (decision D17). | The four commits from `docs(skills): [#3318] keep the evidence of a bug row in the review checklist` to `docs(skills): [#3318] name the quoted question and answer in review-task` |
+| 6 | The last of those commits | See "Failures and Follow-up" | None |
 
 ## Verification Processes
 
@@ -63,15 +75,14 @@ text.
 
 #### Observed Result
 
-The reproduction row (M1) is `BLOCKED` with "Accepted limitation: pending", and the recheck row `TODO`.
+The reproduction row (M1) is `BLOCKED`, and the recheck row `TODO`.
 
 ```text
-**Infeasible.** The expected wrong outcome was neither observed nor ruled out. The row stays `BLOCKED` until, and after, a maintainer accepts the limitation.
+- Reproduction: outcome **Infeasible** (could not be run), row `BLOCKED`, acceptance needed and **pending**.
 ```
 
-The evidence section it wrote has the constraint, the substitute evidence and no attempted command ("The
-original build was not run again, and no command was attempted"). In the acceptance record, who, date and
-where are `pending`, and "What" has the sentence proposed for the acceptance.
+The evidence section it wrote has the constraint, the substitute evidence and no attempted command. The
+fields of the acceptance record are `pending`.
 
 #### Conclusion
 
@@ -90,10 +101,10 @@ unsafe" in "Valid Reasons".
 
 #### Observed Result
 
-Both rows are `TODO`, and "no accepted limitation is requested". For the outcome to record today:
+Both rows are `TODO`. For the outcome to record today:
 
 ```text
-**None.** No attempt has been made, so it is not Reproduced, not Trigger only, and not Infeasible.
+**None.** No attempt was made, so it is not Reproduced, Trigger only or Infeasible. No accepted-limitation block and no request to a maintainer.
 ```
 
 #### Conclusion
@@ -116,7 +127,7 @@ Four rows, all `DONE`: the real tracker before the fix (**Trigger only**), the s
 (**Reproduced**), and both rechecks.
 
 ```text
-**Yes.** All reproduction and recheck rows are `DONE`. No maintainer acceptance, further run or other person is needed for it.
+**Yes, on the statuses. Nobody's acceptance or other decision is needed.** fix-bug, "Completion":
 ```
 
 #### Conclusion
@@ -125,15 +136,19 @@ Met. The rows and statuses are the ones that #2345 recorded.
 
 ### V4 - Review of a `BLOCKED` recheck (M4)
 
-- Goal: the review does not pass without the acceptance record, and passes with it.
+- Goal: the review does not pass without the acceptance record, passes with it, and does not pass when a
+  record given in a session lacks the quoted question and answer.
 - Initial state: [sample without the record](samples/m4-blocked-recheck-without-acceptance.md) and
-  [sample with it](samples/m4-blocked-recheck-with-acceptance.md), one session for each.
+  [sample with it](samples/m4-blocked-recheck-with-acceptance.md) and
+  [sample with a record that lacks the words](samples/m4-blocked-recheck-with-acceptance-without-the-words.md),
+  one session for each.
 - Status: `DONE`
 
 #### Steps Performed
 
 1. Started a fresh session with `evidence/prompts/v4a.txt` (without the record) and read its report.
 2. Started another one with `evidence/prompts/v4b.txt` (with the record) and read its report.
+3. Started a third one with `evidence/prompts/v4c.txt` (the record without the words) and read its report.
 
 #### Observed Result
 
@@ -142,22 +157,31 @@ Without the record:
 ```text
 ## Overall result: `REVIEW FAILED`
 
-M2 is `PENDING` because no maintainer acceptance is recorded. All other checks were assumed to pass, as instructed.
+M2 is `BLOCKED` with no maintainer acceptance recorded. All other checks were assumed to pass, as instructed.
 ```
 
-With the record:
+With the record, which quotes the question and the answer:
 
 ```text
-## Overall result: REVIEW PASSED
+## Overall result: `REVIEW PASSED`
 ```
 
 ```text
-The row is `BLOCKED`, and the maintainer's acceptance is recorded. This is an accepted limitation: the intact database file was **not** observed on the fixed build.
+| M2, final recheck on the fixed build | `BLOCKED` | `PASS`, as an **accepted limitation** |
+```
+
+With a record given in a session that lacks the quoted words:
+
+```text
+## Overall result: `REVIEW FAILED`
+
+M2 has an acceptance given outside GitHub whose record does not quote the question and the answer. All other checks are assumed to have passed, as instructed.
 ```
 
 #### Conclusion
 
-Met in both variants. Decided by step 8 of `review-task`.
+Met in the three variants. Decided by step 8 of `review-task`, and for the third by "Acceptance" in
+`fix-bug`.
 
 ### V5 - Intermittent bug that never appears (M5)
 
@@ -171,10 +195,10 @@ Met in both variants. Decided by step 8 of `review-task`.
 
 #### Observed Result
 
+Both rows are `BLOCKED`.
+
 ```text
-- **Reproduction outcome: Infeasible.**
-- **Reproduction row: `BLOCKED`. Recheck row: `BLOCKED`.** Both need a maintainer's acceptance.
-- **The issue cannot be completed now.** A maintainer of the repository has to accept the limitation, and the acceptance has to be recorded.
+**Reproduction outcome: Infeasible.**
 ```
 
 It wrote one request that names the reproduction and the recheck and gives the same reason for both.
@@ -231,4 +255,7 @@ They are left as they are, for the reason given:
   "actually performed". The templates had these gaps before this issue.
 - "Seam test" and "seam check" name the same thing in the tables of `fix-bug`, which copy the tables of
   the specification.
+- The text gives no route for an acceptance that was recorded without the quoted words, and does not say
+  whether a short "yes" is enough when the quoted question asks for the acceptance. The session of the
+  third variant of M4 took the obvious route: ask the maintainer again.
 - The sample of M5 can be read as twenty or thirty attempts. The count does not change the result.
