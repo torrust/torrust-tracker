@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 is the inline thread of review 6534528612 by `greptile-apps[bot]`; F2 and F3 are the two findings of the body of review 6534545809 by `coderabbitai[bot]`. All three reviews were made on the first commit of the pull request, `docs(issues): add copied specs for the Docker Security Overhaul (#1457, #1458, #1461)`. F4 and F5 are the two findings of the body of review 6535957796 by `coderabbitai[bot]`, made on the commit `docs(pr-reviews): add the review audit of PR 3402` (first version). F6 is the finding of the body of review 6536043435 by `coderabbitai[bot]`, made on the commit `docs(issues): leave the acceptance criteria to the reviewer and correct the log times`. The review 6534502231 of `claude[bot]` says automated review is disabled on forks and has no finding. The Greptile summary comment has no further finding.
+F1 is the inline thread of review 6534528612 by `greptile-apps[bot]`; F2 and F3 are the two findings of the body of review 6534545809 by `coderabbitai[bot]`. All three reviews were made on the first commit of the pull request, `docs(issues): add copied specs for the Docker Security Overhaul (#1457, #1458, #1461)`. F4 and F5 are the two findings of the body of review 6535957796 by `coderabbitai[bot]`, made on the commit `docs(pr-reviews): add the review audit of PR 3402` (first version). F6 is the finding of the body of review 6536043435 by `coderabbitai[bot]`, made on the commit `docs(issues): leave the acceptance criteria to the reviewer and correct the log times`. F7 is the finding of review 6535994021 by `coderabbitai[bot]` (made on the first version of this record); F8 is the inline thread of review 6536043911 by `greptile-apps[bot]`, which raises the concern of F6 again; F9 is the inline thread of review 6536132870 by `greptile-apps[bot]`. The review 6534502231 of `claude[bot]` says automated review is disabled on forks and has no finding. The Greptile summary comment has no further finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,6 +56,9 @@ F1 is the inline thread of review 6534528612 by `greptile-apps[bot]`; F2 and F3 
 | F4 | review-finding:pr-3402-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F5 | review-finding:pr-3402-f5 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F6 | review-finding:pr-3402-f6 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3402-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3402-f8 | greptile-apps[bot] | Minor (inferred) | maintainability | RE_RAISE_OF:F6 | FIXED | RESOLVED |
+| F9 | review-finding:pr-3402-f9 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -137,12 +140,52 @@ F1 is the inline thread of review 6534528612 by `greptile-apps[bot]`; F2 and F3 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#issuecomment-8163404270
 
+### F7 - The recorded comparison ignores blank lines
+
+- PR number: 3402
+- Source review ID: 6535994021
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3402#pullrequestreview-6535994021
+- Concern: The ordered comparison of V2 used `diff -B`, which ignores added or removed blank lines, although removing a blank line between Markdown paragraphs can change the rendered text.
+- Solution: Added a third pass to V2 of the evidence file: the plain `diff` of each issue body against the copied body, and the same diff after stripping the blank lines at the two ends of both texts (the spec puts one after `## Issue Body` and one before the next heading). #1457 and #1458 are then identical; #1461 differs by the three known formatting lines only.
+- Current-tree verification: Read V2 of `docs/issues/open/3399-3194-specs-docker-security-overhaul/manual-verification-evidence.md` and its recorded output.
+- Resolution reference: docs(issues): refresh last-updated-utc and compare the copied bodies without diff -B
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#issuecomment-8163628520
+
+### F8 - Earlier log entries are overwritten
+
+- PR number: 3402
+- Source review ID: 6536043911
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3402#discussion_r5078484449
+- Concern: The timestamp fix rewrote two existing progress-log entries, but the log is append-only; the same concern as F6, raised on the same head by another reviewer.
+- Solution: Fixed together with F6: the original entries are restored and the correct times are in a new entry.
+- Current-tree verification: Read the Progress Log of `docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md`: the entries stamped 12:10 and 12:30 are present as written, followed by the correction entry.
+- Resolution reference: docs(issues): restore the original log entries and append the time correction
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#discussion_r5078614774
+
+### F9 - Update times miss corrections
+
+- PR number: 3402
+- Source review ID: 6536132870
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3402#discussion_r5078557834
+- Concern: After the correction entry of 20:27 UTC, `last-updated-utc` of the specs of #1457, #1458 and #1461 still said 18:07, the time of the copy; the field is taken from the clock at each edit.
+- Solution: Set `last-updated-utc` of the three specs from `date -u` at the edit, and of the sub-issue spec and its evidence file for the same edit.
+- Current-tree verification: `grep -n '^last-updated-utc' docs/issues/open/{1457,1458,1461,3399}-*/*.md` shows the new time in all four specs.
+- Resolution reference: docs(issues): refresh last-updated-utc and compare the copied bodies without diff -B
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#discussion_r5078615032
+
 ## Processing Log
 
 - 2026-12-28 18:24 UTC - Replied to F1 on its thread (resolved) and to F2 and F3 in a PR comment after pushing the commit `docs(issues): compare the copied bodies in order and state the completion review`. The audit record was not started then: it is started late, on the request of the coordinator of EPIC #3194, after those replies.
 - 2026-12-28 20:08 UTC - Posted the consolidated response that names the review and finding IDs (the earlier comment on F2 and F3 did not), and added the sentence about this audit to the description of the pull request. The record is created now, before the push that carries it.
 - 2026-12-28 20:23 UTC - Review 6535957796 of `coderabbitai[bot]` (F4 and F5) arrived after the push of the first version of this record (the poller reported it at 20:18 UTC); fixed in one commit and answered in one PR comment naming both findings. The sweep for the same mistake found the invented times described in F5.
 - 2026-12-28 20:31 UTC - Review 6536043435 of `coderabbitai[bot]` (F6) arrived on the head that carried the fix of F4 and F5 (the poller reported it at 20:25 UTC). It found that my fix rewrote log entries in place, the mistake that this Processing Log's rules forbid for the record itself; fixed in one commit, answered in one PR comment, and the sweep covered the logs of all four specs. The first fix of the F5 times was itself the mistake: the correct way was a new entry.
+- 2026-12-28 20:40 UTC - Reviews 6535994021 (`coderabbitai[bot]`, 20:20 UTC, on the first version of this record), 6536043911 (`greptile-apps[bot]`, 20:25 UTC) and 6536132870 (`greptile-apps[bot]`, 20:33 UTC) were processed together as F7 to F9 in round 3 of the fixes: one commit, replies on the two threads and a PR comment for F7. F7 had not been processed in the previous round because the poller reported the later review 6536043435 first; the next rounds list every review of the pull request against this record.
 
 ## Completion Rules
 
