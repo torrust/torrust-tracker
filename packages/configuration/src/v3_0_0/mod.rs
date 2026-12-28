@@ -551,6 +551,7 @@ mod tests {
     use crate::Info;
     use crate::v3_0_0::Configuration;
     use crate::v3_0_0::application::Application;
+    use crate::v3_0_0::database::tls::{DatabaseTls, TlsMode};
     use crate::v3_0_0::database::{ConnectionInfo, Database};
     use crate::v3_0_0::http_tracker::HttpTracker;
     use crate::v3_0_0::logging::TraceStyle;
@@ -1217,6 +1218,9 @@ mod tests {
                     user = "db_user"
                     password = "db_password"
                     database = "torrust_tracker"
+
+                    [core.database.tls]
+                    mode = "disabled"
                     "#
                     )),
                     config_toml_path: String::new(),
@@ -1231,6 +1235,7 @@ mod tests {
                     user: "db_user".to_string(),
                     password: SecretString::from("db_password"),
                     database: "torrust_tracker".to_string(),
+                    tls: TlsMode::Disabled.into(),
                 };
                 let expected_database = if driver == "mysql" {
                     Database::MySQL(expected_connection)
@@ -1240,6 +1245,62 @@ mod tests {
 
                 assert_eq!(configuration.core.database, Some(expected_database));
             }
+
+            Ok(())
+        });
+    }
+
+    #[allow(
+        clippy::result_large_err,
+        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    )]
+    #[test]
+    fn environment_variables_should_supply_the_tls_table_of_a_network_database() {
+        figment::Jail::expect_with(|jail| {
+            // Arrange
+            jail.clear_env();
+            jail.set_env("TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE", "verify_ca");
+            jail.set_env(
+                "TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__CA_CERT_PATH",
+                "/etc/db-ca.pem",
+            );
+            let info = Info {
+                config_toml: Some(
+                    r#"
+                    [metadata]
+                    schema_version = "3.0.0"
+
+                    [logging]
+                    trace_filter = "info"
+
+                    [core]
+                    listed = false
+                    private = false
+
+                    [core.database]
+                    driver = "mysql"
+                    host = "mysql"
+                    user = "db_user"
+                    password = "db_password"
+                    database = "torrust_tracker"
+                    "#
+                    .to_string(),
+                ),
+                config_toml_path: String::new(),
+                explicit_config_toml_path: None,
+            };
+
+            // Act
+            let configuration = Configuration::load(&info).expect("the override should supply the mode");
+
+            // Assert
+            let Some(Database::MySQL(connection)) = configuration.core.database else {
+                panic!("MySQL was configured");
+            };
+            assert_eq!(
+                connection.tls,
+                DatabaseTls::new(TlsMode::VerifyCa, Some("/etc/db-ca.pem".into())).expect("valid TLS settings")
+            );
 
             Ok(())
         });
@@ -1310,6 +1371,7 @@ mod tests {
             user: "db_user".to_string(),
             password: SecretString::from(password),
             database: "torrust_tracker".to_string(),
+            tls: TlsMode::Disabled.into(),
         }));
 
         // Act
@@ -1333,6 +1395,7 @@ mod tests {
                 user: "mysql_user".to_string(),
                 password: SecretString::from(password),
                 database: "mysql_database".to_string(),
+                tls: TlsMode::Required.into(),
             }),
             Database::PostgreSQL(ConnectionInfo {
                 host: "postgres".to_string(),
@@ -1340,6 +1403,7 @@ mod tests {
                 user: "postgres_user".to_string(),
                 password: SecretString::from(password),
                 database: "postgres_database".to_string(),
+                tls: DatabaseTls::new(TlsMode::VerifyFull, Some("/etc/db-ca.pem".into())).expect("valid TLS settings"),
             }),
         ] {
             let mut configuration = Configuration::default();
