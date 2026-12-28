@@ -183,8 +183,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6  | TODO   | Documentation and evidence                        | Module docs of `secret_options.rs`; user docs that quote an error; `manual-verification-evidence.md`.                                                                    |
 
 Note for T1: the test case `a_boolean_access_token` uses `true` as the secret value and fails on
-0.11 because `Debug` now prints `emitted: Some(true)`. The case stays, with an assertion that does
-not match provider metadata (for example on the `kind` of the redacted error).
+0.11 because `Debug` now prints `emitted: Some(true)`. That text is provider metadata, not the
+configured value, and a boolean has no value that cannot collide with it. The case stays and
+asserts on the full `Display` and on the `Debug` of the error's `kind`, the only field that can
+hold the value. Every other case uses a value that provider metadata cannot contain and keeps the
+assertions on the full `Display` and the full `Debug`.
 
 Note for T5: PR #3393 adds `core.database.tls` (a mode and a certificate path, no secret). If it
 merges first, check that its errors stay readable under the rule of T3.
@@ -234,7 +237,7 @@ A reviewer ticks a criterion once it is verified; the author of the work leaves 
 unticked.
 
 - [ ] AC1: `packages/configuration/Cargo.toml` requires `figment` `"0.11"`, and the workspace builds and passes its tests with `figment` 0.11.
-- [ ] AC2: For each secret option (`core.database.password`, each entry of `http_api.access_tokens`, and `core.database` written as a string), an invalid value from the TOML source and from an environment override is absent from the `Display` and the `Debug` of the error, and the error names the option.
+- [ ] AC2: For each secret option (`core.database.password`, each entry of `http_api.access_tokens`, and `core.database` written as a string), an invalid value from the TOML source and from an environment override is absent from the `Display` and the `Debug` of the error, and the error names the option. Text that `figment` prints about a provider (its name, profile, code location and `emitted` flag) is not the configured value; the tests use values that this text cannot contain, except the boolean case described in the note for T1.
 - [ ] AC3: On a secret path, every `Kind` that can carry a value is redacted: `InvalidType`, `InvalidValue`, `Unsupported`, `UnsupportedKey`, `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` as decided, and a kind the code does not name. A test covers each.
 - [ ] AC4: `core.database` written as an array does not show its elements in the error.
 - [ ] AC5: An error for an option that is not a secret still shows its value, and the fixed messages about the database table (for example the missing `password` field) are still shown.
