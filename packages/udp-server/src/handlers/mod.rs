@@ -625,9 +625,9 @@ pub(crate) mod tests {
         assert_eq!(request_kind, None);
     }
 
-    /// The socket receive buffer also drops hashes past the 74th, so only a
-    /// payload handed to `handle_packet` directly proves that the server passes
-    /// the parser cap. See
+    /// The socket receive buffer also drops hashes past the 74th (on Windows, the
+    /// whole datagram), so only a payload handed to `handle_packet` directly
+    /// proves that the server passes the parser cap. See
     /// `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`.
     #[tokio::test]
     async fn it_should_scrape_only_the_first_74_info_hashes_of_a_payload_with_75() {
