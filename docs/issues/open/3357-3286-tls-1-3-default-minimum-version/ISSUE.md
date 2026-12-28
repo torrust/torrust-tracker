@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-28 17:13"
+last-updated-utc: "2026-12-28 17:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -282,8 +282,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ----------------------- |
 | T1  | DONE   | Add `min_tls_version` to `TlsConfig` | The enum, the default `"1.3"`, parsing of `"1.2"` and `"1.3"`, rejection of other values. Unit tests in the configuration package, including one that sets the field of the REST API with an environment override and one that records what the indexed override of an HTTP tracker does (D1). Every `TlsConfig { .. }` literal in the workspace compiles. Depends on: nothing. |
 | T2  | DONE   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
-| T3  | TODO   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
-| T4  | TODO   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
+| T3  | DONE   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
+| T4  | DONE   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
 | T5  | TODO   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
 | T6  | TODO   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
 | T7  | TODO   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
@@ -399,6 +399,19 @@ the model that produced them.
   `std` and `tls12`. The new ALPN test passes, and it failed when the copy of the ALPN protocols was replaced
   by an empty list (mutation run, then restored). `cargo test` of the four Axum server packages passes (stable
   Rust toolchain), and `cargo machete` reports no unused dependency.
+
+- 2026-12-28 17:17 UTC - Claude Code (Claude Fable 5.2) - T3, the runtime baseline the audit did not have. With the code of T2
+  (both versions enabled) `cargo test -p torrust-tracker-axum-server --test tls_minimum_version` (rustc 1.100.1)
+  ran 6 tests: 5 passed and `it_should_refuse_a_tls_1_2_client_with_the_protocol_version_alert_by_default`
+  failed with `left: Ok(TLSv1_2)`, `right: Err(AlertReceived(ProtocolVersion))`. So before this change a
+  listener built by `make_rust_tls` completed a handshake with a client that offers only TLS 1.2.
+- 2026-12-28 17:17 UTC - Claude Code (Claude Fable 5.2) - T4 done: `make_rust_tls` passes the versions of `min_tls_version`. The same 6
+  tests pass. `cargo test --workspace` passes (stable Rust toolchain, 5470 passed, 0 failed, 5 ignored),
+  with no change to an existing HTTPS test. Test design review after the first passing test and after the
+  matrix: every test starts its own listener behind a guard, has one handshake as its act, and compares the
+  whole outcome (the negotiated version, or the `rustls` error the client got) with one expected value; the
+  three `"1.2"` cases are one test with three cases because only the client's offer changes. The ALPN test stays
+  in the same file: it asserts on the configuration and needs no listener.
 
 ## Acceptance Criteria
 

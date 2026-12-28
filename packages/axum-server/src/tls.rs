@@ -4,7 +4,7 @@ use axum_server::tls_rustls::RustlsConfig;
 use rustls::version::{TLS12, TLS13};
 use rustls::{ServerConfig, SupportedProtocolVersion};
 use thiserror::Error;
-use torrust_tracker_configuration::v3_0_0::tls::TlsConfig;
+use torrust_tracker_configuration::v3_0_0::tls::{MinTlsVersion, TlsConfig};
 use tracing::instrument;
 
 /// Error returned by the Bootstrap Process.
@@ -29,7 +29,8 @@ pub enum Error {
 ///
 /// The PEM files are loaded by `axum-server`, as before. The configuration it returns cannot be
 /// changed afterwards, because `rustls` fixes the protocol versions when a configuration is built.
-/// So this function builds a second configuration with the protocol versions it chooses, and takes
+/// So this function builds a second configuration with the protocol versions that
+/// `min_tls_version` allows (TLS 1.3 only by default, TLS 1.2 as well when it is `"1.2"`), and takes
 /// everything else from the first one: the crypto provider, the certificate and its key, and the
 /// ALPN protocols.
 ///
@@ -57,14 +58,22 @@ pub async fn make_rust_tls(tls_config: &TlsConfig) -> Result<RustlsConfig, Error
         .map_err(|err| Error::BadTlsConfig { source: Box::new(err) })?
         .get_inner();
 
-    let server_config =
-        with_protocol_versions(&base, PROTOCOL_VERSIONS).map_err(|err| Error::BadTlsConfig { source: Box::new(err) })?;
+    let server_config = with_protocol_versions(&base, protocol_versions(tls_config.min_tls_version))
+        .map_err(|err| Error::BadTlsConfig { source: Box::new(err) })?;
 
     Ok(RustlsConfig::from_config(Arc::new(server_config)))
 }
 
-/// The protocol versions a listener accepts.
-const PROTOCOL_VERSIONS: &[&SupportedProtocolVersion] = &[&TLS13, &TLS12];
+/// The protocol versions a listener accepts for a minimum TLS version.
+fn protocol_versions(min_tls_version: MinTlsVersion) -> &'static [&'static SupportedProtocolVersion] {
+    static TLS_1_3_ONLY: [&SupportedProtocolVersion; 1] = [&TLS13];
+    static TLS_1_3_AND_1_2: [&SupportedProtocolVersion; 2] = [&TLS13, &TLS12];
+
+    match min_tls_version {
+        MinTlsVersion::V1_3 => &TLS_1_3_ONLY,
+        MinTlsVersion::V1_2 => &TLS_1_3_AND_1_2,
+    }
+}
 
 /// Builds a server configuration that equals `base` except for its protocol versions.
 fn with_protocol_versions(
