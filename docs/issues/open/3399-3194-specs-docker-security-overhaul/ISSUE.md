@@ -8,7 +8,7 @@ epic: 3194
 github-issue: 3399
 spec-path: docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md
 branch: "3399-batch-5-docker-security-specs"
-related-pr: null
+related-pr: 3402
 last-updated-utc: "2026-12-28 12:10"
 semantic-links:
   skill-links:
@@ -87,7 +87,7 @@ Not applicable (documentation only).
 | -- | ------ | ---- | ----------------------- |
 | T1 | DONE | Write the copied specs of #1457, #1458 and #1461 | One folder each; frontmatter agrees with the issue; body copied |
 | T2 | DONE | Record the manual verification | `manual-verification-evidence.md` of this folder |
-| T3 | TODO | Open the spec-only pull request | Body has `Related to #<n>` for the three issues and this sub-issue, no closing keyword |
+| T3 | DONE | Open the spec-only pull request | Body has `Related to #<n>` for the three issues and this sub-issue, no closing keyword |
 
 ## Commit Points
 
@@ -104,23 +104,24 @@ Not applicable (documentation only).
 - [x] Implementation completed (three copied specs written)
 - [x] Automatic verification completed
 - [x] Manual verification executed and recorded in `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Reviewer validated acceptance criteria
 
 ### Progress Log
 
 - 2026-12-28 12:10 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - The maintainer approved starting batch 5 (2026-12-28, coordinator session of EPIC #3194). Created issue #3399 as josecelano-bot (the issue type stayed unset: the bot has no permission to set it) and wrote the three copied specs.
+- 2026-12-28 12:30 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Opened PR #3402; scanned its title, body and commit messages for closing keywords: no match.
 
 ## Acceptance Criteria
 
-- [ ] AC1: `docs/issues/open/` has `1457-docker-security-overhaul/EPIC.md`, `1458-1457-create-secure-credentials-guide/ISSUE.md`
+- [x] AC1: `docs/issues/open/` has `1457-docker-security-overhaul/EPIC.md`, `1458-1457-create-secure-credentials-guide/ISSUE.md`
   and `1461-1457-implement-image-signing/ISSUE.md`; the EPIC lists all five children of #1457.
-- [ ] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue; `epic: 1457` in the two
+- [x] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue; `epic: 1457` in the two
   children.
-- [ ] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
-- [ ] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
-- [ ] `linter all` exits with code `0`
-- [ ] Manual verification is executed and documented in `manual-verification-evidence.md`
+- [x] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
+- [x] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
+- [x] `linter all` exits with code `0`
+- [x] Manual verification is executed and documented in `manual-verification-evidence.md`
 
 ## Verification Plan
 
@@ -139,16 +140,16 @@ runs on the pull request branch before the merge. No exception to the template's
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Open each spec by its path | `ls` and `grep` of the three specs | Folder name, `github-issue`, `spec-path`, `epic` agree with the issue | DONE | `manual-verification-evidence.md` |
 | M2 | Compare bodies with the issues | `gh-bot` issue bodies against the spec text | Body matches the issue text | DONE | `manual-verification-evidence.md` |
-| M3 | Check the pull request body | `gh-bot` PR body scan | `Related to #<n>` lines, no closing keyword | TODO | `manual-verification-evidence.md` |
+| M3 | Check the pull request body | `gh-bot` PR body scan | `Related to #<n>` lines, no closing keyword | DONE | `manual-verification-evidence.md` |
 
 ### Acceptance Verification
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1 | TODO | `manual-verification-evidence.md` V1 |
-| AC2 | TODO | `manual-verification-evidence.md` V1 |
-| AC3 | TODO | `manual-verification-evidence.md` V2 |
-| AC4 | TODO | `manual-verification-evidence.md` V3 |
+| AC1 | DONE | `manual-verification-evidence.md` V1 |
+| AC2 | DONE | `manual-verification-evidence.md` V1 |
+| AC3 | DONE | `manual-verification-evidence.md` V2 |
+| AC4 | DONE | `manual-verification-evidence.md` V3 |
 
 ## Risks and Trade-offs
 

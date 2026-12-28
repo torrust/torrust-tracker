@@ -95,7 +95,30 @@ No scope changed. The #1457 spec also adds a Subissues table, a progress log and
 ### V3 - The pull request body has no closing keyword (M3)
 
 - Goal: the body says `Related to #<n>` for each issue and this sub-issue, with no closing keyword.
-- Status: `TODO` (recorded after the pull request is opened)
+- Status: `DONE`
+
+#### Steps Performed
+
+1. After creating PR #3402 (2026-12-28), read its title and body with
+   `gh-bot api repos/torrust/torrust-tracker/pulls/3402 --jq .title` and `--jq .body` and scanned them with the
+   `open-pull-request` pattern (`grep -niE "$PATTERN"`); scanned the commit messages with
+   `git log --format='%B%n--COMMIT--' torrust/develop..HEAD | tr '\n' ' ' | grep -oiE "$PATTERN"`; counted the
+   `Related to #` lines of the body.
+
+#### Observed Result
+
+```text
+title grep=1
+body grep=1
+Related lines: 1
+11:Related to #3399, #3194, #1457, #1458 and #1461.
+commit grep=1
+```
+
+#### Conclusion
+
+Met: no match for a closing keyword in the title, body or commit messages (grep exit code 1), and the body names the
+three issues and both sub-issue and EPIC in one `Related to` line.
 
 ## Automatic checks
 
