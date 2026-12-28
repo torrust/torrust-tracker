@@ -52,6 +52,8 @@ F11 and F12 come from Greptile's review 6529353637 (`COMMENTED`, round 2, head `
 
 F13 to F15 come from CodeRabbit's review 6529437090 (`COMMENTED`, round 3, head `docs(pr-reviews): [#3374] record the replies of round 1 in the review audit of PR #3379`). F13 and F14 share one inline comment, so they share one thread and one reply. F15 is in the review body only and has no thread.
 
+F16 comes from the body of CodeRabbit's review 6530204421 (`COMMENTED`, round 4, head `docs(issues): [#3374] record that the maintainer accepted the rule for legacy copies`). It has no thread.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3379-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -69,6 +71,7 @@ F13 to F15 come from CodeRabbit's review 6529437090 (`COMMENTED`, round 3, head 
 | F13 | review-finding:pr-3379-f13 | coderabbitai[bot] | Minor | testing | RE_RAISE_OF:F11 | NO_ACTION | SUPERSEDED |
 | F14 | review-finding:pr-3379-f14 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3379-f15 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F12 | NO_ACTION | NON_RESOLVABLE |
+| F16 | review-finding:pr-3379-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -267,6 +270,19 @@ F13 to F15 come from CodeRabbit's review 6529437090 (`COMMENTED`, round 3, head 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#issuecomment-8148297600
 
+### F16 - Tell the author of a legacy copy to mark the table rows too
+
+- PR number: 3379
+- Source review ID: 6530204421
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3379#pullrequestreview-6530204421
+- Concern: T4 tells the author of a legacy copy to mark the open boxes, but D7 also requires the marker in the Evidence cell of each row of the `Acceptance Verification` table, so a copy written from the planned `create-issue` text would not pass the check.
+- Solution: T4 now includes the rows in the planned text of "Legacy Issues", and AC7 names boxes and rows.
+- Current-tree verification: The T4 row of the Implementation Plan and AC7 in `docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
+- Resolution reference: docs(issues): [#3374] tell the author of a legacy copy to mark the verification-table rows too
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-28 10:50 UTC - Started audit.
@@ -276,6 +292,7 @@ F13 to F15 come from CodeRabbit's review 6529437090 (`COMMENTED`, round 3, head 
 - 2026-12-28 11:04 UTC - Round 2 pushed (head `docs(pr-reviews): [#3374] record round 2 in the review audit of PR #3379`). Replied on the threads of F11 and F12 at 11:03 UTC and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
 - 2026-12-28 11:06 UTC - Round 3. CodeRabbit submitted review 6529437090 (`COMMENTED`) on the second head of round 1, with one inline comment that holds two findings and one finding in its body, recorded as F13 to F15. F13 and F15 ask again for the changes of F11 and F12, which round 2 made after the head this review read. F14 is fixed in its own commit, not yet pushed. The rows of F13 and F14 say `OPEN`; the reply URLs say `N/A` and the resolution references of F13 and F15 say `PENDING_REPLY` until the replies exist. The reply commit of round 2 is not pushed yet and goes with this push. No `ACK` names a head of round 1 or 2.
 - 2026-12-28 11:11 UTC - Round 3 pushed (head `docs(pr-reviews): [#3374] record round 3 in the review audit of PR #3379`), together with the reply commit of round 2. Replied at 11:10 UTC on the thread of F13 and F14 and resolved it, and answered F15 in a PR conversation comment. F13 is `SUPERSEDED`, F14 `RESOLVED`, F15 `NON_RESOLVABLE`; each carries its reply URL, and the resolution references of F13 and F15 are those replies.
+- 2026-12-28 12:18 UTC - Round 4. After round 3 one more commit was pushed at 12:09 UTC, outside the review rounds: `docs(issues): [#3374] record that the maintainer accepted the rule for legacy copies`, which records a decision he gave on 2026-12-28 in a working session. CodeRabbit submitted review 6530204421 (`COMMENTED`) on that head at 12:14 UTC, with one finding in its body, recorded as F16. It is fixed in its own commit, not yet pushed; the reply URL says `N/A`. No `ACK` names that head.
 
 ## Completion Rules
 
