@@ -363,7 +363,8 @@ Response:
 
 ### Progress Log
 
-- 2026-12-28 18:07 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Copied the body of issue #1461 into this spec (EPIC #3194, batch 5, sub-issue #3399); no review against the code.
+- 2026-12-28 12:00 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Copied the body of issue #1461 into this spec (EPIC #3194, batch 5, sub-issue #3399); no review against the code.
+- 2026-12-28 20:27 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Correction of the entry above, written without reading a clock: the body of issue #1461 was copied into this spec at 18:07:12 UTC (commit time, `git log`). `last-updated-utc` was corrected to 18:07.
 
 ## References
 

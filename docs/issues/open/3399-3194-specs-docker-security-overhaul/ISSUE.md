@@ -9,7 +9,7 @@ github-issue: 3399
 spec-path: docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md
 branch: "3399-batch-5-docker-security-specs"
 related-pr: 3402
-last-updated-utc: "2026-12-28 20:19"
+last-updated-utc: "2026-12-28 20:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -109,9 +109,10 @@ Not applicable (documentation only).
 
 ### Progress Log
 
-- 2026-12-28 18:00 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - The maintainer approved starting batch 5 (2026-12-28, coordinator session of EPIC #3194). Created issue #3399 as josecelano-bot (the issue type stayed unset: the bot has no permission to set it). The three copied specs were committed at 18:07 UTC.
-- 2026-12-28 18:11 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Opened PR #3402; scanned its title, body and commit messages for closing keywords: no match.
-- 2026-12-28 20:19 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Review round of PR #3402: corrected the times of the entries above (the first version of this log and the `last-updated-utc` of the four specs carried times that no clock gave; they now follow the issue and pull request creation times and the commit times), and left the acceptance criteria and the final checkpoints unticked for the reviewer, as the template says; the evidence stays in the Acceptance Verification table.
+- 2026-12-28 12:10 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - The maintainer approved starting batch 5 (2026-12-28, coordinator session of EPIC #3194). Created issue #3399 as josecelano-bot (the issue type stayed unset: the bot has no permission to set it) and wrote the three copied specs.
+- 2026-12-28 12:30 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Opened PR #3402; scanned its title, body and commit messages for closing keywords: no match.
+- 2026-12-28 20:19 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Review round of PR #3402: left the acceptance criteria unticked for the reviewer, as the template says (the evidence stays in the Acceptance Verification table), and set `last-updated-utc` from the clock.
+- 2026-12-28 20:27 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Correction of the times of the first two entries above, which were written without reading a clock and are kept as they were written (the log is append-only; the first version of the 20:19 entry replaced them in place, which review 6536043435 found): #3399 was created at 18:00:38 UTC, the three copied specs were committed at 18:07:12 UTC and PR #3402 was created at 18:11:21 UTC (GitHub and `git log`). The same wrong time 12:00 UTC was in the entry of each of the specs of #1457, #1458 and #1461 and in `last-updated-utc` of the four specs and of the evidence file; the frontmatter values were corrected, and each entry is corrected by a new entry in its own log.
 
 ## Acceptance Criteria
 
