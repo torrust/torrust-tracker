@@ -17,7 +17,7 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: N/A
+- Post-merge workflow approval: recorded 2026-12-28 10:35 UTC. Given in the session chat on 2026-12-28 at about 10:34 UTC. The proposal was to fix the four findings of da2ce7's post-merge review 6514393413 in pull request #3373, the last implementation pull request of #3312, with two more exceptions to the rule that the specification is merged first: the confidential vulnerability process, and an urgent security patch that records what is left to do. The maintainer's words: "Approve the plan". Disposition: a follow-up in #3373.
 
 ## Status Values
 
@@ -277,6 +277,7 @@ F15 comes from CodeRabbit's review 6507663899 of the head `docs(pr-reviews): [#3
 - 2026-12-25 12:21 UTC - `validate-audit-record.py` exited 0; resolved the threads of F5 to F8.
 - 2026-12-25 12:40 UTC - Pushed the fix of F15 from review 6507663899.
 - 2026-12-25 12:40 UTC - Replied to F15 in a comment.
+- 2026-12-28 10:35 UTC - Recorded the maintainer's approval to fix the findings of review 6514393413 in #3373. The review was submitted on 2026-12-26 at 12:30 UTC, after the merge on 2026-12-25 at 19:54 UTC.
 
 ## Completion Rules
 
