@@ -257,6 +257,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 09:51 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 13 rows and 0 failures. Resolved the threads of F5, F6 and F7.
 - 2026-12-28 09:54 UTC - The update of this record for round 2 was pushed at 09:53 UTC. Review 6528693992 by `greptile-apps[bot]`, made on the push of 09:50 UTC, holds one finding, F14, about that gap. Replied in its thread.
 - 2026-12-28 09:54 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 14 rows and 0 failures. Resolved the thread of F14.
+- 2026-12-28 13:41 UTC - No review arrived after the entry above. The branch was rebased on `develop`, because the merge of pull request #3362 conflicted with it in the "Subissues" section of the EPIC; the section now lists finding 01 and finding 03 in the format that pull request introduced. The rebase changes the head, so the `ACK` comments of `da2ce7` (2026-12-26) and of the maintainer (2026-12-28 09:38 UTC and 10:13 UTC) name commits that are no longer the head.
 
 ## Completion Rules
 
