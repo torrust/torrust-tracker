@@ -9,7 +9,7 @@ github-issue: 3399
 spec-path: docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md
 branch: "3399-batch-5-docker-security-specs"
 related-pr: 3402
-last-updated-utc: "2026-12-28 12:10"
+last-updated-utc: "2026-12-28 20:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -109,19 +109,20 @@ Not applicable (documentation only).
 
 ### Progress Log
 
-- 2026-12-28 12:10 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - The maintainer approved starting batch 5 (2026-12-28, coordinator session of EPIC #3194). Created issue #3399 as josecelano-bot (the issue type stayed unset: the bot has no permission to set it) and wrote the three copied specs.
-- 2026-12-28 12:30 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Opened PR #3402; scanned its title, body and commit messages for closing keywords: no match.
+- 2026-12-28 18:00 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - The maintainer approved starting batch 5 (2026-12-28, coordinator session of EPIC #3194). Created issue #3399 as josecelano-bot (the issue type stayed unset: the bot has no permission to set it). The three copied specs were committed at 18:07 UTC.
+- 2026-12-28 18:11 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Opened PR #3402; scanned its title, body and commit messages for closing keywords: no match.
+- 2026-12-28 20:19 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Review round of PR #3402: corrected the times of the entries above (the first version of this log and the `last-updated-utc` of the four specs carried times that no clock gave; they now follow the issue and pull request creation times and the commit times), and left the acceptance criteria and the final checkpoints unticked for the reviewer, as the template says; the evidence stays in the Acceptance Verification table.
 
 ## Acceptance Criteria
 
-- [x] AC1: `docs/issues/open/` has `1457-docker-security-overhaul/EPIC.md`, `1458-1457-create-secure-credentials-guide/ISSUE.md`
+- [ ] AC1: `docs/issues/open/` has `1457-docker-security-overhaul/EPIC.md`, `1458-1457-create-secure-credentials-guide/ISSUE.md`
   and `1461-1457-implement-image-signing/ISSUE.md`; the EPIC lists all five children of #1457.
-- [x] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue; `epic: 1457` in the two
+- [ ] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue; `epic: 1457` in the two
   children.
-- [x] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
-- [x] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
-- [x] `linter all` exits with code `0`
-- [x] Manual verification is executed and documented in `manual-verification-evidence.md`
+- [ ] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
+- [ ] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
+- [ ] `linter all` exits with code `0`
+- [ ] Manual verification is executed and documented in `manual-verification-evidence.md`
 
 ## Verification Plan
 

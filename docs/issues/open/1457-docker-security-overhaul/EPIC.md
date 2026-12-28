@@ -6,7 +6,7 @@ epic: null
 github-issue: 1457
 spec-path: docs/issues/open/1457-docker-security-overhaul/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-28 12:00"
+last-updated-utc: "2026-12-28 18:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -55,7 +55,7 @@ column follows the state of each issue on GitHub when this spec was copied (2026
 
 ### Progress Log
 
-- 2026-12-28 12:00 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Copied the body of issue #1457 into this spec (EPIC #3194, batch 5, sub-issue #3399); no review against the code.
+- 2026-12-28 18:07 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Copied the body of issue #1457 into this spec (EPIC #3194, batch 5, sub-issue #3399); no review against the code.
 
 ## References
 

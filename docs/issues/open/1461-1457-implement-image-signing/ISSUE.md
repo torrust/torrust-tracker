@@ -9,7 +9,7 @@ github-issue: 1461
 spec-path: docs/issues/open/1461-1457-implement-image-signing/ISSUE.md
 branch: "1461-1457-implement-image-signing"
 related-pr: null
-last-updated-utc: "2026-12-28 12:00"
+last-updated-utc: "2026-12-28 18:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -363,7 +363,7 @@ Response:
 
 ### Progress Log
 
-- 2026-12-28 12:00 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Copied the body of issue #1461 into this spec (EPIC #3194, batch 5, sub-issue #3399); no review against the code.
+- 2026-12-28 18:07 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Copied the body of issue #1461 into this spec (EPIC #3194, batch 5, sub-issue #3399); no review against the code.
 
 ## References
 

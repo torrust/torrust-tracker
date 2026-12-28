@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md
-last-updated-utc: "2026-12-28 12:20"
+last-updated-utc: "2026-12-28 18:12"
 ---
 
 # Manual Verification Evidence
