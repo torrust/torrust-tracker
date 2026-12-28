@@ -61,6 +61,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F11 | review-finding:pr-3377-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3377-f12 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F10 | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3377-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3377-f14 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -233,6 +234,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073729459
 
+### F14 - The audit lacked F13 at the commit of its fix
+
+- PR number: 3377
+- Source review ID: 6530190876
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073744121
+- Concern: at the commit "docs(issues): [#2411] give 11 replies in case A13 as an observation, not a bound" the EPIC's progress log recorded the second review of `coderabbitai[bot]`, while the audit still ended at F12. It is the situation of F10 with another finding, so it is an original finding and not a re-raise.
+- Solution: valid for that commit. The next commit, "docs(pr-reviews): [#2411] record F13 of PR 3377", was pushed before this review was read and added the row. This entry is written after its reply too, but no fix waits for another push, so the record is complete at the commit that adds it.
+- Current-tree verification: `grep -c '^| F13 |' docs/pr-reviews/pr-3377-review/PR-REVIEW.md` prints `1`.
+- Resolution reference: docs(pr-reviews): [#2411] record F13 of PR 3377
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073779268
+
 ## Processing Log
 
 - 2026-12-25 20:22 UTC - Started audit. Review 6510149773 by `greptile-apps[bot]` holds one inline finding, F1; its summary comment (8075548691) repeats it and has no other request. The CodeRabbit comment 8075508381 is a review-limit notice with no finding, and review 6510139583 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
@@ -243,6 +257,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 10:50 UTC - Review 6529249190 by `greptile-apps[bot]`, on the commit before the rows of F4 to F9 were pushed, holds one inline finding, F10: those rows were missing. The next commit had already added them. Replied to F10 on its thread and resolved the thread before writing this entry.
 - 2026-12-28 11:09 UTC - Review 6529263190 by `coderabbitai[bot]` (submitted 2026-12-28 10:47 UTC on the same commit as F10) holds F11 inline and F12 in its body. It was read late: the wait for reviews returned Greptile's review first and was restarted without listing the other reviews. The push that recorded F10 made the maintainer's `ACK` of the head before it stale, and the push of the F11 fix made his next `ACK` stale. Pushed the F11 fix, replied on its thread and resolved it, and answered F11 and F12 in one conversation comment, before writing this entry.
 - 2026-12-28 12:11 UTC - Review 6529593381 by `coderabbitai[bot]` holds one inline finding, F13. Five rounds of fixes had been pushed, so the work stopped and the maintainer approved a sixth. Listed every review of the pull request before acting: none other is unprocessed. Pushed the fix, replied to F13 on its thread and resolved it before writing this entry.
+- 2026-12-28 12:17 UTC - Two reviews of the commit that fixed F13 arrived. Review 6530183200 by `coderabbitai[bot]` is a reply on the F13 thread: it confirms the new text of A13, says that the audit ended at F12 at that commit, and asks for nothing new, so it has no row; the thread stays resolved. Review 6530190876 by `greptile-apps[bot]` holds one inline finding, F14. Replied to F14 on its thread and resolved it before writing this entry.
 
 ## Completion Rules
 
