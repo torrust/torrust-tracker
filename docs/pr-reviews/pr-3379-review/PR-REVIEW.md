@@ -281,7 +281,7 @@ F16 comes from the body of CodeRabbit's review 6530204421 (`COMMENTED`, round 4,
 - Current-tree verification: The T4 row of the Implementation Plan and AC7 in `docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
 - Resolution reference: docs(issues): [#3374] tell the author of a legacy copy to mark the verification-table rows too
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#issuecomment-8150139101
 
 ## Processing Log
 
@@ -293,6 +293,7 @@ F16 comes from the body of CodeRabbit's review 6530204421 (`COMMENTED`, round 4,
 - 2026-12-28 11:06 UTC - Round 3. CodeRabbit submitted review 6529437090 (`COMMENTED`) on the second head of round 1, with one inline comment that holds two findings and one finding in its body, recorded as F13 to F15. F13 and F15 ask again for the changes of F11 and F12, which round 2 made after the head this review read. F14 is fixed in its own commit, not yet pushed. The rows of F13 and F14 say `OPEN`; the reply URLs say `N/A` and the resolution references of F13 and F15 say `PENDING_REPLY` until the replies exist. The reply commit of round 2 is not pushed yet and goes with this push. No `ACK` names a head of round 1 or 2.
 - 2026-12-28 11:11 UTC - Round 3 pushed (head `docs(pr-reviews): [#3374] record round 3 in the review audit of PR #3379`), together with the reply commit of round 2. Replied at 11:10 UTC on the thread of F13 and F14 and resolved it, and answered F15 in a PR conversation comment. F13 is `SUPERSEDED`, F14 `RESOLVED`, F15 `NON_RESOLVABLE`; each carries its reply URL, and the resolution references of F13 and F15 are those replies.
 - 2026-12-28 12:18 UTC - Round 4. After round 3 one more commit was pushed at 12:10 UTC (the time GitHub created its workflow run), outside the review rounds: `docs(issues): [#3374] record that the maintainer accepted the rule for legacy copies`, which records a decision he gave on 2026-12-28 in a working session. CodeRabbit submitted review 6530204421 (`COMMENTED`) on that head at 12:14 UTC, with one finding in its body, recorded as F16. It is fixed in its own commit, not yet pushed; the reply URL says `N/A`. No `ACK` names that head.
+- 2026-12-28 12:24 UTC - Round 4 pushed (head `docs(pr-reviews): [#3374] correct a push time in the round 4 entry before it is pushed`). Answered F16 in a PR conversation comment at 12:24 UTC; the row carries its reply URL. The commit named as head changed the time of the earlier push in the round 4 entry from 12:09 to 12:10 UTC before that entry was pushed.
 
 ## Completion Rules
 
