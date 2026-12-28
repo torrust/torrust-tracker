@@ -86,10 +86,12 @@ Established by reading the tagged source, not by running each version:
 | --- | --- | --- |
 | `develop` | `packages/udp-server` — `admit_received` breaks on every `Err` | Affected (code chain verified; OS behaviour reproduced) |
 | `v3.0.0` (latest release) | `src/servers/udp/server/launcher.rs` — `break` on every receive `Err` | Affected (same pattern, by code reading) |
-| `v3.0.0` pre-releases | Same receiver/launcher from the point it was introduced; `v3.0.0-alpha.1` still has the `v2` shape | Treat as affected |
-| `v2.3.x` | `select!` with an `Ok(..) = socket.recv_from(..)` pattern: an `Err` disables the branch and the loop waits only for Ctrl-C | Likely affected by a different mechanism (listener stalls); **not verified** |
+| `v3.0.0` pre-releases | Same receiver/launcher from `v3.0.0-alpha.12`; `v3.0.0-alpha.1` to `v3.0.0-alpha.11` still have the `v2` shape | Treat as affected |
+| `v2.2.0` to `v2.3.1`, `v0.7.0` | `select!` with an `Ok(..) = socket.recv_from(..)` pattern: an `Err` disables the branch and the loop waits only for shutdown | Likely affected by a different mechanism (listener stalls); **not verified** |
+| Before `v2.2.0` | 65535-byte receive buffer | Not affected by an oversized datagram (by code reading); the security report covers the connection-reset error there |
 
-For the advisory, the affected range is "every release up to and including `v3.0.0`". No patched
+For the advisory, the affected range is "every release up to and including `v3.0.0`", which is wider
+than the table: it also takes in the releases before `v2.2.0`. No patched
 release is cut for this fix: the advisory leaves the patched version empty and names the commit on
 `develop` that fixes it (known only after the merge), so users can build from that commit or later.
 The range is entered on the advisory when it is published.
