@@ -65,7 +65,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F15 | review-finding:pr-3363-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3363-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3363-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F18 | review-finding:pr-3363-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3363-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -301,7 +301,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `src/bootstrap/config.rs`: its documentation lists `TORRUST_TRACKER_CONFIG_TOML` as a configuration source that "contains the same contents as the `tracker.toml` file". Read D1 in the current tree. The tracker was not started with that variable for this pull request.
 - Resolution reference: docs(issues): [#3357] name TORRUST_TRACKER_CONFIG_TOML as a source of the HTTP tracker setting
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074851218
 
 ## Processing Log
 
@@ -317,6 +317,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 13:54 UTC - Round 3. Review 6531305205 by `coderabbitai[bot]` (2026-12-28 13:49 UTC), made on the rebased head, holds three findings in inline threads, F15 to F17. Their three fix commits and this update of the record are pushed together; the replies and the thread states follow in a later entry.
 - 2026-12-28 13:58 UTC - The push of round 3 was made at 13:57 UTC. Replied to F15, F16 and F17 in their threads and resolved the three threads. The pull request description was corrected for F15.
 - 2026-12-28 14:07 UTC - Round 4. Review 6531448552 by `coderabbitai[bot]` (2026-12-28 14:00 UTC), made on the first push of round 3, holds one finding in an inline thread, F18. Review 6531513510 by the same reviewer (14:05 UTC) is its answer in the thread of F15: it accepts the fix and repeats F18, so it has no row. The fix commit and this update of the record are pushed together; the replies follow in a later entry.
+- 2026-12-28 14:10 UTC - The push of round 4 was made at 14:10 UTC. Replied to F18 in its thread and resolved it. Answered review 6531513510 in the thread of F15 (https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074851467); that thread stayed resolved. The pull request description was corrected for F18.
 
 ## Completion Rules
 
