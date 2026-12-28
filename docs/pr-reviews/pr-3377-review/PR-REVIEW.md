@@ -48,9 +48,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3377-f1 | greptile-apps[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F2 | review-finding:pr-3377-f2 | greptile-apps[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F3 | review-finding:pr-3377-f3 | greptile-apps[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F1 | review-finding:pr-3377-f1 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3377-f2 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3377-f3 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -58,7 +58,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 - PR number: 3377
 - Source review ID: 6510149773
-- Reviewer finding ID: P2 (Greptile's priority badge, not a finding ID)
+- Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5056957295
 - Concern: the Effect column of case A10 said that each error reply is larger than its request, but a long malformed datagram, for example 1496 bytes with an invalid action, gets a short error reply, so the claim overstates the traffic increase.
 - Solution: valid. The Effect column now says that a reply can be larger than its request: the reply is short, so it is larger than a short request and smaller than a long one. The Status column already said "up to about 2.6 times" with the empty datagram as its example, and keeps it. A progress-log entry of the EPIC records the round.
@@ -71,7 +71,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 - PR number: 3377
 - Source review ID: 6510189706
-- Reviewer finding ID: P2 (Greptile's priority badge, not a finding ID)
+- Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5056992640
 - Concern: at the commit "docs(pr-reviews): [#2411] add the review audit of PR 3377" the audit gave F1 the thread state `RESOLVED` while its thread was still unresolved and unanswered, and its Reply URL was the placeholder `REPLY_URL_PENDING`, which the audit validator rejects.
 - Solution: valid for that commit. The next commit, "docs(pr-reviews): [#2411] record the reply to F1 of PR 3377", replaced the placeholder with the reply URL after the reply was posted and the thread was resolved, so the record and GitHub now agree. Next time the row keeps the thread state that GitHub shows until the reply and the resolution have happened.
@@ -84,7 +84,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 - PR number: 3377
 - Source review ID: 6510222488
-- Reviewer finding ID: P2 (Greptile's priority badge, not a finding ID)
+- Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5057020893
 - Concern: the F2 entry said that `grep -c REPLY_URL_PENDING` on this record prints `0`, but the F2 entry itself names the placeholder twice, so the command prints `2` and a reader repeating the check gets a different result.
 - Solution: valid. The F2 verification now limits the search to the Reply URL fields and says why. The same wrong claim was in the reply to F2 on GitHub, which cannot be edited into a record; the reply to F3 corrects it.
