@@ -9,7 +9,7 @@ github-issue: 3356
 spec-path: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
 branch: "3356-database-tls-mode-spec"
 related-pr: 3362
-last-updated-utc: "2026-12-28 09:35"
+last-updated-utc: "2026-12-28 09:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -364,7 +364,8 @@ is committed, and no certificate expires in the repository.
 - Default configurations, compose files and every place that builds a network database
   configuration (D8).
 - Documentation (D9) and tests (D10).
-- Updating finding 01 and the EPIC's findings table with this issue.
+- Linking this issue from finding 01 and from the EPIC's list of subissues (done with this
+  specification), and updating the status of finding 01 when the implementation is merged.
 
 ### Out of Scope
 
@@ -427,7 +428,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4  | TODO   | Default configurations and compose files          | D8, including the two tests of `src/bootstrap/config.rs` that load the packaged files. The container and qBittorrent E2E workflows pass. Depends on: T1. |
 | T5  | TODO   | Tests against MySQL and PostgreSQL with TLS       | D10: the fixtures, the cases and the workflow steps. Verified by running them locally and in the workflow. Depends on: T2. |
 | T6  | TODO   | Documentation                                     | D9. Verified by `linter all` and by following the two worked examples in M3 and M4. Depends on: T1 to T3.                 |
-| T7  | TODO   | Manual verification and the audit draft           | The scenarios below, recorded; finding 01 and the EPIC table link this issue. Depends on: T1 to T6.                       |
+| T7  | TODO   | Manual verification and the audit draft           | The scenarios below, recorded; the status of finding 01 says the fix is implemented. Depends on: T1 to T6.               |
 
 ## Commit Points
 
@@ -498,6 +499,11 @@ the model that produced them.
   a `sqlx` release loads the whole file. Added the two ways around it, the change of the trust
   rule after that upgrade, and the research behind the decision. Nothing was run. -
   [research](../../../research/20261228-database-tls-ca-certificates/README.md)
+- 2026-12-28 09:48 UTC - Claude Code (Claude Fable 5.2) - Changed the specification after a third review
+  of pull request #3362: the source of the table's shape, the two tests that load the packaged
+  configurations, the persistence benchmark, two statements about the driver, the workflow's
+  path filter, the exception to the startup-read rule, and the links from finding 01 and the
+  EPIC. Nothing was run against a database. - `review-finding:pr-3362-f3` to `review-finding:pr-3362-f12`
 
 ## Acceptance Criteria
 

@@ -5,7 +5,7 @@
 | Priority        | High (author's proposal)                                   |
 | Type of fix     | Our change: configuration and connection URL               |
 | Quantum-related | No. It is a classical gap                                  |
-| Status          | Not started. No issue. Scheduled before the release        |
+| Status          | Specified, not implemented: [issue #3356](https://github.com/torrust/torrust-tracker/issues/3356), [specification](../../3356-3286-database-tls-mode/ISSUE.md). Scheduled before the release |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
@@ -87,7 +87,9 @@ connection, so only operators who chose MySQL or PostgreSQL are affected.
    - It is a breaking configuration change: existing MySQL and PostgreSQL setups do not start
      until the line is added. The upgrade notes of the release that carries it must say so.
    - Our compose examples, default configurations and test containers each get an explicit
-     mode.
+     mode. The specification of issue #3356 decides differently for the two packaged container
+     configurations: they carry no `tls` table, so a container user also chooses a mode (its
+     decision 1, maintainer, 2026-12-25).
 
 4. Tests:
    - Unit tests for the URL of each mode.
