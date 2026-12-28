@@ -13,6 +13,7 @@ metadata:
       - .claude/skills/resolve-review-threads/SKILL.md
       - .claude/skills/wait-for-pr-review/SKILL.md
       - .claude/skills/process-pr-review/scripts/validate-audit-record.py
+      - contrib/dev-tools/git/github-merge.py
 ---
 
 # Processing Pull-Request Reviews
@@ -126,7 +127,7 @@ flag can end the trial. A finding about what the record says is processed like a
    head=$(gh api repos/torrust/torrust-tracker/pulls/<PR_NUMBER> --jq '.head.sha')
    for list in issues/<PR_NUMBER>/comments pulls/<PR_NUMBER>/reviews; do
      gh api "repos/torrust/torrust-tracker/$list?per_page=100" --paginate --jq '
-       .[] | .user.login as $author | .body | split("\n")[]
+       .[] | .user.login as $author | (.body // "") | split("\n")[]
        | select(contains("ACK") and contains("'"${head:0:6}"'"))
        | select((startswith("> ") or startswith("    ")) | not)
        | "\($author): \(.)"'
@@ -134,6 +135,7 @@ flag can end the trial. A finding about what the record says is processed like a
    ```
 
    If it lists an `ACK`, push anyway, and tell the maintainer that the push makes it stale (see step 9).
+   An agent that runs the round for another session names the stale `ACK` in its report instead.
 
    After each push, recheck the pull request body against the branch diff and commit history, as
    [Post-creation Validation](../open-pull-request/SKILL.md#post-creation-validation)
