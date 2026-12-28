@@ -159,6 +159,25 @@
 //! </IfModule>
 //! ```
 //!
+//! ## Database connections
+//!
+//! A `mysql` or `postgresql` database needs a
+//! [`[core.database.tls]`](crate::v3_0_0::database::tls) table with a mandatory `mode`: `disabled`,
+//! `preferred`, `required`, `verify_ca` or `verify_full` (recommended), and an optional
+//! `ca_cert_path` for the last two. SQLite does not accept the table.
+//!
+//! ```toml
+//! [core.database]
+//! driver = "mysql"
+//! host = "mysql"
+//! user = "db_user"
+//! password = "db_password"
+//! database = "torrust_tracker"
+//!
+//! [core.database.tls]
+//! mode = "verify_full"
+//! ```
+//!
 //! ## Generating self-signed certificates
 //!
 //! For testing purposes, you can use self-signed certificates.

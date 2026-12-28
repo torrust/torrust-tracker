@@ -18,6 +18,7 @@ BuildKit
 Buildah
 Buildx
 CALLSITE
+CAcreateserial
 CDLA
 CISA
 CNSA
@@ -299,6 +300,7 @@ esac
 evente
 eventfd
 exploitability
+extfile
 factsheet
 fastrand
 fdbased

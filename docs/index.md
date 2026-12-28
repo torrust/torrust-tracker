@@ -13,6 +13,7 @@ semantic-links:
     - docs/benchmarking.md
     - docs/architecture/application-jobs.md
     - docs/containers.md
+    - docs/database-tls.md
     - docs/github-rulesets.md
     - docs/packages.md
     - docs/profiling.md
@@ -45,6 +46,7 @@ Operational and development guides for working with the tracker.
 | [architecture/application-jobs.md](architecture/application-jobs.md)                                                                                                                                         | Current background-job ownership, lifecycle, and shutdown behavior         |
 | [benchmarking.md](benchmarking.md)                                                                                                                                                 | How to run and interpret the torrent-repository benchmarks                 |
 | [containers.md](containers.md)                                                                                                                                                     | Building and running the tracker with Docker / Podman                      |
+| [database-tls.md](database-tls.md)                                                                                                                                                 | TLS modes for MySQL and PostgreSQL connections                             |
 | [git-hooks.md](git-hooks.md)                                                                                                                                                       | Hook behavior and SSH idle-timeout troubleshooting                         |
 | [github-rulesets.md](github-rulesets.md) | Active GitHub rulesets, why each exists, and how to check for drift |
 | [logging.md](logging.md) | Where the logs go, the JSON record shape, how to read them, the text styles, the lifecycle logging convention with its catalogue of lines, and the 4.0.0 changes |

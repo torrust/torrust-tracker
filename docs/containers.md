@@ -270,11 +270,21 @@ create `/var/lib/torrust/tracker/database` or install a SQLite database in this
 mode. Supply a mounted v3 configuration for other listener and capability
 combinations.
 
+#### MySQL and PostgreSQL need a TLS mode
+
+The packaged MySQL and PostgreSQL configurations set no database TLS mode, so the container exits at
+startup until you choose one. Set
+`TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE`, or mount a configuration with the
+`[core.database.tls]` table. The five modes are described in
+[TLS for database connections](database-tls.md).
+
 #### PostgreSQL backend notes
 
 To run the tracker with PostgreSQL in containers:
 
 - Set `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__DRIVER=postgresql`.
+- Set `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE`. The official PostgreSQL image
+  starts with TLS off, so only `disabled` or `preferred` connect to it as it is.
 - Use the default PostgreSQL container configuration file:
   `share/default/config/tracker.container.postgresql.toml`.
 - Ensure the target database exists before tracker startup.
@@ -534,7 +544,12 @@ port = 3306
 user = "db_user"
 password = "db_user_secret_password"
 database = "torrust_tracker"
+
+[core.database.tls]
+mode = "required" # the official MySQL image enables TLS with certificates of its own
 ```
+
+The `mode` is mandatory; see [TLS for database connections](database-tls.md).
 
 The password is a plain string: it needs no URL encoding. Write it as a quoted TOML string (a bare number is read as an integer and rejected). A configuration error names the option and never prints the password.
 
