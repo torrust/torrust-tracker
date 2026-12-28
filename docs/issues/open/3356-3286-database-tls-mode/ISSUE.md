@@ -262,6 +262,12 @@ effect.
   installation. Writing a mode into these files would give every container user a default, which
   is what the maintainer decided against. The alternative, an explicit `mode = "disabled"`
   with a comment, was not chosen.
+- Two tests in `src/bootstrap/config.rs` load these two files and require success today:
+  `it_should_load_every_shipped_configuration_template` and
+  `it_should_state_the_default_shutdown_budgets_in_the_container_and_development_templates`.
+  They change with the files: each of the two files alone fails with the missing-mode error
+  of D3, and loads when the override variable of D1 supplies a mode. Writing a mode into the
+  files to keep the tests green is not an option (decision 1).
 - `compose.qbittorrent-e2e.mysql.yaml` and `compose.qbittorrent-e2e.postgresql.yaml` are test
   stacks. Each sets `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE` explicitly, with
   a comment: `required` for MySQL (the official image creates certificates and enables TLS by
@@ -396,7 +402,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Add the `tls` table to schema 3.0.0               | Types, deserialization, the D3 errors, both serializations, unit tests for every row of D3. Every `ConnectionInfo` in the workspace gets an explicit mode so the workspace builds. Depends on: nothing. |
 | T2  | TODO   | Put the mode and the CA in the connection URL     | The D4 mapping, with a unit test per mode and driver that parses the URL with the driver's own options type, plus the D5 tests. Depends on: T1. |
 | T3  | TODO   | Startup checks and the warning                    | The PostgreSQL environment check (D6), the `ca_cert_path` checks and the warning (D7), with unit tests, including a file with two certificates and a file with none. Depends on: T1.    |
-| T4  | TODO   | Default configurations and compose files          | D8. The container and qBittorrent E2E workflows pass. Depends on: T1.                                                     |
+| T4  | TODO   | Default configurations and compose files          | D8, including the two tests of `src/bootstrap/config.rs` that load the packaged files. The container and qBittorrent E2E workflows pass. Depends on: T1. |
 | T5  | TODO   | Tests against MySQL and PostgreSQL with TLS       | D10: the fixtures, the cases and the workflow steps. Verified by running them locally and in the workflow. Depends on: T2. |
 | T6  | TODO   | Documentation                                     | D9. Verified by `linter all` and by following the two worked examples in M3 and M4. Depends on: T1 to T3.                 |
 | T7  | TODO   | Manual verification and the audit draft           | The scenarios below, recorded; finding 01 and the EPIC table link this issue. Depends on: T1 to T6.                       |
