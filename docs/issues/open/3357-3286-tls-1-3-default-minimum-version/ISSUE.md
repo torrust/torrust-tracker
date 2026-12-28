@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-28 17:10"
+last-updated-utc: "2026-12-28 17:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -281,7 +281,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
 | T1  | DONE   | Add `min_tls_version` to `TlsConfig` | The enum, the default `"1.3"`, parsing of `"1.2"` and `"1.3"`, rejection of other values. Unit tests in the configuration package, including one that sets the field of the REST API with an environment override and one that records what the indexed override of an HTTP tracker does (D1). Every `TlsConfig { .. }` literal in the workspace compiles. Depends on: nothing. |
-| T2  | TODO   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
+| T2  | DONE   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
 | T3  | TODO   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
 | T4  | TODO   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
 | T5  | TODO   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
@@ -392,6 +392,13 @@ the model that produced them.
   the REST API, and the indexed override of an HTTP tracker fails to load with "found map, expected a sequence".
   Test design review: each test has one act and asserts only what the type decides; the three override tests
   sit with the other override tests of the schema module, because the loader and not the type decides them.
+
+- 2026-12-28 17:13 UTC - Claude Code (Claude Fable 5.2) - T2 done: `make_rust_tls` builds the final `rustls` configuration as D2
+  says, still with both versions. D2 compiled as written with `rustls` 0.23.49 (the latest stable release;
+  0.24 is a development version) and no deprecation warning. `packages/axum-server` declares `rustls` with
+  `std` and `tls12`. The new ALPN test passes, and it failed when the copy of the ALPN protocols was replaced
+  by an empty list (mutation run, then restored). `cargo test` of the four Axum server packages passes (stable
+  Rust toolchain), and `cargo machete` reports no unused dependency.
 
 ## Acceptance Criteria
 
