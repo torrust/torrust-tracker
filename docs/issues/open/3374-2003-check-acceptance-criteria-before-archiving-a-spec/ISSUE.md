@@ -9,7 +9,7 @@ github-issue: 3374
 spec-path: docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "3374-check-acceptance-criteria-before-archiving-a-spec-spec"
 related-pr: 3379
-last-updated-utc: "2026-12-28 12:17"
+last-updated-utc: "2026-12-28 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -99,8 +99,8 @@ agent remembering it. The EPIC's first design principle is to maximize determini
   or workflow checkpoints are not settled (see the decisions below for the exact rule).
 - The check wired into the pre-commit gate and into CI.
 - A documented way to mark a criterion or checkpoint that does not apply.
-- Skill text that names the step which ticks the boxes, who does it, and what the archiver does
-  when it finds them unticked: `open-pull-request`, `cleanup-completed-issues`, `review-task`,
+- Skill text that names the step which ticks the boxes, who does it, who starts the task review
+  when no `orchestrator` agent runs, and what the archiver does when it finds them unticked: `open-pull-request`, `cleanup-completed-issues`, `review-task`,
   `implement-task`, and the issue template if the marker of D3 needs it.
 
 ### Out of Scope
@@ -111,6 +111,8 @@ agent remembering it. The EPIC's first design principle is to maximize determini
   judgement; the check only refuses the unreviewed state.
 - Automating the archive itself: #1774 owns that and is blocked.
 - Refactor plans and their lifecycle folders.
+- Finding out why the `task-reviewer` agent type is not offered in some sessions. T4 only says what
+  a session does when it is missing.
 
 ## Decisions for the Maintainer
 
@@ -128,6 +130,12 @@ in a GitHub comment. The options below are kept as they were presented to him:
 | D6       | (a) The check reads the boxes only and does not require a recorded task review.                          |
 | D7       | (a) Every archived specification is checked; the unmet criteria of one closed without being done are marked. The rule for legacy copies, in the paragraph after the options, is not part of option (a). The maintainer accepted it separately on 2026-12-28, in a working session with the AI assistant that wrote this specification, not in a GitHub comment: each box of a legacy copy stays unticked and ends with `(not verified: <reason>)`. |
 | D8       | (a) The work goes ahead of the EPIC's architecture decision as an approved exception, for the pre-commit step and for the CI step. |
+
+**Added on 2026-12-28.** The maintainer approved one more rule for T4, in a working session with
+the AI assistant that wrote this specification, not in a GitHub comment: a session that implements
+a task without the `orchestrator` agent starts the task review itself, as a subagent of the same
+session, and no new session is needed for it. The rule and its fallback, for a session where the
+`task-reviewer` agent type is not available, are in the T4 row of the Implementation Plan.
 
 Each decision had a recommendation. D8 asked whether the work may start at all before the EPIC's
 architecture decision.
@@ -302,7 +310,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Record the decisions and fix the rule            | D1 to D8 and the rule for legacy copies of D7 answered by the maintainer and recorded here; with D8 (b), T2 and T3 become `BLOCKED`. The exact rule written as a table of cases (ticked, unticked, marked not applicable, a marker at the end of a list item that wraps over several lines, a criterion with a nested list, where the item ends after the list, `Acceptance Verification` row, an `Acceptance Verification` section without a table, closed without being done, how a legacy copy is recognized and its marker, the headings the check accepts, a specification with no `Acceptance Criteria` section, an archived `EPIC.md`). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
 | T2  | TODO   | Implement the check with unit tests              | The check as a library function plus its command-line mode. It reports every unsettled line with file, line number and the fix. Unit tests cover each case of the T1 table. Uses the `write-unit-test` skill. Depends on T1.                                                    |
 | T3  | TODO   | Wire the check into the pre-commit gate and CI   | A step in `contrib/dev-tools/git/hooks/pre-commit.sh` (staged changes) and a step in `.github/workflows/docs-lint.yaml`. The CI step runs on `pull_request` only and compares the head with the merge base, which needs history (the job's checkout fetches a single commit today). It is skipped on `push`: a first push has no previous commit, a forced push after a rebase would compare against a commit that is not an ancestor and include specifications others archived, and `develop` changes only through pull requests, so nothing is missed. It does not fall back to `develop` as the base, which the EPIC records as breaking on fork pushes. Both select only specifications added to or renamed into `docs/issues/closed/`. Depends on T2.                          |
-| T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones it stops and runs the task review. A specification closed without being done follows the rule of D7 instead: the archiver settles its boxes as D7 says, and no task review is needed. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task`: the task reviewer writes `DONE`, and no other word, in the status cell of a verified row of the `Acceptance Verification` table. `review-task` and `implement-task`: name where the review sits in the sequence, in step with what `create-issue` and the `orchestrator` agent already say about the final pre-PR review. `create-issue` ("Legacy Issues"): the author of a legacy copy ends each open box with the legacy marker of D7 and puts the same marker in the Evidence cell of each row of the `Acceptance Verification` table, which keeps `TODO`. `docs/templates/ISSUE.md`: the marker of D3. Who ticks the criteria of an EPIC before it is archived, and what the archiver does on unsettled ones there: the task review covers one task and not an EPIC, so the rule for an issue does not fit. Depends on T1. |
+| T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones it stops and runs the task review. A specification closed without being done follows the rule of D7 instead: the archiver settles its boxes as D7 says, and no task review is needed. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task`: the task reviewer writes `DONE`, and no other word, in the status cell of a verified row of the `Acceptance Verification` table. `review-task` and `implement-task`: name where the review sits in the sequence, in step with what `create-issue` and the `orchestrator` agent already say about the final pre-PR review. `implement-task` also says who starts it: a session that implements without the `orchestrator` agent starts the `task-reviewer` agent itself, as a subagent of the same session, before the pull request that closes the issue; it handles the findings and commits the reply file, and it neither ticks the criteria itself nor leaves the step to the contributor. When the `task-reviewer` agent type is not available in the session, it starts a general-purpose subagent that follows `.claude/agents/task-reviewer.md` and the `review-task` skill, and then validates the reply file with `agent-reply-validator`, because that subagent runs without the agent's stop hook. The `orchestrator` agent and `docs/agents/orchestration.md` already describe the review step: `implement-task` links to them and does not copy it. `create-issue` ("Legacy Issues"): the author of a legacy copy ends each open box with the legacy marker of D7 and puts the same marker in the Evidence cell of each row of the `Acceptance Verification` table, which keeps `TODO`. `docs/templates/ISSUE.md`: the marker of D3. Who ticks the criteria of an EPIC before it is archived, and what the archiver does on unsettled ones there: the task review covers one task and not an EPIC, so the rule for an issue does not fit. Depends on T1. |
 | T5  | TODO   | Manual verification                              | M1 to M3 executed against the finished check and recorded in `manual-verification-evidence.md`. Depends on T3.                                                                                                                                                                 |
 | T6  | TODO   | Completion review                                | Result compared with this specification; retrospective or progress-log entry.                                                                                                                                                                                                    |
 
@@ -350,6 +358,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 - 2026-12-28 11:05 UTC - AI assistant (Claude Code, Claude Fable 5.2) - The pull request of M4 now targets a disposable base branch that holds the M1 baseline, so the CI step is tested on a rename into `docs/issues/closed/` and not on an added file. Changed after CodeRabbit's review 6529437090 of PR #3379.
 - 2026-12-28 12:07 UTC - AI assistant (Claude Code, Claude Fable 5.2) - The maintainer accepted the rule for legacy copies of D7 on 2026-12-28, in a working session, not in a GitHub comment. The table of answers, T1, T4 and AC7 no longer leave it to be confirmed. How the check recognizes a legacy copy is still for T1.
 - 2026-12-28 12:17 UTC - AI assistant (Claude Code, Claude Fable 5.2) - T4 and AC7 now say that the author of a legacy copy also marks the rows of the `Acceptance Verification` table, as D7 requires. Changed after CodeRabbit's review 6530204421 of PR #3379.
+- 2026-12-28 17:50 UTC - AI assistant (Claude Code, Claude Fable 5.2) - The maintainer approved on 2026-12-28, in a working session, not in a GitHub comment, that T4 also says who starts the task review: the implementing session, as a subagent, with a fallback when the `task-reviewer` agent type is not available. Scope, T4, AC6 and Out of Scope changed; why the agent type is missing in some sessions is out of scope.
 
 ## Acceptance Criteria
 
@@ -371,7 +380,9 @@ Conventional Commit message with the narrow affected scope, and sign every commi
       required, and a failing job is seen by the maintainer before the ACK.
 - [ ] AC6: `open-pull-request` and `cleanup-completed-issues` say who ticks the acceptance
       criteria, at which step, and what to do when they are found unticked; `implement-task` and
-      `review-task` agree with them.
+      `review-task` agree with them. `implement-task` says who starts the task review when no
+      `orchestrator` agent runs, and what to do when the `task-reviewer` agent type is not
+      available.
 - [ ] AC7: Each marker is documented where its author finds it: the not-applicable marker in the
       issue template or the `create-issue` skill, and the legacy marker, for
       boxes and for rows of the `Acceptance Verification` table, under "Legacy Issues" in the
