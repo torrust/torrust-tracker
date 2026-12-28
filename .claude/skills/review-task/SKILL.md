@@ -40,7 +40,7 @@ an issue/task is complete and ready to be pushed.
    as the result rule in the Output section says. A `BLOCKED` reproduction or final recheck of a bug is
    not a gap when the acceptance that
    [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations) requires is recorded. Without that
-   record, or with one that lacks a part, such as the maintainer's quoted words for an acceptance given
+   record, or with one that lacks a part, such as the quoted question and answer of an acceptance given
    outside GitHub, the task does not pass: name what is missing and classify the scenario as `PENDING`.
    With it, classify the scenario as `PASS` and say that it is an accepted limitation. The reproduction
    of a bug runs on the broken artifact, not on the finished one.
@@ -72,7 +72,7 @@ an issue/task is complete and ready to be pushed.
       one) each have at least one row, and its status is the one that
       the tables of [fix-bug](../fix-bug/SKILL.md#status-of-each-row) give. Every `BLOCKED` one has the
       attempted commands, the blocking constraint, the substitute evidence and the acceptance record:
-      who, date, where and what, and the maintainer's quoted words when it was given outside GitHub. For a bug that appeared in only some attempts, the
+      who, date, where and what, and the quoted question and answer when it was given outside GitHub. For a bug that appeared in only some attempts, the
       evidence states the estimate behind the clean runs, and I checked it.
 
 ### Function Length And Nesting
