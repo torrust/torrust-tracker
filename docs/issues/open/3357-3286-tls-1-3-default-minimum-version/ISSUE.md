@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version"
 related-pr: 3363
-last-updated-utc: "2026-12-28 17:44"
+last-updated-utc: "2026-12-28 17:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -455,6 +455,10 @@ the model that produced them.
 - 2026-12-28 17:44 UTC - Claude Code (Claude Fable 5.2) - `./contrib/dev-tools/git/hooks/pre-push.sh` passed on the branch before the
   first push (6 steps, 2 min 32 s: the nightly format, check and documentation steps, the packaging check and
   all tests on the stable toolchain). The pre-commit hook, which runs `linter all`, passed on every commit.
+
+- 2026-12-28 17:45 UTC - Claude Code (Claude Fable 5.2) - Edited two evidence lines of the reviewer's reply file
+  `agent-replies/task-reviewer-t7-r1.json`: they named commits of this branch by id, which a rebase changes,
+  and now name them by their commit subject. Nothing else in the reply was changed.
 
 ## Acceptance Criteria
 
