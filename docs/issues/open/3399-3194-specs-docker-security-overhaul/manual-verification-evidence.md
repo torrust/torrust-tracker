@@ -64,33 +64,49 @@ Met. #1458 and #1461 set `epic: 1457`, the parent GitHub links; #1457 has `epic:
 
 ### V2 - Compare the bodies with the issues (M2)
 
-- Goal: the spec text matches the issue body.
+- Goal: the spec text matches the issue body, in order.
 - Status: `DONE`
 
 #### Steps Performed
 
-1. For each issue, saved the body with `gh-bot api repos/torrust/torrust-tracker/issues/<n> --jq .body`, removed
-   carriage returns, blank lines and trailing spaces, and printed every issue line that is not a whole line of the spec
-   (`grep -qxF`).
+1. First pass (line presence): for each issue, saved the body with `gh-bot api repos/torrust/torrust-tracker/issues/<n> --jq .body`
+   and printed every issue line that is not a whole line of the spec (`grep -qxF`). It printed only two lines of #1461
+   (the bold title line and the opening fence of the nested example). That check cannot detect added lines or reordering
+   (finding of the Greptile review of PR #3402), so the second pass follows.
+2. Second pass (ordered comparison): saved each issue body (carriage returns and trailing spaces removed), extracted the
+   copied body of its spec (the text between `## Issue Body` and the next `##` heading that is not part of the copy:
+   `## Subissues` in the EPIC, `## Progress Tracking` in the issues), and ran `diff -B <issue body> <spec body>`.
 
 #### Observed Result
 
 ```text
-issue 1457 comments: 0
-missing lines for 1457:
-issue 1458 comments: 0
-missing lines for 1458:
-issue 1461 comments: 0
-missing lines for 1461:
-  ABSENT: **Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow**
-  ABSENT:    ```markdown
+=== 1457: diff -B (issue vs spec body, ignoring blank-line differences)
+diff exit 0
+=== 1458: diff -B (issue vs spec body, ignoring blank-line differences)
+diff exit 0
+=== 1461: diff -B (issue vs spec body, ignoring blank-line differences)
+11c12
+< **Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow**
+---
+> ### Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow
+308c309
+<    ```markdown
+---
+>    ````markdown
+326c327
+<    ```
+---
+>    ````
+diff exit 1
 ```
 
 #### Conclusion
 
-Met. The only differences are formatting needed by `linter markdown` in #1461: the bold title line became a `###`
-heading (MD036) and the outer fence of the nested Markdown example was widened to four backticks (MD031, MD029, MD040).
-No scope changed. The #1457 spec also adds a Subissues table, a progress log and references, outside the copied body.
+Met. The copied bodies of #1457 and #1458 are identical to the issues (`diff` exit 0). #1461 differs by exactly the
+three lines `linter markdown` required: the bold title line became a `###` heading (MD036) and the outer fence of the
+nested Markdown example was widened to four backticks, opening and closing (MD031, MD029, MD040). No added, removed or
+reordered line, no scope change. The #1457 spec also adds a Subissues table, a progress log and references, outside the
+copied body.
 
 ### V3 - The pull request body has no closing keyword (M3)
 

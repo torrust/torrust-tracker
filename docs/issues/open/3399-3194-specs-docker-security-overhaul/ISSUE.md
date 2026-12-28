@@ -158,7 +158,10 @@ runs on the pull request branch before the merge. No exception to the template's
 
 ## Implementation Completion Review
 
-Pending until the pull request is merged.
+To be recorded after the pull request is merged, from the evidence of this batch: compare the merged specs with the
+issues, and list any deviation from the plan (for example a formatting change the linters forced, as in #1461). An
+`implementation-retrospective.md` is created only for a reusable lesson, a material design change or a meaningful
+deviation from the plan; otherwise a progress-log entry says why none was needed.
 
 ## References
 
