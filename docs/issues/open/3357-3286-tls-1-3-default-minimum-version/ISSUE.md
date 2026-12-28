@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version"
 related-pr: 3363
-last-updated-utc: "2026-12-28 17:39"
+last-updated-utc: "2026-12-28 17:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -314,7 +314,7 @@ increment (prose-first Arrange-Act-Assert comparison), recorded in the progress 
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
@@ -451,6 +451,10 @@ the model that produced them.
   done only now, after the commits and not before them: one sentence each for Arrange, Act and Assert of
   every new test, compared with its code. It changed nothing; the earlier "test design review" notes were a
   shorter check and not that comparison. The reviewer ticked AC1 to AC11 and four workflow checkpoints.
+
+- 2026-12-28 17:44 UTC - Claude Code (Claude Fable 5.2) - `./contrib/dev-tools/git/hooks/pre-push.sh` passed on the branch before the
+  first push (6 steps, 2 min 32 s: the nightly format, check and documentation steps, the packaging check and
+  all tests on the stable toolchain). The pre-commit hook, which runs `linter all`, passed on every commit.
 
 ## Acceptance Criteria
 
