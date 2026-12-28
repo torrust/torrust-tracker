@@ -9,7 +9,7 @@ github-issue: 3354
 spec-path: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
 branch: "3354-pin-cargo-binstall-in-container-build"
 related-pr: 3391
-last-updated-utc: "2026-12-28 13:48"
+last-updated-utc: "2026-12-28 16:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -306,6 +306,11 @@ the model that produced them.
 - 2026-12-28 13:48 UTC - Claude Code (Claude Opus 5.6) - All workflow checks passed on the pull request.
   Recorded M4: the `Container` workflow built the image and checked the archive in both stages. -
   [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-28 16:57 UTC - Claude Code (Claude Opus 5.6) - Rebased on `develop` to resolve a conflict in the EPIC,
+  where #3356 was listed at the same place. Applied the finding of the Greptile review of pull request
+  #3391: a pass of the `update-dependencies` skill that updates only a pinned tool now reaches a
+  pull request. The maintainer approved this skill change on 2026-12-28 in the working session. The
+  audit record is `docs/pr-reviews/pr-3391-review/PR-REVIEW.md`. - #3391
 
 ## Acceptance Criteria
 
