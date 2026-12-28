@@ -61,6 +61,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F11 | review-finding:pr-3363-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F12 | review-finding:pr-3363-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3363-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F14 | review-finding:pr-3363-f14 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -233,6 +234,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8146331547
 
+### F14 - The progress entry cites findings that the audit record does not hold yet
+
+- PR number: 3363
+- Source review ID: 6528693992
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5072536275
+- Concern: The new progress entry of the specification says the findings of `da2ce7` are in `PR-REVIEW.md`, but at the reviewed commit that file holds only the four findings of `coderabbitai[bot]`. The reviewer marks it `P2`; the severity here is inferred from that.
+- Solution: Valid for the reviewed commit. The eight fix commits of round 2 were pushed before the update of this record, because the first commit attempt of the update failed the spelling check. The commit named below, pushed four minutes later, adds F5 to F13.
+- Current-tree verification: The tracking table has the rows F5 to F13 with `da2ce7` as reviewer, and `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 13 rows and 0 failures before this entry was added.
+- Resolution reference: docs(pr-reviews): [#3357] add the second review round of PR #3363 to its audit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5072546396
+
 ## Processing Log
 
 - 2026-12-25 20:18 UTC - Started audit. Review 6510109073 by `coderabbitai[bot]` holds four findings: F1 in an inline thread, F2 to F4 in its body only, so they have no thread. The Greptile summary (comment of 2026-12-25 13:11 UTC) has no finding, and review 6507912561 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
@@ -241,6 +255,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 09:47 UTC - Round 2. Review 6510182173 by `coderabbitai[bot]` (2026-12-25 20:26 UTC) is its answer in the thread of F1 and has no finding, so it has no row. Review 6514321570 by `da2ce7` (2026-12-26 12:17 UTC) holds nine findings: F5 to F7 in inline threads, and four nits and two suggestions in its body, F8 to F13. It was processed two days late: the session that owns the pull request was not running when it arrived.
 - 2026-12-28 09:51 UTC - The eight fix commits of round 2 were pushed at 09:50 UTC, before this record's update, whose first commit attempt failed the spelling check on `untick`. Replied to F5, F6 and F7 in their threads and to F8 to F13 in one conversation comment that names the review and each finding. The pull request description was corrected for F8 and now also names the change of D3.
 - 2026-12-28 09:51 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 13 rows and 0 failures. Resolved the threads of F5, F6 and F7.
+- 2026-12-28 09:54 UTC - The update of this record for round 2 was pushed at 09:53 UTC. Review 6528693992 by `greptile-apps[bot]`, made on the push of 09:50 UTC, holds one finding, F14, about that gap. Replied in its thread.
+- 2026-12-28 09:54 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 14 rows and 0 failures. Resolved the thread of F14.
 
 ## Completion Rules
 
