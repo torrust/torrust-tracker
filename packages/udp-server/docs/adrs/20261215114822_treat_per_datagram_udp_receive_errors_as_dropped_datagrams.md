@@ -13,6 +13,8 @@ semantic-links:
 
 # Treat Per-Datagram UDP Receive Errors as Dropped Datagrams
 
+> Amended: see [Amendments](#amendments).
+
 ## Scope
 
 This is a package-local decision in `packages/udp-server/docs/adrs/`. It owns which errors of the
@@ -68,6 +70,12 @@ datagram is larger than any valid request.
 ## Date
 
 2026-12-15
+
+## Amendments
+
+- 2026-12-28, [issue #3366](https://github.com/torrust/torrust-tracker/issues/3366): the related artifact that names the
+  issue spec now gives its path under `docs/issues/closed/`, because the spec moved there when the issue got its number.
+  The decision is unchanged.
 
 ## References
 
