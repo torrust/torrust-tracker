@@ -60,6 +60,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F10 | review-finding:pr-3377-f10 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3377-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3377-f12 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F10 | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3377-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -219,6 +220,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8148266825
 
+### F13 - Case A13 still gave 11 replies as a bound
+
+- PR number: 3377
+- Source review ID: 6529593381
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073261422
+- Concern: the fix of F11 said that, for requests sent one after another, the 11th gets a reply and later ones get none. The listener can handle the error event after the reply is sent, so the 12th request of a client that waits for each reply can pass the ban check too. The comment sits on the F11 entry of this record and names the EPIC row.
+- Solution: valid. Row A13 now gives 11 replies as what the local reproduction of #3295 observed and says that the code guarantees no exact number. The Solution of F11 above keeps its text as the record of that round and is superseded by this entry. The maintainer approved this sixth round of fixes on 2026-12-28 in the Claude Code session of this pull request.
+- Current-tree verification: `grep -c "the code guarantees no exact number" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `1` and `grep -c "and later ones get none" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `0`; `handle_event` in `packages/udp-server/src/banning/event/handler.rs` increases the counter when the listener handles a `UdpError` event, apart from the request path.
+- Resolution reference: docs(issues): [#2411] give 11 replies in case A13 as an observation, not a bound
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073729459
+
 ## Processing Log
 
 - 2026-12-25 20:22 UTC - Started audit. Review 6510149773 by `greptile-apps[bot]` holds one inline finding, F1; its summary comment (8075548691) repeats it and has no other request. The CodeRabbit comment 8075508381 is a review-limit notice with no finding, and review 6510139583 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
@@ -228,6 +242,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 10:44 UTC - Review 6514334056 by `da2ce7` (approval) holds one inline finding, F4, and four in its body, F5 to F8; its comment 8092859200 holds an observation, F9, which the maintainer decided to act on. F4, F5, F6, F8 and F9 share one commit, because they share one entry in the progress log of the EPIC. Pushed the fixes, replied to F4 on its thread and resolved it, and answered F5 to F9 in one conversation comment, before writing this entry. The `ACK` comments of `da2ce7` and `josecelano` name the head before these fixes, so they no longer cover the head.
 - 2026-12-28 10:50 UTC - Review 6529249190 by `greptile-apps[bot]`, on the commit before the rows of F4 to F9 were pushed, holds one inline finding, F10: those rows were missing. The next commit had already added them. Replied to F10 on its thread and resolved the thread before writing this entry.
 - 2026-12-28 11:09 UTC - Review 6529263190 by `coderabbitai[bot]` (submitted 2026-12-28 10:47 UTC on the same commit as F10) holds F11 inline and F12 in its body. It was read late: the wait for reviews returned Greptile's review first and was restarted without listing the other reviews. The push that recorded F10 made the maintainer's `ACK` of the head before it stale, and the push of the F11 fix made his next `ACK` stale. Pushed the F11 fix, replied on its thread and resolved it, and answered F11 and F12 in one conversation comment, before writing this entry.
+- 2026-12-28 12:11 UTC - Review 6529593381 by `coderabbitai[bot]` holds one inline finding, F13. Five rounds of fixes had been pushed, so the work stopped and the maintainer approved a sixth. Listed every review of the pull request before acting: none other is unprocessed. Pushed the fix, replied to F13 on its thread and resolved it before writing this entry.
 
 ## Completion Rules
 
