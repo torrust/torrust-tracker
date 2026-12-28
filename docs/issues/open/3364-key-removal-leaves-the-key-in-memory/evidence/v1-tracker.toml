@@ -1,0 +1,28 @@
+[metadata]
+app = "torrust-tracker"
+purpose = "configuration"
+schema_version = "3.0.0"
+
+[logging]
+trace_filter = "info"
+
+[core]
+listed = false
+private = true
+
+[core.database]
+driver = "sqlite3"
+path = "RUN_DIR/sqlite3.db"
+
+[[http_trackers]]
+bind_address = "127.0.0.1:17070"
+tracker_usage_statistics = true
+
+[http_api]
+bind_address = "127.0.0.1:11212"
+
+[http_api.access_tokens]
+admin = "MyAccessToken"
+
+[health_check_api]
+bind_address = "127.0.0.1:11313"
