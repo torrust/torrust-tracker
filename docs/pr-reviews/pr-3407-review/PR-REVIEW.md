@@ -53,6 +53,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3407-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F2 | review-finding:pr-3407-f2 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -69,10 +70,24 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3407#issuecomment-8161536327
 
+### F2 - The record gives a review's author as the reason for skipping it
+
+- PR number: 3407
+- Source review ID: 6535341826
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3407#discussion_r5077901852
+- Concern: The first Processing Log entry gives the account of review 6535185918 as the reason it has no row, while the repository's `process-pr-review` workflow processes reviews of every author.
+- Solution: Read the content of that review and appended a correction: it holds no actionable request, and that is why it has no row.
+- Current-tree verification: `grep -n "holds no actionable request" docs/pr-reviews/pr-3407-review/PR-REVIEW.md` finds the correction in the Processing Log.
+- Resolution reference: docs(pr-reviews): [#2906] say why the claude[bot] review of PR 3407 has no row
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3407#discussion_r5077937582
+
 ## Processing Log
 
 - 2026-12-28 19:19 UTC - Started audit, after the fix commit was pushed (committer time 2026-12-28T19:16:29Z) and the response to review 6535220737 was posted (2026-12-28T19:19:11Z). Review 6535185918 is by `claude[bot]`, an account whose reviews this author does not process; it has no row. The summary comment of greptile-apps[bot] has no finding.
 - 2026-12-28 19:25 UTC - Correction to the entry that started this audit, which gave the author of review 6535185918 as the reason it has no row. Its content is the reason: it is a notice that automated review is disabled for pull requests from forks and tells a maintainer how to request one. It holds no actionable request.
+- 2026-12-28 19:28 UTC - F2: the correction commit (committer time 2026-12-28T19:25:53Z) was pushed, then the reply was posted on its thread (GitHub `created_at` 19:28:46Z).
 
 <!-- Copied verbatim into each audit record. -->
 
