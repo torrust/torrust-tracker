@@ -55,6 +55,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F5 | review-finding:pr-3375-f5 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F6 | review-finding:pr-3375-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F7 | review-finding:pr-3375-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3375-f8 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -149,11 +150,25 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3375#issuecomment-8147780672
 
+### F8 - The specification cites this audit record before it is on the branch
+
+- PR number: 3375
+- Source review ID: 6529310167
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3375#discussion_r5073042220
+- Concern: On the head of round 1, the progress log and D17 of the specification cite this record and its findings F2 and F5, but the file was not on the branch yet. The reviewer rates it P2 and asks to add the record before the merge and to check the numbers.
+- Solution: The record was already written and was pushed five minutes after the review, in the commit that adds it. F2 and F5 are the findings that the specification cites. No further change was needed.
+- Current-tree verification: `git ls-files docs/pr-reviews/pr-3375-review/` prints the file, and `grep -n "^### F2 \|^### F5 "` on it prints the two headings that D17 and the progress log name.
+- Resolution reference: docs(pr-reviews): [#3318] add the review audit of pull request 3375
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3375#discussion_r5077578714
+
 ## Processing Log
 
 - 2026-12-28 10:47 UTC - Started audit. Review 6514333104 (`da2ce7`, approved, 2026-12-26 12:19:27 UTC) has two inline findings and four smaller points in its body, one of which holds two requests: F1 to F7. The maintainer asked on 2026-12-28 to correct them in this pull request and decided F2 (D17 of the specification). Reviews without a finding: Greptile reviewed two heads and reported no issue; CodeRabbit reached its review limit and did not review. Review 6510115255 of `claude[bot]` is not processed in this record, on the maintainer's instruction to the author.
 - 2026-12-28 10:50 UTC - Round 1: eight commits were made on 2026-12-28 from 10:33 to 10:45 UTC (commit times) and pushed: four to the skills and the evidence template, one to the audit record of #3320, and three to the specification and its evidence, among them the sixth scenario run and a third round of the task review. The description was edited at 10:42 UTC for F4 and F7. The two thread replies and the consolidated reply https://github.com/torrust/torrust-tracker/pull/3375#issuecomment-8147780672 were posted after the push, and both threads were resolved; a GraphQL fetch shows 0 unresolved threads. The push makes the `ACK` of `da2ce7` of 2026-12-26 12:19:30 UTC and the `ACK` of `josecelano` of 2026-12-28 10:23:28 UTC, both on the previous head, stale.
 - 2026-12-28 10:52 UTC - The maintainer acknowledged the head of round 1 at 10:50:09 UTC (GitHub `createdAt`), before this record was pushed. The push of the commit that adds this record makes that `ACK` stale too.
+- 2026-12-28 18:51 UTC - Round 2, no change to the feature: review 6529310167 of `greptile-apps[bot]` (2026-12-28 10:52:19 UTC, on the head of round 1) has one finding, F8. It arrived between the two pushes of round 1 and before the cursor of the author's watcher, so it was seen only at 18:47 UTC, after the maintainer had acknowledged the head at 18:46:40 UTC. The second push of round 1 had already met it, and the reviewer resolved its own thread. The maintainer asked on 2026-12-28, in the session with the author's agent, to record it before the merge. The reply https://github.com/torrust/torrust-tracker/pull/3375#discussion_r5077578714 was posted; the push of this entry makes that `ACK` stale.
 
 ## Completion Rules
 
