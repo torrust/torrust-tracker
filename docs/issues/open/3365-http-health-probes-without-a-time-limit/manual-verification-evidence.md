@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3365-http-health-probes-without-a-time-limit/ISSUE.md
-last-updated-utc: "2026-12-28 10:21"
+last-updated-utc: "2026-12-28 10:28"
 ---
 
 # Manual Verification Evidence
@@ -18,9 +18,9 @@ Reproduction of the bug before any fix, against a real tracker.
   then 1, 7 and 7 open connections, and a failed check with a `WARN` for the refused connection. That output is in the
   history of this file.
 - Artifact under test: `target/debug/torrust-tracker`, built with `cargo build --bin torrust-tracker` from the branch
-  of this specification at `55bd6fc8e089aa4b565c4efce3f4ab811b2c5e6b`. That commit adds only this specification
-  folder and one word in `project-words.txt` to `torrust/develop` at `bd8aebd1372a64b9107970f004d087870abf3a9c`
-  (`git diff --stat bd8aebd13 55bd6fc8e`), so the code is the same.
+  of this specification, at its commit "docs(issues): [#3365] add the specification of the health probe bug". That
+  commit adds only this specification folder and one word in `project-words.txt` to `torrust/develop` at
+  `bd8aebd1372a64b9107970f004d087870abf3a9c` (`git diff --stat` between the two), so the code is the same.
 - Toolchain: stable Rust, `rustc 1.100.1 (20ddd0171 2026-11-25)`.
 - Operating system: Linux 7.0.0-56-generic.
 - Configuration: `evidence/v1-tracker.toml` (one HTTP tracker, the REST API and the health check API). The access token
