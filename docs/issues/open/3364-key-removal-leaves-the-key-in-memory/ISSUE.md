@@ -9,7 +9,7 @@ github-issue: 3364
 spec-path: docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md
 branch: "3364-key-removal-leaves-the-key-in-memory-spec"
 related-pr: 3368
-last-updated-utc: "2026-12-28 10:05"
+last-updated-utc: "2026-12-28 09:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -263,7 +263,7 @@ For tests, follow the `write-unit-test` skill and record the design review of ea
 - 2026-12-25 13:09 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the specification and the recommended answers: Q1 (a), Q2 (a) and Q3 (a). The approval includes creating the public GitHub issue.
 - 2026-12-25 13:10 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3364 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3364>
 - 2026-12-25 13:32 UTC - Claude Code (Claude Opus 5.6) - Review round 1 of PR 3368 (Greptile, 2 findings, both in the reproduction scripts): V1 cleans up its lock helper and markers, and V2 confirms the row lock before the removal. Repeated V1 and V2 with the same results - `docs/pr-reviews/pr-3368-review/PR-REVIEW.md`
-- 2026-12-28 10:05 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of PR 3368 (da2ce7, 7 findings). The maintainer decided the blocking one in the session that processed the review: a repeated removal keeps answering `500` when nothing is left to remove, and `404` is a candidate for version 2 of the REST API (Q4). The Goal, AC1, AC3, AC4, the planned tests, M2, T2, T4 and the risks follow it; the reload orders for T3 are named - `docs/pr-reviews/pr-3368-review/PR-REVIEW.md`
+- 2026-12-28 09:58 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of PR 3368 (da2ce7, 7 findings). The maintainer decided the blocking one in the session that processed the review: a repeated removal keeps answering `500` when nothing is left to remove, and `404` is a candidate for version 2 of the REST API (Q4). The Goal, AC1, AC3, AC4, the planned tests, M2, T2, T4 and the risks follow it; the reload orders for T3 are named - `docs/pr-reviews/pr-3368-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
