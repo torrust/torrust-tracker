@@ -1,0 +1,33 @@
+$ docker run -d --name uidbug-999 -e USER_ID=999 torrust-tracker-3125:before
+--- state
+status=running exit_code=0
+--- stdout (first 12 lines)
+--- stderr (first 40 lines)
++ '[' -z 999 ]
++ adduser --disabled-password --shell /bin/sh --uid 999 torrust
++ mkdir -p /etc/torrust/tracker/
++ chown -R 999:999 /var/lib/torrust /var/log/torrust /etc/torrust
++ chmod -R 2770 /var/lib/torrust /var/log/torrust /etc/torrust
++ install_config=/etc/torrust/tracker/tracker.toml
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ '[' -n  ]
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ default_config=/usr/share/torrust/default/config/tracker.container.no-persistence.toml
++ inst /usr/share/torrust/default/config/tracker.container.no-persistence.toml /etc/torrust/tracker/tracker.toml
++ '[' -n /usr/share/torrust/default/config/tracker.container.no-persistence.toml ]
++ '[' -n /etc/torrust/tracker/tracker.toml ]
++ '[' -e /usr/share/torrust/default/config/tracker.container.no-persistence.toml ]
+--- /proc/1/status
+Name:	torrust-tracker
+Uid:	999	999	999	999
+Gid:	999	999	999	999
+Groups:	999 
+--- ps
+PID   USER     GROUP    COMMAND
+    1 torrust  torrust  torrust-tracker
+  129 root     root     ps
+--- /etc/passwd torrust
+torrust:x:999:999:Linux User,,,:/home/torrust:/bin/sh
+--- ownership
+-rw-r-----    1 999      999           1119 Dec 28 11:35 /etc/torrust/tracker/tracker.toml
+drwxrws---    1 999      999           4096 Dec  1 19:52 /var/lib/torrust

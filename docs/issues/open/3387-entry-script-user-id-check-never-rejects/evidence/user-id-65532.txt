@@ -1,0 +1,19 @@
+$ docker run -d --name uidbug-65532 -e USER_ID=65532 torrust-tracker-3125:before
+--- state
+status=exited exit_code=1
+--- stdout (first 12 lines)
+--- stderr (first 40 lines)
++ '[' -z 65532 ]
++ adduser --disabled-password --shell /bin/sh --uid 65532 torrust
+adduser: number 65532 is not in 0..60000 range
++ mkdir -p /etc/torrust/tracker/
++ chown -R 65532:65532 /var/lib/torrust /var/log/torrust /etc/torrust
++ chmod -R 2770 /var/lib/torrust /var/log/torrust /etc/torrust
++ install_config=/etc/torrust/tracker/tracker.toml
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ '[' -n  ]
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ default_config=/usr/share/torrust/default/config/tracker.container.no-persistence.toml
++ inst /usr/share/torrust/default/config/tracker.container.no-persistence.toml /etc/torrust/tracker/tracker.toml
++ '[' -n /usr/share/torrust/default/config/tracker.container.no-persistence.toml ]
++ '[' -n /etc/torrust/tracker/tracker.toml ]
