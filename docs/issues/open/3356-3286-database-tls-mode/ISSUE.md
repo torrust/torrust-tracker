@@ -275,10 +275,14 @@ effect.
   does not work with the image as the compose file starts it, the implementation uses `disabled`
   and records why.
 - The qBittorrent E2E configuration builder (`src/console/ci/qbittorrent_e2e/tracker/config_builder.rs`),
-  the tracker-core driver tests and the main-application tests build `ConnectionInfo` in code
-  and each gets an explicit mode.
-- The persistence benchmark builds its own URLs for throwaway containers and does not use the
-  configuration. It is not changed.
+  the tracker-core driver tests and the tests in `packages/configuration/src/v3_0_0/` build
+  `ConnectionInfo` in code and each gets an explicit mode. The main-application tests under
+  `tests/` do not: their `ConnectionInfo` is the REST API client's, a different type.
+- The persistence benchmark builds a `ConnectionInfo` for MySQL and for PostgreSQL
+  (`driver_bench/database/mysql.rs` and `postgres.rs` in `packages/persistence-benchmark`); only
+  its readiness probe uses a hand-written URL. Both get `preferred`, which is the driver default
+  they run with today, so the change does not alter what the benchmark measures. A comment
+  there says so.
 
 ### D9. Documentation for operators
 
@@ -354,7 +358,8 @@ is committed, and no certificate expires in the repository.
 - The RSA password exchange of MySQL without TLS (finding 05).
 - A minimum TLS version or a cipher choice for database connections.
 - Schema 2.0.0. It is not loaded at runtime.
-- The persistence benchmark tool.
+- Changing what the persistence benchmark measures. It gets an explicit mode equal to
+  today's driver default (D8).
 
 ## Architectural Decisions
 
