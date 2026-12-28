@@ -109,7 +109,7 @@ Why per listener and not one global setting:
 | TLS is already configured per listener. | `tls_config` is a field of `HttpTracker` and `HttpApi`; there is no global TLS table. |
 | The listeners have different clients. | The HTTP tracker serves BitTorrent clients the operator does not control. The REST API serves the operator's own tools. An operator can allow TLS 1.2 for the first and keep 1.3 for the second. |
 | The reverse-proxy case is per listener. | See D4. |
-| No wiring changes. | Both bootstrap jobs (`src/bootstrap/jobs/http_tracker.rs`, `tracker_apis.rs`) already pass the whole `TlsConfig` to `make_rust_tls`. |
+| No wiring changes. | Both bootstrap jobs (`src/bootstrap/jobs/http_tracker.rs`, `tracker_apis.rs`) already pass the whole `TlsConfig` to `make_rust_tls`, and no function gains a parameter: the jobs read the field themselves for the warning of D3. |
 
 Why a minimum and not a list of versions: `rustls` implements only TLS 1.2 and 1.3, so a minimum has exactly two
 values and cannot express "TLS 1.2 only", which nobody should configure. A list (`["1.2", "1.3"]`, as nginx
@@ -170,9 +170,16 @@ Alternatives considered:
 
 ### D3. A warning at startup when TLS 1.2 is allowed
 
-When a listener's `min_tls_version` is `"1.2"`, the tracker logs one warning for that listener when it builds the
-TLS configuration. It says that TLS 1.2 connections are accepted and that they cannot use post-quantum key
-exchange. The wording and fields follow the `structured-runtime-logging` skill.
+When a listener's `min_tls_version` is `"1.2"`, the tracker logs one warning for that listener at startup. It
+says that TLS 1.2 connections are accepted and that they cannot use post-quantum key exchange. The wording and
+fields follow the `structured-runtime-logging` skill.
+
+Where it is logged: in the bootstrap job of the listener (`src/bootstrap/jobs/http_tracker.rs` and
+`tracker_apis.rs`), right after `make_rust_tls` returns, and not inside `make_rust_tls`. That function receives
+only the `TlsConfig`, so it does not know which listener it serves; with `"1.2"` on both listeners its two
+warnings would be the same line. The jobs have the identity, and the warning carries it as the event fields
+`service_role` and `instance_index`, as `docs/logging.md` ("Spans") asks of lifecycle lines, because the JSON
+record has no span fields. Both jobs take the message from one place, so the two listeners log the same text.
 
 ### D4. Behind a reverse proxy
 
@@ -263,7 +270,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
 | T3  | TODO   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
 | T4  | TODO   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
-| T5  | TODO   | Startup warning | D3. Depends on: T4. |
+| T5  | TODO   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. Depends on: T4. |
 | T6  | TODO   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
 | T7  | TODO   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
 | T8  | DONE   | Link the issue from the audit EPIC | Finding 03 status line and the EPIC findings table name the issue. Done in the spec pull request, as soon as the issue number exists. |
@@ -354,8 +361,9 @@ the model that produced them.
 - [ ] AC5: AC2 and AC3 hold for the HTTP tracker and for the REST API of a running tracker.
 - [ ] AC6: The TLS configuration still offers the ALPN protocols `h2` and `http/1.1`, and the existing HTTPS
       tests of the workspace pass unchanged.
-- [ ] AC7: A listener that allows TLS 1.2 logs one warning at startup that says so. A listener with the default
-      logs no such warning.
+- [ ] AC7: A listener that allows TLS 1.2 logs one warning at startup that says so and carries the event fields
+      `service_role` and `instance_index` of that listener, so the warnings of two listeners can be told apart.
+      A listener with the default logs no such warning.
 - [ ] AC8: `packages/axum-server` declares its own `rustls` dependency with the `tls12` feature and no provider
       feature.
 - [ ] AC9: The documentation says that TLS 1.2 clients are refused by default, how to allow them per listener,
