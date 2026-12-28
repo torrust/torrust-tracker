@@ -279,13 +279,15 @@ with the right count instead of starting at zero. When asking, say how many roun
 findings keep coming back, and what you suggest.
 
 The contributor can raise either limit for that pull request. Git is the source of truth
-(`AGENTS.md`, policy 9), so record the new limit in the repository before you push the next fix:
+(`AGENTS.md`, policy 9), so record the new limit in the repository before the work it allows:
 append an entry to the Processing Log of the audit record with the new limit, the date and time from
 `date -u`, where it was given (`session chat`, or the URL of a comment the contributor wrote) and the
 contributor's words, not your paraphrase. If the pull request has no audit record yet, which can
 happen at the failed-check limit, append the entry to the progress log of its issue spec; without a
-spec, create the audit record from the template for it. Push the entry together with that fix. A
-comment in the pull request conversation is optional and never the source.
+spec, create the audit record from the template for it. Push the entry with the next fix. When no fix
+follows, for example when you only re-run jobs that failed for a cause outside the change, commit the
+entry on its own and push it first; that push starts the checks again, so no separate re-run is needed.
+A comment in the pull request conversation is optional and never the source.
 
 ## A Review a Maintainer Requested
 
