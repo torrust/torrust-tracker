@@ -28,6 +28,12 @@ records one of the three exceptions of `create-issue` (see its
 [Workflow Overview](../create-issue/SKILL.md#workflow-overview)): a really simple task, an urgent
 security patch, or a vulnerability that is not public yet.
 
+A merged specification in `docs/issues/drafts/` is not enough: it has no issue, and its work is not
+scheduled. The implementation starts when the specification is in `docs/issues/open/` (see
+[Keep an Approved Draft Without an Issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue)).
+The specification of a vulnerability that is not public yet is the one case that stays in
+`docs/issues/drafts/`, on its local branch.
+
 Follow `AGENTS.md` for the repository's rules: the Beck rules of simple design, the quality gate
 (`./contrib/dev-tools/git/hooks/pre-commit.sh`), the code style and the engineering policies.
 
