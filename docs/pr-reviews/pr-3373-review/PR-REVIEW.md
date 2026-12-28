@@ -55,8 +55,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F5 | review-finding:pr-3373-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F6 | review-finding:pr-3373-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F7 | review-finding:pr-3373-f7 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3373-f8 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 F1 to F7 come from da2ce7's review 6514332254, which approved the head `docs(issues): [#3312] record pull request 3373 for group C`. F1 to F4 are inline comments; F5 to F7 are in the review body and have no thread. Greptile's summary comment on the same head reports no actionable issues.
+
+F8 comes from Greptile's review 6529259695 of the head `docs(issues): [#3312] record the fixes for the late review of PR 3349`.
 
 ## Finding Details
 
@@ -151,11 +154,26 @@ F1 to F7 come from da2ce7's review 6514332254, which approved the head `docs(iss
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3373#issuecomment-8147315459
 
+### F8 - Give the four late findings of #3349 their audit entries
+
+- PR number: 3373
+- Source review ID: 6529259695
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3373#discussion_r5072999624
+- Concern: The record of #3349 named the approval for four late findings, but had no row or detail entry for them.
+- Solution: The review read the commit before the one that adds them. The record of #3349 has the tracking rows and detail entries of F16 to F19, with their source, checks and follow-up references.
+- Current-tree verification: Read the Findings table and the Finding Details of `docs/pr-reviews/pr-3349-review/PR-REVIEW.md`: four rows and four entries, F16 to F19.
+- Resolution reference: docs(pr-reviews): [#3312] record da2ce7's post-merge review of PR 3349
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3373#discussion_r5073016552
+
 ## Processing Log
 
 - 2026-12-28 10:30 UTC - Pushed the fixes of F1 to F7 from review 6514332254 and started this audit.
 - 2026-12-28 10:30 UTC - Replied to F1 to F4 on their threads, and to F5 to F7 in a comment.
 - 2026-12-28 10:30 UTC - `validate-audit-record.py` exited 0; resolved the four threads.
+- 2026-12-28 10:49 UTC - Recorded F8 from review 6529259695 and replied on its thread. Its fix was committed at 10:44 UTC. The review was submitted at 10:47 UTC, on the commit before that one.
+- 2026-12-28 10:49 UTC - `validate-audit-record.py` exited 0; resolved the thread of F8.
 
 ## Completion Rules
 
