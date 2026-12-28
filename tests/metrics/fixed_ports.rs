@@ -10,6 +10,10 @@
 //! machine (several checkouts running the suite at once), so each run binds
 //! the four ports on its own random loopback address `127.a.b.c` instead. Two
 //! runs then use the same ports on different addresses, which do not conflict.
+//! The test plays the other run itself: before the tracker starts it holds the
+//! same four ports on a second loopback address, so a return to `0.0.0.0`
+//! fails the test with `AddrInUse`.
+//!
 //! macOS and the BSDs configure only `127.0.0.1`, so the test runs on Linux
 //! only; Windows is skipped conservatively.
 //!
@@ -19,7 +23,7 @@
 #[path = "../common/mod.rs"]
 mod common;
 
-use std::net::Ipv4Addr;
+use std::net::{Ipv4Addr, TcpListener, UdpSocket};
 
 use torrust_clock::clock;
 use torrust_tracker_test_helpers::random;
@@ -86,11 +90,41 @@ fn fixed_port_config(fixed_ports_ip: Ipv4Addr) -> String {
     FIXED_PORT_CONFIG.replace("{FIXED_PORTS_IP}", &fixed_ports_ip.to_string())
 }
 
+/// The fixed ports as another run of this binary holds them: the same four
+/// ports, on that run's own loopback address.
+///
+/// The sockets stay bound until the value is dropped.
+struct AnotherRunOnTheSameFixedPorts {
+    _http_listeners: [TcpListener; 2],
+    _udp_sockets: [UdpSocket; 2],
+}
+
+impl AnotherRunOnTheSameFixedPorts {
+    /// Binds the four fixed ports on a random loopback address other than
+    /// `fixed_ports_ip`.
+    fn holding_them_on_an_address_other_than(fixed_ports_ip: Ipv4Addr) -> Self {
+        let other_run_ip = loop {
+            let candidate = random::loopback_ipv4();
+            if candidate != fixed_ports_ip {
+                break candidate;
+            }
+        };
+
+        Self {
+            _http_listeners: [17091, 17092]
+                .map(|port| TcpListener::bind((other_run_ip, port)).expect("the other run should bind its HTTP port")),
+            _udp_sockets: [17093, 17094]
+                .map(|port| UdpSocket::bind((other_run_ip, port)).expect("the other run should bind its UDP port")),
+        }
+    }
+}
+
 #[tokio::test]
 #[cfg_attr(not(target_os = "linux"), ignore = "needs the Linux 127.0.0.0/8 loopback range, see #2906")]
 async fn it_should_apply_metrics_policy_to_fixed_port_tracker_instances() {
     // Arrange
     let fixed_ports_ip = random::loopback_ipv4();
+    let _another_run = AnotherRunOnTheSameFixedPorts::holding_them_on_an_address_other_than(fixed_ports_ip);
     let fixture = common::TrackerApplicationFixture::start(&fixed_port_config(fixed_ports_ip)).await;
     let app_container = fixture.app_container();
 
