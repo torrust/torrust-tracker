@@ -508,8 +508,13 @@ Each fixture was broken on purpose, one at a time, and restored:
 
 The second row is a risk of the new fixture: before, each test set the mode itself, and now a checkout that lost
 the executable bit would run the real `gh`. The poller only reads from GitHub, but a test must not use the login of
-a developer. `Sandbox::with_pull` now checks the mode before it starts anything. With the bit removed again, F1
-fails with `fake-gh.sh must be executable`, and no command runs.
+a developer. The first fix was a check of the mode in `Sandbox::with_pull`. The review of pull request #3372 showed
+that it was not enough: on a file system that does not allow execution the mode is right and the start still fails.
+
+So the tests now start the poller with a `PATH` that has only the directory of the fake `gh`, or no `gh` at all for the
+tests of `--gh-command`. The fake sets its own `PATH` for `cat`, `dirname` and `sleep`. The check of the mode is
+removed. On 2026-12-28, with the executable bit removed, 27 of the 41 tests failed. The error in their output is
+`Permission denied (os error 13)`, and no report has a login.
 
 ### R12 - The loops after the fix (T5, T8, T11)
 

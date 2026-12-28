@@ -1,6 +1,8 @@
 #!/bin/sh
 # The fake `gh` of the tests in `../cli.rs`. Each test has a directory with a link to this file, named `gh`. The
 # data of that test (flag files, answers and the log of the calls) is next to the link, so `$0` finds it.
+# The tests start it with a `PATH` that has no system directory, so that no real `gh` can be found.
+PATH=/usr/bin:/bin
 dir="$(dirname "$0")"
 echo "$*" >> "$dir/calls"
 case "$*" in

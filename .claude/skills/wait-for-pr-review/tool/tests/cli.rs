@@ -8,7 +8,7 @@
 use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, Read};
-use std::os::unix::fs::{PermissionsExt, symlink};
+use std::os::unix::fs::symlink;
 use std::process::{Child, ChildStderr, Command, ExitStatus, Output, Stdio};
 use std::time::{Duration, Instant};
 use std::{fs, thread};
@@ -61,11 +61,6 @@ impl Drop for Sandbox {
 
 impl Sandbox {
     fn with_pull(pull: &str) -> Self {
-        // Without this check, a fake that cannot be executed is skipped in the `PATH`, and the poller runs the real
-        // `gh` of the machine with the login of the developer.
-        let mode = fs::metadata(FAKE_GH).unwrap().permissions().mode();
-        assert!(mode & 0o111 != 0, "{FAKE_GH} must be executable");
-
         let directory = TempDir::new().unwrap();
         symlink(FAKE_GH, directory.path().join("gh")).unwrap();
         fs::write(directory.path().join("pull.json"), pull).unwrap();
@@ -86,11 +81,13 @@ impl Sandbox {
         fs::write(self.directory.path().join(name), "").unwrap();
     }
 
+    /// A poller command whose `PATH` has only the directory of the fake `gh`. With the system directories in it, a
+    /// fake that cannot start would be skipped, and the poller would run the real `gh` with the login of the developer.
     fn command(&self, arguments: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_wait-for-pr-review"));
         command
             .args(arguments)
-            .env("PATH", format!("{}:/usr/bin:/bin", self.directory.path().display()))
+            .env("PATH", self.directory.path())
             .stdin(Stdio::null());
         command
     }
@@ -105,10 +102,11 @@ impl Sandbox {
         self.output_of(&mut Self::command_without_fake_on_path(arguments))
     }
 
-    /// A poller command whose `PATH` does not contain the fake `gh`, so `--gh-command` is the only route to it.
+    /// A poller command whose `PATH` contains no `gh`, neither the fake nor a real one, so `--gh-command` is the only
+    /// route to the fake.
     fn command_without_fake_on_path(arguments: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_wait-for-pr-review"));
-        command.args(arguments).env("PATH", "/usr/bin:/bin").stdin(Stdio::null());
+        command.args(arguments).env("PATH", "/nonexistent").stdin(Stdio::null());
         command
     }
 
