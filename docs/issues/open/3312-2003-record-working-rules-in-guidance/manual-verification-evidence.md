@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-last-updated-utc: "2026-12-25 20:04"
+last-updated-utc: "2026-12-28 10:27"
 ---
 
 # Manual Verification Evidence
@@ -285,24 +285,24 @@ docs/templates/REFACTOR-PLAN.md:6
 
 #### Group C: steps performed
 
-Date and time (UTC): 2026-12-25 20:04. Artifact under test: the tree at the commit `docs(issues): [#3312] record decision D6 in the specification of #2982`, on `develop` at `315649381`. It holds both group C commits, that one and `docs(skills): [#3312] add five working rules to process-pr-review`.
+Date and time (UTC): 2026-12-28 10:27, after the fixes for da2ce7's review 6514332254 of #3373. Artifact under test: the tree at the commit `docs(issues): [#3312] leave the acceptance criteria for a reviewer to tick`, on `develop` at `315649381`. It holds every group C commit, from `docs(skills): [#3312] add five working rules to process-pr-review` to that one.
 
 1. Read `process-pr-review` in full, and in `wait-for-pr-review`, `merge-pull-request`, `review-pr`, `open-pull-request`, `watch-pull-request-checks`, the `pr-review-handler` agent and `docs/templates/PR-REVIEW-TEMPLATE.md` the passages about the same subjects.
 2. Searched the instructions, skills, agents and templates for text about the same subjects, after the edits. The output shows the file and line of each match; each matching line was read.
 
 ```console
 $ git grep -nEi 'each review body|review bod(y|ies)|inline comment' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
-.claude/skills/process-pr-review/SKILL.md:53
-.claude/skills/process-pr-review/SKILL.md:82
+.claude/skills/process-pr-review/SKILL.md:54
 .claude/skills/process-pr-review/SKILL.md:83
 .claude/skills/process-pr-review/SKILL.md:84
 .claude/skills/process-pr-review/SKILL.md:85
 .claude/skills/process-pr-review/SKILL.md:86
-.claude/skills/process-pr-review/SKILL.md:123
-.claude/skills/process-pr-review/SKILL.md:162
-.claude/skills/process-pr-review/SKILL.md:212
-.claude/skills/process-pr-review/SKILL.md:398
-.claude/skills/process-pr-review/SKILL.md:439
+.claude/skills/process-pr-review/SKILL.md:87
+.claude/skills/process-pr-review/SKILL.md:124
+.claude/skills/process-pr-review/SKILL.md:170
+.claude/skills/process-pr-review/SKILL.md:221
+.claude/skills/process-pr-review/SKILL.md:407
+.claude/skills/process-pr-review/SKILL.md:448
 .claude/skills/review-pr/SKILL.md:169
 .claude/skills/wait-for-pr-review/SKILL.md:107
 .claude/skills/wait-for-pr-review/SKILL.md:115
@@ -322,8 +322,8 @@ $ git grep -nEi 'placeholder|read (it )?back' -- AGENTS.md .claude/skills .claud
 .claude/skills/create-issue/SKILL.md:390
 .claude/skills/create-markdown-template/SKILL.md:51
 .claude/skills/handle-errors-in-code/SKILL.md:170
-.claude/skills/process-pr-review/SKILL.md:142
-.claude/skills/process-pr-review/SKILL.md:198
+.claude/skills/process-pr-review/SKILL.md:144
+.claude/skills/process-pr-review/SKILL.md:207
 .claude/skills/update-dependencies/SKILL.md:91
 .claude/skills/update-dependencies/SKILL.md:278
 .claude/skills/update-github-workflow-actions/SKILL.md:70
@@ -344,18 +344,18 @@ $ git grep -nEi 'after each push|every later push|audit.{0,40}(push|commit)|(pus
 .claude/agents/orchestrator.md:27
 .claude/skills/open-pull-request/SKILL.md:81
 .claude/skills/open-pull-request/SKILL.md:143
-.claude/skills/process-pr-review/SKILL.md:138
-.claude/skills/process-pr-review/SKILL.md:143
-.claude/skills/process-pr-review/SKILL.md:169
-.claude/skills/process-pr-review/SKILL.md:170
-.claude/skills/process-pr-review/SKILL.md:174
+.claude/skills/process-pr-review/SKILL.md:140
+.claude/skills/process-pr-review/SKILL.md:145
 .claude/skills/process-pr-review/SKILL.md:177
-.claude/skills/process-pr-review/SKILL.md:236
-.claude/skills/process-pr-review/SKILL.md:347
-.claude/skills/process-pr-review/SKILL.md:364
-.claude/skills/process-pr-review/SKILL.md:444
-.claude/skills/process-pr-review/SKILL.md:446
+.claude/skills/process-pr-review/SKILL.md:179
+.claude/skills/process-pr-review/SKILL.md:183
+.claude/skills/process-pr-review/SKILL.md:186
+.claude/skills/process-pr-review/SKILL.md:245
+.claude/skills/process-pr-review/SKILL.md:356
+.claude/skills/process-pr-review/SKILL.md:373
 .claude/skills/process-pr-review/SKILL.md:453
+.claude/skills/process-pr-review/SKILL.md:455
+.claude/skills/process-pr-review/SKILL.md:462
 .claude/skills/process-pr-review/scripts/test_validate_audit_record.py:2
 .claude/skills/process-pr-review/scripts/test_validate_audit_record.py:56
 .claude/skills/process-pr-review/scripts/test_validate_audit_record.py:58
@@ -384,16 +384,16 @@ A fourth search, `git grep -nEi 'git grep|finds nothing|prints? nothing|no match
 
 #### Group C: result
 
-- C1: step 2 of `process-pr-review`. The template of the audit record asks for one row for every independent concern, which agrees.
+- C1: step 2 of `process-pr-review`, step 7 for a thread that holds several findings, and the Completion Checklist. The template of the audit record asks for one row for every independent concern, which agrees.
 - C2 and C3: "Statements in Your Own Records". The part of C3 about the pull request body is in step 6.
 - C4: step 6, before the push, and step 9 for the push of the audit record. `merge-pull-request` and `review-pr` say that every later commit makes an `ACK` stale, which agrees. The push is not held back.
-- C5: step 9. `watch-pull-request-checks` asks to batch fixes into one push, and `wait-for-pr-review` counts a push of fixes as a round. The second push holds the audit record and no fix, so it is not a round, and neither rule changes. The specification of #2982 records the decision D6.
+- C5: step 9. `watch-pull-request-checks` asks to batch fixes into one push, and `wait-for-pr-review` counts a push of fixes as a round. The second push holds the audit record and no fix, so it is not a round, and neither rule changes. The threads are resolved before the audit commit, which agrees with the order of steps 7 and 9 and with the Validation Script section. The specification of #2982 records the decision D6.
 - `cargo run --quiet --package agent-review-report-contract` printed `Agent review report contract check passed.` and exited 0.
 
 ### V2 - Run the `ACK` check of C4 (M2)
 
 - Goal: the documented command lists each `ACK` with its author and commit, from comments and review bodies.
-- Date and time (UTC): 2026-12-25 20:04
+- Date and time (UTC): 2026-12-28 10:27, with the present form of the command
 - Steps performed: took the command from the text of step 6 of `process-pr-review`, replaced `<PR_NUMBER>`, and ran it on merged pull requests. The account that ran it uses a wrapper command in the place of `gh`; nothing else changed. Then listed the source of each `ACK` of #2731.
 - #2731 has an `ACK` in a review body:
 
