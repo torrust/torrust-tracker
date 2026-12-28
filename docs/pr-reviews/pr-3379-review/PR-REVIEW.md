@@ -50,6 +50,8 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 
 F11 and F12 come from Greptile's review 6529353637 (`COMMENTED`, round 2, head `docs(pr-reviews): [#3374] record round 1 in the review audit of PR #3379`). Both are inline threads. Greptile marks both `P2`, which is recorded as `Minor (inferred)`.
 
+F13 to F15 come from CodeRabbit's review 6529437090 (`COMMENTED`, round 3, head `docs(pr-reviews): [#3374] record the replies of round 1 in the review audit of PR #3379`). F13 and F14 share one inline comment, so they share one thread and one reply. F15 is in the review body only and has no thread.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3379-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -64,6 +66,9 @@ F11 and F12 come from Greptile's review 6529353637 (`COMMENTED`, round 2, head `
 | F10 | review-finding:pr-3379-f10 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F11 | review-finding:pr-3379-f11 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3379-f12 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3379-f13 | coderabbitai[bot] | Minor | testing | RE_RAISE_OF:F11 | NO_ACTION | OPEN |
+| F14 | review-finding:pr-3379-f14 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3379-f15 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F12 | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -223,6 +228,45 @@ F11 and F12 come from Greptile's review 6529353637 (`COMMENTED`, round 2, head `
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073152314
 
+### F13 - Commit both test states of M4 before the push
+
+- PR number: 3379
+- Source review ID: 6529437090
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073142096
+- Concern: M1 and M2 stage their changes without committing them, and the pre-commit hook prevents a normal commit of the M1 state, so neither push would send the intended state to CI.
+- Solution: The same change as F11, which Greptile raised on the previous head: M4 already says that both states are committed, how the refused commit is made, and that the settled state is a second commit. The review read the head before that fix. No further change.
+- Current-tree verification: The M4 row of Manual Verification Scenarios in the specification of #3374 names both commits.
+- Resolution reference: PENDING_REPLY
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F14 - Open the pull request of M4 against a base that holds the open copy
+
+- PR number: 3379
+- Source review ID: 6529437090
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073142096
+- Concern: The open copy exists only on the scratch branch, so a pull request against `develop` shows the closed copy as an added file and not as a rename. M4 could pass although the CI step misses archives renamed from open specifications.
+- Solution: The pull request of M4 now targets a disposable base branch in the fork that holds the M1 baseline, and both branches are deleted afterwards.
+- Current-tree verification: The M4 row of Manual Verification Scenarios in the specification of #3374.
+- Resolution reference: docs(issues): [#3374] open the pull request of m4 against a base branch that holds the open copy
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F15 - Move the new log entry after the previous one
+
+- PR number: 3379
+- Source review ID: 6529437090
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3379#pullrequestreview-6529437090
+- Concern: The new log entry of the child EPIC #2264 splits the entry of 2026-10-09.
+- Solution: The same change as F12, already made in round 2. The review read the head before that fix. No further change.
+- Current-tree verification: The Progress Log of `docs/issues/open/2264-2003-refactor-semantic-link-conventions/EPIC.md`: the entry of 2026-10-09 is complete and the new entries follow it.
+- Resolution reference: PENDING_REPLY
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-28 10:50 UTC - Started audit.
@@ -230,6 +274,7 @@ F11 and F12 come from Greptile's review 6529353637 (`COMMENTED`, round 2, head `
 - 2026-12-28 10:54 UTC - Round 1 pushed shortly before 10:54 UTC, when GitHub started the checks of the new head (head `docs(pr-reviews): [#3374] record round 1 in the review audit of PR #3379`). Replied on the six threads of F1 to F6 at 10:54 UTC and resolved them, and answered F7 to F10 in one PR conversation comment; the rows of F1 to F6 now say `RESOLVED` and every finding carries its reply URL. The description was updated at 10:54 UTC, after the replies, for the changes of this round. A first attempt just before the replies failed, because the local copy of its text was gone, and changed nothing on GitHub.
 - 2026-12-28 11:00 UTC - Round 2. Greptile submitted review 6529353637 (`COMMENTED`) at 10:56 UTC on the first head of round 1, with two inline findings, recorded as F11 and F12. Both are fixed in their own commits, not yet pushed, so the rows say `OPEN` and the reply URLs say `N/A`. The reply-URL commit of round 1 was pushed at 10:58 UTC, before this review was read. No `ACK` names either head of round 1.
 - 2026-12-28 11:04 UTC - Round 2 pushed (head `docs(pr-reviews): [#3374] record round 2 in the review audit of PR #3379`). Replied on the threads of F11 and F12 at 11:03 UTC and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
+- 2026-12-28 11:06 UTC - Round 3. CodeRabbit submitted review 6529437090 (`COMMENTED`) on the second head of round 1, with one inline comment that holds two findings and one finding in its body, recorded as F13 to F15. F13 and F15 ask again for the changes of F11 and F12, which round 2 made after the head this review read. F14 is fixed in its own commit, not yet pushed. The rows of F13 and F14 say `OPEN`; the reply URLs say `N/A` and the resolution references of F13 and F15 say `PENDING_REPLY` until the replies exist. The reply commit of round 2 is not pushed yet and goes with this push. No `ACK` names a head of round 1 or 2.
 
 ## Completion Rules
 
