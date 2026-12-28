@@ -23,10 +23,11 @@
 #[path = "../common/mod.rs"]
 mod common;
 
-use std::net::{Ipv4Addr, TcpListener, UdpSocket};
+use std::net::{Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
 
 use torrust_clock::clock;
 use torrust_tracker_test_helpers::random;
+use url::Url;
 
 /// This code needs to be copied into each crate.
 /// Working version, for production.
@@ -119,6 +120,23 @@ impl AnotherRunOnTheSameFixedPorts {
     }
 }
 
+/// Returns the socket addresses of the listener URLs, in ascending order.
+fn listener_addresses(urls: &[Url]) -> Vec<SocketAddr> {
+    let mut addresses: Vec<SocketAddr> = urls
+        .iter()
+        .map(|url| {
+            let ip = url
+                .host_str()
+                .expect("listener URL should have a host")
+                .parse()
+                .expect("listener URL host should be an IP address");
+            SocketAddr::new(ip, url.port().expect("listener URL should have a port"))
+        })
+        .collect();
+    addresses.sort();
+    addresses
+}
+
 #[tokio::test]
 #[cfg_attr(not(target_os = "linux"), ignore = "needs the Linux 127.0.0.0/8 loopback range, see #2906")]
 async fn it_should_apply_metrics_policy_to_fixed_port_tracker_instances() {
@@ -129,11 +147,39 @@ async fn it_should_apply_metrics_policy_to_fixed_port_tracker_instances() {
     let app_container = fixture.app_container();
 
     // Act
+    it_should_listen_on_the_configured_fixed_ports(app_container, fixed_ports_ip).await;
     it_should_aggregate_http_announces_only_from_metrics_enabled_listener(app_container).await;
     it_should_aggregate_udp_events_only_from_metrics_enabled_listener(app_container).await;
 
     // Assert
     fixture.shutdown().await;
+}
+
+/// The four listeners are on the configured fixed ports of the run's address,
+/// not on ports the operating system chose.
+async fn it_should_listen_on_the_configured_fixed_ports(
+    app_container: &std::sync::Arc<torrust_tracker_lib::container::AppContainer>,
+    fixed_ports_ip: Ipv4Addr,
+) {
+    // Act
+    let http_addresses = listener_addresses(&common::http_tracker_urls(app_container).await);
+    let udp_addresses = listener_addresses(&common::udp_tracker_urls(app_container).await);
+
+    // Assert
+    assert_eq!(
+        http_addresses,
+        [
+            SocketAddr::from((fixed_ports_ip, 17091)),
+            SocketAddr::from((fixed_ports_ip, 17092))
+        ]
+    );
+    assert_eq!(
+        udp_addresses,
+        [
+            SocketAddr::from((fixed_ports_ip, 17093)),
+            SocketAddr::from((fixed_ports_ip, 17094))
+        ]
+    );
 }
 
 /// Both HTTP listeners are on distinct fixed ports, but only the
