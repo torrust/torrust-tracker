@@ -50,7 +50,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 | F2 | review-finding:pr-3289-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3289-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3289-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3289-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FOLLOW_UP | RESOLVED |
+| F5 | review-finding:pr-3289-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3289-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3289-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3289-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -117,9 +117,9 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920924807
 - Concern: The review rules copied from the template say `Thread state=OPEN` whenever `viewerCanResolve` is false; F1-F3 were resolved by another account while the flag was false for this account, so applying the rule later would misrecord them. The reviewer asks to change the rule in the shared skill and template.
-- Solution: No change in this pull request. The status rules in this record are the shared template text, and the skill (`.claude/skills/process-pr-review/SKILL.md`) and the template (`docs/templates/PR-REVIEW-TEMPLATE.md`) are agent files and shared documents that a review finding does not change from a feature pull request. F1-F3 are recorded as RESOLVED, which is the observed state. The rule wording is reported to the maintainer as a possible follow-up. Update of 2026-12-15: the maintainer decided in the implementing session that the rule is wrong and is fixed in a separate pull request (the follow-up below); the cause is that GitHub also returns `viewerCanResolve=false` for a thread that is already resolved.
-- Current-tree verification: `grep -n "viewerCanResolve" docs/pr-reviews/pr-3289-review/PR-REVIEW.md` shows the template rule and the log entry that says this account did not resolve F1-F3; the Findings table records them as RESOLVED.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030455
+- Solution: No change in this pull request. The status rules in this record are the shared template text, and the skill (`.claude/skills/process-pr-review/SKILL.md`) and the template (`docs/templates/PR-REVIEW-TEMPLATE.md`) are agent files and shared documents that a review finding does not change from a feature pull request. F1-F3 are recorded as RESOLVED, which is the observed state. The rule wording is reported to the maintainer as a possible follow-up. Update of 2026-12-15: the maintainer decided in the implementing session that the rule is wrong and is fixed in a separate pull request (the follow-up below); the cause is that GitHub also returns `viewerCanResolve=false` for a thread that is already resolved. Update of 2026-12-28: that pull request (3301) is merged, so the template and the skill read `isResolved` first.
+- Current-tree verification: `git grep -n "a resolved thread is never" -- docs/templates .claude/skills/process-pr-review` finds the corrected rule in the template and in the skill. Before the follow-up: `grep -n "viewerCanResolve" docs/pr-reviews/pr-3289-review/PR-REVIEW.md` shows the template rule and the log entry that says this account did not resolve F1-F3; the Findings table records them as RESOLVED.
+- Resolution reference: docs(templates): read isResolved before viewerCanResolve in the PR review template; docs(process-pr-review): read isResolved before viewerCanResolve
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3301
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030455
 
@@ -188,6 +188,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - 2026-12-14 22:28 UTC - Pushed the F8-F9 fixes and the audit, replied on the two threads (reply URLs in the detail entries) and resolved the F8 thread; the F9 thread already showed as resolved. The validator reported ok. F5 stays open on purpose.
 - 2026-12-15 17:33 UTC - After the merge of PR 3289 (2026-12-15, on the maintainer's ACK of the head). F5 changes from `NO_ACTION` to `FOLLOW_UP`: the maintainer decided on 2026-12-15, in the implementing session, that the rule wording is fixed in a separate pull request, opened by another session as PR 3301 (not merged at this time); the F5 thread was told so (https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4933715433 and https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4933835419) and stays open. Correction of the entry of 2026-12-14 22:28 UTC: GitHub shows `coderabbitai[bot]` as the account that resolved the F8 thread, so this account's resolve call changed nothing. This entry rides in the close-out pull request of #3171.
 - 2026-12-28 11:11 UTC - F5: the follow-up, PR 3301, was merged on 2026-12-15. At the maintainer's request this account replied on the thread (https://github.com/torrust/torrust-tracker/pull/3289#discussion_r5073117296) and resolved it on 2026-12-28. No thread of PR 3289 is open.
+- 2026-12-28 11:23 UTC - F5 changes from `FOLLOW_UP` to `FIXED`, as the skill asks once a follow-up is merged; the previous entry left it at `FOLLOW_UP`. Raised by Greptile on PR 3382 (https://github.com/torrust/torrust-tracker/pull/3382#discussion_r5073302454).
 
 ## Completion Rules
 
