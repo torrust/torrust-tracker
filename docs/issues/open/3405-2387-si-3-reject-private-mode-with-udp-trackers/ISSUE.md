@@ -9,7 +9,7 @@ github-issue: 3405
 spec-path: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
 branch: "3405-2387-si-3-reject-private-mode-with-udp-trackers-spec"
 related-pr: 3406
-last-updated-utc: "2026-12-28 18:31"
+last-updated-utc: "2026-12-28 18:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -83,7 +83,7 @@ Today the tracker logs `WARN Could not start UDP trackers while in private mode.
 A new variant, `SemanticValidationError::UdpTrackersInPrivateMode`, with the text:
 
 ```text
-UDP trackers cannot run in private mode because they do not check authentication keys, but `core.private` is `true` and `[[udp_trackers]]` are configured. Remove every `[[udp_trackers]]` section or set `core.private = false`.
+UDP trackers cannot run in private mode because they do not check authentication keys, but `core.private` is `true` and `[[udp_trackers]]` are configured. Remove every `[[udp_trackers]]` section, or set `core.private = false` and remove `[core.private_mode]` if it is present.
 ```
 
 The tracker writes one `startup_failure` record on standard error and exits with `2`:
@@ -113,7 +113,7 @@ The record shape comes from the code (`src/main.rs`, `src/bootstrap/logging/repo
 Changes in `docs/logging.md`:
 
 - remove the row of the `Could not start UDP trackers while in private mode…` warning from "Warnings a clean run may log";
-- add item 10 to "Changes in 4.0.0": "**A private tracker with UDP trackers configured does not start** (exit `2`). Earlier versions logged the `WARN` `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!` and ran without them. Remove every `[[udp_trackers]]` section or set `core.private = false`.";
+- add item 10 to "Changes in 4.0.0": "**A private tracker with UDP trackers configured does not start** (exit `2`). Earlier versions logged the `WARN` `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!` and ran without them. Remove every `[[udp_trackers]]` section, or set `core.private = false` and remove `[core.private_mode]` if it is present.";
 - remove "UDP trackers in private mode are rejected at startup (SI-3)" from the announced changes.
 
 No shipped configuration under `share/default/config/` has `private = true`, so none changes.
@@ -202,6 +202,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-28 12:08 UTC - Claude Code (Sonnet 5.6), SI-3 session - Completed the draft against `develop` `bd4d189bf`: behavior, message, file list and test boundaries. Correction: the private-mode test helpers break no test (only the bootstrap runs the validation); they change so they build accepted configurations.
 - 2026-12-28 18:24 UTC - Claude Code (Opus 5.6), SI-3 session - The maintainer approved the completed draft as written. Created issue #3405 and moved the specification to `docs/issues/open/`.
 - 2026-12-28 18:31 UTC - Claude Code (Opus 5.6), SI-3 session - Opened the specification pull request, PR 3406.
+- 2026-12-28 18:40 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3406 (finding F1): the message and the "Changes in 4.0.0" text also tell the operator to remove `[core.private_mode]` when switching to public mode, because `Core::validate` rejects that section in a public tracker.
 
 ## Acceptance Criteria
 
