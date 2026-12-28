@@ -101,7 +101,8 @@ min_tls_version = "1.2" # optional; the default is "1.3"
   cannot: `http_trackers` is a list, and an override of a list item by its index fails today for every field of
   a listener (`docs/issues/closed/2067-1978-analyze-flat-service-configuration/analysis.md` records it for
   `bind_address`). This issue does not change that limitation, so an HTTP tracker gets the setting from the
-  configuration file only. A value that
+  complete configuration only: the configuration file, or the `TORRUST_TRACKER_CONFIG_TOML` variable, which holds
+  the same contents as the file. Only the per-value override is unavailable for it. A value that
   looks like a number arrives from the environment as a number (the test
   `it_should_not_print_a_numeric_database_password_that_comes_from_an_environment_override` in
   `packages/configuration/src/secret_options.rs` shows it for a password), so an unquoted `1.2` would probably be
