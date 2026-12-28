@@ -9,7 +9,7 @@ github-issue: 3374
 spec-path: docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "3374-check-acceptance-criteria-before-archiving-a-spec-spec"
 related-pr: 3379
-last-updated-utc: "2026-12-28 10:47"
+last-updated-utc: "2026-12-28 10:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -166,7 +166,8 @@ the same thing in two places.
 
 ### D3: How a Criterion That Does Not Apply Is Marked
 
-A box can be left open on purpose: the optional spec-only PR checkpoint, a manual scenario when the
+A box can be left open on purpose: the spec-only PR checkpoint when the maintainer agreed that the
+task is really simple, a manual scenario when the
 specification says manual verification does not apply, or a criterion the maintainer dropped.
 
 - **(a) The box stays unticked and its list item ends with `(not applicable: <reason>)`
@@ -327,7 +328,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 - [x] Folder-style spec drafted in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
