@@ -8,8 +8,8 @@ epic: 1347
 github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-scrape-and-builders"
-related-pr: 3300
-last-updated-utc: "2026-12-25 21:07"
+related-pr: 3397
+last-updated-utc: "2026-12-28 17:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -283,7 +283,7 @@ for the maintainer's approval (Q6), ordered by risk: untrusted-input parsing fir
 | --- | --- | --- | --- | --- | --- |
 | S0 | This specification and the T1 evidence. After the issue exists, its row is added to the EPIC's subissue table and to its Package Coverage Tracking tables (the move to `docs/issues/open/` is `create-issue` step 4) | - | `1347-add-tests-http-protocol-spec`, then `3192-1347-add-tests-http-protocol-spec` (the move to `open/`) | #3161 (merged), then #3193 (merged) | DONE |
 | S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `3192-1347-add-tests-http-protocol-announce-parsing` | [#3300](https://github.com/torrust/torrust-tracker/pull/3300) (merged) | DONE |
-| S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 1, 4-5 | `3192-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | IN_PROGRESS |
+| S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 1, 4-5 | `3192-1347-add-tests-http-protocol-scrape-and-builders` | [#3397](https://github.com/torrust/torrust-tracker/pull/3397) | IN_PROGRESS |
 | S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `3192-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
 | S4 | `services/peer_ip_resolver.rs`, no-change decisions for the covered and wiring files, then T4 (mutation); updates the EPIC tables with the interim figures | 13-15 | `3192-1347-add-tests-http-protocol-resolver` | [To be assigned] | TODO |
 | S5 | Final review: reconciliation (T5), final verification and manual scenarios (T6), acceptance review, retrospective, the independent task review (`review-task` skill, `task-reviewer` agent) of the completed issue before this PR; updates the EPIC tables; `Closes #3192`. The spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes. | - | `3192-1347-add-tests-http-protocol-final` | [To be assigned] | TODO |
@@ -407,6 +407,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-25 21:04 UTC - Claude Code (Opus 5.6) - The maintainer approved the client side of the `v1-requests-announce.md` record (gate 1, "Approve plan"); the default values of the builder are not pinned. Applied: 14 test cases, one of them the round-trip property, no production change; 248 unit tests pass, `announce.rs` 712 / 714 lines, all 23 mutants killed. It waits for gate 2.
 - 2026-12-25 21:06 UTC - Claude Code (Opus 5.6) - The maintainer approved the completed client side of `announce.rs` (gate 2, "Approve announce.rs"); committed as its per-file commit. Ledger row 1 is done, and with it every file of S2. Next: close the slice and open its PR.
 - 2026-12-25 21:07 UTC - Claude Code (Opus 5.6) - Closed slice S2: re-measured from a clean workspace, unit-only (= aggregate) lines 94.07% (2,000 / 2,126), regions 94.61%, functions 93.21%, 248 unit tests. The coverage evidence and both EPIC tables carry the values. Next: the S2 PR.
+- 2026-12-28 17:51 UTC - Claude Code (Opus 5.6) - Rebased S2 on `torrust/develop` (no change in the package; 248 unit tests pass) and opened its PR #3397.
 
 ## Open Design Questions
 
