@@ -8,8 +8,8 @@ epic: null
 github-issue: 3387
 spec-path: docs/issues/open/3387-entry-script-user-id-check-never-rejects/ISSUE.md
 branch: "3387-entry-script-user-id-check-never-rejects-spec"
-related-pr: null
-last-updated-utc: "2026-12-28 12:10"
+related-pr: 3390
+last-updated-utc: "2026-12-28 12:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -258,6 +258,7 @@ scope, and sign every commit with GPG.
 
 - 2026-12-28 11:41 UTC - Claude Code (Claude Fable 5.2) - Drafted the specification. Reproduced the bug on the release image built from `develop`; outcome `Reproduced`. The suspicion came from reading the script during issue #3125. - [`manual-verification-evidence.md`](manual-verification-evidence.md)
 - 2026-12-28 12:10 UTC - Claude Code (Claude Fable 5.2) - The maintainer reviewed the draft in the drafting session on 2026-12-28, chose option A (accept `USER_ID` from 1 to 60000) and asked to create the issue. Created issue #3387 and moved the specification to `docs/issues/open/`. GitHub did not store the issue type `Bug`, because the creating account has no push access; a maintainer has to set it. The specification goes in a spec-only pull request (the default).
+- 2026-12-28 12:19 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3390.
 
 ## Acceptance Criteria
 
