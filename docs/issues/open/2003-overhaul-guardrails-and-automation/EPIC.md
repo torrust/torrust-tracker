@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-25 12:06"
+last-updated-utc: "2026-12-28 08:29"
 semantic-links:
   skill-links:
     - create-issue
@@ -523,6 +523,7 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-23 09:05 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Marked row 38 (#3312) IN_PROGRESS: its specification was merged in PR #3313, and the first of its three implementation pull requests adds policies 10 and 11 to `AGENTS.md`.
 - 2026-12-23 21:14 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) stays IN_PROGRESS: pull request #3343 (group A) was merged on 2026-12-23, and #3349 (group B) is open.
 - 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) no longer changes `.github/labels.json`, and names three more skills. The maintainer decided it in the session chat on 2026-12-25, after da2ce7's review of #3349.
+- 2026-12-28 08:29 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Row 28 (#2972) is approved and IN_PROGRESS. The maintainer merged its specification in PR #3332 on 2026-12-23 and said on 2026-12-25 to start the implementation. PR #3372 has the fix of F1, F2 and F3; the fix of F4 follows in a second pull request.
 
 ## Acceptance Criteria
 
