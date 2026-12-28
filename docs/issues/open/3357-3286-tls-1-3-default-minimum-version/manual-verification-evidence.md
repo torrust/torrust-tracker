@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
-last-updated-utc: "2026-12-28 17:39"
+last-updated-utc: "2026-12-28 18:38"
 ---
 
 # Manual Verification Evidence
@@ -230,7 +230,7 @@ and both carry `instance_index`. This is what M4 and AC7 expect.
   part of this issue: the listener is bound by `packages/axum-http-server/src/server.rs`, which
   this change does not touch. One more probe looked for the cause; it is not recorded here,
   because the cause belongs to that other code. The failure was reported to the maintainer on
-  2026-12-28 in the Claude Code session that did this work, which has no public record.
+  2026-12-28 in the Claude Code session that did this work, and it is now issue #3403.
 - The first run of step 4 of V4 (17:23:27.391) used a filter that printed none of the lines of
   interest; the step was run again at 17:23:33.196 with the filter shown above, and that run is the
   one recorded.
