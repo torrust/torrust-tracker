@@ -284,7 +284,11 @@ Notes:
 - **C, upgrade cost.** `sqlx` 0.9 removes the `runtime-tokio-native-tls` style features (five
   packages declare one), and `query*()` takes `SqlSafeStr`, so queries built at run time need
   `AssertSqlSafe` ([changelog](https://github.com/transact-rs/sqlx/blob/v0.9.1/CHANGELOG.md)).
-  A text search found no `format!` query in `tracker-core` or `persistence-benchmark`. Its minimum
+  `tracker-core` has two such queries in production code: `bootstrap_legacy_schema` in
+  `src/databases/driver/mysql/schema_migrator.rs` and in `sqlite/schema_migrator.rs` builds
+  `count_query` with `format!` and passes it to `sqlx::query_scalar`. The tests of the SQLite
+  stores also build `INSERT` statements with `format!`. A text search found none in
+  `persistence-benchmark`. Its minimum
   Rust version, 1.94, is below the tracker's 1.98. **Not verified:** nothing was compiled.
 - **C, what it also delivers.** It would settle finding 04 (one TLS library). That is a reason to
   do it on its own merits, with tests against stock MySQL and PostgreSQL certificates first.
