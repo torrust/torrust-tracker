@@ -62,9 +62,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F12 | review-finding:pr-3363-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3363-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F14 | review-finding:pr-3363-f14 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
-| F15 | review-finding:pr-3363-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3363-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3363-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3363-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3363-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3363-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -261,7 +261,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `docs/issues/closed/2067-1978-analyze-flat-service-configuration/analysis.md`: it says the override `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_TRACKERS__0__BIND_ADDRESS` fails because the environment path is merged as a map and `http_trackers` must be a sequence. The override was not run for this pull request. Read D1 and the T1 row in the current tree.
 - Resolution reference: docs(issues): [#3357] limit the environment override of min_tls_version to the REST API
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074718943
 
 ### F16 - Scenario M4 does not check the identity fields of the warning
 
@@ -274,7 +274,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the M4 row and AC7 in the current tree: both name the two fields.
 - Resolution reference: docs(issues): [#3357] check the identity fields of the warning in scenario M4
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074719236
 
 ### F17 - The aria2 row lists 1.35.0 as enough whatever its TLS library
 
@@ -287,7 +287,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the row and the OpenSSL and GnuTLS rows of the library table in the current tree. No aria2 build was run.
 - Resolution reference: docs(issues): [#3357] qualify aria2 1.35.0 by the version of its TLS library
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074719511
 
 ## Processing Log
 
@@ -301,6 +301,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 09:54 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 14 rows and 0 failures. Resolved the thread of F14.
 - 2026-12-28 13:41 UTC - No review arrived after the entry above. The branch was rebased on `develop`, because the merge of pull request #3362 conflicted with it in the "Subissues" section of the EPIC; the section now lists finding 01 and finding 03 in the format that pull request introduced. The rebase changes the head, so the `ACK` comments of `da2ce7` (2026-12-26) and of the maintainer (2026-12-28 09:38 UTC and 10:13 UTC) name commits that are no longer the head.
 - 2026-12-28 13:54 UTC - Round 3. Review 6531305205 by `coderabbitai[bot]` (2026-12-28 13:49 UTC), made on the rebased head, holds three findings in inline threads, F15 to F17. Their three fix commits and this update of the record are pushed together; the replies and the thread states follow in a later entry.
+- 2026-12-28 13:58 UTC - The push of round 3 was made at 13:57 UTC. Replied to F15, F16 and F17 in their threads and resolved the three threads. The pull request description was corrected for F15.
 
 ## Completion Rules
 
