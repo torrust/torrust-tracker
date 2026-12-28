@@ -8,8 +8,8 @@ epic: 2758
 github-issue: 3125
 spec-path: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
 branch: "3125-entry-script-xtrace-spec"
-related-pr: null
-last-updated-utc: "2026-12-28 11:37"
+related-pr: 3383
+last-updated-utc: "2026-12-28 11:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -229,6 +229,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   `set -x`) after a test showed that `--entrypoint /bin/sh ... -x` gives the same trace on demand;
   the script's own JSON records become a separate issue; the `USER_ID` guard is checked separately.
   Branch updated to `develop` at `bd4d189bf`; the script is unchanged since V1.
+- 2026-12-28 11:46 UTC - Claude Code (Claude Fable 5.2) - Spec-only pull request opened: #3383.
 
 ## Acceptance Criteria
 
@@ -289,6 +290,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## References
 
+- Related PRs: #3383 (spec)
 - Related issues: #2758 (EPIC), #2766 (daemon JSON logs, M3), #2769 (e2e runners JSON, next),
   #2107 (entry script refactor plan)
 - Related ADRs: `docs/adrs/20260519000000_define_global_cli_output_contract.md`,
