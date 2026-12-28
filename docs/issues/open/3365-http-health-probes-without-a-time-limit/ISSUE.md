@@ -8,8 +8,8 @@ epic: null
 github-issue: 3365
 spec-path: docs/issues/open/3365-http-health-probes-without-a-time-limit/ISSUE.md
 branch: "3365-http-health-probes-without-a-time-limit-spec"
-related-pr: null
-last-updated-utc: "2026-12-25 13:10"
+related-pr: 3369
+last-updated-utc: "2026-12-28 10:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -243,5 +243,5 @@ a few lines.
 
 - Source comment: <https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-8003652687>
 - Related issues: #1166, #2867 (a UDP probe that panicked)
-- Related PRs: #3331
+- Related PRs: #3331, #3369 (this specification)
 - Related ADRs: `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`
