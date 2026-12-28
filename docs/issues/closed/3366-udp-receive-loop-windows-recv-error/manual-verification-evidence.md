@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
-last-updated-utc: "2026-12-28 13:41"
+last-updated-utc: "2026-12-28 17:25"
 ---
 
 # Manual Verification Evidence
@@ -96,35 +96,52 @@ The listener keeps answering after the oversized datagram, before and after the 
 rebased run is on the last production change, on the head of the branch that was pushed to the
 advisory's private fork (the later commits only touch the specification and this file).
 
-### V3 - The dropped receive errors reach recv_from on Windows
+### V3 - Which Windows receive errors reach recv_from, and the loop's verdict
 
-- Goal: confirm on real Windows that the two Winsock receive errors the classifier drops,
-  `WSAEMSGSIZE` and `WSAECONNRESET`, are actually delivered to `recv_from` and classified as a
-  dropped datagram — not only asserted by the Linux unit tests.
+- Goal: on real Windows, find which Winsock receive errors reach `recv_from` on a server-style
+  (unconnected) socket like the tracker's, and the verdict the classifier
+  (`is_per_datagram_receive_error`, commit 536ec0337) reaches for each — drop and keep serving, or
+  stop the loop. This covers what the Linux unit tests cannot (that Windows really delivers these
+  errors) and answers the review's open question of whether the loop meets receive errors beyond
+  the oversized datagram.
 - Initial state: the fixed code (the classifier merged in #3294).
 - Status: `DONE`
 
 #### Steps Performed
 
-1. A standalone probe binary was run on `windows-latest` in the private repository
-   `josecelano-bot/windows-udp-probe`. On a server-style (unconnected) UDP socket it provokes each
-   error and prints the verdict that `is_per_datagram_receive_error` (commit 536ec0337) would
-   reach.
+1. The probe in [`evidence/receive-error-probe/`](evidence/receive-error-probe/) was run on
+   `windows-latest` with the stable toolchain (`cargo run`). On a server-style (unconnected) UDP
+   socket it provokes each error and prints the raw OS error and the classifier's verdict. The
+   recorded run is in the private repository `josecelano-bot/windows-udp-probe`:
+   `https://github.com/josecelano-bot/windows-udp-probe/actions/runs/52269594046/job/161642984144`
+   (the URL needs access to that repository). The probe source is committed here, so the check can
+   be repeated from this repository alone.
 
 #### Observed Result
 
-Key lines, kept in [`evidence/windows-run-receive-errors-probe.txt`](evidence/windows-run-receive-errors-probe.txt):
+Full output, kept in [`evidence/windows-run-receive-errors-probe.txt`](evidence/windows-run-receive-errors-probe.txt):
 
 ```text
-WSAEMSGSIZE  (oversized datagram)    => Err(kind=Uncategorized, os_error=Some(10040))  => DROP (loop keeps serving)
-WSAECONNRESET (reply to closed port) => Err(kind=ConnectionReset, os_error=Some(10054)) => DROP (loop keeps serving)
+WSAEMSGSIZE  (oversized datagram)      => Err(kind=Uncategorized, os_error=Some(10040))  => DROP (loop keeps serving)
+WSAECONNRESET (reply to closed port)   => Err(kind=ConnectionReset, os_error=Some(10054))  => DROP (loop keeps serving)
+WSAENETRESET (unconnected, ttl=1)      => timed out (no error was delivered to recv)
+WSAENETRESET (connected, ttl=1)        => timed out (no error was delivered to recv)
+Observed OS errors: [10040, 10054]
 ```
 
 #### Conclusion
 
-Both errors reach `recv_from` on real Windows and are classified as dropped datagrams, so the loop
-keeps serving. This confirms on Windows what AC2's unit tests assert on Linux for these two codes:
-`WSAEMSGSIZE` by its raw code (10040) and `WSAECONNRESET` by its `ConnectionReset` kind.
+`WSAEMSGSIZE` (10040) and `WSAECONNRESET` (10054) reach `recv_from` on real Windows and are
+classified as dropped datagrams, so the loop keeps serving — the first end-to-end confirmation on
+Windows of what AC2's unit tests assert on Linux for these two codes (`WSAEMSGSIZE` by its raw code,
+`WSAECONNRESET` by its `ConnectionReset` kind).
+
+`WSAENETRESET` (10052), which is **not** in the drop set, could not be provoked in this
+environment: neither the unconnected nor the connected probe delivered it to `recv_from`. This is
+inconclusive, not proof that it cannot occur — CI may drop the ICMP time-exceeded, or Windows may
+not associate it with an unconnected socket. Extending the classifier to also drop `WSAENETRESET`
+and other recoverable receive errors is a separate hardening follow-up; it does not change this
+issue's fix or evidence.
 
 ## Regression-Test Boundary
 
