@@ -64,9 +64,17 @@ show_sockets() { # $@ = ports
     ss -tan | grep -E "${pattern%|}" || echo "(no TCP socket on these ports)"
 }
 
+# Fails when there is no answer or the HTTP status is an error.
 get() { # $@ = curl arguments
     say "curl $*"
-    curl -s -o /dev/null -w 'HTTP %{http_code}\n' "$@"
+    curl -s -f -o /dev/null -w 'HTTP %{http_code}\n' "$@"
+}
+
+# The connections that the scenario needs were not made, so a restart would show nothing about the
+# bug. Reports that instead of a restart result, and stops the tracker if it runs.
+setup_failed() { # $1 = scenario name
+    echo "SETUP FAILED $1: no restart was tried"
+    if kill -0 "$PID" 2> /dev/null; then stop_tracker; fi
 }
 
 restart_after_3_seconds() { # $1 = HTTP tracker port, $2 = scenario name, $3... = ports to show
@@ -87,8 +95,8 @@ restart_after_3_seconds() { # $1 = HTTP tracker port, $2 = scenario name, $3... 
 server_closes() {
     local port=27081
     echo "===== server-closes: the tracker closes one connection, restart after 3 s"
-    start_tracker $port server-closes-run1.log || return
-    get -H 'Connection: close' "http://127.0.0.1:$port/health_check"
+    start_tracker $port server-closes-run1.log || { setup_failed server-closes; return; }
+    get -H 'Connection: close' "http://127.0.0.1:$port/health_check" || { setup_failed server-closes; return; }
     show_sockets $port
     restart_after_3_seconds $port server-closes $port
 }
@@ -96,7 +104,7 @@ server_closes() {
 open_at_shutdown() {
     local port=27082
     echo "===== open-at-shutdown: a keep-alive connection is open when the tracker stops, restart after 3 s"
-    start_tracker $port open-at-shutdown-run1.log || return
+    start_tracker $port open-at-shutdown-run1.log || { setup_failed open-at-shutdown; return; }
     python3 -c '
 import datetime, socket, sys
 def now(): return datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%S.%f")[:-3]
@@ -109,6 +117,8 @@ connection.close()
 ' $port &
     local client=$!
     sleep 1
+    # The client still runs only if it got its answer and waits with the connection open.
+    kill -0 "$client" 2> /dev/null || { setup_failed open-at-shutdown; return; }
     show_sockets $port
     say "send SIGINT to pid $PID"
     kill -INT "$PID"
@@ -129,8 +139,8 @@ connection.close()
 client_closes() {
     local port=27083
     echo "===== client-closes: only the client closes its connection, restart after 3 s"
-    start_tracker $port client-closes-run1.log || return
-    get "http://127.0.0.1:$port/health_check"
+    start_tracker $port client-closes-run1.log || { setup_failed client-closes; return; }
+    get "http://127.0.0.1:$port/health_check" || { setup_failed client-closes; return; }
     show_sockets $port
     restart_after_3_seconds $port client-closes $port
 }
@@ -139,9 +149,9 @@ other_listeners() {
     local port=27084
     echo "===== other-listeners: the REST API and the health check API close one connection each,"
     echo "===== and the UDP tracker answers one request, restart after 3 s"
-    start_tracker $port other-listeners-run1.log || return
-    get -H 'Connection: close' http://127.0.0.1:21280/api/health_check
-    get -H 'Connection: close' http://127.0.0.1:21380/health_check
+    start_tracker $port other-listeners-run1.log || { setup_failed other-listeners; return; }
+    get -H 'Connection: close' http://127.0.0.1:21280/api/health_check || { setup_failed other-listeners; return; }
+    get -H 'Connection: close' http://127.0.0.1:21380/health_check || { setup_failed other-listeners; return; }
     say "send one UDP connect request to 127.0.0.1:26969"
     python3 -c '
 import socket, struct
@@ -150,7 +160,7 @@ udp.settimeout(3)
 udp.sendto(struct.pack(">QII", 0x41727101980, 0, 12345), ("127.0.0.1", 26969))
 action, transaction_id, _ = struct.unpack(">IIQ", udp.recv(64))
 print("UDP connect response: action", action, "transaction id", transaction_id)
-'
+' || { setup_failed other-listeners; return; }
     show_sockets $port 21280 21380
     restart_after_3_seconds $port other-listeners $port 21280 21380
 }
@@ -158,8 +168,8 @@ print("UDP connect response: action", action, "transaction id", transaction_id)
 how_long() {
     local port=27085
     echo "===== how-long: the tracker closes one connection, then a start every 5 s until one works"
-    start_tracker $port how-long-run1.log || return
-    get -H 'Connection: close' "http://127.0.0.1:$port/health_check"
+    start_tracker $port how-long-run1.log || { setup_failed how-long; return; }
+    get -H 'Connection: close' "http://127.0.0.1:$port/health_check" || { setup_failed how-long; return; }
     show_sockets $port
     stop_tracker
     local stopped=$SECONDS

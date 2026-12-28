@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
-last-updated-utc: "2026-12-28 18:17"
+last-updated-utc: "2026-12-28 18:28"
 ---
 
 # Manual Verification Evidence
@@ -449,3 +449,19 @@ test fails without the option and passes with it, in less than a second, so it c
   failed start. The cause was the line itself: it read `$?` after a command substitution that had replaced it. The
   script stores the exit code in a variable first; its output shows `1`, which agrees with the `exit_code` field of
   the `ERROR` record.
+- V1 to V5 and step 6 of V7 were run with a first version of the script, which did not check that its requests
+  worked. If `curl` had failed, it would still have restarted the tracker and printed a result. The recorded runs are
+  not affected: their output shows the `HTTP 200` answers and the entries in the table of connections. The review of
+  PR #3404 found this. The script now prints `SETUP FAILED` and tries no restart when a request or a client fails.
+  The new version was run on 2026-12-28 from 18:26:31 to 18:27:49 with the binary and the five scenarios of V1 to V5:
+
+  ```text
+  RESULT server-closes: the restart FAILED
+  RESULT open-at-shutdown: the restart FAILED
+  RESULT client-closes: the restart worked
+  RESULT other-listeners: the restart worked
+  RESULT how-long: start 12 worked, 62 s after the tracker stopped
+  ```
+
+  Then it was run with a `curl` and a `python3` that only exit with 7, first in `PATH`. Each of the five scenarios
+  printed `SETUP FAILED <scenario>: no restart was tried`, and no `RESULT` line.

@@ -9,7 +9,7 @@ github-issue: 3403
 spec-path: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
 branch: "3403-http-tracker-restart-fails-to-bind-spec"
 related-pr: 3404
-last-updated-utc: "2026-12-28 18:23"
+last-updated-utc: "2026-12-28 18:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -231,6 +231,7 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - 2026-12-28 18:16 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the specification, and with it the recommended answer Q1 (a). The approval includes creating the public GitHub issue.
 - 2026-12-28 18:16 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3403 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3403>
 - 2026-12-28 18:22 UTC - Claude Code (Claude Opus 5.6) - Opened the pull request of this specification, #3404. - <https://github.com/torrust/torrust-tracker/pull/3404>
+- 2026-12-28 18:28 UTC - Claude Code (Claude Opus 5.6) - The reproduction script now reports a failed setup instead of a restart result, from the review of #3404. The five scenarios were run again and gave the same results. - `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
