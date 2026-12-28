@@ -46,13 +46,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 is the inline thread of review 6534528612 by `greptile-apps[bot]`; F2 and F3 are the two findings of the body of review 6534545809 by `coderabbitai[bot]`. All three reviews were made on the first commit of the pull request, `docs(issues): add copied specs for the Docker Security Overhaul (#1457, #1458, #1461)`. The review 6534502231 of `claude[bot]` says automated review is disabled on forks and has no finding. The Greptile summary comment has no further finding.
+F1 is the inline thread of review 6534528612 by `greptile-apps[bot]`; F2 and F3 are the two findings of the body of review 6534545809 by `coderabbitai[bot]`. All three reviews were made on the first commit of the pull request, `docs(issues): add copied specs for the Docker Security Overhaul (#1457, #1458, #1461)`. F4 and F5 are the two findings of the body of review 6535957796 by `coderabbitai[bot]`, made on the commit `docs(pr-reviews): add the review audit of PR 3402` (first version). The review 6534502231 of `claude[bot]` says automated review is disabled on forks and has no finding. The Greptile summary comment has no further finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 | review-finding:pr-3402-f1 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3402-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F3 | review-finding:pr-3402-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F4 | review-finding:pr-3402-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F5 | review-finding:pr-3402-f5 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -95,10 +97,37 @@ F1 is the inline thread of review 6534528612 by `greptile-apps[bot]`; F2 and F3 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#issuecomment-8162806087
 
+### F4 - The author ticked the acceptance criteria
+
+- PR number: 3402
+- Source review ID: 6535957796
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3402#pullrequestreview-6535957796
+- Concern: The acceptance criteria of the sub-issue spec were ticked by the author, while the issue template says a reviewer ticks a criterion once verified and the author leaves them unticked.
+- Solution: Unticked AC1 to AC4 and the two automatic and manual verification criteria; the evidence stays in the Acceptance Verification table.
+- Current-tree verification: Read `docs/templates/ISSUE.md` ("A reviewer ticks a criterion...") and the Acceptance Criteria section of `docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md`: no criterion is ticked.
+- Resolution reference: docs(issues): leave the acceptance criteria to the reviewer and correct the log times
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#issuecomment-8163190016
+
+### F5 - `last-updated-utc` is older than a log entry
+
+- PR number: 3402
+- Source review ID: 6535957796
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3402#pullrequestreview-6535957796
+- Concern: The log of the sub-issue spec has an entry later than its `last-updated-utc`.
+- Solution: Set `last-updated-utc` from `date -u`. Checking the finding showed a wider mistake of mine: the times of the log entries (12:10, 12:30), of `last-updated-utc` in the four specs (12:00 to 12:20) and of the evidence file were written without reading a clock, and were earlier than the creation of #3399. Replaced them with the issue creation time (18:00), the pull request creation time (18:11), the commit time of the copied specs (18:07) and the evidence commit time (18:12).
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/issues/3399 --jq .created_at` printed 2026-12-28T18:00:38Z and the same for pulls/3402 printed 2026-12-28T18:11:21Z; `git log --format='%cI %s'` gave 18:07:12 for the first commit and 18:12:55 for the evidence commit; `grep` for `last-updated-utc` over the four spec folders shows the new values.
+- Resolution reference: docs(issues): leave the acceptance criteria to the reviewer and correct the log times
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#issuecomment-8163190016
+
 ## Processing Log
 
 - 2026-12-28 18:24 UTC - Replied to F1 on its thread (resolved) and to F2 and F3 in a PR comment after pushing the commit `docs(issues): compare the copied bodies in order and state the completion review`. The audit record was not started then: it is started late, on the request of the coordinator of EPIC #3194, after those replies.
 - 2026-12-28 20:08 UTC - Posted the consolidated response that names the review and finding IDs (the earlier comment on F2 and F3 did not), and added the sentence about this audit to the description of the pull request. The record is created now, before the push that carries it.
+- 2026-12-28 20:23 UTC - Review 6535957796 of `coderabbitai[bot]` (F4 and F5) arrived after the push of the first version of this record (the poller reported it at 20:18 UTC); fixed in one commit and answered in one PR comment naming both findings. The sweep for the same mistake found the invented times described in F5.
 
 ## Completion Rules
 
