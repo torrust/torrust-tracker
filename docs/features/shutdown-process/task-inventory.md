@@ -154,8 +154,10 @@ each row.
   through `OwnedTask`, created before the component future is returned, and
   aborts it if dropped. The loop observes the token between datagrams, drains
   its request processors, and returns `Ok(())`, so the component reports
-  cooperative cancellation; a receive error or panic fails the component
-  (SI-14, SI-15).
+  cooperative cancellation; a panic, or a receive error that is not tied to
+  one datagram, fails the component (SI-14, SI-15). An error tied to one
+  datagram drops that datagram and the loop keeps receiving
+  ([ADR](../../../packages/udp-server/docs/adrs/20261215114822_treat_per_datagram_udp_receive_errors_as_dropped_datagrams.md)).
 - **HTTP instances and REST API** — direct components with their own component token each.
   They own their server task and token-aware drain controller through
   `TokenAwareServerTask` and join both after cancellation or independent
@@ -181,7 +183,7 @@ each row.
   owns the tasks. On cancellation the loop stops admitting datagrams, waits up
   to five seconds, aborts and joins the rest, and logs one summary with
   `completed`, `failed`, `aborted`, and `evicted` counts. A receive error
-  aborts and joins every processor before returning. The socket `Arc` clones
+  that ends the loop aborts and joins every processor before returning. The socket `Arc` clones
   held by processors are therefore released before the loop returns (issue
   #2370). In the summary, the drain-start `active` count includes finished
   processors not yet reaped, and `evicted` counts only overload evictions not
