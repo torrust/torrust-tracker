@@ -9,7 +9,7 @@ github-issue: 3353
 spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
 branch: "3353-3286-security-guide-for-operators"
 related-pr: 3381
-last-updated-utc: "2026-12-25 21:12"
+last-updated-utc: "2026-12-28 11:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -221,6 +221,10 @@ the model that produced them.
   `agent-replies/task-reviewer-t1-r2.json`
 - 2026-12-25 21:12 UTC - Claude Code (Claude Fable 5.2) - Opened pull request #3381 and added the line
   to the progress log of the audit EPIC (T4). AC7 is left for a reviewer to tick. - #3381
+- 2026-12-28 11:52 UTC - Claude Code (Claude Fable 5.2) - A review of pull request #3381 found that
+  the page and the note of the Caddy example tell the operator to enable `on_reverse_proxy`
+  without saying that the listener must then be reachable only from the proxy. Both now state
+  that prerequisite. - `review-finding:pr-3381-f1`
 
 ## Acceptance Criteria
 
