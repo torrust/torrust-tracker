@@ -50,12 +50,12 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3379-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3379-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3379-f3 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3379-f4 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3379-f5 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3379-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3379-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3379-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3379-f3 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3379-f4 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3379-f5 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3379-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3379-f7 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F8 | review-finding:pr-3379-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F9 | review-finding:pr-3379-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
@@ -74,7 +74,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: The item about #3374 in the Coordination section of `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
 - Resolution reference: docs(issues): [#3374] name the issue in the coordination section of the 3312 spec
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073058057
 
 ### F2 - Do not record the rule for legacy copies as accepted
 
@@ -87,7 +87,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: The D7 row of the table of answers, the T1 row and the last-but-one line of the Progress Log in `docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
 - Resolution reference: docs(issues): [#3374] leave the rule for legacy copies to be confirmed in t1
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073058324
 
 ### F3 - Record that the parent and the type of the issue are pending on GitHub
 
@@ -100,7 +100,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: The entry of 2026-12-28 about row 39 in the Progress Log of `docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md`; `gh-bot api repos/torrust/torrust-tracker/issues/3374` showed no type and no parent on 2026-12-28.
 - Resolution reference: docs(issues): [#3374] record that the parent and the type of the issue are pending on github
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073058587
 
 ### F4 - Add a scenario that can fail for the CI step
 
@@ -113,7 +113,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: The M4 row of Manual Verification Scenarios and the sentence after the table in the same file.
 - Resolution reference: docs(issues): [#3374] add a manual scenario that can fail for the ci step
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073058894
 
 ### F5 - Give the legacy marker a place in T4 and AC7
 
@@ -126,7 +126,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: The T4 row of the Implementation Plan and AC7 in the same file.
 - Resolution reference: docs(issues): [#3374] give the legacy marker a place in t4 and ac7
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073059117
 
 ### F6 - Point to the exception from the two other places that state the limit
 
@@ -139,7 +139,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: Row 10 of the Subissues table in the EPIC of #2003; the section Relationship to EPIC #2003 in `docs/issues/open/2264-2003-refactor-semantic-link-conventions/EPIC.md`.
 - Resolution reference: docs(issues): [#3374] point to the 3374 exception from the two other places that state the validator's limit
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073059340
 
 ### F7 - Do not call the CI step the one exception while two modes already run in CI
 
@@ -152,7 +152,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: The Scope item about the child EPIC's frontmatter validator in the EPIC of #2003.
 - Resolution reference: docs(issues): [#3374] say that two validator modes already run in docs lint next to the approved exception
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#issuecomment-8147887696
 
 ### F8 - Drop the condition on D5
 
@@ -165,7 +165,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: AC4 and the M3 row in the specification of #3374.
 - Resolution reference: docs(issues): [#3374] drop the condition on d5 now that it is answered
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#issuecomment-8147887696
 
 ### F9 - Do not call the spec-only pull request optional
 
@@ -178,7 +178,7 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: The first paragraph of D3 and the spec-only checkpoint under Workflow Checkpoints in the specification of #3374.
 - Resolution reference: docs(issues): [#3374] stop calling the spec-only pull request optional
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#issuecomment-8147887696
 
 ### F10 - Update the timestamp when the pull request number is added
 
@@ -191,12 +191,13 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Current-tree verification: The frontmatter and the last line of the Progress Log in the specification of #3374.
 - Resolution reference: docs(issues): [#3374] log the changes of the first review round and bring the timestamp up to date
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#issuecomment-8147887696
 
 ## Processing Log
 
 - 2026-12-28 10:50 UTC - Started audit.
 - 2026-12-28 10:50 UTC - Round 1. Reviews on this pull request: da2ce7's review 6514330034 (`APPROVED`, submitted 2026-12-26 12:18 UTC), with six inline findings and four nits in its body, recorded as F1 to F10. Greptile's summary comment has no finding, and CodeRabbit did not review (review limit). claude[bot] submitted review 6510145744; that account is not a listed reviewer, so its review was not read. Each finding is fixed in its own commit, not yet pushed, so the rows of F1 to F6 say `OPEN` and the reply URLs say `N/A`. `ACK` comments for the reviewed head exist from da2ce7 (2026-12-26) and josecelano (2026-12-28, twice); the push makes them stale. The maintainer asked for these fixes on 2026-12-28, in a working session with the AI assistant that wrote this pull request, not in a GitHub comment.
+- 2026-12-28 10:54 UTC - Round 1 pushed shortly before 10:54 UTC, when GitHub started the checks of the new head (head `docs(pr-reviews): [#3374] record round 1 in the review audit of PR #3379`). Replied on the six threads of F1 to F6 at 10:54 UTC and resolved them, and answered F7 to F10 in one PR conversation comment; the rows of F1 to F6 now say `RESOLVED` and every finding carries its reply URL. The description was updated at 10:54 UTC, after the replies, for the changes of this round. A first attempt just before the replies failed, because the local copy of its text was gone, and changed nothing on GitHub.
 
 ## Completion Rules
 
