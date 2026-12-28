@@ -132,7 +132,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source review ID: 6514343427
 - Reviewer finding ID: N/A
 - Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5060449226>
-- Concern: The loop script empties the log of the patch before every round and keeps it only for a failed round, but R12 reads as if the errors of all 6,490 rounds were looked at.
+- Concern: The loop script empties the log of the patch before every round. It keeps the log of the last round and a copy for each failed round, but R12 reads as if the errors of all 6,490 rounds were looked at.
 - Solution: R12 says that the kept errors come from the last round of each of the five loops, and what would not have been kept.
 - Current-tree verification: Read `evidence/loop.sh` and counted the kept errors: 28 in each of the five logs, none of them `Text file busy`.
 - Resolution reference: `docs(issues): [#2972] say which rounds the kept lookup errors come from`
