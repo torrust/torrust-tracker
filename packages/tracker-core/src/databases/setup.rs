@@ -246,3 +246,112 @@ mod tests {
         let _stores = initialize_database(&config).await;
     }
 }
+
+#[cfg(test)]
+mod tls_url_tests {
+    //! The connection URL, read by the parser of the driver that receives it.
+    use std::str::FromStr;
+
+    use ::sqlx::mysql::{MySqlConnectOptions, MySqlSslMode};
+    use ::sqlx::postgres::{PgConnectOptions, PgSslMode};
+    use rstest::rstest;
+    use secrecy::SecretString;
+    use torrust_tracker_configuration::v3_0_0::database::tls::{DatabaseTls, TlsMode};
+    use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database};
+
+    fn connection(database: &str, tls: DatabaseTls) -> ConnectionInfo {
+        ConnectionInfo {
+            host: "database.example".to_string(),
+            port: 1234,
+            user: "db_user".to_string(),
+            password: SecretString::from("db_password"),
+            database: database.to_string(),
+            tls,
+        }
+    }
+
+    fn mysql_options(connection: ConnectionInfo) -> MySqlConnectOptions {
+        MySqlConnectOptions::from_str(&Database::MySQL(connection).connection_url()).expect("the MySQL driver parses the URL")
+    }
+
+    fn postgres_options(connection: ConnectionInfo) -> PgConnectOptions {
+        PgConnectOptions::from_str(&Database::PostgreSQL(connection).connection_url())
+            .expect("the PostgreSQL driver parses the URL")
+    }
+
+    #[rstest]
+    #[case(TlsMode::Disabled, MySqlSslMode::Disabled)]
+    #[case(TlsMode::Preferred, MySqlSslMode::Preferred)]
+    #[case(TlsMode::Required, MySqlSslMode::Required)]
+    #[case(TlsMode::VerifyCa, MySqlSslMode::VerifyCa)]
+    #[case(TlsMode::VerifyFull, MySqlSslMode::VerifyIdentity)]
+    fn it_should_give_the_mysql_driver_the_configured_mode(#[case] mode: TlsMode, #[case] expected: MySqlSslMode) {
+        let options = mysql_options(connection("tracker", mode.into()));
+
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), format!("{expected:?}"));
+    }
+
+    #[rstest]
+    #[case(TlsMode::Disabled, PgSslMode::Disable)]
+    #[case(TlsMode::Preferred, PgSslMode::Prefer)]
+    #[case(TlsMode::Required, PgSslMode::Require)]
+    #[case(TlsMode::VerifyCa, PgSslMode::VerifyCa)]
+    #[case(TlsMode::VerifyFull, PgSslMode::VerifyFull)]
+    fn it_should_give_the_postgres_driver_the_configured_mode(#[case] mode: TlsMode, #[case] expected: PgSslMode) {
+        let options = postgres_options(connection("tracker", mode.into()));
+
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), format!("{expected:?}"));
+    }
+
+    /// A CA path with characters that must be encoded in a URL.
+    const CA_PATH: &str = "/etc/torrust/a b+c&d#e/db-ca.pem";
+
+    fn with_ca_file() -> DatabaseTls {
+        DatabaseTls::new(TlsMode::VerifyFull, Some(CA_PATH.into())).expect("valid TLS settings")
+    }
+
+    #[test]
+    fn it_should_give_the_mysql_driver_the_ca_file_as_root_certificate() {
+        let options = mysql_options(connection("tracker", with_ca_file()));
+
+        assert!(format!("{options:?}").contains(&format!("ssl_ca: Some(File({CA_PATH:?}))")));
+    }
+
+    #[test]
+    fn it_should_give_the_postgres_driver_the_ca_file_as_root_certificate() {
+        let options = postgres_options(connection("tracker", with_ca_file()));
+
+        assert!(format!("{options:?}").contains(&format!("ssl_root_cert: Some(File({CA_PATH:?}))")));
+    }
+
+    #[test]
+    fn it_should_keep_query_text_in_the_mysql_database_name_out_of_the_parameters() {
+        let database = "tracker?ssl-mode=disabled";
+
+        let options = mysql_options(connection(database, TlsMode::VerifyFull.into()));
+
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyIdentity");
+    }
+
+    #[test]
+    fn it_should_keep_query_text_in_the_postgres_database_name_out_of_the_parameters() {
+        let database = "tracker?sslmode=disable";
+
+        let options = postgres_options(connection(database, TlsMode::VerifyFull.into()));
+
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyFull");
+    }
+
+    #[test]
+    #[allow(unsafe_code)]
+    fn it_should_prefer_the_configured_mode_to_the_pgsslmode_variable() {
+        // SAFETY: no other test reads `PGSSLMODE`: every URL built here states its own mode.
+        unsafe { std::env::set_var("PGSSLMODE", "disable") };
+
+        let options = postgres_options(connection("tracker", TlsMode::VerifyFull.into()));
+
+        // SAFETY: as above.
+        unsafe { std::env::remove_var("PGSSLMODE") };
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyFull");
+    }
+}

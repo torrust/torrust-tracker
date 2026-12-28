@@ -4,6 +4,7 @@
 //! states whether the connection is encrypted and whether the server is verified.
 use camino::{Utf8Path, Utf8PathBuf};
 use serde::{Deserialize, Serialize};
+use url::Url;
 
 /// How the tracker protects the connection to a network database.
 #[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
@@ -80,6 +81,43 @@ impl DatabaseTls {
     #[must_use]
     pub const fn mode(&self) -> TlsMode {
         self.mode
+    }
+
+    /// Appends the `ssl-mode` and `ssl-ca` parameters that the `MySQL` driver reads from its URL.
+    pub(super) fn append_mysql_parameters(&self, url: &mut Url) {
+        let mode = match self.mode {
+            TlsMode::Disabled => "disabled",
+            TlsMode::Preferred => "preferred",
+            TlsMode::Required => "required",
+            TlsMode::VerifyCa => "verify_ca",
+            TlsMode::VerifyFull => "verify_identity",
+        };
+
+        self.append_parameters(url, ("ssl-mode", mode), "ssl-ca");
+    }
+
+    /// Appends the `sslmode` and `sslrootcert` parameters that the `PostgreSQL` driver reads from
+    /// its URL.
+    pub(super) fn append_postgres_parameters(&self, url: &mut Url) {
+        let mode = match self.mode {
+            TlsMode::Disabled => "disable",
+            TlsMode::Preferred => "prefer",
+            TlsMode::Required => "require",
+            TlsMode::VerifyCa => "verify-ca",
+            TlsMode::VerifyFull => "verify-full",
+        };
+
+        self.append_parameters(url, ("sslmode", mode), "sslrootcert");
+    }
+
+    fn append_parameters(&self, url: &mut Url, (mode_name, mode): (&str, &str), ca_name: &str) {
+        let mut parameters = url.query_pairs_mut();
+
+        parameters.append_pair(mode_name, mode);
+
+        if let Some(path) = &self.ca_cert_path {
+            parameters.append_pair(ca_name, path.as_str());
+        }
     }
 
     /// The CA file that is trusted in addition to the system roots, if one is configured.

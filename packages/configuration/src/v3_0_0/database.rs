@@ -73,12 +73,20 @@ impl Database {
     pub fn connection_url(&self) -> String {
         match self {
             Self::Sqlite3 { path } => path.clone(),
-            Self::MySQL(connection) => Self::network_connection_url("mysql", connection),
-            Self::PostgreSQL(connection) => Self::network_connection_url("postgresql", connection),
+            Self::MySQL(connection) => {
+                let mut url = Self::network_connection_url("mysql", connection);
+                connection.tls.append_mysql_parameters(&mut url);
+                url.into()
+            }
+            Self::PostgreSQL(connection) => {
+                let mut url = Self::network_connection_url("postgresql", connection);
+                connection.tls.append_postgres_parameters(&mut url);
+                url.into()
+            }
         }
     }
 
-    fn network_connection_url(scheme: &str, connection: &ConnectionInfo) -> String {
+    fn network_connection_url(scheme: &str, connection: &ConnectionInfo) -> Url {
         let mut url = Url::parse(&format!("{scheme}://localhost")).expect("database URL scheme must be valid");
         url.set_username(&connection.user)
             .expect("database user names must be representable in a URL");
@@ -91,7 +99,7 @@ impl Database {
         url.path_segments_mut()
             .expect("database URLs must support path segments")
             .push(&connection.database);
-        url.into()
+        url
     }
 
     /// Serializes the database configuration for the authorized persistence boundary.
@@ -345,7 +353,7 @@ mod tests {
         // cspell:disable
         assert_eq!(
             url,
-            "mysql://user%40example:pass%3Aword%2F%40+@database.example:3306/tracker%2Fname%3Ftenant=one"
+            "mysql://user%40example:pass%3Aword%2F%40+@database.example:3306/tracker%2Fname%3Ftenant=one?ssl-mode=disabled"
         );
         // cspell:enable
     }
