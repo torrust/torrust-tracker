@@ -7,7 +7,7 @@ sed "s#RUN_DIR#$RUN/db#" "$2" > "$RUN/effective.toml"
 step(){ echo; echo "[$(date -u +%T.%3N)] $*"; }
 hc(){ curl -s -m "$1" -w '\ncurl exit %{exitcode}, HTTP %{http_code}, %{time_total}s\n' http://127.0.0.1:11313/health_check; }
 TORRUST_TRACKER_CONFIG_TOML_PATH="$RUN/effective.toml" "$BIN" > "$RUN/tracker.log" 2>&1 & P=$!
-trap 'kill $P $N 2>/dev/null; wait 2>/dev/null' EXIT; N=
+trap 'kill $P $N 2>/dev/null; nft delete table ip stuck 2>/dev/null; wait 2>/dev/null' EXIT; N=
 for _ in $(seq 60); do curl -s -m1 -o /dev/null http://127.0.0.1:11313/health_check && break; sleep .25; done
 step "control: every service answers"; hc 10
 step "start a listener that accepts and never answers on 127.0.0.1:19999"
