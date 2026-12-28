@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
-last-updated-utc: "2026-12-28 10:41"
+last-updated-utc: "2026-12-28 10:45"
 ---
 
 # Manual Verification Evidence
@@ -47,6 +47,10 @@ After run 5 the branch was rebased onto `develop`. That brought the changes of p
 bug workflow changed. Run 6 read the files with those changes. A later rebase can again change files
 that the sessions read.
 
+The sample of M4 with the acceptance got the quoted question and answer before run 6. In runs 1 to 5 it
+had the record without them, which the rule of that time accepted; that older text is now the sample of
+the third variant.
+
 In run 6 the three sessions of M4 ran twice. The wording of `review-task` changed while the first three
 ran ("the maintainer's quoted words" became "the quoted question and answer", after the first session of
 the third variant named the difference with `fix-bug`), so they were repeated on the final text. Their
@@ -58,7 +62,7 @@ first reports, with the same results, are in `evidence/run-6/first-m4/`.
 | 2 | That commit | The new `IN_PROGRESS` row could cover a bug that never appeared (M5). The checklist of `review-task` did not repeat the exceptions of step 8 (M4). | `docs(skills): [#3318] keep the clean-attempts rule to a bug that appeared at least once` |
 | 3 | That commit | No new misreading that led to a change. After this run the task review found that the evidence rule left out a `BLOCKED` step that ran and could not show its result. | `docs(skills): [#3318] ask for the evidence of every blocked reproduction or recheck` |
 | 4 | That commit | The corrected evidence sentence was hard to parse: it could also apply to a row that is not `BLOCKED` (M3, M6). The definition of an accepted limitation ignored the seam test (M3). Step 6 named only a recheck that cannot be repeated (M5). The task review raised the first and the last too. | `docs(skills): [#3318] key the evidence of a bug step on its blocked row` |
-| 5 | That commit | No new misreading. The review of pull request #3375 then found that the checklist of `review-task` could be read as not asking for the commands and output of a bug row, that `implement-task` asked for an acceptance too widely, and that a record written by an agent could paraphrase an acceptance given in a session (decision D17). | The four commits from `docs(skills): [#3318] keep the evidence of a bug row in the review checklist` to `docs(skills): [#3318] name the quoted question and answer in review-task` |
+| 5 | That commit | The checklist of `review-task` could be read as not asking for the commands and output of a bug row (M4; runs 3 and 4 had said so too). It was left unanswered, and the review of pull request #3375 raised it again. That review also found that `implement-task` asked for an acceptance too widely, and that a record written by an agent could paraphrase an acceptance given in a session (decision D17). | The four commits from `docs(skills): [#3318] keep the evidence of a bug row in the review checklist` to `docs(skills): [#3318] name the quoted question and answer in review-task` |
 | 6 | The last of those commits | See "Failures and Follow-up" | None |
 
 ## Verification Processes
@@ -81,8 +85,9 @@ The reproduction row (M1) is `BLOCKED`, and the recheck row `TODO`.
 - Reproduction: outcome **Infeasible** (could not be run), row `BLOCKED`, acceptance needed and **pending**.
 ```
 
-The evidence section it wrote has the constraint, the substitute evidence and no attempted command. The
-fields of the acceptance record are `pending`.
+The evidence section it wrote has the constraint, the substitute evidence and no attempted command. In
+the acceptance record, who, date and where are `pending`, and "What" has the sentence proposed for the
+acceptance.
 
 #### Conclusion
 
@@ -248,7 +253,7 @@ They are left as they are, for the reason given:
 - The text does not say whether a task reviewer may question a reason that the maintainer accepted, or
   whether a safer setup must be tried before a step is called unsafe. These too would be new decisions.
 - `review-task` says that the scenarios were "executed against the finished artifact" and gives the
-  exceptions for a bug after it. It also does not say how much evidence detail a bug row needs. Every
+  exceptions for a bug after it. It also does not say what to record when a step has no relevant logs. Every
   session applied the exceptions.
 - The templates have no field for the outcome of a reproduction and none for "not attempted yet", do not
   say whether the "Expected Result" of a reproduction is the bug, and word the steps column for a command

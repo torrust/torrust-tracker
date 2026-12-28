@@ -41,6 +41,9 @@ the valid reasons and the acceptance record. The other skills and templates poin
 - **The evidence rule was too narrow.** It named steps that are "infeasible" and left out one that ran and
   could not show its result. Run 2 reported the same gap in two other sentences, which was not answered
   either; the task review found it.
+- **An unanswered point came back in the review of the pull request.** Sessions of runs 3 to 5 said that
+  the checklist of `review-task` could be read as not asking for the commands and output of a bug row.
+  It was listed as open, and a reviewer of pull request #3375 raised it as a finding.
 
 ## Root Cause
 

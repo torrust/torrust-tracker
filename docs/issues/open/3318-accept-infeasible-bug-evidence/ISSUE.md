@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence"
 related-pr: 3375
-last-updated-utc: "2026-12-28 10:41"
+last-updated-utc: "2026-12-28 10:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -314,6 +314,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-25 20:11 UTC - Claude Code (Claude Opus 5.6) - Implementation pull request opened: [#3375](https://github.com/torrust/torrust-tracker/pull/3375).
 - 2026-12-28 10:36 UTC - Claude Code (Claude Fable 5.2) - Review of da2ce7 on pull request #3375 (its audit record is `docs/pr-reviews/pr-3375-review/PR-REVIEW.md`). The maintainer decided on 2026-12-28, in the session with the implementer, to add the reviewer's suggestion to this pull request: the record of an acceptance given outside GitHub quotes the question and the answer (D17, point 4, AC14, a third variant of M4). This changes a recorded decision of a merged specification in the implementation pull request; the question he answered named the pull request. The other findings change wording only: the review checklist keeps the evidence of a bug row, and `implement-task` asks for the acceptance when a row is `BLOCKED`.
 - 2026-12-28 10:41 UTC - Claude Code (Claude Fable 5.2) - The scenarios ran a sixth time, on the text with the changes for the review of pull request #3375, with a new session for the third variant of M4 (a record given in a session without the quoted words): all as expected ([evidence](manual-verification-evidence.md)). The first session of that variant noted that `review-task` said "the maintainer's quoted words" where `fix-bug` says the question and the answer; `review-task` now uses the same words, and the three sessions of M4 were repeated on that text. AC14 is not ticked: the task reviewer checks it.
+- 2026-12-28 10:45 UTC - Claude Code (Claude Fable 5.2) - Task review round 3 ([reply](agent-replies/task-reviewer-t6-r3.json)), on the commits made for the review of pull request #3375: `REVIEW_PASSED`, AC14 passes and AC1 to AC13 still hold. Its three findings on the evidence file and the one on the retrospective are corrected; its other finding, that the audit record of #3375 is cited before it exists on the branch, is met by the commit that adds the record.
 
 ## Acceptance Criteria
 
@@ -330,7 +331,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [x] AC11: `fix-bug` says that an accepted reproduction or recheck row keeps the status `BLOCKED`, that its evidence cell names the accepted limitation, that a `TODO`, `IN_PROGRESS` or `FAILED` reproduction or recheck row blocks completion, and that `FAILED` and `BLOCKED` differ by what was observed.
 - [x] AC12: `fix-bug` has the two tables of "Status of each row", and its text agrees with them. In particular: a reproduction without the bug is never `FAILED`, a recheck is `DONE` only when its result bears on the bug and the broken artifact would not, or would hardly, have shown it, with the estimate stated in the second case, and a recheck that shows the bug is `FAILED`.
 - [x] AC13: `fix-bug` says that a recorded CI failure counts as a reproduction only when the same test failed on the broken code, and that the evidence links the run, names the commit and copies the output.
-- [ ] AC14: `fix-bug` says that the record of an acceptance given outside GitHub quotes the question that the maintainer was asked and the answer, the evidence template has a field for them, and `review-task` does not pass a `BLOCKED` reproduction or recheck whose record lacks them.
+- [x] AC14: `fix-bug` says that the record of an acceptance given outside GitHub quotes the question that the maintainer was asked and the answer, the evidence template has a field for them, and `review-task` does not pass a `BLOCKED` reproduction or recheck whose record lacks them.
 - [x] `linter all` exits with code `0`
 - [x] Every manual verification scenario is `DONE` and documented in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -384,7 +385,7 @@ None planned.
 | AC11  | DONE                   | `fix-bug`: Acceptance (last paragraph), Completion, and the `FAILED`/`BLOCKED` bullet |
 | AC12  | DONE                   | The two tables compared row by row with this specification; scenarios M5 and M6 |
 | AC13  | DONE                   | `fix-bug`: "A recorded CI failure" bullet |
-| AC14  | TODO                   |          |
+| AC14  | DONE                   | `fix-bug`: Acceptance (third item of the record); `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`: "Maintainer's words" field; `review-task` step 8 and checklist; scenario M4, second and third variants |
 
 ## Risks and Trade-offs
 
