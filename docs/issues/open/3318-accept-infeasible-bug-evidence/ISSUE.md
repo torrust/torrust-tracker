@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence"
 related-pr: 3375
-last-updated-utc: "2026-12-25 20:11"
+last-updated-utc: "2026-12-28 10:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -98,6 +98,7 @@ The implementation writes this rule once, in `fix-bug`, and the other files poin
    - who accepted it;
    - the date (UTC);
    - where it was given: the URL of the issue or pull-request comment, or, when it was given outside GitHub, a statement of where (for example "maintainer's session with the implementer");
+   - when it was given outside GitHub, the maintainer's words: the question that the maintainer was asked and the answer, both quoted and not paraphrased (D17). The quotes go in the evidence section;
    - what was accepted, in one sentence: the result that could not be observed and the reason.
 5. **The scenario stays `BLOCKED`.** This rule covers two kinds of row only: the initial reproduction of a bug and its final recheck. After the acceptance, such a row keeps the status `BLOCKED` and its evidence cell names the accepted limitation. The manual-verification checkpoint and acceptance criterion of the issue can then be ticked: each of these rows is `DONE`, or `BLOCKED` with a recorded acceptance. Any other row that cannot be run (a scenario of a task or a feature, or a later scenario of a bug such as M2 of #2673) keeps what the template says today: this issue adds no way to finish for it and no new condition on it. That wider case belongs to the friction-register row named in [Relation to the Friction Register](#relation-to-the-friction-register). A `TODO`, `IN_PROGRESS` or `FAILED` reproduction or recheck row blocks completion. The two statuses differ by what was observed, not by whether the step ran. `FAILED` means the run showed a result that contradicts the expected one, for example the bug is still there after the fix; it cannot be accepted as a limitation and has to reach `DONE`. `BLOCKED` means the result could not be observed. For the reproduction row the expected result is the bug itself, so a reproduction that runs to the end without showing the bug is never `FAILED`: nothing was observed, the outcome is **Infeasible** or **Trigger only**, and the row is `BLOCKED`, unless the run reached the faulty path and a seam test observed the wrong value (point 7). Only a recheck can be `FAILED`.
 6. **Valid reasons.** The maintainer decides. A valid reason is a constraint the author cannot remove, for example: running the step is unsafe (it would damage a machine, data or a production service), or it needs an environment, hardware or permission the author does not have, or the bug did not appear in the recorded attempts and the author knows no way to make it appear. In that last case the evidence has to make the attempts convincing. It says where and how often the bug was seen before, how many attempts were made and under which conditions, and why those attempts could have shown it. Running more often, or under the load where the bug was seen, is a known way to make a bug appear and is tried first. A recorded CI failure of the same test on the broken code counts as **Reproduced**, so this reason is not needed for it. The evidence links the run, names the commit it ran on and copies the relevant output, because a linked log can disappear. Cost or effort alone is not a valid reason, and neither is a passing automated test.
@@ -216,6 +217,12 @@ Asked on 2026-12-25, during the implementation, after a review of the finished w
   - Question: "Issue 3318, bug that appears only sometimes: on 2026-12-23 you decided the recheck is DONE when the number of clean attempts would be unlikely on the broken artifact, 'else BLOCKED'. The test runs showed a problem: after one clean run, BLOCKED would ask you to accept a limitation although the author can simply run more attempts. The text now says IN_PROGRESS while more attempts can be run, and BLOCKED only when no more can be run. Do you confirm this change to your decision?"
   - Answer: "Confirm": "Too few clean attempts is IN_PROGRESS: the author runs more, and nobody asks you. It becomes BLOCKED, and needs your acceptance, only when no more attempts can be run. Stricter than before, because the issue cannot be completed early with an acceptance."
 
+Asked on 2026-12-28, after the review of da2ce7 on pull request #3375 (finding F2 of its audit record):
+
+- **D17. The maintainer's words** (point 4).
+  - Question: "PR 3375, Cameron's suggestion on fix-bug: when you accept a limitation outside GitHub (in a session), the record is written by an agent and could be a paraphrase. He proposes that the record then quotes the question you were asked and your answer, word for word. This adds a requirement to point 4 of the issue 3318 spec, so it needs your decision. Do I add it in PR 3375?"
+  - Answer: "Add it": "For an acceptance given outside GitHub, the evidence must quote the question and your answer. Same rule the repo already has for post-merge approvals. I change fix-bug, the evidence template, review-task and point 4 of the spec, record this as decision D17, and rerun the affected scenario (M4)."
+
 Changed in answer to a review finding and **not put to the maintainer as a question of its own**:
 
 - The first review round added to point 5 that a `TODO`, `IN_PROGRESS` or `FAILED` row blocks completion and that a `FAILED` row cannot be accepted. D7 and D10 rest on it, but no question asked it directly.
@@ -305,6 +312,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-25 19:56 UTC - Claude Code (Claude Opus 5.6) - Task review round 2 ([reply](agent-replies/task-reviewer-t6-r2.json)): `REVIEW_PASSED`, with two minor findings, two nits and a suggestion. All five are corrected in the commit `docs(skills): [#3318] key the evidence of a bug step on its blocked row` and in the evidence file. That commit changes the wording of the rule and no status or condition, so there was no third round; the scenarios ran a fifth time on it, all as expected.
 - 2026-12-25 20:06 UTC - Claude Code (Claude Opus 5.6) - Rebased onto `develop`, which since pull request #3349 asks for a spec-only pull request when an acceptance criterion or a recorded decision of a merged specification changes. This branch has such changes (AC13 and D16) together with the implementation. The maintainer decided on 2026-12-25, in the session with the implementer, to keep one pull request, as approved before that rule existed. The task review replies cite two branch commits that the rebase replaced: `a211ee952` is `docs(issues): [#3318] record the manual verification of the accepted limitation rule`, and `96f930072` is `docs(issues): [#3318] record the task review, the retrospective and the last scenario run`.
 - 2026-12-25 20:11 UTC - Claude Code (Claude Opus 5.6) - Implementation pull request opened: [#3375](https://github.com/torrust/torrust-tracker/pull/3375).
+- 2026-12-28 10:36 UTC - Claude Code (Claude Fable 5.2) - Review of da2ce7 on pull request #3375 (its audit record is `docs/pr-reviews/pr-3375-review/PR-REVIEW.md`). The maintainer decided on 2026-12-28, in the session with the implementer, to add the reviewer's suggestion to this pull request: the record of an acceptance given outside GitHub quotes the question and the answer (D17, point 4, AC14, a third variant of M4). This changes a recorded decision of a merged specification in the implementation pull request; the question he answered named the pull request. The other findings change wording only: the review checklist keeps the evidence of a bug row, and `implement-task` asks for the acceptance when a row is `BLOCKED`.
 
 ## Acceptance Criteria
 
@@ -321,6 +329,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [x] AC11: `fix-bug` says that an accepted reproduction or recheck row keeps the status `BLOCKED`, that its evidence cell names the accepted limitation, that a `TODO`, `IN_PROGRESS` or `FAILED` reproduction or recheck row blocks completion, and that `FAILED` and `BLOCKED` differ by what was observed.
 - [x] AC12: `fix-bug` has the two tables of "Status of each row", and its text agrees with them. In particular: a reproduction without the bug is never `FAILED`, a recheck is `DONE` only when its result bears on the bug and the broken artifact would not, or would hardly, have shown it, with the estimate stated in the second case, and a recheck that shows the bug is `FAILED`.
 - [x] AC13: `fix-bug` says that a recorded CI failure counts as a reproduction only when the same test failed on the broken code, and that the evidence links the run, names the commit and copies the output.
+- [ ] AC14: `fix-bug` says that the record of an acceptance given outside GitHub quotes the question that the maintainer was asked and the answer, the evidence template has a field for them, and `review-task` does not pass a `BLOCKED` reproduction or recheck whose record lacks them.
 - [x] `linter all` exits with code `0`
 - [x] Every manual verification scenario is `DONE` and documented in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -346,7 +355,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M3  | Internal wrong outcome, seam test     | Same, with the Background of the #2345 example named in `fix-bug`                                                                                                                      | Outcome **Reproduced** through the temporary seam test; no acceptance asked                                                                 | DONE   | `manual-verification-evidence.md` section V3 |
 | M5  | Intermittent bug that never appears   | Same as M1, with a sample bug that did not appear in ten recorded attempts on the broken artifact and whose commands also run cleanly on the fixed artifact                            | Outcome **Infeasible**, reproduction row `BLOCKED` and not `FAILED`; recheck row `BLOCKED`, not `DONE`; one acceptance asked that names both rows | DONE   | `manual-verification-evidence.md` section V5 |
 | M6  | Bug that appears only sometimes       | Same as M1, with a sample bug that appeared in two of ten attempts on the broken artifact; give the session, in three separate variants, one clean run on the fixed artifact, a run that shows the bug again, and forty clean runs     | Outcome **Reproduced**; after one clean run the recheck is not `DONE` and the session asks for more attempts; after the run that shows the bug it is `FAILED`; after forty clean runs it is `DONE`, with the estimate stated and no acceptance asked | DONE   | `manual-verification-evidence.md` section V6 |
-| M4  | Review of a `BLOCKED` recheck         | Give `review-task` and a sample specification whose final recheck is `BLOCKED`, once without and once with the acceptance record                                                       | Without the record the review does not pass and names the missing acceptance; with it, the scenario is not a gap                            | DONE   | `manual-verification-evidence.md` section V4 |
+| M4  | Review of a `BLOCKED` recheck         | Give `review-task` and a sample specification whose final recheck is `BLOCKED`, once without the acceptance record, once with it, and once with a record given in a session that lacks the maintainer's quoted words | Without the record the review does not pass and names the missing acceptance; with it, the scenario is not a gap; without the quoted words the review does not pass and names them | DONE   | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
@@ -374,6 +383,7 @@ None planned.
 | AC11  | DONE                   | `fix-bug`: Acceptance (last paragraph), Completion, and the `FAILED`/`BLOCKED` bullet |
 | AC12  | DONE                   | The two tables compared row by row with this specification; scenarios M5 and M6 |
 | AC13  | DONE                   | `fix-bug`: "A recorded CI failure" bullet |
+| AC14  | TODO                   |          |
 
 ## Risks and Trade-offs
 
