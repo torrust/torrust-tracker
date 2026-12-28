@@ -56,7 +56,7 @@ removes the key from memory only if that succeeded. Step by step, on a slow Post
    is `500`, and the key stays in memory. Every further attempt ends the same way.
 
 Only `GET /api/v1/keys/reload` or a restart makes the tracker refuse the key. A key with an expiry is also refused once
-it expires, if the tracker checks the expiry of keys.
+it expires, unless the configuration sets `check_keys_expiration` to `false`.
 
 The same dead end follows when the row disappears in another way while the tracker runs: somebody deletes it by hand,
 or restores an older database.
