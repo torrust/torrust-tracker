@@ -50,10 +50,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3368-f1 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3368-f2 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
-| F3 | review-finding:pr-3368-f3 | da2ce7 | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3368-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3368-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3368-f6 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3368-f3 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3368-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3368-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3368-f6 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3368-f7 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F8 | review-finding:pr-3368-f8 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F9 | review-finding:pr-3368-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
@@ -97,7 +97,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md`: the Goal, the Out of Scope line, the section "Q4", the Q1 row, case 4 of "Regression Test Strategy", T2, T4, AC3, AC4, M2 and the second risk agree on `500` for a repeated removal. `grep -n "until it succeeds" docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md` prints nothing.
 - Resolution reference: docs(issues): [#3364] keep the 500 of a repeated removal and record 404 for API v2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#discussion_r5072677234
 
 ### F4 - The reload gap is wider than "between the two removals"
 
@@ -110,7 +110,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the "Concurrent reload or upload" item and the T3 row of `docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md`. Read `load_peer_keys_from_database` and `add_expiring_peer_key` in `packages/tracker-core/src/authentication/handler.rs`: the reload awaits the rows and then calls `reset_with`, and the upload calls `db_key_repository.add` before `in_memory_key_repository.insert`.
 - Resolution reference: docs(issues): [#3364] address the minor findings of the review of PR 3368
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#discussion_r5072677505
 
 ### F5 - AC1 leaves out the later reload that Q1 accepts
 
@@ -123,7 +123,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read AC1, the Goal and the first risk of `docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md`.
 - Resolution reference: docs(issues): [#3364] address the minor findings of the review of PR 3368
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#discussion_r5072677666
 
 ### F6 - The first planned test does not check the answer that Q2 decides
 
@@ -136,7 +136,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read "Regression Test Strategy" of `docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md`. Read the mock of `it_should_keep_the_key_in_memory_when_removing_it_from_the_database_fails` (it uses `error_code: 1`) and `InMemoryKeyRepository::remove` in `packages/tracker-core/src/authentication/key/repository/in_memory.rs` (it returns nothing).
 - Resolution reference: docs(issues): [#3364] address the minor findings of the review of PR 3368
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#discussion_r5072677875
 
 ### F7 - `related-pr` is `null`
 
@@ -149,7 +149,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "^related-pr" docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md` prints `11:related-pr: 3368`.
 - Resolution reference: docs(issues): [#3364] address the minor findings of the review of PR 3368
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#issuecomment-8146798745
 
 ### F8 - An expiring key is also refused once it expires
 
@@ -162,7 +162,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `verify_auth_key` in `packages/tracker-core/src/authentication/service.rs`: it calls `verify_key_expiration` when `check_keys_expiration` is `true` and when there is no private-mode section, and skips it only when the option is `false`.
 - Resolution reference: docs(issues): [#3364] name the option that turns off the expiry check
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#issuecomment-8146798745
 
 ### F9 - The description counts one dictionary word, the change adds two
 
@@ -173,15 +173,16 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: The pull request description says "one word" for `project-words.txt`; the change adds two.
 - Solution: Valid. The description says "two words (`NOWAIT`, `psql`)". The fix is an edit of the description, so no commit carries it.
 - Current-tree verification: `git diff bd8aebd13 -- project-words.txt` adds `NOWAIT` and `psql`.
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3368#issuecomment-8146798745
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3368#issuecomment-8146798745
 
 ## Processing Log
 
 - 2026-12-25 13:32 UTC - Started audit. Review 6508074414 by `greptile-apps[bot]` holds two inline findings, F1 and F2; its summary (comment 8067519444) repeats them. The CodeRabbit comment 8067475832 says that its review limit is reached, and review 6508054045 of `claude[bot]` is an automatic notice, so neither has a row.
 - 2026-12-25 13:38 UTC - The fixes are pushed. Replied on the threads of F1 and F2 and resolved both.
 - 2026-12-28 10:02 UTC - Review 6514337892 by `da2ce7` (`CHANGES_REQUESTED`) holds four inline findings, F3 to F6, and three nits in its body, F7 to F9. Every claim was checked against the code and is correct. F3 needed a decision; the maintainer gave it on 2026-12-28 and the specification records it as Q4. Nothing is replied to yet.
+- 2026-12-28 10:10 UTC - The fixes are pushed. Replied on the threads of F3 to F6 and resolved the four. F7 to F9 come from the review body and are answered together in comment 8146798745; the description of the pull request now counts two dictionary words (F9). The review of `da2ce7` stays `CHANGES_REQUESTED` until a new review.
 
 ## Completion Rules
 
