@@ -73,8 +73,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source review ID: 6508126477
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5055312711
-- Concern: On head `5d1e8b3e4` the audit recorded F1 with `Thread state=RESOLVED` while its GitHub thread was still unresolved; Greptile asked to record `OPEN` until the thread is resolved. Greptile marked it P2; the severity is inferred from that badge.
-- Solution: No change. The concern was right for `5d1e8b3e4`: the record was pushed at 13:33 UTC and the F1 thread was resolved at 13:34 UTC, so for a minute the record stated an event before it happened. On the current tree the F1 thread is resolved, so `RESOLVED` matches the live state. For this finding the reply and the resolution were done before the record was written, so the record states them only after they happened.
+- Concern: At the commit `docs(pr-reviews): start the review audit of PR #3367` the audit recorded F1 with `Thread state=RESOLVED` while its GitHub thread was still unresolved; Greptile asked to record `OPEN` until the thread is resolved. Greptile marked it P2; the severity is inferred from that badge.
+- Solution: No change. The concern was right for that commit: the record was pushed at 13:33 UTC and the F1 thread was resolved at 13:34 UTC, so for a minute the record stated an event before it happened. On the current tree the F1 thread is resolved, so `RESOLVED` matches the live state. For this finding the reply and the resolution were done before the record was written, so the record states them only after they happened.
 - Current-tree verification: GraphQL `reviewThreads` for PR 3367 returns `isResolved: true` for thread `PRRT_kwDOGp2yqc7I6TCA` (comments 5055277669 and 5055305186), resolved by `josecelano-bot`.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5055324697
 - Follow-up PR URL: N/A
@@ -85,6 +85,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-25 13:28 UTC - Started audit. Greptile review 6508051599 has one inline finding (F1); its review body repeats it and adds no other request. CodeRabbit posted only its rate-limit notice. Review 6508033758 by `claude[bot]`, an account outside the watched reviewers, is not processed.
 - 2026-12-25 13:34 UTC - Pushed the F1 fix and this record (head `5d1e8b3e4`, 13:33 UTC), replied on the F1 thread and resolved it.
 - 2026-12-25 13:38 UTC - Greptile review 6508126477 on `5d1e8b3e4` raised F2. Replied on its thread and resolved it before updating this record.
+- 2026-12-28 08:33 UTC - Correction to the entries above, after da2ce7 review 6514337333. The id `5d1e8b3e4` in the entries of 13:34 and 13:38 is the commit `docs(pr-reviews): start the review audit of PR #3367`. The first entry gives the wrong reason for not processing review 6508033758 by `claude[bot]`: every reviewer is processed, and that review holds only an automated notice with no finding.
 
 ## Completion Rules
 
