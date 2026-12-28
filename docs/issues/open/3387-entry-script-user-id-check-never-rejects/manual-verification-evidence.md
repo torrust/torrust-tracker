@@ -343,6 +343,33 @@ BusyBox `adduser` accepts only 0 to 60000. The message does not promise to rejec
 this is not the bug, but it fails in the same unclear way and the fix should decide what to do
 with it.
 
+### V9 - The ends of the valid range: `USER_ID=1` and `USER_ID=60000`
+
+- Goal: confirm that both ends of the range chosen for the fix work today, so the regression
+  cases R8 and R9 of the specification expect what the image does. Added on 2026-12-28 after a
+  review finding on the specification pull request.
+- Initial state: no container.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. `docker run --rm --name uidbug-end-1 -e USER_ID=1 torrust-tracker-3125:before id -u 2>/dev/null; echo "USER_ID=1 exit=$?"`
+2. The same with `60000`.
+
+#### Observed Result
+
+```text
+1
+USER_ID=1 exit=0
+60000
+USER_ID=60000 exit=0
+```
+
+#### Conclusion
+
+With both values the entry script creates the user and runs the given command (`id -u`) as that
+uid. These runs did not start the tracker.
+
 ## Reproduction Outcome
 
 **Reproduced.** The wrong outcome itself was observed on the release image: values the message

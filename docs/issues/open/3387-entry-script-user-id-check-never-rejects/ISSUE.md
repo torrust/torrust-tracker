@@ -9,7 +9,7 @@ github-issue: 3387
 spec-path: docs/issues/open/3387-entry-script-user-id-check-never-rejects/ISSUE.md
 branch: "3387-entry-script-user-id-check-never-rejects-spec"
 related-pr: 3390
-last-updated-utc: "2026-12-28 12:19"
+last-updated-utc: "2026-12-28 12:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -204,6 +204,8 @@ script next to it, run by the same workflow job, with these cases:
 | R5   | `60001`                           | Same as R1.                                                                                                 |
 | R6   | `999`                             | The command given to the entry script runs as uid 999.                                                      |
 | R7   | the uid of the user running the test | The command given to the entry script runs as that uid (control).                                        |
+| R8   | `1`                                  | The command given to the entry script runs as uid 1 (lowest valid value).                                |
+| R9   | `60000`                              | The command given to the entry script runs as uid 60000 (highest valid value).                           |
 
 Each case runs the entry script with a short command (`id -u`) instead of the tracker, as the
 existing test does with `true`, so the test needs no ports and no waiting.
@@ -218,7 +220,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T0  | DONE   | Reproduce the bug                 | Outcome `Reproduced`, recorded in `manual-verification-evidence.md`.                                                                                                         |
 | T1  | DONE   | Record the maintainer's decision  | Option A (1 to 60000), recorded in Background and in the progress log.                                                                         |
-| T2  | TODO   | Add the regression test, seen red | The new container test script with cases R1 to R7, run against an image without the fix. Expected output: R1 to R5 fail, R6 and R7 pass; recorded as the red run.    |
+| T2  | TODO   | Add the regression test, seen red | The new container test script with cases R1 to R9, run against an image without the fix. Expected output: R1 to R5 fail, R6 to R9 pass; recorded as the red run.    |
 | T3  | TODO   | Fix the check                     | `USER_ID` is validated before `adduser`. Depends on T1.                                                                                                                      |
 | T4  | TODO   | Green run and recheck             | The regression test passes on an image built with the fix; the cases of the evidence file are repeated on that image and recorded. The workflow runs the new script.          |
 | T5  | TODO   | Update the documentation          | `docs/containers.md` states the valid values and uses the name `USER_ID` everywhere.                                                                                         |
@@ -331,7 +333,7 @@ regression test of T2.
   not a number. Mitigation: test that the value contains only digits before comparing it, and
   cover it with cases R2 and R4.
 - **Assumption**: the runtime image keeps BusyBox `adduser`, whose upper limit is 60000. If the
-  base image changes, case R5 shows it.
+  base image changes, cases R5 and R9 show it.
 
 ## Implementation Completion Review
 
