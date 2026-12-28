@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-28 08:29"
+last-updated-utc: "2026-12-28 10:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -529,6 +529,7 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-25 20:04 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) stays IN_PROGRESS until its last pull request is merged: #3349 (group B) was merged on 2026-12-25, and group C adds five rules to `process-pr-review` and answers decision D6 of #2982.
 - 2026-12-25 20:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Added row 39 for #3374 (check the acceptance criteria before a specification is archived), `TODO`, and removed its entry from Drafts Awaiting Issues. The maintainer accepted its decisions D1 to D8 on 2026-12-25; D8 is recorded as an approved exception under Decisions Recorded on This EPIC.
 - 2026-12-28 08:29 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Row 28 (#2972) is approved and IN_PROGRESS. The maintainer merged its specification in PR #3332 on 2026-12-23 and said on 2026-12-25 to start the implementation. PR #3372 has the fix of F1, F2 and F3; the fix of F4 follows in a second pull request.
+- 2026-12-28 10:42 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Pending for row 39 (#3374): on GitHub the issue has no parent and no issue type yet. The account that created it has no push access, so GitHub dropped the type, and the link to this EPIC was not made. A maintainer sets both; until then #3374 is missing from GitHub's sub-issue list of this EPIC.
 
 ## Acceptance Criteria
 
