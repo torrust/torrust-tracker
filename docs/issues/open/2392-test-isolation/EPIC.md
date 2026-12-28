@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-25 19:42"
+last-updated-utc: "2026-12-28 11:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -239,10 +239,6 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
   it, and they are ignored off Linux. The #2393 spec's Architectural Decisions section has the
   details. Since PR #3289 (#3171) 8 of them remain: tests of the startup outcomes replaced the
   ninth.
-- 2026-12-25 (maintainer, #2906): the fixed-port metrics test also uses the loopback helper: it
-  binds its four fixed ports on a random loopback address instead of `0.0.0.0`, and is ignored off
-  Linux ("OK, use the loopback helper", given in a Claude Code session). Deleting the test is
-  rejected.
 - 2026-11-17 (maintainer, #2907 T2): the temporary-file work is split into focused subissues of
   this EPIC, with no nested EPIC, so that each pull request is easy to review. #2907 keeps the
   TOML and PEM files; the SQLite files go to two new subissues, #2924 and #2925 (orders 9 and 10).
@@ -260,6 +256,14 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
   `ephemeral_with_no_services()` becomes `ephemeral_without_services()`, in the T4 pull request.
   The maintainer approved the order and the pattern ("Approve both") and, separately, the naming,
   in the #2925 session. Pull request 3067 records them in the #2925 spec.
+- 2026-12-25 (maintainer, #2906): the fixed-port metrics test also uses the loopback helper: it
+  binds its four fixed ports on a random loopback address instead of `0.0.0.0`, and is ignored off
+  Linux ("OK, use the loopback helper", given in a Claude Code session). Deleting the test is
+  rejected.
+- 2026-12-28 (maintainer, #2906): the fixed-port metrics test also guards its fix: it holds the
+  same four ports on a second loopback address before the tracker starts, and asserts the
+  listeners' address and ports ("Apply all three", given in a Claude Code session after the review
+  of PR #3376). The #2906 spec has the details.
 
 ## Progress Tracking
 
@@ -393,6 +397,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-23 08:56 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 row: the cause is stated as known, and covers a test that does not reload (review of PR 3309).
 - 2026-12-25 12:51 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 (#3303) is DONE: PR 3309 merged on 2026-12-23; the spec moved to `closed/`.
 - 2026-12-25 19:42 UTC - Claude Code (Claude Opus 5.5) - The maintainer decided the approach of order 6 (#2906) on 2026-12-25 in a Claude Code session ("OK, use the loopback helper"): the fixed-port metrics test binds its ports on a random loopback address. Recorded it in the Decisions section, which no longer says that only the #2393 tests use the helper, and in the order 6 row, now IN_PROGRESS.
+- 2026-12-28 11:09 UTC - Claude Code (Claude Fable 5.2) - Review of PR #3376 by da2ce7. Decisions section: the #2906 decision of 2026-12-25 moved to its place in date order, after the one of 2026-11-26, and the maintainer's decision of 2026-12-28 on the test's own guard added. Risks: the sentence on tests off Linux names the Windows-specific UDP server tests that CI runs.
 
 ## Acceptance Criteria
 
