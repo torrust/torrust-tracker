@@ -67,6 +67,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F16 | review-finding:pr-3367-f16 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F17 | review-finding:pr-3367-f17 | greptile-apps[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3367-f18 | greptile-apps[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3367-f19 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3367-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -304,6 +306,32 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5076891657
 
+### F19 - The probe README did not name the directory to run it from
+
+- PR number: 3367
+- Source review ID: 6534150655
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6534150655
+- Concern: The README Run block showed `cargo run` with no directory. From the repository root, Cargo builds the workspace's default package (the tracker), not the probe, so the V3 check could not be repeated from the documented steps.
+- Solution: The Run block now says to run `cargo run` from the probe directory and warns that the repository root builds the default package instead.
+- Current-tree verification: `linter markdown`, `linter cspell` and `linter lychee` pass; the probe builds and runs with `cargo run` from its directory.
+- Resolution reference: docs(issues): run the probe from its directory and scope its verdict to the unconnected socket
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5077083775
+
+### F20 - The probe's summary pooled the connected and unconnected sockets
+
+- PR number: 3367
+- Source review ID: 6534150655
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6534150655
+- Concern: The summary decided "the listener would stop" from either net-reset probe, but only the unconnected socket models the tracker. A connected-only `WSAENETRESET` (10052) would overstate what the probe establishes about the tracker.
+- Solution: The summary now bases the tracker verdict on the unconnected probe alone and reports the connected probe's result on a separate line. The recorded run's observations are unchanged (both net-reset probes timed out); the extract's summary block is updated to the current wording.
+- Current-tree verification: the probe builds and runs; the refined summary prints as shown in the extract.
+- Resolution reference: docs(issues): run the probe from its directory and scope its verdict to the unconnected socket
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5077084041
+
 ## Processing Log
 
 - 2026-12-25 13:28 UTC - Started audit. Greptile review 6508051599 has one inline finding (F1); its review body repeats it and adds no other request. CodeRabbit posted only its rate-limit notice. Review 6508033758 by `claude[bot]`, an account outside the watched reviewers, is not processed.
@@ -314,6 +342,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 09:07 UTC - Processed CodeRabbit review 6528149236 (F14 to F16), whose three findings are in the review body and have no thread, and gave the second point of comment 8092985598 its own row (F13).
 - 2026-12-28 17:30 UTC - Processed Greptile review 6531308394 (F17): V3 recorded the probe result but not its toolchain, command, run URL or a durable source, so the Windows check could not be repeated. Committed the probe source under `evidence/receive-error-probe/` and rewrote V3 with the toolchain, command, run URL and full output (commit `docs(issues): add the UDP receive-error probe and open the WSAENETRESET result`), replied on the thread and resolved it. The maintainer decided on 2026-12-28 to record the WSAENETRESET result openly rather than keep it private and to handle the classifier hardening as a public follow-up; F13's solution now reflects that the probe answered the investigation.
 - 2026-12-28 17:35 UTC - Processed Greptile review 6534029696 (F18): V3 overstated the probe as an end-to-end confirmation that the loop keeps serving. Reworded V3 and the issue progress-log entry to describe it as a socket-level check plus a check of a hand-kept copy of the classifier, crediting the `platform_windows` test (V1 and V2) for the listener-keeps-serving proof (commit `docs(issues): describe the receive-error probe as a socket and classifier check`), replied on the thread and resolved it.
+- 2026-12-28 17:45 UTC - Processed CodeRabbit review 6534150655 (F19, F20), two inline findings on the committed probe: the README did not name the directory to run it from (F19), and the summary pooled the connected and unconnected sockets for the tracker verdict (F20). Fixed both in commit `docs(issues): run the probe from its directory and scope its verdict to the unconnected socket`, replied on both threads and resolved them.
 
 ## Completion Rules
 
