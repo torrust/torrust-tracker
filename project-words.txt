@@ -115,6 +115,7 @@ Publishability
 QJSF
 QUIC
 Quickstart
+Qwen
 RAII
 RDWR
 REUSEPORT
@@ -414,6 +415,7 @@ libgomp
 libheif
 libhwloc
 libraw
+libsecret
 libsqlite
 libstdc
 libtorrent
@@ -713,6 +715,7 @@ unseparated
 unspawned
 unstarted
 unsync
+untampered
 untick
 unticked
 untuple

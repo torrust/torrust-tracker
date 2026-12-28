@@ -1,0 +1,165 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: in-progress
+priority: p2
+epic: 3194
+github-issue: 3399
+spec-path: docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md
+branch: "3399-batch-5-docker-security-specs"
+related-pr: null
+last-updated-utc: "2026-12-28 12:10"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #3399 - Specs for the Docker Security Overhaul (#1457, #1458, #1461)
+
+**Parent EPIC:** #3194 (batch 5 of 7, row 5 of its Subissues table).
+
+## Goal
+
+Give the legacy issues #1457 (an EPIC), #1458 and #1461 their spec in `docs/issues/open/`, in one spec-only pull
+request, so the repository holds the record of each.
+
+## Background
+
+EPIC #3194 makes the repository the source of truth for maintainer issues. These three issues were filed by josecelano
+in April 2025, before that rule, so (EPIC decisions 1 and 4) their specs are copies of the GitHub issue body, marked as
+not reviewed against the code.
+
+The maintainer approved starting this batch on 2026-12-28, in the coordinator session of EPIC #3194. When the batch
+started (2026-12-28) the three issues were open, had no comments and had no folder in `docs/issues/`. #1457 has five
+sub-issues on GitHub: #1458 and #1461 (open) and #1459, #1460 and #1463 (closed, with specs already in
+`docs/issues/closed/`).
+
+## Scope
+
+### In Scope
+
+| Issue | State on GitHub | Folder in `docs/issues/open/` | Notes |
+| ----- | --------------- | ------------------------------ | ----- |
+| #1457 | open, label `EPIC` | `1457-docker-security-overhaul/EPIC.md` | Its Subissues table lists the five children GitHub links |
+| #1458 | open | `1458-1457-create-secure-credentials-guide/ISSUE.md` | `epic: 1457` (explicit parent) |
+| #1461 | open | `1461-1457-implement-image-signing/ISSUE.md` | `epic: 1457` (explicit parent) |
+
+- Each spec is a copy of the issue body (none of the three issues has comments), with a visible note that it was copied
+  when the repository record was created and not reviewed against the code. Formatting changes needed by `linter all`
+  are listed in `manual-verification-evidence.md`.
+- No owner is assigned (EPIC #3194, decision 3).
+- This sub-issue's `manual-verification-evidence.md`.
+- The spec-only pull request, saying `Related to #<n>` for each issue and this sub-issue.
+
+### Out of Scope
+
+- Reviewing the issues against the code, changing their scope, or implementing anything.
+- The specs of #1459, #1460 and #1463, which already exist and are not edited.
+- Any edit or comment on GitHub issues #3194, #1457, #1458 and #1461.
+- Editing the EPIC #3194 spec (its coordinator updates the Subissues table). Linking this sub-issue to #3194 and
+  setting its issue type are maintainer actions: the bot account cannot do either.
+
+## Architectural Decisions
+
+- Related ADRs: none.
+- ADRs to create: None known.
+
+## Design and Ownership Review
+
+Not applicable.
+
+## Bug-Fix Process
+
+Not applicable.
+
+## Regression Test Strategy
+
+Not applicable (documentation only).
+
+## Implementation Plan
+
+| ID | Status | Task | Notes / Expected Output |
+| -- | ------ | ---- | ----------------------- |
+| T1 | DONE | Write the copied specs of #1457, #1458 and #1461 | One folder each; frontmatter agrees with the issue; body copied |
+| T2 | DONE | Record the manual verification | `manual-verification-evidence.md` of this folder |
+| T3 | TODO | Open the spec-only pull request | Body has `Related to #<n>` for the three issues and this sub-issue, no closing keyword |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| ---- | ------------------- | ------------- |
+| T1, T2 | The three copied specs and this spec | One signed commit after `linter all`, the frontmatter validator and the pre-commit gate pass |
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted
+- [x] GitHub issue created (#3399) and issue number added to this spec
+- [x] Implementation completed (three copied specs written)
+- [x] Automatic verification completed
+- [x] Manual verification executed and recorded in `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Reviewer validated acceptance criteria
+
+### Progress Log
+
+- 2026-12-28 12:10 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - The maintainer approved starting batch 5 (2026-12-28, coordinator session of EPIC #3194). Created issue #3399 as josecelano-bot (the issue type stayed unset: the bot has no permission to set it) and wrote the three copied specs.
+
+## Acceptance Criteria
+
+- [ ] AC1: `docs/issues/open/` has `1457-docker-security-overhaul/EPIC.md`, `1458-1457-create-secure-credentials-guide/ISSUE.md`
+  and `1461-1457-implement-image-signing/ISSUE.md`; the EPIC lists all five children of #1457.
+- [ ] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue; `epic: 1457` in the two
+  children.
+- [ ] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
+- [ ] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
+- [ ] `linter all` exits with code `0`
+- [ ] Manual verification is executed and documented in `manual-verification-evidence.md`
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- The frontmatter validator
+- The pre-commit gate
+
+### Manual Verification Scenarios
+
+The default completion policy of the template applies with the adaptation of the EPIC's Delivery Strategy. The scenario
+runs on the pull request branch before the merge. No exception to the template's manual verification rule is claimed.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| -- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1 | Open each spec by its path | `ls` and `grep` of the three specs | Folder name, `github-issue`, `spec-path`, `epic` agree with the issue | DONE | `manual-verification-evidence.md` |
+| M2 | Compare bodies with the issues | `gh-bot` issue bodies against the spec text | Body matches the issue text | DONE | `manual-verification-evidence.md` |
+| M3 | Check the pull request body | `gh-bot` PR body scan | `Related to #<n>` lines, no closing keyword | TODO | `manual-verification-evidence.md` |
+
+### Acceptance Verification
+
+| AC ID | Status | Evidence |
+| ----- | ------ | -------- |
+| AC1 | TODO | `manual-verification-evidence.md` V1 |
+| AC2 | TODO | `manual-verification-evidence.md` V1 |
+| AC3 | TODO | `manual-verification-evidence.md` V2 |
+| AC4 | TODO | `manual-verification-evidence.md` V3 |
+
+## Risks and Trade-offs
+
+- A copied spec may describe code that no longer exists. Accepted: each spec says it was not reviewed (EPIC decision 4).
+- The copy of #1461 includes an untested guide generated by an AI model, as the issue says; it is kept as written.
+
+## Implementation Completion Review
+
+Pending until the pull request is merged.
+
+## References
+
+- Parent EPIC: #3194
+- Related issues: #1457, #1458, #1461, #1459, #1460, #1463
