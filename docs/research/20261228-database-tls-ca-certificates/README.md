@@ -21,7 +21,9 @@ Maintainer, 2026-12-28, given in the research session after reading the
 certificate. When a `sqlx` release loads every certificate of the file, the tracker upgrades and
 removes that check in the same change.
 
-What follows from it for the specification of issue #3356, not yet applied there:
+What followed from it for the
+[specification of issue #3356](../../issues/open/3356-3286-database-tls-mode/ISSUE.md), which
+now records the decision (its decision 5) and has all of these points:
 
 - Open question 1 is answered: one certificate, as a temporary limit.
 - The alternative named in that question, splitting the file in the tracker, is not available
@@ -54,13 +56,14 @@ bundles (see [Provider guidance](#managed-database-providers-expect-bundles)).
   input and call `from_pem` once, so splitting the file in the tracker would not help: the driver
   API cannot receive a second certificate.
 
-Two points affect the specification whichever design is chosen:
+Two points affected the specification whichever design was chosen; it now has both:
 
 1. The fixed `sqlx` also changes the trust rule: an explicit CA file will **replace** the built-in
    roots instead of being added to them, for both backends. The specification says "adds". The
    documentation should say that this changes on the next `sqlx` upgrade.
-2. The alternative in the specification's open question 1 ("split the file in the tracker and add
-   every CA") is not available with `sqlx` 0.8.6, for the reason above.
+2. The alternative in the specification's former open question 1 ("split the file in the tracker
+   and add every CA") is not available with `sqlx` 0.8.6, for the reason above. The question is
+   closed and the alternative removed.
 
 ## Comparison
 
