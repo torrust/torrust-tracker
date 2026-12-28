@@ -163,7 +163,7 @@ impl FixtureDirectory {
             .as_nanos();
         let path = std::env::temp_dir().join(format!("clippy-allow-reasons-no-git-{}-{timestamp}", std::process::id()));
 
-        fs::create_dir_all(&path).expect("failed to create fixture directory");
+        create_root(&path).unwrap_or_else(|error| panic!("{error}"));
 
         Self { path }
     }
@@ -187,7 +187,8 @@ impl FixtureRepository {
             .as_nanos();
         let root = std::env::temp_dir().join(format!("clippy-allow-reasons-{}-{timestamp}", std::process::id()));
 
-        fs::create_dir_all(root.join("src")).expect("failed to create fixture repository");
+        create_root(&root).unwrap_or_else(|error| panic!("{error}"));
+        fs::create_dir(root.join("src")).expect("failed to create the source folder of the fixture");
         git(root.as_path(), ["init", "--quiet", "--initial-branch=develop"]);
         git(root.as_path(), ["config", "user.email", "tests@example.com"]);
         git(root.as_path(), ["config", "user.name", "Validator tests"]);
@@ -349,14 +350,56 @@ fn it_should_list_every_variable_git_reports_as_repository_local() {
     );
 }
 
+/// Creates the root folder of a fixture. A folder that already exists belongs to another fixture, so it is an error.
+fn create_root(path: &Path) -> Result<(), String> {
+    fs::create_dir(path).map_err(|error| format!("failed to create the fixture root {}: {error}", path.display()))
+}
+
+#[test]
+fn it_should_name_the_fixture_root_that_already_exists() {
+    let existing = FixtureDirectory::new();
+
+    let error = create_root(existing.path()).unwrap_err();
+
+    assert!(error.contains(&existing.path().display().to_string()), "{error}");
+    assert!(error.contains("File exists"), "{error}");
+}
+
 fn git<const N: usize>(directory: &Path, arguments: [&str; N]) {
-    let status = fixture_command("git")
+    try_git(directory, &arguments).unwrap_or_else(|error| panic!("{error}"));
+}
+
+/// Runs a fixture Git command. The error has the command and what Git printed, so a failed test explains itself.
+fn try_git(directory: &Path, arguments: &[&str]) -> Result<(), String> {
+    let output = fixture_command("git")
         .args(arguments)
         .current_dir(directory)
-        .status()
-        .expect("failed to run Git");
+        // The messages of Git are translated in some locales, and a test compares one.
+        .env("LC_ALL", "C")
+        .output()
+        .map_err(|error| format!("failed to run `git {}`: {error}", arguments.join(" ")))?;
 
-    assert!(status.success(), "Git command failed");
+    if output.status.success() {
+        return Ok(());
+    }
+
+    Err(format!(
+        "`git {}` failed in {} with {}: {}",
+        arguments.join(" "),
+        directory.display(),
+        output.status,
+        String::from_utf8_lossy(&output.stderr).trim_end()
+    ))
+}
+
+#[test]
+fn it_should_report_the_command_and_the_stderr_of_a_failed_fixture_git_command() {
+    let workspace = FixtureRepository::new();
+
+    let error = try_git(workspace.path(), &["switch", "missing-branch"]).unwrap_err();
+
+    assert!(error.contains("`git switch missing-branch` failed"), "{error}");
+    assert!(error.contains("fatal: invalid reference: missing-branch"), "{error}");
 }
 
 fn write_file(path: &Path, contents: &str) {
