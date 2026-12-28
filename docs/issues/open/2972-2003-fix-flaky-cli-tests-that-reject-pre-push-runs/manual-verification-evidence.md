@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-28 18:49"
+last-updated-utc: "2026-12-28 19:07"
 ---
 
 # Manual Verification Evidence
@@ -609,6 +609,21 @@ The length of the loop after the fix, written down before it starts. All recorde
 without the fix count, also those of R6, R12 and R14: 62 of 176,710 failed. Seven failures at that rate need 19,951
 rounds, so the loop needs at least **20,000 rounds**.
 
+### R16 - The loop after the F4 fix (T15)
+
+The same script, patch and three packages as in R8, for 1,000 seconds on 2026-12-28, 18:50 to 19:07 UTC, with
+`rustc 1.100.1` and Linux 7.0.0-56-generic. The patch was removed afterwards.
+
+```text
+clippy-allow-reasons: rounds=24725 failed=0
+shipped-features-check: rounds=4059 failed=0
+wait-for-pr-review: rounds=305 failed=0
+```
+
+The 24,725 rounds are more than the 20,000 of R15. At the rate before the fix they would have about 9 failures. The load
+average was 13.3 at the start and 22.2 at the end, against 14.9 and 9.5 in R8, and the tests ran 24.7 rounds a second,
+against 27.9. After the loop no folder of a fixture was left in the temporary directory.
+
 ### V1, V2 and V3 - F1, F2 and F3 before and after the fix (M1, M2, M3)
 
 The commands, the toolchain, the load and the output are in R8 to R10 (before) and in R12 and R13 (after).
@@ -620,6 +635,23 @@ R13 is the run on the final fixture of the poller tests.
 | M2 (F2) | 17 of 13,069 | 0 of 11,583 (R12) | Passed |
 | M3 (F3) | 3 of 2,307 | 0 of 6,490 (R12) and 0 of 5,865 (R13) | Passed |
 
+### V4 - F4 before and after the fix (M4)
+
+| Failed rounds before the fix | Failed rounds after the fix | Result |
+| ---------------------------- | --------------------------- | ------ |
+| 62 of 176,710 (R1, R6, R8, R12, R14) | 0 of 24,725 (R16) | Passed |
+
+### V5 - The F4 failure message (M5)
+
+On 2026-12-28, about 18:46 UTC, `--initial-branch=develop` was replaced by `--no-such-option` in a local edit that was not
+committed. The failed test then shows the command, the folder and the stderr of `git` (the rest is its usage text):
+
+```text
+$ cargo test -p clippy-allow-reasons --test cli -- it_should_accept
+thread 'it_should_accept_supported_documented_attribute_shapes' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:369:59:
+`git init --quiet --no-such-option` failed in /tmp/clippy-allow-reasons-2550333-1798483598584179776 with exit status: 129: error: unknown option `no-such-option'
+```
+
 ### V6 - The pre-push hook on the branch of the first pull request (M6)
 
 `./contrib/dev-tools/git/hooks/pre-push.sh` on 2026-12-25, 19:47 to 19:51 UTC, load average 22.88 at the start and
@@ -628,4 +660,4 @@ the branch of the second pull request.
 
 ## Failures and Follow-up
 
-None for F1, F2 and F3. F4 is not fixed yet: its fix (T13 to T16) is planned for the second pull request.
+None.
