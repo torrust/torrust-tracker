@@ -61,6 +61,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F10 | review-finding:pr-3367-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F11 | review-finding:pr-3367-f11 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F12 | review-finding:pr-3367-f12 | da2ce7 | Suggestion (inferred) | security | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3367-f13 | da2ce7 | Suggestion (inferred) | security | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F14 | review-finding:pr-3367-f14 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F15 | review-finding:pr-3367-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F16 | review-finding:pr-3367-f16 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -220,6 +224,58 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
 
+### F13 - Whether Windows has further receive errors of the same kind
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6514337333
+- Concern: Second point of the comment https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8092985598: the fix rests on the drop set being complete, which the reviewer could not check without a Windows host. The comment proposes a Windows test.
+- Solution: Not changed here. It concerns the fix that is already on `develop`, not this close-out. It was handed to the maintainer, who has not decided yet how it is handled.
+- Current-tree verification: None was run for this point.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
+
+### F14 - The UDP receive-error ADR did not log its link change
+
+- PR number: 3367
+- Source review ID: 6528149236
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6528149236
+- Concern: The path of the issue spec changed in the related artifacts of the ADR, and `create-adr` asks for each change of a link to be logged.
+- Solution: The ADR has the banner and an `Amendments` entry.
+- Current-tree verification: Read the "What may change" section of `create-adr` and the ADR.
+- Resolution reference: docs(adrs): log the spec path change in the UDP receive-error ADR
+- Follow-up PR URL: N/A
+- Reply URL: N/A (finding in the review body, no thread)
+
+### F15 - The metric note of the UDP datagram limit did not hold on Windows
+
+- PR number: 3367
+- Source review ID: 6528149236
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6528149236
+- Concern: The register row said that a longer datagram cannot be told from a full one; on Windows the receive error identifies it.
+- Solution: The cell states both cases, and the amendment entry of this pull request mentions it.
+- Current-tree verification: Read `is_per_datagram_receive_error` and `classify_received` in `packages/udp-server/src/server/launcher.rs`.
+- Resolution reference: docs(adrs): scope the UDP datagram metric note to each platform
+- Follow-up PR URL: N/A
+- Reply URL: N/A (finding in the review body, no thread)
+
+### F16 - The second point of a comment had no row in the audit
+
+- PR number: 3367
+- Source review ID: 6528149236
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6528149236
+- Concern: The log said that the second point of comment 8092985598 was handed to the maintainer, but no row carried it.
+- Solution: F13 carries it, with the disposition `FOLLOW_UP`.
+- Current-tree verification: The validation script reports 16 rows and no failure.
+- Resolution reference: docs(pr-reviews): record the CodeRabbit review of PR #3367
+- Follow-up PR URL: N/A
+- Reply URL: N/A (finding in the review body, no thread)
+
 ## Processing Log
 
 - 2026-12-25 13:28 UTC - Started audit. Greptile review 6508051599 has one inline finding (F1); its review body repeats it and adds no other request. CodeRabbit posted only its rate-limit notice. Review 6508033758 by `claude[bot]`, an account outside the watched reviewers, is not processed.
@@ -227,6 +283,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-25 13:38 UTC - Greptile review 6508126477 on `5d1e8b3e4` raised F2. Replied on its thread and resolved it before updating this record.
 - 2026-12-28 08:33 UTC - Correction to the entries above, after da2ce7 review 6514337333. The id `5d1e8b3e4` in the entries of 13:34 and 13:38 is the commit `docs(pr-reviews): start the review audit of PR #3367`. The first entry gives the wrong reason for not processing review 6508033758 by `claude[bot]`: every reviewer is processed, and that review holds only an automated notice with no finding.
 - 2026-12-28 08:56 UTC - Processed da2ce7 review 6514337333 (F3 to F11) and comment 8092985598 (F12). The fixes were pushed at 08:55 UTC, the head being the commit `docs(pr-reviews): correct two statements in the review audit of PR #3367`; then the five threads got replies and were resolved, and one comment answers F8 to F12. The second point of comment 8092985598, whether Windows has further receive errors of this kind, is not changed here and was handed to the maintainer.
+- 2026-12-28 09:07 UTC - Processed CodeRabbit review 6528149236 (F14 to F16), whose three findings are in the review body and have no thread, and gave the second point of comment 8092985598 its own row (F13).
 
 ## Completion Rules
 
