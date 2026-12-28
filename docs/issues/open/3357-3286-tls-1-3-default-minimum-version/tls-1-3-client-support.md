@@ -33,8 +33,9 @@ Transmission 3.00 or later, clients built with Go 1.13 or later (the first relea
 clients for Node.js, Prometheus, Uptime Kuma, and current nginx, Apache httpd, Caddy and HAProxy built with
 OpenSSL 1.1.1 or later.
 
-Unknown: µTorrent and BitTorrent (mainline), Tixati, KTorrent, old macOS applications, and the OpenSSL version
-inside the official Windows installers of qBittorrent 4.x.
+Unknown: µTorrent and BitTorrent (mainline), Tixati, KTorrent, old macOS applications, the OpenSSL version
+inside the official Windows installers of qBittorrent 4.x, aria2 builds with GnuTLS or OpenSSL older than 1.35.0,
+and clients built with Go older than 1.13.
 
 No source gives the share of tracker announces that use TLS 1.2 today. Nobody measured it.
 
@@ -111,4 +112,7 @@ These matter for the REST API listener.
 - Every "Snippet", "Inferred" and "Not found" row above.
 - The exact Java 8 update that turns TLS 1.3 on for clients by default (Oracle says 8u341; an OpenJDK ticket
   names 8u352).
+- What aria2 builds with GnuTLS or OpenSSL older than 1.35.0 negotiate, and what a client built with Go older than
+  1.13 negotiates. Their rows give the version that adds TLS 1.3 or turns it on by default, and nothing about
+  earlier builds.
 - The share of TLS 1.2 in real tracker traffic.
