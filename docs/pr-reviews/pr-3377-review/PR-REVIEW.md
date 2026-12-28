@@ -51,6 +51,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F1 | review-finding:pr-3377-f1 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3377-f2 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3377-f3 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3377-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3377-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3377-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3377-f7 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3377-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3377-f9 | da2ce7 | Suggestion (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -93,12 +99,91 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5057037935
 
+### F4 - The review-basis sentence is not true of case A10
+
+- PR number: 3377
+- Source review ID: 6514334056
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5060442327
+- Concern: the review-basis note says that a "Confirmed" status was read at `050726d46` (2026-10-05), but A10 is "Confirmed", names no other commit, and cites documentation that reached `packages/udp-protocol/src/request.rs` only with `620802b5b` on 2026-10-19.
+- Solution: valid. The note now says that a "Confirmed" status was read at `050726d46` unless its row names another commit, and that A10's was read at `44514f59c`.
+- Current-tree verification: `grep -c "and A10's was read at" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `1`; `git show 44514f59c:packages/udp-protocol/src/request.rs | sed -n 189p` prints the documentation line that A10 cites.
+- Resolution reference: docs(issues): [#2411] address the review of PR 3377 by da2ce7 and add cases A12 and A13
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5072971556
+
+### F5 - Two ban settings are still cited by line
+
+- PR number: 3377
+- Source review ID: 6514334056
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#pullrequestreview-6514334056
+- Concern: the review-basis note and the progress-log entry of 2026-12-25 20:08 say that the IP-ban code and rows are cited by symbol, but the `UDP IP banning` row still cited two ban settings by line, and #3295 removes those too.
+- Solution: valid. The row now cites `default_max_connection_id_errors_per_ip` and `DEFAULT_IP_BANS_RESET_INTERVAL_IN_SECS` by symbol. The log entry is not rewritten; the fix makes it true.
+- Current-tree verification: `grep -o "udp_tracker_server.rs:[0-9]*" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints only `udp_tracker_server.rs:27`, the `ConnectionIdValidationPolicy` enum, which #3295 keeps; both symbols exist in `packages/configuration/src/v3_0_0/udp_tracker_server.rs`.
+- Resolution reference: docs(issues): [#2411] address the review of PR 3377 by da2ce7 and add cases A12 and A13
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8147643853
+
+### F6 - The title of subissue 6 reads as decided
+
+- PR number: 3377
+- Source review ID: 6514334056
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#pullrequestreview-6514334056
+- Concern: the title "Stop replying to UDP datagrams that do not parse" reads as a decision, while the A10 note leaves open whether all such datagrams or only `Unsendable` ones lose the reply.
+- Solution: valid. The title is now "Error replies to UDP datagrams that do not parse".
+- Current-tree verification: `grep -c "Stop replying to UDP datagrams" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `0` and `grep -c "#\[To be assigned\] - Error replies to UDP datagrams that do not parse" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `1`.
+- Resolution reference: docs(issues): [#2411] address the review of PR 3377 by da2ce7 and add cases A12 and A13
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8147643853
+
+### F7 - Audit rows give a derived severity and a badge as stated values
+
+- PR number: 3377
+- Source review ID: 6514334056
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#pullrequestreview-6514334056
+- Concern: the source comments of F1 to F3 state no severity word, so the derived value is `Minor (inferred)`; and a priority badge that is not a finding ID is `N/A` in `Reviewer finding ID`.
+- Solution: valid. Rows F1 to F3 now say `Minor (inferred)` and their `Reviewer finding ID` is `N/A`.
+- Current-tree verification: the tracking rows of F1 to F3 in this record show `Minor (inferred)`, and the three detail entries show `Reviewer finding ID: N/A`; `validate-audit-record.py --pr-number 3377` reported no failures after the change.
+- Resolution reference: docs(pr-reviews): [#2411] mark the Greptile severities of PR 3377 as inferred and their finding IDs as N/A
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8147643853
+
+### F8 - No control row names A9 or A10
+
+- PR number: 3377
+- Source review ID: 6514334056
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#pullrequestreview-6514334056
+- Concern: the review-basis note says that the controls table lists what each case relies on, but no row names A9 or A10; a sentence that none applies would complete it.
+- Solution: valid. The note now says that no row names A9, A10 or A12, because no existing control bounds them. A12 joined the list with F9: the ban is its cause, not a control.
+- Current-tree verification: `grep -c "no row names A9, A10 or A12" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `1`.
+- Resolution reference: docs(issues): [#2411] address the review of PR 3377 by da2ce7 and add cases A12 and A13
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8147643853
+
+### F9 - Two effects of invalid connection IDs are not in the inventory
+
+- PR number: 3377
+- Source review ID: 6514334056
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#pullrequestreview-6514334056
+- Concern: a comment of the same reviewer (<https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8092859200>), posted three minutes after the review as an observation from it; the record anchors it to that review because a row needs a review or a thread as its source: the #3295 specification records two effects of requests with an invalid connection ID that the inventory does not list (a forged source address gets a third party banned; a 68-byte error reply goes to an unproven address). The reviewer left the choice to the maintainers.
+- Solution: the maintainer decided on 2026-12-28, in the Claude Code session of this pull request, to add two rows. Cases A12 and A13 cite the #3295 specification and point to #3295 as the fix; row 5 of the subissue table and the `UDP IP banning` control name them. The EPIC's progress log records the decision.
+- Current-tree verification: `grep -c "^| A1[23] |" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `2`; the two passages of `docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md` that the rows rely on (the local reproduction and "What an invalid connection ID costs today") give the 11th request, 36 bytes and 68 bytes as the rows do.
+- Resolution reference: docs(issues): [#2411] address the review of PR 3377 by da2ce7 and add cases A12 and A13
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8147643853
+
 ## Processing Log
 
 - 2026-12-25 20:22 UTC - Started audit. Review 6510149773 by `greptile-apps[bot]` holds one inline finding, F1; its summary comment (8075548691) repeats it and has no other request. The CodeRabbit comment 8075508381 is a review-limit notice with no finding, and review 6510139583 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
 - 2026-12-25 20:26 UTC - The fix and this record are pushed. Replied to F1 on its thread and resolved the thread.
 - 2026-12-25 20:31 UTC - Review 6510189706 by `greptile-apps[bot]`, on the commit that added this record, holds one inline finding, F2: the record gave F1 the state `RESOLVED` before the reply existed. The next commit had already fixed it. Replied to F2 on its thread and resolved the thread before writing this entry.
 - 2026-12-25 20:39 UTC - Review 6510222488 by `greptile-apps[bot]` holds one inline finding, F3: the F2 verification search matched the F2 entry itself. Pushed the fix, replied to F3 (correcting the same claim in the reply to F2) and resolved the thread before writing this entry.
+- 2026-12-28 10:44 UTC - Review 6514334056 by `da2ce7` (approval) holds one inline finding, F4, and four in its body, F5 to F8; its comment 8092859200 holds an observation, F9, which the maintainer decided to act on. F4, F5, F6, F8 and F9 share one commit, because they share one entry in the progress log of the EPIC. Pushed the fixes, replied to F4 on its thread and resolved it, and answered F5 to F9 in one conversation comment, before writing this entry. The `ACK` comments of `da2ce7` and `josecelano` name the head before these fixes, so they no longer cover the head.
 
 ## Completion Rules
 
