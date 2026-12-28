@@ -58,7 +58,7 @@ Follow `AGENTS.md` for the repository's rules: the Beck rules of simple design, 
 5. **Verify against the finished artifact.** Run the manual scenarios of the specification and record
    the actual commands, output, logs and conclusions in the issue-local
    `manual-verification-evidence.md`; for a bug, include the first reproduction and the final
-   like-for-like recheck, and when either cannot show its result, ask for the acceptance that
+   like-for-like recheck, and when the row of either is `BLOCKED`, ask for the acceptance that
    [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations) requires. The output of automated tests is not manual evidence. Do not leave meaningful
    behavior untested without writing the reason in the code, the specification or the pull-request
    notes. See the [verification types](../../../docs/testing.md#verification-types).
