@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
-last-updated-utc: "2026-12-28 17:25"
+last-updated-utc: "2026-12-28 17:35"
 ---
 
 # Manual Verification Evidence
@@ -111,7 +111,8 @@ advisory's private fork (the later commits only touch the specification and this
 
 1. The probe in [`evidence/receive-error-probe/`](evidence/receive-error-probe/) was run on
    `windows-latest` with the stable toolchain (`cargo run`). On a server-style (unconnected) UDP
-   socket it provokes each error and prints the raw OS error and the classifier's verdict. The
+   socket it provokes each error and prints the raw OS error and the verdict of a hand-kept copy of
+   the classifier (it does not run the tracker's listener). The
    recorded run is in the private repository `josecelano-bot/windows-udp-probe`:
    `https://github.com/josecelano-bot/windows-udp-probe/actions/runs/52269594046/job/161642984144`
    (the URL needs access to that repository). The probe source is committed here, so the check can
@@ -131,10 +132,15 @@ Observed OS errors: [10040, 10054]
 
 #### Conclusion
 
-`WSAEMSGSIZE` (10040) and `WSAECONNRESET` (10054) reach `recv_from` on real Windows and are
-classified as dropped datagrams, so the loop keeps serving — the first end-to-end confirmation on
-Windows of what AC2's unit tests assert on Linux for these two codes (`WSAEMSGSIZE` by its raw code,
-`WSAECONNRESET` by its `ConnectionReset` kind).
+`WSAEMSGSIZE` (10040) and `WSAECONNRESET` (10054) reach `recv_from` on real Windows, and the
+probe's hand-kept copy of `is_per_datagram_receive_error` maps both to a dropped datagram. This is
+two separate checks — a socket-level check, that Windows delivers these errors to `recv_from`, and
+a check of the copied classifier's verdict — not a run of the tracker's listener. That the listener
+itself keeps answering after such an error is shown end-to-end only by the `platform_windows`
+integration test (V1 and V2), and only for the oversized datagram; what this probe adds is that
+Windows really delivers `WSAECONNRESET` to `recv_from`, the first time that is checked on Windows
+rather than asserted by the Linux unit tests (`WSAEMSGSIZE` by its raw code, `WSAECONNRESET` by its
+`ConnectionReset` kind).
 
 `WSAENETRESET` (10052), which is **not** in the drop set, could not be provoked in this
 environment: neither the unconnected nor the connected probe delivered it to `recv_from`. This is

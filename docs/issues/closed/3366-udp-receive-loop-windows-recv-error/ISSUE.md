@@ -9,7 +9,7 @@ github-issue: 3366
 spec-path: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
 branch: "fix/udp-receive-loop-per-datagram-errors"
 related-pr: 3294
-last-updated-utc: "2026-12-28 17:25"
+last-updated-utc: "2026-12-28 17:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -291,7 +291,7 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 - 2026-12-25 13:14 UTC - Maintainer - Asked the agent in the session to publish the advisory with his account. The agent closed the private fork's pull request #1 without merging it, set the advisory's final text, CWE-755 and a finder credit for `da2ce7`, and published it (CVSS 7.5, affected `<= 3.0.0`, no patched version).
 - 2026-12-25 13:15 UTC - AI agent (Claude Opus 5.5) - Created public issue #3366 for the close-out and moved this spec to `docs/issues/closed/`. Acceptance criteria review: AC1 to AC4 hold, with the evidence in the table below and all checks of #3294 passing, the `platform-behaviour` Windows job included; the generic criteria are ticked on that evidence. Implementation completion review: no retrospective needed. The `Drop` allowlist stayed at the three planned errors and the design did not change; the one deviation from the plan, merging through a public pull request instead of the advisory's private fork, is recorded above and is investigated in #3321. - Evidence: PR #3294 checks, advisory GHSA-rqfq-cwr6-pxmg.
 - 2026-12-28 08:30 UTC - AI agent (Claude Opus 5.6) - AC3 did not fully hold when the entry above said so: a review of the close-out pull request found UDP documentation that still described the cut on every platform. Scoped it to Linux and macOS and described the Windows drop; AC3 holds now, with the added evidence in the table below.
-- 2026-12-28 13:41 UTC - AI agent (Claude Opus 4.8) - Confirmed on real Windows, with a standalone probe (committed under `evidence/receive-error-probe/`), that the two Winsock receive errors the classifier drops (WSAEMSGSIZE and WSAECONNRESET) reach recv_from and are classified as dropped datagrams, so the loop keeps serving. The probe also checked WSAENETRESET (10052), which is not in the drop set: it could not be provoked in that environment (inconclusive), so extending the classifier to drop it and other recoverable receive errors is left as a separate hardening follow-up. Added manual-verification V3 and the M3 scenario, and strengthened AC2's evidence. - Evidence: manual-verification-evidence.md V3.
+- 2026-12-28 13:41 UTC - AI agent (Claude Opus 4.8) - Confirmed on real Windows, with a standalone probe (committed under `evidence/receive-error-probe/`), that the two Winsock receive errors the classifier drops (WSAEMSGSIZE and WSAECONNRESET) reach recv_from and are mapped to a dropped datagram by a hand-kept copy of the classifier (a socket-level plus copied-classifier check, not a run of the listener; the listener-keeps-serving behaviour itself is shown by the platform_windows test). The probe also checked WSAENETRESET (10052), which is not in the drop set: it could not be provoked in that environment (inconclusive), so extending the classifier to drop it and other recoverable receive errors is left as a separate hardening follow-up. Added manual-verification V3 and the M3 scenario, and strengthened AC2's evidence. - Evidence: manual-verification-evidence.md V3.
 
 ## Acceptance Criteria
 
