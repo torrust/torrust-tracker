@@ -162,8 +162,11 @@ nothing new:
   after extraction). The collection has a `README.md` and an `index.md`. A new package does not
   start with an empty collection.
 - **`testing` feature**: added only when rule A (a server environment other packages' tests
-  start) or rule D (a mock other packages' tests use) of ADR `20261021190318` applies. The same
-  ADR gives the self dev-dependency, the `deny.toml` self entry and the comment on the feature.
+  start) or rule D (a mock, or any other test fixture, that other packages' tests use; the
+  amendment of 2026-11-16 extends the rule from mocks to fixtures) of ADR `20261021190318`
+  applies. The same ADR gives the self dev-dependency (path only, with no `version`), the
+  `deny.toml` self entry, the `cargo machete` ignore entry for a package whose own targets do not
+  name the crate, and the comment on the feature.
 
 ### Design rule the skill must state first
 
