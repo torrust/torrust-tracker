@@ -65,6 +65,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F15 | review-finding:pr-3363-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3363-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3363-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3363-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -289,6 +290,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074719511
 
+### F18 - "Configuration file only" leaves out the complete configuration in an environment variable
+
+- PR number: 3363
+- Source review ID: 6531448552
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074746530
+- Concern: The fix of F15 says an HTTP tracker gets the setting from the configuration file only. The loader also accepts the complete configuration through `TORRUST_TRACKER_CONFIG_TOML`, so the wording would tell deployments configured through the environment that they must use a file. Review 6531513510 by the same reviewer repeats the point in the thread of F15 and has no row of its own.
+- Solution: Valid. D1 now says an HTTP tracker gets the setting from the complete configuration, which is the configuration file or the `TORRUST_TRACKER_CONFIG_TOML` variable, and that only the per-value override is unavailable for it.
+- Current-tree verification: Read `src/bootstrap/config.rs`: its documentation lists `TORRUST_TRACKER_CONFIG_TOML` as a configuration source that "contains the same contents as the `tracker.toml` file". Read D1 in the current tree. The tracker was not started with that variable for this pull request.
+- Resolution reference: docs(issues): [#3357] name TORRUST_TRACKER_CONFIG_TOML as a source of the HTTP tracker setting
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-25 20:18 UTC - Started audit. Review 6510109073 by `coderabbitai[bot]` holds four findings: F1 in an inline thread, F2 to F4 in its body only, so they have no thread. The Greptile summary (comment of 2026-12-25 13:11 UTC) has no finding, and review 6507912561 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
@@ -302,6 +316,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 13:41 UTC - No review arrived after the entry above. The branch was rebased on `develop`, because the merge of pull request #3362 conflicted with it in the "Subissues" section of the EPIC; the section now lists finding 01 and finding 03 in the format that pull request introduced. The rebase changes the head, so the `ACK` comments of `da2ce7` (2026-12-26) and of the maintainer (2026-12-28 09:38 UTC and 10:13 UTC) name commits that are no longer the head.
 - 2026-12-28 13:54 UTC - Round 3. Review 6531305205 by `coderabbitai[bot]` (2026-12-28 13:49 UTC), made on the rebased head, holds three findings in inline threads, F15 to F17. Their three fix commits and this update of the record are pushed together; the replies and the thread states follow in a later entry.
 - 2026-12-28 13:58 UTC - The push of round 3 was made at 13:57 UTC. Replied to F15, F16 and F17 in their threads and resolved the three threads. The pull request description was corrected for F15.
+- 2026-12-28 14:07 UTC - Round 4. Review 6531448552 by `coderabbitai[bot]` (2026-12-28 14:00 UTC), made on the first push of round 3, holds one finding in an inline thread, F18. Review 6531513510 by the same reviewer (14:05 UTC) is its answer in the thread of F15: it accepts the fix and repeats F18, so it has no row. The fix commit and this update of the record are pushed together; the replies follow in a later entry.
 
 ## Completion Rules
 

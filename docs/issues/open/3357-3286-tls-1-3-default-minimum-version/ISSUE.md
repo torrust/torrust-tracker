@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-28 13:54"
+last-updated-utc: "2026-12-28 14:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -379,6 +379,10 @@ the model that produced them.
   by its index fails today; M4 checks the two identity fields of the warning; the client evidence qualifies
   aria2 1.35.0 by the version of its TLS library. The findings are F15 to F17 of
   `docs/pr-reviews/pr-3363-review/PR-REVIEW.md`. - #3363
+
+- 2026-12-28 14:07 UTC - Claude Code (Claude Fable 5.2) - Applied a fourth review, from `coderabbitai[bot]` (2026-12-28): D1 says that
+  an HTTP tracker can also get the setting from `TORRUST_TRACKER_CONFIG_TOML`, and that only the per-value
+  override is unavailable for it. The finding is F18 of the same record. - #3363
 
 ## Acceptance Criteria
 
