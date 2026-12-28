@@ -50,7 +50,7 @@ Round 1, on the head `docs(issues): [#3405] record the specification pull reques
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3406-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3406-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,11 +65,12 @@ Round 1, on the head `docs(issues): [#3405] record the specification pull reques
 - Current-tree verification: `grep -c 'if it is present\.' docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md` prints `2`; `grep -n -A3 'fn validate' packages/configuration/src/v3_0_0/core.rs` shows the rejection.
 - Resolution reference: docs(issues): [#3405] tell the operator to remove the private-mode section too
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3406#discussion_r5077534739
 
 ## Processing Log
 
 - 2026-12-28 18:41 UTC - Started audit before the first reply. Review 6534813450 by `coderabbitai[bot]` has one inline finding (F1), valid.
+- 2026-12-28 18:46 UTC - After the push of the fix, replied to F1 and resolved its thread.
 
 ## Completion Rules
 
