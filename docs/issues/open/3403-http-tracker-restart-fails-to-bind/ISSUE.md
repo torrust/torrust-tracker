@@ -8,8 +8,8 @@ epic: null
 github-issue: 3403
 spec-path: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
 branch: "3403-http-tracker-restart-fails-to-bind-spec"
-related-pr: null
-last-updated-utc: "2026-12-28 18:17"
+related-pr: 3404
+last-updated-utc: "2026-12-28 18:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -230,6 +230,7 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - 2026-12-28 18:12 UTC - Claude Code (Claude Fable 5.2) - Drafted from the failure seen while verifying issue #3357. Reproduced on `torrust/develop` at `2bd1ef710` for a connection that the HTTP tracker closed and for one that was open at shutdown; the REST API, the health check API and the UDP tracker are not affected. The missing `SO_REUSEADDR` is confirmed with `strace` and with a temporary one-line change. Q1 is open for the maintainer - `manual-verification-evidence.md`
 - 2026-12-28 18:16 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the specification, and with it the recommended answer Q1 (a). The approval includes creating the public GitHub issue.
 - 2026-12-28 18:16 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3403 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3403>
+- 2026-12-28 18:22 UTC - Claude Code (Claude Opus 5.6) - Opened the pull request of this specification, #3404. - <https://github.com/torrust/torrust-tracker/pull/3404>
 
 ## Acceptance Criteria
 
@@ -306,4 +307,4 @@ for a few lines.
 
 - Related issues: #3357 (where the failure was seen), #3326 (its evidence records the same failure), #1671 (the
   `ipv6_v6only` option)
-- Related PRs: #1928 (introduced the `socket2` listener)
+- Related PRs: #1928 (introduced the `socket2` listener), #3404 (this specification)
