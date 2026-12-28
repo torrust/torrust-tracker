@@ -8,8 +8,8 @@ epic: 2387
 github-issue: 3405
 spec-path: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
 branch: "3405-2387-si-3-reject-private-mode-with-udp-trackers-spec"
-related-pr: null
-last-updated-utc: "2026-12-28 18:24"
+related-pr: 3406
+last-updated-utc: "2026-12-28 18:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -201,6 +201,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 - 2026-12-28 12:08 UTC - Claude Code (Sonnet 5.6), SI-3 session - Completed the draft against `develop` `bd4d189bf`: behavior, message, file list and test boundaries. Correction: the private-mode test helpers break no test (only the bootstrap runs the validation); they change so they build accepted configurations.
 - 2026-12-28 18:24 UTC - Claude Code (Opus 5.6), SI-3 session - The maintainer approved the completed draft as written. Created issue #3405 and moved the specification to `docs/issues/open/`.
+- 2026-12-28 18:31 UTC - Claude Code (Opus 5.6), SI-3 session - Opened the specification pull request, PR 3406.
 
 ## Acceptance Criteria
 
