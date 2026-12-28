@@ -529,9 +529,12 @@ round of the poller, so 140 errors were kept, 28 from the last round of each of 
 `Text file busy`: all come from tests that make the lookup fail. A lookup that failed with `Text file busy` in an
 earlier round, without making a test fail, would not have been kept.
 
-What differs from the run before the fix: the load average was 1.5 at the start instead of 14.9, so other programs
-used the machine less. The loops made their own load: the poller ran at the same rate as before (0.31 rounds a
-second in both), and the shared-folder failures of F4 went on.
+The load was probably lower than before the fix, although the commands were the same. The load average was 1.5 at the
+start instead of 14.9, and the binaries without fixed waits ran faster: `shipped-features-check` went from 3.5 to 5.8
+rounds a second and `clippy-allow-reasons` from 27.9 to 31.8. The poller ran 0.31 rounds a second in both runs, but
+fixed waits in its tests set that pace, so it says little about the load. The shared-folder failures of F4 went on, so
+the loops still made tests of one binary collide. So the "same load" of AC3 holds for the commands and is not shown
+for the machine. The result rests on the removed cause: no test has a script open for writing any more.
 
 Two changes were made after these loops. `Sandbox::with_pull` checks the mode of the fake `gh`, which adds no
 write and no child process. The change of `RunningPoller::drop` runs only when a test fails before it finishes
