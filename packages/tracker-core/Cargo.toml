@@ -49,6 +49,7 @@ tracing = "0"
 mockall = "0"
 quickcheck = { version = "1", default-features = false }
 quickcheck_macros = "1"
+rcgen = "0.14.12"
 rstest = { version = "0.29.0", default-features = false }
 secrecy = "0.10.3"
 testcontainers = "0"
