@@ -8,7 +8,7 @@ epic: null
 github-issue: 3364
 spec-path: docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md
 branch: "3364-key-removal-leaves-the-key-in-memory-spec"
-related-pr: null
+related-pr: 3368
 last-updated-utc: "2026-12-25 13:32"
 semantic-links:
   skill-links:
@@ -53,7 +53,8 @@ removes the key from memory only if that succeeded. Step by step, on a slow Post
 5. The operator tries again. The delete finds no row, and the three drivers report that as `DeleteFailed`. The answer
    is `500`, and the key stays in memory. Every further attempt ends the same way.
 
-Only `GET /api/v1/keys/reload` or a restart makes the tracker refuse the key.
+Only `GET /api/v1/keys/reload` or a restart makes the tracker refuse the key. A key with an expiry is also refused once
+it expires, if the tracker checks the expiry of keys.
 
 The same dead end follows when the row disappears in another way while the tracker runs: somebody deletes it by hand,
 or restores an older database.
@@ -136,8 +137,16 @@ session that wrote it, with the words "Approve, open both". So the answers are Q
 - **Drop path:** the caller can drop the future of `remove_peer_key` at any `await`. With Q1 (a), the key is out of
   memory before the first `await` on the database, so a dropped request cannot leave it usable.
 - **Deadline:** the time limit of the REST API already bounds the request. This issue adds none.
-- **Concurrent reload:** a reload that reads the database between the two removals puts the key back. The delete that
-  follows then succeeds and the key stays in memory. The implementation must close this gap or record it (T3).
+- **Concurrent reload or upload:** four orders can end with the key accepted and no row. T3 closes or accepts each one:
+  1. A reload reads the rows and replaces the keys in memory between the two removals. The delete then succeeds.
+  2. A reload reads the rows before the removal starts, and replaces the keys in memory after the removal ended.
+     `load_peer_keys_from_database` waits for the rows and only then calls `reset_with`. Removing the key from memory a
+     second time after the delete does not cover this order.
+  3. The removal ended with `408`, its delete still waits in the database, and the operator reloads the keys, which is
+     today's remedy. The reload puts the key back and the row goes afterwards. A lock held inside `remove_peer_key` does
+     not cover this order, because its future was dropped. Repeating the removal repairs it, with `200` (Q2).
+  4. An upload of the same key overlaps the removal. It writes the row first and memory second, so the removal can run
+     between the two.
 
 ## Bug-Fix Process
 
@@ -153,12 +162,18 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 The boundary is a unit test of `KeysHandler` over `MockAuthKeyStore`, next to the existing tests in `handler.rs`. The
 defect is a decision of that function, and the mock gives each outcome of the store without a database. Three cases:
 
-1. The store finds no row: the key is no longer in memory.
+1. The store finds no row, and the key is in memory: the key is no longer in memory, and the result is `Ok` (Q2).
 2. The store never answers and the caller drops the future: the key is no longer in memory.
 3. The store fails for another reason: the key is no longer in memory and the error is returned. This replaces the
    existing test that expects the opposite.
 
 These cases assume Q1 (a). With (b), only the first one applies.
+
+Two facts for whoever writes them:
+
+- The handler sees "no row" as `DeleteFailed` with `error_code` 0, the number of deleted rows. The mock of the existing
+  test uses `error_code: 1`, a count for which the drivers return `Ok`, so it stands for no real outcome.
+- `InMemoryKeyRepository::remove` returns nothing today, so it cannot say whether the key was there.
 
 ## Implementation Plan
 
@@ -168,7 +183,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ----------------------- |
 | T1  | TODO | Regression tests, seen red | The three cases above run against the current code; the red output is in the evidence file. |
 | T2  | TODO | Fix `remove_peer_key` | The tests of T1 pass. The answer for a key without a row follows Q2. |
-| T3  | TODO | Decide the concurrent reload | The gap is closed with a test, or recorded as accepted with the reason. Depends on T2. |
+| T3  | TODO | Decide the concurrent reload and upload | Each of the four orders in "Design and Ownership Review" is closed with a test, or recorded as accepted with the reason. Depends on T2. |
 | T4  | TODO | Update the documentation | The rustdoc of `remove_peer_key` and of the REST API endpoint describe the new behavior. |
 | T5  | TODO | Recheck and close | V1 and V2 repeated with the same scripts on the final code; acceptance criteria and completion review. |
 
@@ -212,7 +227,8 @@ For tests, follow the `write-unit-test` skill and record the design review of ea
 A reviewer ticks a criterion once it is verified; the author of the work leaves the criteria unticked.
 
 - [ ] AC1: After a removal request that ends in any answer, or that is dropped by the time limit, the running tracker
-      refuses the key (assumes Q1 (a), and no reload at the same time; T3 decides that case).
+      refuses the key, until the keys are loaded again from a database that still has its row (Q1 (a)). A reload or an
+      upload of the same key that overlaps the removal follows what T3 decides.
 - [ ] AC2: Removing a key that is in memory but has no row succeeds as Q2 decides, and the key is refused.
 - [ ] AC3: When the database fails, the caller still gets an error, and repeating the removal once the database works
       succeeds.
