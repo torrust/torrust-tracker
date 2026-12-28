@@ -24,8 +24,10 @@
 mod common;
 
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
+use std::sync::Arc;
 
 use torrust_clock::clock;
+use torrust_tracker_lib::container::AppContainer;
 use torrust_tracker_test_helpers::random;
 use url::Url;
 
@@ -157,10 +159,7 @@ async fn it_should_apply_metrics_policy_to_fixed_port_tracker_instances() {
 
 /// The four listeners are on the configured fixed ports of the run's address,
 /// not on ports the operating system chose.
-async fn it_should_listen_on_the_configured_fixed_ports(
-    app_container: &std::sync::Arc<torrust_tracker_lib::container::AppContainer>,
-    fixed_ports_ip: Ipv4Addr,
-) {
+async fn it_should_listen_on_the_configured_fixed_ports(app_container: &Arc<AppContainer>, fixed_ports_ip: Ipv4Addr) {
     // Act
     let http_addresses = listener_addresses(&common::http_tracker_urls(app_container).await);
     let udp_addresses = listener_addresses(&common::udp_tracker_urls(app_container).await);
@@ -184,9 +183,7 @@ async fn it_should_listen_on_the_configured_fixed_ports(
 
 /// Both HTTP listeners are on distinct fixed ports, but only the
 /// metrics-enabled listener contributes to aggregate HTTP statistics.
-async fn it_should_aggregate_http_announces_only_from_metrics_enabled_listener(
-    app_container: &std::sync::Arc<torrust_tracker_lib::container::AppContainer>,
-) {
+async fn it_should_aggregate_http_announces_only_from_metrics_enabled_listener(app_container: &Arc<AppContainer>) {
     // Arrange
     let tracker_urls = common::http_tracker_urls(app_container).await;
     assert_eq!(tracker_urls.len(), 2, "expected two HTTP trackers");
@@ -210,9 +207,7 @@ async fn it_should_aggregate_http_announces_only_from_metrics_enabled_listener(
 
 /// Both UDP listeners are on distinct fixed ports, but only the
 /// metrics-enabled listener contributes to aggregate UDP statistics.
-async fn it_should_aggregate_udp_events_only_from_metrics_enabled_listener(
-    app_container: &std::sync::Arc<torrust_tracker_lib::container::AppContainer>,
-) {
+async fn it_should_aggregate_udp_events_only_from_metrics_enabled_listener(app_container: &Arc<AppContainer>) {
     // Arrange
     let udp_urls = common::udp_tracker_urls(app_container).await;
     assert_eq!(udp_urls.len(), 2, "expected two UDP trackers");
