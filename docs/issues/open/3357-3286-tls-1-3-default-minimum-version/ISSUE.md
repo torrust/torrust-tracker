@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-25 19:45"
+last-updated-utc: "2026-12-28 09:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -354,6 +354,13 @@ the model that produced them.
 - 2026-12-25 19:45 UTC - Claude Code (Claude Fable 5.2) - The maintainer confirmed the corrected D2 in the agent session
   that wrote this specification (2026-12-25). He also set the type (`Feature`) and the parent (#3286) of the
   GitHub issue #3357, so the note above that both are missing no longer holds. - #3363
+
+- 2026-12-28 09:45 UTC - Claude Code (Claude Fable 5.2) - Applied two reviews of the specification pull request. From
+  `coderabbitai[bot]` (2026-12-25): the client evidence qualifies Go and aria2 builds, and the RFC 9325 levels are
+  separated. From `da2ce7` (2026-12-26): D3 says that the bootstrap jobs log the warning with the listener's
+  identity, `docs/logging.md` is in scope, AC11 is unticked, D1 and T1 cover the environment override, and T6
+  names the REST API server crate. The findings are in `docs/pr-reviews/pr-3363-review/PR-REVIEW.md`. The
+  maintainer has not seen the change of D3 yet. - #3363
 
 ## Acceptance Criteria
 

@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-25 12:58"
+last-updated-utc: "2026-12-28 09:45"
 semantic-links:
   skill-links:
     - create-issue
