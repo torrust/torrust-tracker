@@ -447,7 +447,7 @@ REST API, with a self-signed certificate. Record the `openssl version` used.
 | M1  | HTTP tracker, default, TLS 1.2 client | `openssl s_client -connect 127.0.0.1:<http port> -tls1_2 </dev/null` | The handshake fails with a `protocol version` alert | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | HTTP tracker and REST API, default, TLS 1.3 client | `openssl s_client ... -tls1_3 </dev/null` on both ports, and one announce with `curl --tlsv1.3 -k` | `Protocol: TLSv1.3` on both; the announce is answered; no TLS 1.2 warning in the tracker log | TODO | `manual-verification-evidence.md` section V2 |
 | M3  | REST API, default, TLS 1.2 client | `curl --tls-max 1.2 -k https://127.0.0.1:<api port>/api/health_check` | curl reports a TLS alert; no HTTP response | TODO | `manual-verification-evidence.md` section V3 |
-| M4  | Both listeners with `min_tls_version = "1.2"` | Restart with the setting on both `tls_config` tables; repeat M1 and M3 | Both connect with TLS 1.2; the tracker log has one warning per listener | TODO | `manual-verification-evidence.md` section V4 |
+| M4  | Both listeners with `min_tls_version = "1.2"` | Restart with the setting on both `tls_config` tables; repeat M1 and M3 | Both connect with TLS 1.2; the tracker log has one warning per listener, and each warning carries the `service_role` and `instance_index` of its listener (AC7) | TODO | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
