@@ -531,7 +531,8 @@ the model that produced them.
 - [ ] AC11: `docs/database-tls.md` exists and is linked from `docs/index.md`, `docs/containers.md`
       and the migration guide. The migration guide says the change is breaking for MySQL and
       PostgreSQL installations.
-- [ ] AC12: Finding 01 and the EPIC's findings table link this issue.
+- [ ] AC12: Finding 01 and the EPIC's list of subissues link this issue, and the status of
+      finding 01 says the fix is implemented.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
