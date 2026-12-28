@@ -9,7 +9,7 @@ github-issue: 3364
 spec-path: docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md
 branch: "3364-key-removal-leaves-the-key-in-memory-spec"
 related-pr: 3368
-last-updated-utc: "2026-12-25 13:32"
+last-updated-utc: "2026-12-28 10:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -29,7 +29,9 @@ semantic-links:
 ## Goal
 
 After an operator asks the tracker to remove an authentication key, the running tracker stops accepting that key,
-whatever the database answers and however long it takes. A removal that failed can be repeated until it succeeds.
+whatever the database answers and however long it takes. The key is refused after the first request, so the operator
+does not have to repeat it to close the access. A repeated removal that finds nothing left to remove answers `500`, as
+today (Q4).
 
 ## Background
 
@@ -99,14 +101,17 @@ unsafe direction.
 ### In Scope
 
 - `KeysHandler::remove_peer_key`: the order of the two removals, and the meaning of a delete that finds no row.
+- A log line for a removal that finds the key in neither place, so that an operator can tell it from a failure of the
+  database (Q4).
 - The existing test named above, and new regression tests.
 - The rustdoc of `remove_peer_key` and the "Delete an authentication key" section of
   `packages/axum-rest-api-server/src/v1/context/auth_key/mod.rs`.
 
 ### Out of Scope
 
-- The answer to a request for a key that is in neither the database nor memory. It stays `500`, as documented.
-- The level of the log lines of a failed removal: the draft `docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md`
+- The answer to a request for a key that is in neither the database nor memory. It stays `500`, as documented (Q4).
+  A better answer is a breaking change of the REST API and belongs to its version 2, issue #144.
+- The level of the existing log lines of a failed removal: the draft `docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md`
   owns it.
 - The 5 second time limit of the REST API.
 - The whitelist. `WhitelistManager::remove_torrent_from_whitelist` has the same order, so a dropped request can also
@@ -116,13 +121,44 @@ unsafe direction.
 ## Design Decisions
 
 The maintainer (josecelano) approved this specification with every recommendation of the table on 2026-12-25, in the
-session that wrote it, with the words "Approve, open both". So the answers are Q1 (a), Q2 (a) and Q3 (a).
+session that wrote it, with the words "Approve, open both". So the answers are Q1 (a), Q2 (a) and Q3 (a). Q4 came
+up in review and was decided on 2026-12-28; its section is below the table.
 
 | ID | Question | Options | Recommendation |
 | -- | -------- | ------- | -------------- |
-| Q1 | Which removal goes first? | (a) Memory first, then the database. (b) Database first as today, but a delete that finds no row also removes the key from memory. | (a). The key stops working at once, also when the request is dropped. With (b) the first answer of case C still leaves the key working until the operator repeats the request. The cost of (a): if the database really fails, the key is refused now but returns at the next reload or restart, because its row is still there. The operator got an error and can repeat the removal. |
+| Q1 | Which removal goes first? | (a) Memory first, then the database. (b) Database first as today, but a delete that finds no row also removes the key from memory. | (a). The key stops working at once, also when the request is dropped. With (b) the first answer of case C still leaves the key working until the operator repeats the request. The cost of (a): if the database really fails, the key is refused now but returns at the next reload or restart, because its row is still there. The operator got an error and can repeat the removal. A second cost, found in review: when the database does delete the row after the request was dropped, a repeated removal answers `500` although the key is gone (Q4). With (b) and Q2 (a) that repeat would answer `200`, but the key would work until then. |
 | Q2 | What is the answer when the key was in memory but had no row? | (a) `200`, because the key is now in neither place. (b) `500` as today, although the key was removed. | (a). The operator asked for the key to be gone, and it is. |
 | Q3 | Does the whitelist get the same order in this issue? | (a) No, only record it. (b) Yes. | (a). Repeating the request already repairs it, and it gives no access that somebody is trying to revoke. |
+| Q4 | What does a repeated removal answer when the first one already removed the key from both places? | (a) `500` as today. (b) `200` for any delete that finds no row. (c) `404`. | (a). See below. |
+
+### Q4: a repeated removal can answer `500` although the key is gone
+
+da2ce7's review of PR 3368 found this case
+([comment 5060444804](https://github.com/torrust/torrust-tracker/pull/3368#discussion_r5060444804)). With Q1 (a) and
+Q2 (a), the first removal of case C ends with `408`, the key leaves memory, and the database then deletes the row. The
+same happens when the delete commits and its reply is lost. A repeated removal finds the key in neither place. That is
+the request the Out of Scope section keeps at `500`, so every repeat answers `500`. The access is closed after the first
+request; what is wrong is only the answer the operator gets.
+
+The maintainer (josecelano) decided on 2026-12-28, in the session that processed that review:
+
+- **Keep the `500` now**, with the words "Keep 500". Both other options change a documented answer that the contract
+  test `should_fail_without_a_source_path_when_the_auth_key_to_delete_does_not_exist` holds. His reason, the same day:
+  "we are postponing breaking changes in the REST API until we publish version 2 of the API. We should make only
+  changes that are bugs or security issues." The security problem is closed by Q1 (a).
+- **`404` is the better answer, for version 2 of the REST API** (issue #144). It tells the operator that the key does
+  not exist, which is what they want after a removal. It reveals nothing to an attacker today, because every API token
+  has full administration permissions. It must be reviewed if the endpoint becomes public or tokens get different
+  permissions.
+
+What this issue does about it:
+
+- The operator documentation says that a `500` on a repeated removal can mean that the key is already gone, and that
+  the key stops working after the first request either way (T4).
+- The tracker writes a log line when a removal finds the key in neither place, so that the operator can tell this `500`
+  from a failure of the database. This was part of the proposal the maintainer answered with "Keep 500". The answer of
+  the REST API does not change. The request causes the line and the tracker did not fail, so by the ADR on request log
+  levels its level is not `ERROR`; the implementation chooses the level by that ADR.
 
 ## Architectural Decisions
 
@@ -160,20 +196,26 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 ## Regression Test Strategy
 
 The boundary is a unit test of `KeysHandler` over `MockAuthKeyStore`, next to the existing tests in `handler.rs`. The
-defect is a decision of that function, and the mock gives each outcome of the store without a database. Three cases:
+defect is a decision of that function, and the mock gives each outcome of the store without a database. Four cases:
 
 1. The store finds no row, and the key is in memory: the key is no longer in memory, and the result is `Ok` (Q2).
 2. The store never answers and the caller drops the future: the key is no longer in memory.
 3. The store fails for another reason: the key is no longer in memory and the error is returned. This replaces the
    existing test that expects the opposite.
+4. The store finds no row, and the key is not in memory: the error is returned (Q4). This is the repeated removal of
+   case C, and it holds the other side of case 1: only a key that was in memory turns "no row" into `Ok`.
 
 These cases assume Q1 (a). With (b), only the first one applies.
+
+At the REST API, the existing contract test `should_fail_without_a_source_path_when_the_auth_key_to_delete_does_not_exist`
+already holds the `500` of case 4 and does not change.
 
 Two facts for whoever writes them:
 
 - The handler sees "no row" as `DeleteFailed` with `error_code` 0, the number of deleted rows. The mock of the existing
   test uses `error_code: 1`, a count for which the drivers return `Ok`, so it stands for no real outcome.
-- `InMemoryKeyRepository::remove` returns nothing today, so it cannot say whether the key was there.
+- `InMemoryKeyRepository::remove` returns nothing today, so it cannot say whether the key was there. Cases 1 and 4
+  and the log line of Q4 need that answer.
 
 ## Implementation Plan
 
@@ -181,10 +223,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO | Regression tests, seen red | The three cases above run against the current code; the red output is in the evidence file. |
-| T2  | TODO | Fix `remove_peer_key` | The tests of T1 pass. The answer for a key without a row follows Q2. |
+| T1  | TODO | Regression tests, seen red | The four cases above run against the current code; the red output is in the evidence file. Case 4 already passes today, because it describes an answer that stays. |
+| T2  | TODO | Fix `remove_peer_key` | The tests of T1 pass. The answer for a key without a row follows Q2, and for a key in neither place Q4, with its log line. |
 | T3  | TODO | Decide the concurrent reload and upload | Each of the four orders in "Design and Ownership Review" is closed with a test, or recorded as accepted with the reason. Depends on T2. |
-| T4  | TODO | Update the documentation | The rustdoc of `remove_peer_key` and of the REST API endpoint describe the new behavior. |
+| T4  | TODO | Update the documentation | The rustdoc of `remove_peer_key` and of the REST API endpoint describe the new behavior. The endpoint documentation says that a `500` on a repeated removal can mean that the key is already gone, and that the key is refused after the first request either way (Q4). |
 | T5  | TODO | Recheck and close | V1 and V2 repeated with the same scripts on the final code; acceptance criteria and completion review. |
 
 ## Commit Points
@@ -221,6 +263,7 @@ For tests, follow the `write-unit-test` skill and record the design review of ea
 - 2026-12-25 13:09 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the specification and the recommended answers: Q1 (a), Q2 (a) and Q3 (a). The approval includes creating the public GitHub issue.
 - 2026-12-25 13:10 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3364 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3364>
 - 2026-12-25 13:32 UTC - Claude Code (Claude Opus 5.6) - Review round 1 of PR 3368 (Greptile, 2 findings, both in the reproduction scripts): V1 cleans up its lock helper and markers, and V2 confirms the row lock before the removal. Repeated V1 and V2 with the same results - `docs/pr-reviews/pr-3368-review/PR-REVIEW.md`
+- 2026-12-28 10:05 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of PR 3368 (da2ce7, 7 findings). The maintainer decided the blocking one in the session that processed the review: a repeated removal keeps answering `500` when nothing is left to remove, and `404` is a candidate for version 2 of the REST API (Q4). The Goal, AC1, AC3, AC4, the planned tests, M2, T2, T4 and the risks follow it; the reload orders for T3 are named - `docs/pr-reviews/pr-3368-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
@@ -230,9 +273,10 @@ A reviewer ticks a criterion once it is verified; the author of the work leaves 
       refuses the key, until the keys are loaded again from a database that still has its row (Q1 (a)). A reload or an
       upload of the same key that overlaps the removal follows what T3 decides.
 - [ ] AC2: Removing a key that is in memory but has no row succeeds as Q2 decides, and the key is refused.
-- [ ] AC3: When the database fails, the caller still gets an error, and repeating the removal once the database works
-      succeeds.
-- [ ] AC4: A normal removal, and the removal of a key that is in neither place, answer as before.
+- [ ] AC3: When the database fails, the caller still gets an error. If the row is still there, repeating the removal
+      once the database works succeeds. If the database deleted the row after all, the repeated removal answers `500`
+      (Q4), the tracker logs that the key was in neither place, and the key stays refused.
+- [ ] AC4: A normal removal, and the removal of a key that is in neither place, answer as before: `200` and `500`.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -252,7 +296,7 @@ A reviewer ticks a criterion once it is verified; the author of the work leaves 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1  | The row is missing, or SQLite is locked | `evidence/v1-sqlite.sh` | Before the fix: the key keeps working. After it: refused after the first request | IN_PROGRESS | V1 (before the fix, done) |
-| M2  | The row is locked for 8 s on PostgreSQL and MySQL | `evidence/v2-database-servers.sh` | Before the fix: the key keeps working and repeating fails. After it: refused after the first request | IN_PROGRESS | V2 (before the fix, done) |
+| M2  | The row is locked for 8 s on PostgreSQL and MySQL | `evidence/v2-database-servers.sh` | Before the fix: the key keeps working and repeating fails. After it: refused after the first request; the repeated removal still answers `500` (Q4), the key stays refused, and the log has the line for a key in neither place | IN_PROGRESS | V2 (before the fix, done) |
 
 The scripts in `evidence/` are disposable: they automate a reproduction that needs a real tracker and an outside
 actor, and the maintained protection is the regression tests. They stay in this folder with the closed spec. The short
@@ -272,6 +316,9 @@ a few lines.
 
 - With Q1 (a), a key whose database delete failed is refused now but returns after a reload or a restart. Mitigation:
   the operator gets an error, and the documentation says to repeat the removal.
+- After a removal that was dropped or whose reply was lost, a repeated removal answers `500` although the key is gone
+  (Q4). An operator can read it as a failure. Mitigation: the endpoint documentation explains it, the log line names
+  the case, and `404` is recorded for version 2 of the REST API (issue #144).
 - A client that treats the `500` for a key without a row as expected would now get `200` (Q2). The documented case, a
   key that does not exist anywhere, does not change.
 - The draft on REST API log levels touches the same path. Whichever lands second checks the other.
@@ -284,6 +331,6 @@ a few lines.
 ## References
 
 - Source comment: <https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-7988201037>
-- Related issues: #1166, #2902
+- Related issues: #1166, #2902, #144 (version 2 of the REST API)
 - Related PRs: #3331
 - Related ADRs: `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`
