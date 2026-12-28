@@ -142,19 +142,29 @@ fn main() {
     let mut seen = Vec::new();
     seen.extend(probe_oversized());
     seen.extend(probe_connection_reset());
-    seen.extend(probe_net_reset(false));
-    seen.extend(probe_net_reset(true));
+    // Only the unconnected socket models the tracker, so the tracker verdict rests
+    // on the unconnected probe alone; the connected probe is reported separately.
+    let unconnected = probe_net_reset(false);
+    let connected = probe_net_reset(true);
+    seen.extend(unconnected);
+    seen.extend(connected);
 
     println!("\nSummary:");
-    let net_reset_unhandled = seen.contains(&10052);
-    if net_reset_unhandled {
-        println!("  WSAENETRESET (10052) reached recv_from and is NOT in the drop set: the");
-        println!("  listener would STOP. The fix does not cover it.");
+    if unconnected == Some(10052) {
+        println!("  WSAENETRESET (10052) reached recv_from on the unconnected socket (the one the");
+        println!("  tracker uses) and is NOT in the drop set: the listener would STOP. The fix");
+        println!("  does not cover it.");
     } else {
-        println!("  WSAENETRESET (10052) did NOT reach recv_from in this environment.");
-        println!("  This does not prove it cannot: CI may drop the ICMP time-exceeded, or the");
-        println!("  OS may not associate it with an unconnected socket. Result: inconclusive for");
-        println!("  WSAENETRESET; the other rows stand as observed.");
+        println!("  WSAENETRESET (10052) did NOT reach recv_from on the unconnected socket (the one");
+        println!("  the tracker uses) in this environment. This does not prove it cannot: CI may");
+        println!("  drop the ICMP time-exceeded, or the OS may not associate it with an unconnected");
+        println!("  socket. Result: inconclusive for the tracker; the other rows stand as observed.");
+    }
+    match connected {
+        Some(code) => println!(
+            "  Connected socket (does not model the tracker): recv delivered OS error {code}."
+        ),
+        None => println!("  Connected socket (does not model the tracker): no error was delivered."),
     }
     println!("  Observed OS errors: {seen:?}");
 }

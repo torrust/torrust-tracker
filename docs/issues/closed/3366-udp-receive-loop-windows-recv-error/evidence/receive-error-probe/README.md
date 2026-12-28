@@ -14,9 +14,15 @@ changes, update this copy.
 
 ## Run
 
+From this directory
+(`docs/issues/closed/3366-udp-receive-loop-windows-recv-error/evidence/receive-error-probe/`):
+
 ```sh
 cargo run
 ```
+
+Run it from here, not the repository root: at the root, `cargo run` builds the workspace's default
+package (the tracker), not this probe.
 
 It is meaningful only on Windows: Linux and macOS report none of these errors on a local send, so
 every row is `Ok` or a timeout.

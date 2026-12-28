@@ -10,8 +10,9 @@ WSAENETRESET (unconnected, ttl=1)      => timed out (no error was delivered to r
 WSAENETRESET (connected, ttl=1)        => timed out (no error was delivered to recv)
 
 Summary:
-  WSAENETRESET (10052) did NOT reach recv_from in this environment.
-  This does not prove it cannot: CI may drop the ICMP time-exceeded, or the
-  OS may not associate it with an unconnected socket. Result: inconclusive for
-  WSAENETRESET; the other rows stand as observed.
+  WSAENETRESET (10052) did NOT reach recv_from on the unconnected socket (the one
+  the tracker uses) in this environment. This does not prove it cannot: CI may
+  drop the ICMP time-exceeded, or the OS may not associate it with an unconnected
+  socket. Result: inconclusive for the tracker; the other rows stand as observed.
+  Connected socket (does not model the tracker): no error was delivered.
   Observed OS errors: [10040, 10054]
