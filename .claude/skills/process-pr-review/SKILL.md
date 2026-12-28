@@ -3,7 +3,7 @@ name: process-pr-review
 description: "Process every pull-request review finding, from any reviewer, person or bot: fix, reply, record. Use when addressing PR review feedback, even after merge or on a replaced PR."
 metadata:
   author: torrust
-  version: "1.16"
+  version: "1.17"
   semantic-links:
     related-artifacts:
       - docs/issues/closed/2219-2003-unify-pr-review-processing/ISSUE.md
@@ -159,6 +159,12 @@ flag can end the trial. A finding about what the record says is processed like a
    `NO_ACTION`, `SUPERSEDED`, or `FOLLOW_UP`), set only `Thread state=OPEN`, and
    leave the resolution to the reviewer or PR author. Permission says nothing
    about whether the concern was fixed. A general PR comment never replaces the per-thread reply.
+
+   When one thread holds several findings, post one reply that answers each finding by its ID,
+   with its own disposition, verification and resolution reference, and cite that reply in the row
+   of each. Inside it, the line of a finding without a change has the `Superseded by` form. Resolve
+   the thread when every finding in it is answered. When the comment starts with a `[<Severity>]`
+   bracket, every row from it has that severity, because the validator compares them.
 8. **Consolidate review bodies.** A PR conversation response may cover multiple
    review rounds only when it names every review ID and every finding ID with its
    disposition and resolution reference. Store its durable URL in each related
@@ -436,7 +442,7 @@ audit detail before resolving the finding.
 ## Completion Checklist
 
 - [ ] GraphQL data collected for all review threads
-- [ ] Review bodies split into independent findings
+- [ ] Review bodies and inline comments split into independent findings
 - [ ] Re-raises mapped to their original finding before action
 - [ ] The sentence about the audit record is in the description of the pull request that carries the
       record
