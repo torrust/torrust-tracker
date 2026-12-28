@@ -158,6 +158,31 @@ Podman has not pruned it since. Pick one value for a given machine to avoid payi
 `CARGO_BUILD_JOBS` is a standard Cargo setting: outside containers, `CARGO_BUILD_JOBS=4 cargo build` and `CARGO_BUILD_JOBS=4 cargo test` apply the same limit
 to your host builds.
 
+### Pinned Build Tools
+
+The build installs its build tools at fixed versions. `cargo-nextest` and `torrust-cargo-chef` are
+pinned by version in their `cargo binstall` commands. `cargo-binstall` itself is downloaded as a
+release archive of one version, and the build checks the SHA-256 of the archive before unpacking
+it. An archive with other content makes the build fail at `sha256sum -c`.
+
+The version and one checksum per architecture (`x86_64`, `aarch64`) are the `CARGO_BINSTALL_*` build
+arguments at the top of the `Containerfile`. Another architecture fails the build with a message that
+names it; supporting it takes one more checksum argument and one more `case` line in both stages.
+
+To update the `cargo-binstall` pin:
+
+1. Read the latest release and its notes at <https://github.com/cargo-bins/cargo-binstall/releases>.
+2. Download `cargo-binstall-x86_64-unknown-linux-musl.tgz` and
+   `cargo-binstall-aarch64-unknown-linux-musl.tgz` of that release and run `sha256sum` on them.
+   Compare each value with the digest GitHub shows for the asset. Optionally verify the `.sig` files
+   with `minisign` and the release's `minisign.pub`.
+3. Change the three `CARGO_BINSTALL_*` values in the `Containerfile` in one commit.
+4. Build the image, and let the container workflow run on the pull request:
+
+   ```sh
+   docker build --target release --tag torrust-tracker:release --file Containerfile .
+   ```
+
 ### How the Image Is Built
 
 The `Containerfile` builds the tracker twice, and the two builds have different jobs:

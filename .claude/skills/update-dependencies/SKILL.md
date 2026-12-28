@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.11"
+  version: "1.12"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -13,6 +13,8 @@ semantic-links:
     - docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md
     - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
     - Cargo.toml
+    - Containerfile
+    - docs/containers.md
 ---
 
 # Updating Dependencies
@@ -155,6 +157,13 @@ A dependency that needs a newer Rust than the floor is not a reason to raise it.
 exception is a published security advisory with no fixed release compatible with the floor: then
 raise the pin to the lowest release that admits the fix, and put the advisory identifier in the
 commit message and the PR description.
+
+### Step 1c: Check the Tools Pinned in the `Containerfile`
+
+`cargo update` does not see the build tools the `Containerfile` pins. Compare each of them with its
+latest release: `cargo-binstall`, `cargo-nextest` and `torrust-cargo-chef`. When one is behind,
+update it in its own commit, following
+[Pinned Build Tools](../../../docs/containers.md#pinned-build-tools).
 
 ### Step 2: Run Cargo Update
 
