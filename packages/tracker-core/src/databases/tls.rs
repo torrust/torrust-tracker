@@ -19,7 +19,9 @@ const REFUSED_POSTGRES_VARIABLES: [&str; 3] = ["PGSSLROOTCERT", "PGSSLCERT", "PG
 /// Ignored by the driver, because the connection URL always states the mode.
 const IGNORED_POSTGRES_VARIABLE: &str = "PGSSLMODE";
 
-/// Checks the TLS settings of `database` and logs what they leave unprotected.
+const IGNORED_VARIABLE_WARNING: &str = "PGSSLMODE is set and has no effect: the mode is `core.database.tls.mode`";
+
+/// Checks the TLS settings of `database` and returns the warnings to log about them.
 ///
 /// `is_set` says whether an environment variable is set.
 ///
@@ -27,38 +29,34 @@ const IGNORED_POSTGRES_VARIABLE: &str = "PGSSLMODE";
 ///
 /// Returns an error when a `PostgreSQL` TLS variable that the driver would use is set, or when the
 /// CA file cannot be read or does not hold exactly one certificate.
-pub(super) fn check_before_connecting(database: &Database, is_set: impl Fn(&str) -> bool) -> Result<(), Error> {
+pub(super) fn check_before_connecting(database: &Database, is_set: impl Fn(&str) -> bool) -> Result<Vec<&'static str>, Error> {
     let (connection, driver) = match database {
-        Database::Sqlite3 { .. } => return Ok(()),
+        Database::Sqlite3 { .. } => return Ok(Vec::new()),
         Database::MySQL(connection) => (connection, Driver::MySQL),
         Database::PostgreSQL(connection) => (connection, Driver::PostgreSQL),
     };
 
+    let mut warnings = Vec::new();
+
     if driver == Driver::PostgreSQL {
-        check_postgres_environment(&is_set)?;
+        warnings.extend(check_postgres_environment(&is_set)?);
     }
 
     if let Some(path) = connection.tls.ca_cert_path() {
         check_ca_file(path, driver)?;
     }
 
-    if let Some(warning) = unverified_server_warning(connection.tls.mode()) {
-        tracing::warn!("{warning}");
-    }
+    warnings.extend(unverified_server_warning(connection.tls.mode()));
 
-    Ok(())
+    Ok(warnings)
 }
 
-fn check_postgres_environment(is_set: impl Fn(&str) -> bool) -> Result<(), Error> {
+fn check_postgres_environment(is_set: impl Fn(&str) -> bool) -> Result<Option<&'static str>, Error> {
     if let Some(variable) = REFUSED_POSTGRES_VARIABLES.into_iter().find(|variable| is_set(variable)) {
         return Err(Error::PostgresTlsVariableSet { variable });
     }
 
-    if is_set(IGNORED_POSTGRES_VARIABLE) {
-        tracing::warn!("{IGNORED_POSTGRES_VARIABLE} is set and has no effect: the mode is `core.database.tls.mode`");
-    }
-
-    Ok(())
+    Ok(is_set(IGNORED_POSTGRES_VARIABLE).then_some(IGNORED_VARIABLE_WARNING))
 }
 
 /// The driver loads only the first certificate of the file and says nothing about the others, so
@@ -85,10 +83,17 @@ fn check_ca_file(path: &Utf8Path, driver: Driver) -> Result<(), Error> {
     }
 }
 
+/// Counts the PEM certificate blocks of any label (`CERTIFICATE`, `X509 CERTIFICATE`,
+/// `TRUSTED CERTIFICATE`).
+///
+/// The marker is searched anywhere in the line, so that a byte order mark or a missing newline
+/// between two concatenated files cannot hide a certificate from the count.
 fn count_certificates(pem: &[u8]) -> usize {
+    const BEGIN: &[u8] = b"-----BEGIN ";
+
     pem.split(|byte| *byte == b'\n')
-        .map(<[u8]>::trim_ascii)
-        .filter(|line| matches!(*line, b"-----BEGIN CERTIFICATE-----" | b"-----BEGIN X509 CERTIFICATE-----"))
+        .map(<[u8]>::trim_ascii_end)
+        .filter(|line| line.ends_with(b"CERTIFICATE-----") && line.windows(BEGIN.len()).any(|window| window == BEGIN))
         .count()
 }
 
@@ -112,7 +117,7 @@ mod tests {
     use torrust_tracker_configuration::v3_0_0::database::tls::{DatabaseTls, TlsMode};
     use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database};
 
-    use super::{check_before_connecting, unverified_server_warning};
+    use super::check_before_connecting;
     use crate::databases::error::Error;
 
     fn connection(tls: DatabaseTls) -> ConnectionInfo {
@@ -147,6 +152,40 @@ mod tests {
             Utf8PathBuf::from_path_buf(path).expect("the temporary path is UTF-8"),
             directory,
         )
+    }
+
+    const BLOCK: &str = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n";
+
+    fn ca_file_holding(content: &str) -> (Utf8PathBuf, TempDir) {
+        let directory = tempdir().expect("a temporary directory can be created");
+        let path = directory.path().join("db-ca.pem");
+        std::fs::write(&path, content).expect("write the CA file");
+
+        (
+            Utf8PathBuf::from_path_buf(path).expect("the temporary path is UTF-8"),
+            directory,
+        )
+    }
+
+    #[test]
+    fn it_should_accept_a_ca_file_with_one_certificate_after_a_byte_order_mark() {
+        let (path, _directory) = ca_file_holding(&format!("\u{feff}{BLOCK}"));
+
+        let result = check_before_connecting(&verified_with(path), no_variables);
+
+        assert!(result.is_ok(), "{result:?}");
+    }
+
+    #[rstest]
+    #[case::byte_order_mark_on_both(format!("\u{feff}{BLOCK}\u{feff}{BLOCK}"))]
+    #[case::no_newline_between_blocks(format!("{}{BLOCK}", BLOCK.trim_end()))]
+    #[case::trusted_certificate_first(format!("{}{BLOCK}", BLOCK.replace("CERTIFICATE", "TRUSTED CERTIFICATE")))]
+    fn it_should_not_be_possible_to_hide_a_second_certificate(#[case] content: String) {
+        let (path, _directory) = ca_file_holding(&content);
+
+        let error = check_before_connecting(&verified_with(path), no_variables).expect_err("the file is refused");
+
+        assert!(matches!(error, Error::CaFileCertificateCount { found: 2, .. }), "{error:?}");
     }
 
     #[test]
@@ -192,11 +231,12 @@ mod tests {
 
     #[test]
     fn it_should_only_warn_about_the_pgsslmode_variable() {
-        let database = Database::PostgreSQL(connection(TlsMode::Required.into()));
+        let database = Database::PostgreSQL(connection(TlsMode::VerifyFull.into()));
 
-        let result = check_before_connecting(&database, |name| name == "PGSSLMODE");
+        let warnings = check_before_connecting(&database, |name| name == "PGSSLMODE").expect("only a warning");
 
-        assert!(result.is_ok(), "{result:?}");
+        assert_eq!(warnings.len(), 1);
+        assert!(warnings[0].starts_with("PGSSLMODE"), "{warnings:?}");
     }
 
     #[test]
@@ -209,12 +249,16 @@ mod tests {
     }
 
     #[rstest]
-    #[case(TlsMode::Disabled, true)]
-    #[case(TlsMode::Preferred, true)]
-    #[case(TlsMode::Required, true)]
-    #[case(TlsMode::VerifyCa, false)]
-    #[case(TlsMode::VerifyFull, false)]
-    fn it_should_warn_when_the_mode_does_not_verify_the_server(#[case] mode: TlsMode, #[case] warns: bool) {
-        assert_eq!(unverified_server_warning(mode).is_some(), warns);
+    #[case(TlsMode::Disabled, 1)]
+    #[case(TlsMode::Preferred, 1)]
+    #[case(TlsMode::Required, 1)]
+    #[case(TlsMode::VerifyCa, 0)]
+    #[case(TlsMode::VerifyFull, 0)]
+    fn it_should_warn_once_when_the_mode_does_not_verify_the_server(#[case] mode: TlsMode, #[case] expected: usize) {
+        let database = Database::MySQL(connection(mode.into()));
+
+        let warnings = check_before_connecting(&database, no_variables).expect("the settings are valid");
+
+        assert_eq!(warnings.len(), expected, "{warnings:?}");
     }
 }

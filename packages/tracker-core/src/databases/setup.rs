@@ -111,7 +111,9 @@ pub async fn initialize_database(config: &Core) -> DatabaseStores {
 /// initialized, and before connecting, when the TLS settings cannot be applied
 /// as written: see `docs/database-tls.md`.
 pub async fn initialize_database_from_configuration(database: &Database) -> Result<DatabaseStores, super::error::Error> {
-    check_before_connecting(database, |name| std::env::var_os(name).is_some())?;
+    for warning in check_before_connecting(database, |name| std::env::var_os(name).is_some())? {
+        tracing::warn!("{warning}");
+    }
 
     match database {
         Database::Sqlite3 { path } => {
@@ -346,16 +348,40 @@ mod tls_url_tests {
         assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyFull");
     }
 
+    /// `PGSSLMODE` is read from the process environment, so the test runs itself again in a child
+    /// process that has it, and no other test sees the variable.
     #[test]
-    #[allow(unsafe_code)]
     fn it_should_prefer_the_configured_mode_to_the_pgsslmode_variable() {
-        // SAFETY: no other test reads `PGSSLMODE`: every URL built here states its own mode.
-        unsafe { std::env::set_var("PGSSLMODE", "disable") };
+        const IN_CHILD: &str = "TORRUST_TRACKER_CORE_PGSSLMODE_TEST_CHILD";
 
-        let options = postgres_options(connection("tracker", TlsMode::VerifyFull.into()));
+        if std::env::var_os(IN_CHILD).is_some() {
+            let without_a_mode = PgConnectOptions::from_str("postgresql://database.example/tracker").expect("a URL");
+            assert_eq!(
+                format!("{:?}", without_a_mode.get_ssl_mode()),
+                "Disable",
+                "the variable is read"
+            );
 
-        // SAFETY: as above.
-        unsafe { std::env::remove_var("PGSSLMODE") };
-        assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyFull");
+            let options = postgres_options(connection("tracker", TlsMode::VerifyFull.into()));
+            assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyFull");
+
+            return;
+        }
+
+        let output = std::process::Command::new(std::env::current_exe().expect("the path of the test binary"))
+            .args([
+                "--exact",
+                "databases::setup::tls_url_tests::it_should_prefer_the_configured_mode_to_the_pgsslmode_variable",
+            ])
+            .env("PGSSLMODE", "disable")
+            .env(IN_CHILD, "1")
+            .output()
+            .expect("run the test in a child process");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+
+        assert!(
+            output.status.success() && stdout.contains("1 passed"),
+            "the child test should pass: {stdout}"
+        );
     }
 }

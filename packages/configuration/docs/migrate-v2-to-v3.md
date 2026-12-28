@@ -335,12 +335,12 @@ path = "/var/lib/torrust/tracker/database/sqlite3.db"
 ### The TLS mode of MySQL and PostgreSQL connections
 
 **This is a breaking change for MySQL and PostgreSQL installations: the tracker does not start until
-you add a `mode`.** v2 and earlier left the choice to the database driver, which used TLS only if the
-server offered it, fell back to plain text otherwise, and verified nothing.
+you add a `mode`.** Earlier releases had no setting for this. If your v2 database URL carried TLS
+options of the driver, choose a mode at least as strict as what they asked for.
 
 `[core.database.tls]` has a mandatory `mode`, one of `disabled`, `preferred`, `required`,
 `verify_ca` and `verify_full`, and an optional `ca_cert_path`. `verify_full` is recommended.
-`preferred` keeps the behaviour of v2. SQLite does not accept the table. See
+SQLite does not accept the table. See
 [TLS for database connections](../../../docs/database-tls.md).
 
 ### Optional database representation and runtime behavior

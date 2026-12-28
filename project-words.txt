@@ -305,6 +305,7 @@ factsheet
 fastrand
 fdbased
 fdget
+feff
 fgetwc
 filesd
 finalises
