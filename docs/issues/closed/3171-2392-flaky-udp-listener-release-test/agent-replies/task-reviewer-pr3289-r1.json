@@ -1,0 +1,68 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "pr3289",
+  "round": 1,
+  "created-utc": "2026-12-28 11:09",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Late, first independent review of issue #3171 (PR 3289, merge 9b64922f4), made after the merge on develop at bd4d189bf. AC1 to AC5 and the five general criteria pass on the current tree, checked from the code, the tests, own mutations and own runs of the tracker binary. AC2 rests on the implementer's recorded summary of 2 x 1000 runs, which was judged and not repeated. src/app.rs has not changed since the merge. No finding blocks: one Major on the missing retrospective, the rest Minor or Nit. One checkpoint was unticked because the close-out commit contradicts it.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md, Implementation Completion Review",
+      "description": "The review says no retrospective was needed because the lessons are in the PR audit. The review-task and implement-task skills require implementation-retrospective.md for a material design change, a meaningful deviation from the plan or a reusable lesson, and this work had all three: the Amendment replaced the planned red regression test and release-ordering fix, and the inherited-descriptor lesson applies to other tests. The rationale does not mention the amendment. Not judged blocking: the Amendment section holds the design change and Phase 4 of EPIC #2392 holds the lesson. Remediation: add a short implementation-retrospective.md, or extend the rationale to address the amendment and point to EPIC #2392 Phase 4."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/closed/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md, V3",
+      "description": "The 2 x 1000 runs are recorded only as a typed summary: no raw log, binary path or hash, machine load, or separate times for each loop. The stated start (19:46 UTC) is also about four minutes before the commit named as the code state (079019963, 19:49:50 UTC), so the binary was built from the working tree before that commit. Remediation: none possible for the past runs; in later rechecks keep the loop output and the binary hash under evidence/."
+    },
+    {
+      "severity": "Minor",
+      "location": "src/app.rs, report_abandoned_startup",
+      "description": "No automated test covers the log records of AC5, and neither the specification nor the evidence states that gap or shows either record being produced; the AC5 row cites only T3. A change of level or a lost component list would go unnoticed. This review observed both records from the real binary (see the evidence), so AC5 passes. Remediation: add a test of report_abandoned_startup with a captured subscriber for a graceful and an aborted outcome, or record why it stays untested."
+    },
+    {
+      "severity": "Minor",
+      "location": "src/app.rs, lines 1662-1664",
+      "description": "PR 3289 removed fn reserve_udp_address but left its doc comment ('Selects a free address on a random loopback address ...'), which now documents the unrelated test it_should_exit_with_the_exit_code_of_the_setup_error_when_the_setup_fails. It is still on develop. Remediation: delete the three lines."
+    },
+    {
+      "severity": "Minor",
+      "location": "src/app.rs, tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::abandon_startup_at_the_http_tracker",
+      "description": "Test-design checklist: the production Act (start_jobs) is inside the scenario helper together with the Arrange, so it is not visible in the three test bodies, whose '// Act' line calls only the helper. The helper is well named and V5 discloses the choice. Remediation: let the helper return the arranged configuration, container and held listener, and call start_jobs in each test."
+    },
+    {
+      "severity": "Nit",
+      "location": "src/app.rs, it_should_have_stopped_every_started_component_gracefully",
+      "description": "The assertion also holds for an empty list of outcomes: under the 'not awaited' mutation this test stays green and only the UDP tracker test fails. The pair covers the rule. Remediation (optional): also assert that the list is not empty."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md, Workflow Checkpoints",
+      "description": "'Spec progress is up to date before each commit' was ticked in the close-out commit 6cbe43ca3, which left M3 and AC1 to AC5 at TODO; the log entry of 2026-12-15 19:35 UTC records the correction. Unticked in this review. Remediation: leave it unticked with a short reason."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "Scope: git diff 9b64922f4^1 9b64922f4 changes src/app.rs, src/AGENTS.md, project-words.txt, the specification folder and the PR audit. It matches the amended scope; no scope creep. git diff 9b64922f4 HEAD -- src/app.rs src/bootstrap/jobs src/AGENTS.md is empty. Changed after the merge: the logging tests (#3303) and the UDP receive-error classification in packages/udp-server/src/server/launcher.rs (PR 3294); neither changes the abandoned-startup path.",
+    "linter all (TORRUST_GIT_HOOKS_LOG_DIR=.tmp), 2026-12-28 11:01-11:02 UTC, before the specification edit and this file: exit 0, 'All linters passed'.",
+    "cargo test -p torrust-tracker --lib: 248 passed, 0 failed, the three tests of a_startup_abandoned_because_the_http_tracker_address_is_taken included. cargo test -p torrust-tracker-udp-server --lib: 243 passed, 0 failed, including it_should_stop_the_receive_loop_and_release_the_socket_when_its_cancellation_token_is_cancelled.",
+    "Mutation 1, job_manager.cancel() removed from abandon_startup: compiled; the UDP tracker test and the graceful test FAILED with every component Aborted after 25.04s; the cause test ok. Restored.",
+    "Mutation 2, wait_for_all not called and no outcomes returned: compiled; the UDP tracker test FAILED with 'stopped components: []'; the other two ok. Restored.",
+    "Mutation 3, the HTTP start error of start_http_instance reported as 'UDP tracker': compiled; only the cause test FAILED with 'unexpected cause'. A first attempt changed the unrelated MissingServiceContainer error and turned nothing red. Restored.",
+    "After the mutations the three tests passed again (after mutations 1 and 2), src/app.rs was byte-identical to a copy taken before mutation 3, and git diff --stat -- src was empty.",
+    "Own repeat, not a repeat of the 1000 runs: the built lib test binary, default features, 100 consecutive whole-binary runs, 11:03-11:09 UTC, 32 CPUs, with cargo builds and tests of this review running at the same time for part of it: 0 failures, 100 times '248 passed'. The all-features build was not looped.",
+    "Real tracker binary, HTTP tracker port held by another process: UDP trackers started, then were cancelled and joined; INFO 'Torrust tracker startup was abandoned: every component that had started was stopped.' stopped_components=10; then the startup_failure record naming the HTTP tracker; exit code 1. The same run on a binary built with mutation 1: ERROR 'Torrust tracker startup was abandoned and a component that had started failed, panicked, or was aborted ...' with incomplete_components naming the ten components.",
+    "AC1 PASS: V4 and evidence/t1-holder-output.txt record the likely holder (a child process of a concurrent tracker_checker test), what supports it and what it does not exclude (no inode-to-process match; a late release under load). The counts in V4 match the raw output.",
+    "AC2 PASS, on recorded evidence: V3 reports 0/1000 (default features) and 2/1000 (workspace, all features), both failures in the bootstrap::logging test later handled by #3303. The recorded duration (107 minutes for 2000 runs, about 3.2s each) agrees with the run time measured here (about 3.3s), src and packages did not change between 079019963 and the PR head, and the deviation from the procedure is stated. Limits in the Minor finding on V3.",
+    "AC3 PASS: the tests assert on the outcomes start_jobs returns that the UDP tracker is Cancelled (a status wait_for_all yields only for a joined component) and that incomplete_components is empty; no rebind, no polling. The two tests of the cleanup were seen red under mutations 1 and 2; the third asserts the cause (AC4) and was seen red under mutation 3.",
+    "AC4 PASS: it_should_report_the_http_tracker_startup_as_the_cause matches Error::ServiceStartup with service 'HTTP tracker'; red under mutation 3.",
+    "AC5 PASS: complete_startup maps the error through report_abandoned_startup, which logs INFO when all stopped gracefully and ERROR with incomplete_components otherwise; both observed from the real binary as described above.",
+    "General criteria PASS: linter all exit 0; relevant tests pass; manual scenarios M1 to M3 are documented in V1 to V3 (the reported defect is a flaky test, so looping its binary is the reporter's own reproduction); criteria re-reviewed here; documentation updated (the start() rule in src/AGENTS.md).",
+    "Function length and nesting: start_jobs, abandon_startup, report_abandoned_startup and the test functions are below 50 lines and 3 levels. The removed test, its replacements and the count (245 to 247) are recorded in V5 and in the commit message. The prose-first comparison is in V5.",
+    "GitHub, read through gh-bot: PR 3289 merged by josecelano on 2026-12-15 after an ACK of its head a9df5a9a7, its checks 22 success, 3 skipped, 1 neutral; PR 3172 merged on 2026-12-09; issue #3171 closed.",
+    "Specification updates: unticked 'Spec progress is up to date before each commit'. AC1 to AC5, the general criteria and the other ticked checkpoints stay ticked; the Acceptance Verification rows stay DONE, the template's value for a verified row. The unticked reply-file checkpoint and its note '(none: ...)' are left for the caller, since this reply now exists."
+  ]
+}
