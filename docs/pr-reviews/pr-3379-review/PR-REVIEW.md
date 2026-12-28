@@ -48,6 +48,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(issues): [#3374] record the pull request number in the spec`). F1 to F6 are its inline threads, in their order. F7 to F10 are the four nits of the review body, in its order; they have no thread and are answered in one PR conversation comment. The review gives no finding IDs.
 
+F11 and F12 come from Greptile's review 6529353637 (`COMMENTED`, round 2, head `docs(pr-reviews): [#3374] record round 1 in the review audit of PR #3379`). Both are inline threads. Greptile marks both `P2`, which is recorded as `Minor (inferred)`.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3379-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -60,6 +62,8 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 | F8 | review-finding:pr-3379-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F9 | review-finding:pr-3379-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F10 | review-finding:pr-3379-f10 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3379-f11 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3379-f12 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -193,11 +197,38 @@ F1 to F10 come from da2ce7's review 6514330034 (`APPROVED`, round 1, head `docs(
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3379#issuecomment-8147887696
 
+### F11 - Say how the failing commit of M4 is made
+
+- PR number: 3379
+- Source review ID: 6529353637
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073075793
+- Concern: M1 leaves the refused change staged, and the repository requires the pre-commit gate to pass before every commit, so the branch that M4 pushes would hold only the baseline and CI would never see the unsettled archive.
+- Solution: M4 now says that the maintainer approves beforehand how this one commit is made, for example with the hook skipped on the scratch branch only, that the evidence records it, and that the settled state is pushed as a second commit.
+- Current-tree verification: The M4 row of Manual Verification Scenarios in `docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
+- Resolution reference: docs(issues): [#3374] say how the failing commit of m4 is made although the gate refuses it
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F12 - Move the new log entry out of the older entry it split
+
+- PR number: 3379
+- Source review ID: 6529353637
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3379#discussion_r5073075800
+- Concern: The log entry added to the child EPIC #2264 in round 1 was inserted after the first line of the entry of 2026-10-09, which spans five lines, so the older entry was cut and its remaining lines read as part of the new one.
+- Solution: The new entry now stands after the complete older entry, which reads as before, and a correction entry says what happened.
+- Current-tree verification: `git diff FETCH_HEAD -- docs/issues/open/2264-2003-refactor-semantic-link-conventions/EPIC.md` shows only added lines in the Progress Log.
+- Resolution reference: docs(issues): [#3374] move the new log entry of the 2264 epic out of the older entry it split
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-28 10:50 UTC - Started audit.
 - 2026-12-28 10:50 UTC - Round 1. Reviews on this pull request: da2ce7's review 6514330034 (`APPROVED`, submitted 2026-12-26 12:18 UTC), with six inline findings and four nits in its body, recorded as F1 to F10. Greptile's summary comment has no finding, and CodeRabbit did not review (review limit). claude[bot] submitted review 6510145744; that account is not a listed reviewer, so its review was not read. Each finding is fixed in its own commit, not yet pushed, so the rows of F1 to F6 say `OPEN` and the reply URLs say `N/A`. `ACK` comments for the reviewed head exist from da2ce7 (2026-12-26) and josecelano (2026-12-28, twice); the push makes them stale. The maintainer asked for these fixes on 2026-12-28, in a working session with the AI assistant that wrote this pull request, not in a GitHub comment.
 - 2026-12-28 10:54 UTC - Round 1 pushed shortly before 10:54 UTC, when GitHub started the checks of the new head (head `docs(pr-reviews): [#3374] record round 1 in the review audit of PR #3379`). Replied on the six threads of F1 to F6 at 10:54 UTC and resolved them, and answered F7 to F10 in one PR conversation comment; the rows of F1 to F6 now say `RESOLVED` and every finding carries its reply URL. The description was updated at 10:54 UTC, after the replies, for the changes of this round. A first attempt just before the replies failed, because the local copy of its text was gone, and changed nothing on GitHub.
+- 2026-12-28 11:00 UTC - Round 2. Greptile submitted review 6529353637 (`COMMENTED`) at 10:56 UTC on the first head of round 1, with two inline findings, recorded as F11 and F12. Both are fixed in their own commits, not yet pushed, so the rows say `OPEN` and the reply URLs say `N/A`. The reply-URL commit of round 1 was pushed at 10:58 UTC, before this review was read. No `ACK` names either head of round 1.
 
 ## Completion Rules
 
