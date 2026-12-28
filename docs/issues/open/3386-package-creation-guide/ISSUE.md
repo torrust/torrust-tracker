@@ -9,7 +9,7 @@ github-issue: 3386
 spec-path: docs/issues/open/3386-package-creation-guide/ISSUE.md
 branch: "3386-package-creation-guide-spec"
 related-pr: 3389
-last-updated-utc: "2026-12-28 12:15"
+last-updated-utc: "2026-12-28 12:29"
 semantic-links:
   skill-links:
     - create-issue
@@ -464,6 +464,7 @@ with GPG.
 - 2026-12-28 11:26 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers to Q1 to Q6, checked the findings again against `develop` at `bd4d189bf` (the `LICENSE` counts were corrected: 17 of 18 AGPL crates, 21 publishable crates) and rewrote the scope for a skill that is the guide.
 - 2026-12-28 12:07 UTC - Claude Code (Claude Fable 5.2) - Maintainer approved the draft; GitHub issue #3386 created; spec moved to `docs/issues/open/`. A spec-only pull request comes first.
 - 2026-12-28 12:15 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3389.
+- 2026-12-28 12:29 UTC - Claude Code (Claude Fable 5.2) - Addressed the first reviews of pull request #3389 (Greptile and CodeRabbit, five findings): steps 4, 9, 10 and 13 of the checklist corrected. Audit record: `docs/pr-reviews/pr-3389-review/PR-REVIEW.md`.
 
 ## Acceptance Criteria
 
