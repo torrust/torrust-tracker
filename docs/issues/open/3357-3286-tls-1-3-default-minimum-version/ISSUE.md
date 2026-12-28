@@ -96,6 +96,12 @@ min_tls_version = "1.2" # optional; the default is "1.3"
   `[[http_trackers]].tls_config` and `[http_api.tls_config]` use that type, so one field covers both listeners.
 - **Values:** the strings `"1.3"` (default) and `"1.2"`. Any other value is a configuration error that names the
   two valid values. The value is a string, not a TOML float: a version is not a number (`1.10` would equal `1.1`).
+- **Environment override:** the field can also be set with a `TORRUST_TRACKER_CONFIG_OVERRIDE_*` variable, for
+  example `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION` for the REST API. A value that
+  looks like a number arrives from the environment as a number (the test
+  `it_should_not_print_a_numeric_database_password_that_comes_from_an_environment_override` in
+  `packages/configuration/src/secret_options.rs` shows it for a password), so an unquoted `1.2` would probably be
+  refused. This was not run. T1 tests the override, and the documentation shows the form that works.
 - **Type:** a typed enum (for example `MinTlsVersion { V1_2, V1_3 }`, with `Default` = `V1_3`), following the
   field type convention of schema v3 (typed values, no unvalidated `String`).
 - **Additive:** the field is optional, so no configuration file that is valid for schema 3.0.0 today becomes
@@ -267,7 +273,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO   | Add `min_tls_version` to `TlsConfig` | The enum, the default `"1.3"`, parsing of `"1.2"` and `"1.3"`, rejection of other values. Unit tests in the configuration package. Every `TlsConfig { .. }` literal in the workspace compiles. Depends on: nothing. |
+| T1  | TODO   | Add `min_tls_version` to `TlsConfig` | The enum, the default `"1.3"`, parsing of `"1.2"` and `"1.3"`, rejection of other values. Unit tests in the configuration package, including one that sets the field with an environment override (D1). Every `TlsConfig { .. }` literal in the workspace compiles. Depends on: nothing. |
 | T2  | TODO   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
 | T3  | TODO   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
 | T4  | TODO   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
