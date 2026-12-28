@@ -9,7 +9,7 @@ github-issue: 3058
 spec-path: docs/issues/closed/3058-ci-verify-sccache-fallback-docker-e2e-coverage/ISSUE.md
 branch: "3058-ci-verify-sccache-fallback-docker-e2e-coverage"
 related-pr: 3190
-last-updated-utc: "2026-12-25 19:44"
+last-updated-utc: "2026-12-28 10:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,7 +23,9 @@ semantic-links:
 
 > **Copied, not reviewed.** This spec was copied from GitHub issue #3058 (body; the issue has no comments) when the
 > repository record was created (EPIC #3194, batch 2, sub-issue #3333). It was **not reviewed against the code** and its
-> scope was not changed. The issue was closed on GitHub when it was copied, finished by PR #3190 (author josecelano-bot).
+> scope was not changed. The issue (author josecelano-bot) was closed on GitHub when it was copied,
+> finished by PR #3190. `status: done` follows the state of the issue on GitHub; this spec does not check what
+> PR #3190 changed.
 > On 2026-12-25 the spec was moved from `docs/issues/open/` to `docs/issues/closed/`, because the issue is done (maintainer
 > decision recorded in EPIC #3194).
 > Source: <https://github.com/torrust/torrust-tracker/issues/3058>.
