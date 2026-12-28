@@ -52,6 +52,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F2 | review-finding:pr-3363-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F3 | review-finding:pr-3363-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F4 | review-finding:pr-3363-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F5 | review-finding:pr-3363-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3363-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3363-f7 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3363-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3363-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3363-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3363-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F12 | review-finding:pr-3363-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3363-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -107,11 +116,131 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8075672451
 
+### F5 - The warning of D3 cannot name its listener where D3 places it
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5060433631
+- Concern: D3 logs the warning "for that listener" when the TLS configuration is built, which happens in `make_rust_tls`. That function receives only `&TlsConfig`, so it does not know its listener; with `"1.2"` on both listeners the two warnings could not be told apart. `docs/logging.md` ("Spans") asks lifecycle lines to log `service_role` and `instance_index` as event fields. The reviewer asks D3 to say where the warning is logged, the "No wiring changes" row of D1 to be adjusted if a function gains a parameter, and AC7 to ask for the identity.
+- Solution: Valid. D3 now says that the bootstrap job of each listener logs the warning right after `make_rust_tls` returns, with the event fields `service_role` and `instance_index`, and that both jobs take the message from one place. No function gains a parameter, and the D1 row says so. AC7 asks for the two fields, and T5 names the place.
+- Current-tree verification: Read `make_rust_tls` in `packages/axum-server/src/tls.rs` (one parameter, `&TlsConfig`), its two callers in `src/bootstrap/jobs/http_tracker.rs` and `tracker_apis.rs`, which log `service_role` and `instance_index` as event fields in their own lines, and the "Spans" section of `docs/logging.md`. Read D3, the D1 row, AC7 and T5 in the current tree.
+- Resolution reference: docs(issues): [#3357] say where the TLS 1.2 warning is logged so that it names its listener
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5072518111
+
+### F6 - `docs/logging.md` is missing from the planned documentation
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5060433634
+- Concern: `docs/logging.md` says that a clean start logs no `WARN` except those of its list, and that a new lifecycle line updates the catalogue and "Changes in 4.0.0" in the same pull request. The In Scope list and T6 do not name that document.
+- Solution: Valid. The In Scope list names `docs/logging.md` with its two places, and T5, the task that adds the warning, says that the same pull request updates them.
+- Current-tree verification: Read "The lifecycle logging convention" and the list "Warnings a clean run may log" in `docs/logging.md`. Read the In Scope list and T5 in the current tree.
+- Resolution reference: docs(issues): [#3357] add docs/logging.md to the planned documentation
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5072518386
+
+### F7 - AC11 is ticked by the author of the change
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5060433637
+- Concern: The issue template and the `commit-changes` skill say that a reviewer ticks a criterion and the author leaves it unticked. AC11 was ticked by the author.
+- Solution: Valid. AC11 is unticked. Its evidence stays in the verification table, with the status `DONE`.
+- Current-tree verification: Read `docs/templates/ISSUE.md` ("the author of the work leaves the criteria unticked"). `grep -n AC11` on the specification shows the line `- [ ] AC11`, and `sed -n '/^## Acceptance Criteria/,/^## /p' | grep -c '^- \[x\]'` prints 0: no acceptance criterion is ticked.
+- Resolution reference: docs(issues): [#3357] untick AC11, which a reviewer ticks
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5072518680
+
+### F8 - The description counts seven new dictionary words; the diff adds nine
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#pullrequestreview-6514321570
+- Concern: The pull request description says `project-words.txt` gains seven words. The diff adds nine: two were added with the audit record.
+- Solution: Valid. The description now says ten words: seven for the evidence file and three for the audit record. The third, `untick`, was added in this round, because this record cites a commit subject that uses it. The fix is outside the repository tree.
+- Current-tree verification: `git diff torrust/develop...HEAD -- project-words.txt` adds 10 lines with the commit that adds this entry; it added 9 when the review was written.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8146331547
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8146331547
+
+### F9 - `last-updated-utc` of the specification is older than its last change
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#pullrequestreview-6514321570
+- Concern: The frontmatter of `ISSUE.md` says 19:45, but the file last changed at 20:14 UTC on 2026-12-25.
+- Solution: Valid. The stamp is set from `date -u` in the last commit of this round that changes the file, together with a progress-log entry about the two reviews. The stamp of the EPIC file is refreshed too.
+- Current-tree verification: `git log -1 --format=%cI -- docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md` and the `last-updated-utc` line give the same minute.
+- Resolution reference: docs(issues): [#3357] refresh the last-updated stamps and log the two reviews
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8146331547
+
+### F10 - The stage note of the audit EPIC still says there are no subissues
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#pullrequestreview-6514321570
+- Concern: Lines 28-29 of `EPIC.md` say "there are no subissues", above the new "Filed" list.
+- Solution: Valid. The note now says that no subissues are planned in advance and that the Subissues section lists those filed.
+- Current-tree verification: Read the stage note and the Subissues section of `EPIC.md` in the current tree.
+- Resolution reference: docs(issues): [#3286] correct the stage note of the audit EPIC, which has a subissue now
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8146331547
+
+### F11 - The summary and the list of unverified points omit the older aria2 and Go builds
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#pullrequestreview-6514321570
+- Concern: Lines 36 and 109 of `tls-1-3-client-support.md` do not name the older aria2 and Go builds that their rows now leave unverified.
+- Solution: Valid. The "Unknown" line of the summary and the "Not verified" list name both.
+- Current-tree verification: Read both places in the current tree.
+- Resolution reference: docs(issues): [#3357] list the older aria2 and Go builds as unknown in the client evidence
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8146331547
+
+### F12 - D1 could show the environment override
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#pullrequestreview-6514321570
+- Concern: D1 could show the environment override. Number-like overrides arrive as numbers (`packages/configuration/src/secret_options.rs:193`), so an unquoted `1.2` would probably be refused.
+- Solution: Accepted. D1 has an "Environment override" point with the variable of the REST API and the reviewer's warning, marked as not run. T1 gains a unit test that sets the field with an override, and the documentation is to show the form that works.
+- Current-tree verification: Read the test `it_should_not_print_a_numeric_database_password_that_comes_from_an_environment_override` in `packages/configuration/src/secret_options.rs` and the prefix `TORRUST_TRACKER_CONFIG_OVERRIDE_` in `packages/configuration/src/v3_0_0/mod.rs`. No override of the new field was run: the field does not exist yet.
+- Resolution reference: docs(issues): [#3357] cover the environment override of min_tls_version in D1 and T1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8146331547
+
+### F13 - T6 could name the TLS section of the REST API server crate
+
+- PR number: 3363
+- Source review ID: 6514321570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#pullrequestreview-6514321570
+- Concern: T6 could name the TLS section of `packages/axum-rest-api-server/src/lib.rs:111`.
+- Solution: Accepted. T6 names the "Setup SSL" section of that file.
+- Current-tree verification: Read the section in `packages/axum-rest-api-server/src/lib.rs`. `grep -rn tls_config packages/*/src/lib.rs` finds no other crate documentation outside the configuration package.
+- Resolution reference: docs(issues): [#3357] name the TLS section of the REST API server crate in T6
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8146331547
+
 ## Processing Log
 
 - 2026-12-25 20:18 UTC - Started audit. Review 6510109073 by `coderabbitai[bot]` holds four findings: F1 in an inline thread, F2 to F4 in its body only, so they have no thread. The Greptile summary (comment of 2026-12-25 13:11 UTC) has no finding, and review 6507912561 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
 - 2026-12-25 20:25 UTC - The four fixes and this record are pushed (round 1 of fixes). Replied to F1 in its thread and to F2, F3 and F4 in one conversation comment that names the review and each finding.
 - 2026-12-25 20:26 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 4 rows and 0 failures. Resolved the thread of F1.
+- 2026-12-28 09:47 UTC - Round 2. Review 6510182173 by `coderabbitai[bot]` (2026-12-25 20:26 UTC) is its answer in the thread of F1 and has no finding, so it has no row. Review 6514321570 by `da2ce7` (2026-12-26 12:17 UTC) holds nine findings: F5 to F7 in inline threads, and four nits and two suggestions in its body, F8 to F13. It was processed two days late: the session that owns the pull request was not running when it arrived.
+- 2026-12-28 09:51 UTC - The eight fix commits of round 2 were pushed at 09:50 UTC, before this record's update, whose first commit attempt failed the spelling check on `untick`. Replied to F5, F6 and F7 in their threads and to F8 to F13 in one conversation comment that names the review and each finding. The pull request description was corrected for F8 and now also names the change of D3.
+- 2026-12-28 09:51 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 13 rows and 0 failures. Resolved the threads of F5, F6 and F7.
 
 ## Completion Rules
 
