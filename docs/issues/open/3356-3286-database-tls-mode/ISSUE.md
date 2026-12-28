@@ -171,6 +171,11 @@ Evidence:
   checked is the `host` of the configuration.
 - PostgreSQL `allow` is not offered: `sqlx` treats it as `disable` (a `FIXME` in
   `sqlx-postgres-0.8.6/src/connection/tls.rs`).
+- The `sqlx` documentation of `PgSslMode::Require` says that with a root CA file it verifies
+  the connection like `VerifyCa`. The code of 0.8.6 does not: `maybe_upgrade` in the same file
+  accepts invalid certificates for every mode except `VerifyCa` and `VerifyFull`. The operator
+  page must follow the table above, not that sentence. D3 also keeps the case from arising,
+  because `ca_cert_path` is rejected with `required`.
 
 Without `ca_cert_path` the two verify modes use the trust roots of the TLS backend, which today
 is the system store (`native-tls`, OpenSSL). With `ca_cert_path` the CA is added to those roots;
