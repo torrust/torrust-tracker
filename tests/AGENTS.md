@@ -112,8 +112,8 @@ no base-source environment conflict occurs. Fixed-port binaries (e.g., `metrics-
 use distinct non-overlapping ports, and bind them on a random loopback address from
 `torrust_tracker_test_helpers::random::loopback_ipv4()` instead of `0.0.0.0`. Two runs of the
 same binary on one machine (for example from two checkouts) then use the same ports on different
-addresses and do not collide. Only Linux routes the whole `127.0.0.0/8` range to the loopback
-interface, so such a test is ignored on other systems.
+addresses and do not collide. macOS and the BSDs configure only `127.0.0.1`, so such a test runs
+on Linux only; Windows is skipped conservatively.
 
 ### Child-Process Configuration Isolation
 

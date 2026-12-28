@@ -10,8 +10,8 @@
 //! machine (several checkouts running the suite at once), so each run binds
 //! the four ports on its own random loopback address `127.a.b.c` instead. Two
 //! runs then use the same ports on different addresses, which do not conflict.
-//! Only Linux routes the whole `127.0.0.0/8` range to the loopback interface,
-//! so the test is ignored on other systems.
+//! macOS and the BSDs configure only `127.0.0.1`, so the test runs on Linux
+//! only; Windows is skipped conservatively.
 //!
 //! ```text
 //! cargo test --test metrics-fixed-ports
