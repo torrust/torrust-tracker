@@ -48,7 +48,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3391-f1 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3391-f1 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -63,11 +63,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the Quick Reference, Step 1c, Step 2 and Step 6 of `.claude/skills/update-dependencies/SKILL.md` after the change: each early-exit condition names the tool updates. `linter markdown` and `linter cspell` passed.
 - Resolution reference: docs(skills): deliver pinned tool updates when Cargo.lock does not change
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3391#discussion_r5076524138
 
 ## Processing Log
 
 - 2026-12-28 16:57 UTC - Started audit. Review 6530291389 by `greptile-apps[bot]` holds one finding, F1, in an inline thread. The Greptile summary (comment 8150103356) and the CodeRabbit review-limit notice (comment 8150036762) have no finding, and review 6530263936 of `claude[bot]` is an automatic notice with no request in it, so none of them has a row.
+- 2026-12-28 17:01 UTC - The fix is pushed. Replied to F1 (comment 5076524138, created 17:01:11 UTC) and resolved its thread.
 
 ## Completion Rules
 
