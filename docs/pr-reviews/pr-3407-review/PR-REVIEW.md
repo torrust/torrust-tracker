@@ -72,6 +72,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 ## Processing Log
 
 - 2026-12-28 19:19 UTC - Started audit, after the fix commit was pushed (committer time 2026-12-28T19:16:29Z) and the response to review 6535220737 was posted (2026-12-28T19:19:11Z). Review 6535185918 is by `claude[bot]`, an account whose reviews this author does not process; it has no row. The summary comment of greptile-apps[bot] has no finding.
+- 2026-12-28 19:25 UTC - Correction to the entry that started this audit, which gave the author of review 6535185918 as the reason it has no row. Its content is the reason: it is a notice that automated review is disabled for pull requests from forks and tells a maintainer how to request one. It holds no actionable request.
 
 <!-- Copied verbatim into each audit record. -->
 
