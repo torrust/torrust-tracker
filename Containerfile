@@ -3,12 +3,19 @@
 # semantic-links:
 #   skill-links:
 #     - add-workspace-member
+#     - update-dependencies
 #   related-artifacts:
 #     - Cargo.toml  # `[workspace] default-members` is the positive list of packages tested in the image
 #     - .dockerignore  # allow-list of the build context; every workspace member must be admitted
 #     - .hadolint.yaml  # hadolint global linting rules and ignore policies with rationale
 
 # Torrust Tracker
+
+# `cargo-binstall` pin, shared by the `chef` and `tester` stages: the version and the SHA-256 of its
+# release archive for each architecture. To update it, see "Pinned Build Tools" in docs/containers.md.
+ARG CARGO_BINSTALL_VERSION=1.31.0
+ARG CARGO_BINSTALL_SHA256_X86_64=de50c507b1af1c336d4d2f509af572a432a635d5555168d9990648a537ad4e1a
+ARG CARGO_BINSTALL_SHA256_AARCH64=73c7779ddadec62e9186622613e2ac6c3afa5501b7dfbbefe06c095e053a54b9
 
 ## Builder Image
 FROM docker.io/library/rust:slim-trixie AS chef
@@ -24,7 +31,20 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends curl libssl-dev pkg-config \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
-RUN curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+ARG CARGO_BINSTALL_VERSION
+ARG CARGO_BINSTALL_SHA256_X86_64
+ARG CARGO_BINSTALL_SHA256_AARCH64
+RUN arch="$(uname -m)" \
+ && case "${arch}" in \
+      x86_64) sha256="${CARGO_BINSTALL_SHA256_X86_64}" ;; \
+      aarch64) sha256="${CARGO_BINSTALL_SHA256_AARCH64}" ;; \
+      *) echo "cargo-binstall: no pinned checksum for architecture ${arch}" >&2; exit 1 ;; \
+    esac \
+ && curl -L --proto '=https' --tlsv1.2 -sSf -o /tmp/cargo-binstall.tgz \
+      "https://github.com/cargo-bins/cargo-binstall/releases/download/v${CARGO_BINSTALL_VERSION}/cargo-binstall-${arch}-unknown-linux-musl.tgz" \
+ && echo "${sha256}  /tmp/cargo-binstall.tgz" | sha256sum -c - \
+ && tar -xzf /tmp/cargo-binstall.tgz -C "${CARGO_HOME}/bin" --no-same-owner cargo-binstall \
+ && rm /tmp/cargo-binstall.tgz
 RUN cargo binstall --no-confirm --locked torrust-cargo-chef@0.1.79 cargo-nextest@0.9.140
 # Note: We use the `torrust-cargo-chef` fork (v0.1.79) while upstream PR
 # https://github.com/LukeMathWalker/cargo-chef/pull/360 is pending. Once merged,
@@ -40,10 +60,23 @@ WORKDIR /tmp
 # `cargo-nextest` from source when no prebuilt binary matches, so it needs the same cap.
 ARG CARGO_BUILD_JOBS=4
 ENV CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS}
+ARG CARGO_BINSTALL_VERSION
+ARG CARGO_BINSTALL_SHA256_X86_64
+ARG CARGO_BINSTALL_SHA256_AARCH64
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends curl sqlite3 time \
- && curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash \
+ && arch="$(uname -m)" \
+ && case "${arch}" in \
+      x86_64) sha256="${CARGO_BINSTALL_SHA256_X86_64}" ;; \
+      aarch64) sha256="${CARGO_BINSTALL_SHA256_AARCH64}" ;; \
+      *) echo "cargo-binstall: no pinned checksum for architecture ${arch}" >&2; exit 1 ;; \
+    esac \
+ && curl -L --proto '=https' --tlsv1.2 -sSf -o /tmp/cargo-binstall.tgz \
+      "https://github.com/cargo-bins/cargo-binstall/releases/download/v${CARGO_BINSTALL_VERSION}/cargo-binstall-${arch}-unknown-linux-musl.tgz" \
+ && echo "${sha256}  /tmp/cargo-binstall.tgz" | sha256sum -c - \
+ && tar -xzf /tmp/cargo-binstall.tgz -C "${CARGO_HOME}/bin" --no-same-owner cargo-binstall \
+ && rm /tmp/cargo-binstall.tgz \
  && cargo binstall --no-confirm --locked cargo-nextest@0.9.140 \
  && apt-get purge -y --auto-remove curl \
  && apt-get clean \
