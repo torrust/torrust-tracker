@@ -1,0 +1,8 @@
+Windows UDP receive-error probe (receive buffer = 1496 bytes), windows-latest.
+
+Each row shows the error reaching recv_from on a server-style (unconnected) UDP
+socket and the verdict the tracker's classifier (is_per_datagram_receive_error,
+commit 536ec0337) would reach. Key lines:
+
+WSAEMSGSIZE  (oversized datagram)    => Err(kind=Uncategorized, os_error=Some(10040))  => DROP (loop keeps serving)
+WSAECONNRESET (reply to closed port) => Err(kind=ConnectionReset, os_error=Some(10054)) => DROP (loop keeps serving)

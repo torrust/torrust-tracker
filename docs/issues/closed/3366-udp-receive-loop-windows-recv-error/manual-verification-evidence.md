@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
-last-updated-utc: "2026-12-25 13:15"
+last-updated-utc: "2026-12-28 13:41"
 ---
 
 # Manual Verification Evidence
@@ -95,6 +95,36 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; fin
 The listener keeps answering after the oversized datagram, before and after the rebase. The
 rebased run is on the last production change, on the head of the branch that was pushed to the
 advisory's private fork (the later commits only touch the specification and this file).
+
+### V3 - The dropped receive errors reach recv_from on Windows
+
+- Goal: confirm on real Windows that the two Winsock receive errors the classifier drops,
+  `WSAEMSGSIZE` and `WSAECONNRESET`, are actually delivered to `recv_from` and classified as a
+  dropped datagram — not only asserted by the Linux unit tests.
+- Initial state: the fixed code (the classifier merged in #3294).
+- Status: `DONE`
+
+#### Steps Performed
+
+1. A standalone probe binary was run on `windows-latest` in the private repository
+   `josecelano-bot/windows-udp-probe`. On a server-style (unconnected) UDP socket it provokes each
+   error and prints the verdict that `is_per_datagram_receive_error` (commit 536ec0337) would
+   reach.
+
+#### Observed Result
+
+Key lines, kept in [`evidence/windows-run-receive-errors-probe.txt`](evidence/windows-run-receive-errors-probe.txt):
+
+```text
+WSAEMSGSIZE  (oversized datagram)    => Err(kind=Uncategorized, os_error=Some(10040))  => DROP (loop keeps serving)
+WSAECONNRESET (reply to closed port) => Err(kind=ConnectionReset, os_error=Some(10054)) => DROP (loop keeps serving)
+```
+
+#### Conclusion
+
+Both errors reach `recv_from` on real Windows and are classified as dropped datagrams, so the loop
+keeps serving. This confirms on Windows what AC2's unit tests assert on Linux for these two codes:
+`WSAEMSGSIZE` by its raw code (10040) and `WSAECONNRESET` by its `ConnectionReset` kind.
 
 ## Regression-Test Boundary
 

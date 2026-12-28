@@ -9,7 +9,7 @@ github-issue: 3366
 spec-path: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
 branch: "fix/udp-receive-loop-per-datagram-errors"
 related-pr: 3294
-last-updated-utc: "2026-12-28 08:30"
+last-updated-utc: "2026-12-28 13:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -291,6 +291,7 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 - 2026-12-25 13:14 UTC - Maintainer - Asked the agent in the session to publish the advisory with his account. The agent closed the private fork's pull request #1 without merging it, set the advisory's final text, CWE-755 and a finder credit for `da2ce7`, and published it (CVSS 7.5, affected `<= 3.0.0`, no patched version).
 - 2026-12-25 13:15 UTC - AI agent (Claude Opus 5.5) - Created public issue #3366 for the close-out and moved this spec to `docs/issues/closed/`. Acceptance criteria review: AC1 to AC4 hold, with the evidence in the table below and all checks of #3294 passing, the `platform-behaviour` Windows job included; the generic criteria are ticked on that evidence. Implementation completion review: no retrospective needed. The `Drop` allowlist stayed at the three planned errors and the design did not change; the one deviation from the plan, merging through a public pull request instead of the advisory's private fork, is recorded above and is investigated in #3321. - Evidence: PR #3294 checks, advisory GHSA-rqfq-cwr6-pxmg.
 - 2026-12-28 08:30 UTC - AI agent (Claude Opus 5.6) - AC3 did not fully hold when the entry above said so: a review of the close-out pull request found UDP documentation that still described the cut on every platform. Scoped it to Linux and macOS and described the Windows drop; AC3 holds now, with the added evidence in the table below.
+- 2026-12-28 13:41 UTC - AI agent (Claude Opus 4.8) - Confirmed on real Windows, with a standalone probe in the private repository, that the two Winsock receive errors the classifier drops (WSAEMSGSIZE and WSAECONNRESET) reach recv_from and are classified as dropped datagrams, so the loop keeps serving. Added manual-verification V3 and the M3 scenario, and strengthened AC2's evidence. - Evidence: manual-verification-evidence.md V3.
 
 ## Acceptance Criteria
 
@@ -326,6 +327,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Reproduce (before fix), Windows | Push the branch with T6 and T7 but without the fix to the private repository; run the platform-behaviour workflow | The `windows` job fails: the `Connect` after the oversized datagram is not answered | DONE | `manual-verification-evidence.md` V1 |
 | M2 | Recheck (after fix), Windows | Push the fixed branch to the private repository; run the same workflow | The `windows` job passes | DONE | `manual-verification-evidence.md` V2 |
+| M3 | Dropped errors reach recv_from, Windows | Run the receive-error probe on `windows-latest` in the private repository | `WSAEMSGSIZE` and `WSAECONNRESET` reach `recv_from` and are classified as drops | DONE | `manual-verification-evidence.md` V3 |
 
 Notes: record the toolchain and the run URL for each run. Before disclosure the workflow runs only
 in the private repository, never on the public CI.
@@ -335,7 +337,7 @@ in the private repository, never on the public CI.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
 | AC1 | DONE | M1/M2: red run 49533369749, green run 49540925059 (private repository) |
-| AC2 | DONE | `receive_loop_admission` unit tests (6 pass on Linux) |
+| AC2 | DONE | `receive_loop_admission` unit tests (6 pass on Linux); `WSAEMSGSIZE` and `WSAECONNRESET` confirmed reaching `recv_from` and classified as drops on real Windows (manual-verification-evidence V3) |
 | AC3 | DONE | `MAX_PACKET_SIZE` doc, contract-test comment and ADR (#3294); `MAX_SCRAPE_INFO_HASHES` doc, crate doc of `udp-server`, `handle_packet` test comment, register row of the inbound tolerance ADR and amendment of the scrape-cap ADR (close-out pull request) |
 | AC4 | DONE | `.github/workflows/platform-behaviour.yaml`; green run 49540925059 |
 
