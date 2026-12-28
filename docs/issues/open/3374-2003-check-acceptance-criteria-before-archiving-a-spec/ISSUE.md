@@ -9,7 +9,7 @@ github-issue: 3374
 spec-path: docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "3374-check-acceptance-criteria-before-archiving-a-spec-spec"
 related-pr: 3379
-last-updated-utc: "2026-12-28 10:48"
+last-updated-utc: "2026-12-28 10:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -345,6 +345,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 - 2026-12-22 19:03 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Changed the draft after two reviews by da2ce7 on PR #3277 (reviews 6388631927 and 6466380341): added D8 (may the work go ahead of the EPIC's architecture decision, hook and CI step); D7 no longer rests on `status` and recommends checking every archived specification; a table row passes only as `DONE` or with a marker; the marker ends the list item; the CI step runs on pull requests only; M1 uses a copy of the #3175 folder; T1 lists more cases and T4 covers who ticks an EPIC's criteria. No decision is answered yet.
 - 2026-12-25 20:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer accepted the recommended option (a) of D1 to D8 on 2026-12-25, in a working session, not in a GitHub comment. Recorded the answers, created issue #3374 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. T1 stays `TODO`: its rule table and the confirmation of D4 are still to be written. No implementation is scheduled yet.
 - 2026-12-28 10:41 UTC - AI assistant (Claude Code, Claude Fable 5.2) - The table of answers no longer says that the rule for legacy copies of D7 was accepted. The maintainer accepted option (a) of each decision on 2026-12-25; that rule stands outside the options and was not asked separately, so T1 confirms it with him. Changed after da2ce7's review 6514330034 of PR #3379.
+- 2026-12-28 10:49 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Round 1 of PR #3379 (da2ce7's review 6514330034): added manual scenario M4 for the CI step, gave the legacy marker a place in T4 and AC7, removed the condition on D5, and the spec-only pull request is no longer called optional. `last-updated-utc` was not updated on 2026-12-25 when the pull request number was added; it is current again.
 
 ## Acceptance Criteria
 
