@@ -140,6 +140,9 @@ record". So the answer is Q3 (a).
   results.
 - **Where the limit goes:** on the request inside `check_fn_with_client`, not on the client that `check_fn` builds.
   Then it also holds for callers that pass their own client, as the tests do.
+- **Where the value lives:** one constant in `packages/axum-server` (`torrust-tracker-axum-server`), used by both
+  probes. Both server packages already depend on it, and it already has the `error_chain` function that both probes
+  use for their `WARN` line. The UDP probe keeps its own value.
 - **Lifetime:** when the limit is reached the request is dropped, which closes the connection and ends the task, also
   when the client of the health check has already gone.
 - **Deadline:** one limit covers connecting, sending and waiting for the answer.
