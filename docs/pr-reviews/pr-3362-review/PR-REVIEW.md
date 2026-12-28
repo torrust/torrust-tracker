@@ -62,6 +62,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F12 | review-finding:pr-3362-f12 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3362-f13 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3362-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F15 | review-finding:pr-3362-f15 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3362-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -247,6 +249,32 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3362#issuecomment-8146489301
 
+### F15 - The template-loading tests must change in the first task
+
+- PR number: 3362
+- Source review ID: 6528785859
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3362#discussion_r5072611389
+- Concern: T1 makes `mode` mandatory while the two packaged files omit it, so the two tests of `src/bootstrap/config.rs` that require those files to load fail after T1, against the rule that the tests pass after each task. The plan changed them in T4.
+- Solution: T1 now changes the two tests, and T4 keeps the comment in the two files and the compose files. The files still carry no mode.
+- Current-tree verification: Read T1 and T4 in the implementation plan of the current tree. `linter markdown` exited 0. No test was run.
+- Resolution reference: docs(issues): [#3356] change the template-loading tests in the first task
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3362#discussion_r5072646212
+
+### F16 - AC12 names the EPIC's findings table
+
+- PR number: 3362
+- Source review ID: 6528785859
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3362#pullrequestreview-6528785859
+- Concern: AC12 still requires the EPIC's findings table to link this issue, but the link is in the EPIC's list of subissues, and the plan no longer has a task for the table.
+- Solution: AC12 requires that finding 01 and the EPIC's list of subissues link the issue, and that the status of finding 01 says the fix is implemented.
+- Current-tree verification: Read AC12, task T7 and the scope list of the specification, and the "Subissues" section of the EPIC, in the current tree. `linter markdown` exited 0.
+- Resolution reference: docs(issues): [#3356] align AC12 with where the EPIC links the issue
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3362#issuecomment-8146787953
+
 ## Processing Log
 
 - 2026-12-25 13:14 UTC - Started audit. One review with a finding so far: 6507915605 by `greptile-apps[bot]`, with one inline thread.
@@ -260,6 +288,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 09:53 UTC - Found two reviews of the first push of the day: 6528582868 by `greptile-apps[bot]` with one inline finding (F13), and 6528592302 by `coderabbitai[bot]` with one finding in its body (F14).
 - 2026-12-28 09:57 UTC - Pushed the fixes of F13 and F14, replied on the thread of F13 and resolved it (`isResolved: true`), and posted a conversation response for review 6528592302.
 - 2026-12-28 09:58 UTC - Corrected the last sentence of the Solution of F2 in place: it said that splitting the CA file needs typed driver options, which F7 showed to be wrong. It now says the choice was left to the maintainer and points to F7.
+- 2026-12-28 10:02 UTC - Pushed the audit commit of the third round.
+- 2026-12-28 10:03 UTC - Found review 6528785859 by `coderabbitai[bot]`: one inline finding (F15) and one in its body (F16).
+- 2026-12-28 10:05 UTC - Replied on the thread of F15 and resolved it (`isResolved: true`). The push of its fix, made just before, had not gone through, which was noticed afterwards: the reply came before the commit was in the pull request.
+- 2026-12-28 10:09 UTC - Pushed the fixes of F15 and F16 and posted a conversation response for review 6528785859 that names F16 and the late push of F15.
 
 ## Completion Rules
 
