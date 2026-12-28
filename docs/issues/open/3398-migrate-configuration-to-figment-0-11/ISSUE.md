@@ -9,7 +9,7 @@ github-issue: 3398
 spec-path: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
 branch: "3398-migrate-configuration-to-figment-0-11-spec"
 related-pr: 3400
-last-updated-utc: "2026-12-28 18:03"
+last-updated-utc: "2026-12-28 18:15"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,6 +23,7 @@ semantic-links:
     - packages/configuration/src/v2_0_0/mod.rs
     - .claude/skills/create-issue/SKILL.md
     - .claude/skills/update-dependencies/SKILL.md
+    - docs/issues/open/3398-migrate-configuration-to-figment-0-11/manual-verification-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -156,8 +157,9 @@ The migration is a task. The array form of `core.database` is a defect in unrele
 part follows `.claude/skills/fix-bug/SKILL.md`:
 
 - analysis: done, see Background;
-- reproduction: a configuration with `database = ["mysql://db_user:<password>@host/db"]`, loaded by
-  the tracker, prints the string in the error;
+- reproduction: done with the tracker binary and classified as reproduced, see section V0 of
+  `manual-verification-evidence.md`. A configuration with
+  `database = ["mysql://db_user:<password>@host/db"]` prints the string in the error;
 - regression-test boundary: a unit test in `secret_options.rs` through `Configuration::load`;
 - red evidence before the fix, green after, and a final recheck with the tracker binary, recorded
   in `manual-verification-evidence.md`.
@@ -230,6 +232,7 @@ increment recorded in the progress log.
 - 2026-12-28 17:47 UTC - Claude Code (Claude Sonnet 5.6 for the analysis, Claude Fable 5.2 for the draft) - Drafted the specification from the 0.11.0 changelog, a source comparison of 0.10.19 and 0.11.0, and an uncommitted prototype built against 0.11.0 (168 package tests pass, 1 fails as described in the note for T1). Recorded the maintainer's decision of 2026-12-28, given in the implementation session, to fix the array form of `core.database` in this issue.
 - 2026-12-28 17:55 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft in the implementation session on 2026-12-28. Created issue #3398 as the contributor account; GitHub stored no issue type, because the account has no push access, so the `Task` type is left for a maintainer to set. Moved the specification to `docs/issues/open/`. The spec-only PR is kept (the default): the task was not proposed as really simple.
 - 2026-12-28 18:03 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only PR #3400.
+- 2026-12-28 18:15 UTC - Claude Code (Claude Fable 5.2) - Reproduced the array form of `core.database` with the tracker binary at 18:12 UTC and recorded it in section V0 of `manual-verification-evidence.md`. The bug-fix process asks for this before the specification is reviewed; it was done after the maintainer's approval, in answer to a review of PR #3400. Until then the defect had only been observed through `Configuration::load` in a temporary test. Also in answer to that review: the note for T1 and AC2 now say how the boolean case is asserted, and scenario M4 names its override and its check.
 
 ## Acceptance Criteria
 
