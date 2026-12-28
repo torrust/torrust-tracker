@@ -9,7 +9,7 @@ github-issue: 2906
 spec-path: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
 branch: "2906-fixed-port-metrics-test-concurrent-runs"
 related-pr: 3376
-last-updated-utc: "2026-12-28 11:07"
+last-updated-utc: "2026-12-28 11:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -229,6 +229,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   updated; the other changes follow in their own commits.
 - 2026-12-28 11:06 UTC - Claude Code (Claude Fable 5.2) - Added the two test changes the maintainer decided, each in its own commit: the test holds the four ports on a second loopback address before the tracker starts, and a new scenario asserts the listeners' address and ports. The design reviews, four mutation checks (M1-M4) and a repeat of the 20 paired runs (40 of 40 passed) are in `manual-verification-evidence.md`.
 - 2026-12-28 11:07 UTC - Claude Code (Claude Fable 5.2) - Cleared the ticks of AC1-AC3 and of the `linter all` line (da2ce7's review of PR #3376, maintainer's decision of 2026-12-28): the author of the work ticked them in the T2-T3 commit, which the repository's rule forbids; a reviewer ticks a criterion once it is verified. That review found AC2 and AC3 to hold at the head it reviewed, before the test changes of 2026-12-28, and says that AC1 rests on the recorded runs. The Acceptance Verification table keeps the author's evidence for the reviewer.
+- 2026-12-28 11:08 UTC - Claude Code (Claude Fable 5.2) - Risks: "CI runs no tests off Linux" was out of date, `platform-behaviour.yaml` runs UDP server tests on Windows (da2ce7's review of PR #3376). Corrected here and in the same sentence of the EPIC's risks.
 
 ## Acceptance Criteria
 
@@ -270,7 +271,8 @@ Evidence policy: every recorded command result names the toolchain that produced
 ## Risks and Trade-offs
 
 - **Linux only.** The loopback range trick does not work on macOS or the BSDs; the test would be
-  ignored there. CI runs no tests off Linux.
+  ignored there. Windows answers on the whole range and is skipped conservatively. Off Linux, CI
+  runs only the Windows-specific UDP server tests of `platform-behaviour.yaml`, not this test.
 - **Coverage of `0.0.0.0`.** The test stops binding the wildcard address. The maintainer confirmed
   on 2026-12-25 that binding `0.0.0.0` is not part of this test's contract.
 

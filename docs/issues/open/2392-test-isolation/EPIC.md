@@ -432,7 +432,8 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
   tests, which prove that a server releases its socket after a stop, a drop or a failure, on a
   unique loopback address picked at random (PR #3289 later replaced one of them).
   They run on Linux and are conservatively ignored on other systems: macOS and the BSDs configure
-  only `127.0.0.1`, and CI runs no tests off Linux.
+  only `127.0.0.1`, and off Linux CI runs only the Windows-specific UDP server tests of
+  `platform-behaviour.yaml`.
 
 ## References
 
