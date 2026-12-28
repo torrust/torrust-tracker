@@ -8,8 +8,8 @@ epic: 3286
 github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version"
-related-pr: 3363
-last-updated-utc: "2026-12-28 17:45"
+related-pr: 3396
+last-updated-utc: "2026-12-28 17:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -459,6 +459,9 @@ the model that produced them.
 - 2026-12-28 17:45 UTC - Claude Code (Claude Fable 5.2) - Edited two evidence lines of the reviewer's reply file
   `agent-replies/task-reviewer-t7-r1.json`: they named commits of this branch by id, which a rebase changes,
   and now name them by their commit subject. Nothing else in the reply was changed.
+
+- 2026-12-28 17:48 UTC - Claude Code (Claude Fable 5.2) - Opened the implementation pull request #3396. The frontmatter's
+  `related-pr` now names it; the specification pull request was #3363. - #3396
 
 ## Acceptance Criteria
 
