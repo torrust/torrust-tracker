@@ -315,6 +315,9 @@ New tests in `torrust-tracker-core`, behind the existing `db-compatibility-tests
 existing `TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST` and
 `TORRUST_TRACKER_CORE_RUN_POSTGRES_DRIVER_TEST` variables, run by new steps in
 `.github/workflows/db-compatibility.yaml`. They use `testcontainers`, like the driver tests.
+That workflow runs today only for changes under `packages/tracker-core/**`, but the D4 mapping
+lives in `packages/configuration`. Its path filter gains `packages/configuration/**`, so that a
+change to the mapping runs these tests.
 
 For each of MySQL and PostgreSQL, against a container started with TLS and a test certificate:
 
