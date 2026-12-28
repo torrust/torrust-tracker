@@ -77,8 +77,11 @@ There are two ways:
     (`[http_trackers.network]`) only when that listener really is behind a proxy
     ([`http_tracker.rs`][code-http-tracker], [`network.rs`][code-network]). With it, the tracker
     takes the peer address from the right-most value of the `X-Forwarded-For` header
-    ([`peer_ip_resolver.rs`][code-peer-ip]). Without a proxy in front, a client could write that
-    header itself. The setting is per listener: schema 3.0.0 has no `core.net.on_reverse_proxy`.
+    ([`peer_ip_resolver.rs`][code-peer-ip]). The tracker does not check that the request came
+    from the proxy, so a client that reaches the listener directly could write that header itself
+    and announce any address as a peer. Before you enable the setting, make the port of that
+    listener reachable only from the proxy: bind or publish it on a private interface, not on
+    `0.0.0.0`. The setting is per listener: schema 3.0.0 has no `core.net.on_reverse_proxy`.
   - The connection from the proxy to the tracker is plain HTTP, unless that listener also has a
     `tls_config` ([finding 03][f03]).
 

@@ -366,6 +366,13 @@ api.example.com {
 > the peer IP from the `X-Forwarded-For` header rather than the proxy's TCP connection address.
 > Without this setting, the tracker ignores the forwarded header and
 > records the proxy's IP as every peer's address.
+>
+> **Before you enable it,** make the HTTP tracker port reachable only from the proxy. With this
+> setting the tracker trusts the `X-Forwarded-For` header of every request and does not check
+> that the request came from the proxy, so a client that reaches the port directly can announce
+> any address as a peer. Do not publish the port on `0.0.0.0`, as the `docker run` examples of
+> this document do for a tracker without a proxy: publish it on a private interface, or do not
+> publish it at all when Caddy reaches `tracker:7070` over the container network.
 
 If Caddy runs in a container, publish both protocols on `443`:
 
