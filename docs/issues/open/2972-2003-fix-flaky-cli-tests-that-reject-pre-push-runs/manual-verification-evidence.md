@@ -583,4 +583,4 @@ the branch of the second pull request.
 
 ## Failures and Follow-up
 
-None for F1, F2 and F3. F4 is fixed in the second pull request.
+None for F1, F2 and F3. F4 is not fixed yet: its fix (T13 to T16) is planned for the second pull request.
