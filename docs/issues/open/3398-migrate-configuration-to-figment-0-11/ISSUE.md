@@ -8,8 +8,8 @@ epic: null
 github-issue: 3398
 spec-path: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
 branch: "3398-migrate-configuration-to-figment-0-11-spec"
-related-pr: null
-last-updated-utc: "2026-12-28 17:55"
+related-pr: 3400
+last-updated-utc: "2026-12-28 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -226,6 +226,7 @@ increment recorded in the progress log.
 
 - 2026-12-28 17:47 UTC - Claude Code (Claude Sonnet 5.6 for the analysis, Claude Fable 5.2 for the draft) - Drafted the specification from the 0.11.0 changelog, a source comparison of 0.10.19 and 0.11.0, and an uncommitted prototype built against 0.11.0 (168 package tests pass, 1 fails as described in the note for T1). Recorded the maintainer's decision of 2026-12-28, given in the implementation session, to fix the array form of `core.database` in this issue.
 - 2026-12-28 17:55 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft in the implementation session on 2026-12-28. Created issue #3398 as the contributor account; GitHub stored no issue type, because the account has no push access, so the `Task` type is left for a maintainer to set. Moved the specification to `docs/issues/open/`. The spec-only PR is kept (the default): the task was not proposed as really simple.
+- 2026-12-28 18:03 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only PR #3400.
 
 ## Acceptance Criteria
 
