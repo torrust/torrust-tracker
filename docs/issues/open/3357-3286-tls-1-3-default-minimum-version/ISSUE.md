@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-28 17:25"
+last-updated-utc: "2026-12-28 17:33"
 semantic-links:
   skill-links:
     - create-issue
@@ -285,7 +285,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3  | DONE   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
 | T4  | DONE   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
 | T5  | DONE   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
-| T6  | TODO   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
+| T6  | DONE   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
 | T7  | DONE   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
 | T8  | DONE   | Link the issue from the audit EPIC | Finding 03 status line and the EPIC findings table name the issue. Done in the spec pull request, as soon as the issue number exists. |
 
@@ -313,7 +313,7 @@ increment (prose-first Arrange-Act-Assert comparison), recorded in the progress 
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
@@ -426,6 +426,17 @@ the model that produced them.
   restart the tracker on the same ports within a minute failed to bind the HTTP tracker listener; the
   evidence file records them, the scenario was run on other ports, and the bind is outside this issue.
 
+- 2026-12-28 17:33 UTC - Claude Code (Claude Fable 5.2) - T6 done: the operator documentation (configuration crate, REST API server
+  crate, `docs/containers.md`, step 13 of the migration guide) and the ADR
+  `docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md`. The list of clients that need
+  `"1.2"` uses only rows of the evidence file whose source was read, so it leaves out the Java 8 clients.
+  Completion review: no retrospective is needed. The design of D1 to D4 was implemented as specified, and the
+  points the specification marked as not run were run and matched it. The differences are small and are in
+  the entries above: the shared place of D3 holds the message and the decision while each job writes its own
+  log call, the warning also carries `min_tls_version`, and the environment form that works for the REST API
+  is the quoted one. The Acceptance Verification table has the evidence of each criterion; the criteria
+  themselves are left unticked for the reviewer.
+
 ## Acceptance Criteria
 
 - [ ] AC1: A `tls_config` without `min_tls_version` means TLS 1.3. `"1.2"` and `"1.3"` are accepted. Any other
@@ -519,16 +530,16 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO | |
-| AC2   | TODO | |
-| AC3   | TODO | |
-| AC4   | TODO | |
-| AC5   | TODO | |
-| AC6   | TODO | |
-| AC7   | TODO | |
-| AC8   | TODO | |
-| AC9   | TODO | |
-| AC10  | TODO | |
+| AC1   | DONE | Unit tests in `packages/configuration/src/v3_0_0/tls.rs` (default, the two accepted values, six refused values with both valid values named, round trip) and the three override tests in `packages/configuration/src/v3_0_0/mod.rs`. `cargo test -p torrust-tracker-configuration`: 185 passed. |
+| AC2   | DONE | `it_should_refuse_a_tls_1_2_client_with_the_protocol_version_alert_by_default` and `it_should_accept_a_tls_1_3_client_by_default` in `packages/axum-server/tests/tls_minimum_version.rs`. The first one failed before T4 (progress log). |
+| AC3   | DONE | Case `a_client_that_offers_only_tls_1_2` of `it_should_negotiate_the_newest_version_the_client_offers_when_tls_1_2_is_allowed`, same file. |
+| AC4   | DONE | Case `a_client_that_offers_both_versions` of the same test. |
+| AC5   | DONE | Manual scenarios M1 to M4, sections V1 to V4 of `manual-verification-evidence.md`: both listeners of the running tracker, default and `"1.2"`. |
+| AC6   | DONE | `it_should_offer_http2_and_then_http1_1_as_alpn_protocols`, same test file (it failed under a mutation, progress log). `cargo test --workspace`: 5470 passed, 0 failed, no existing test changed except three `TlsConfig` literals that gained `..TlsConfig::default()`. |
+| AC7   | DONE | Section V4 of `manual-verification-evidence.md` shows the two `WARN` records with `service_role`, `instance_index` and `min_tls_version`; section V2 shows no `WARN` with the default. Unit tests of `allows_tls_1_2` in `src/bootstrap/jobs/min_tls_version.rs`. |
+| AC8   | DONE | `packages/axum-server/Cargo.toml`: `rustls = { version = "0.23", default-features = false, features = [ "std", "tls12" ] }` under `[dependencies]`. |
+| AC9   | DONE | Section "Minimum TLS version" of the configuration crate documentation (`packages/configuration/src/v3_0_0/mod.rs`), the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, and step 13 of `packages/configuration/docs/migrate-v2-to-v3.md`. |
+| AC10  | DONE | `docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md`, registered in `docs/adrs/index.md`. |
 | AC11  | DONE | Finding 03 (status line and the line below the sources note) and row 03 of the EPIC findings table name #3357; the EPIC subissue list links this specification. |
 
 ## Risks and Trade-offs
@@ -560,7 +571,7 @@ After implementation, compare the result with this specification. Record
 invalidated assumptions, material design changes, unexpected validation
 findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed` (see the progress-log entry of 2026-12-28 that starts with "T6 done")
 - If needed, create `implementation-retrospective.md` from the repository
   template at `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue
   specification's directory.
