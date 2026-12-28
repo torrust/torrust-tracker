@@ -58,6 +58,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F8 | review-finding:pr-3377-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F9 | review-finding:pr-3377-f9 | da2ce7 | Suggestion (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F10 | review-finding:pr-3377-f10 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3377-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3377-f12 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F10 | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -191,6 +193,32 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073023765
 
+### F11 - The reply bound of case A13 holds only for sequential requests
+
+- PR number: 3377
+- Source review ID: 6529263190
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073002531
+- Concern: row A13 said that the ban stops the replies to one address after the 11th request, but the ban is checked before a request is processed and the counter grows only when the banning listener handles the error event, so requests admitted before that can still get a reply.
+- Solution: valid. Row A13 now gives the bound for requests sent one after another (the 11th still gets a reply and bans the address) and says that more than 11 replies are possible. A progress-log entry of the EPIC records it.
+- Current-tree verification: `grep -c "so more than 11 replies are possible" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `1`; in `packages/udp-server/src/server/launcher.rs` the call of `should_discard_request` comes before `processors.spawn`, and `handle_received_event` in `packages/udp-server/src/banning/event/listener.rs` is where the counter grows.
+- Resolution reference: docs(issues): [#2411] give the reply bound of case A13 for sequential requests
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073205624
+
+### F12 - The audit lacked the findings of the review by da2ce7
+
+- PR number: 3377
+- Source review ID: 6529263190
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#pullrequestreview-6529263190
+- Concern: the same as F10, from the body of another review of the same commit: the audit omitted the five findings of `da2ce7` that the EPIC's progress log records.
+- Solution: already fixed when the review was read, by the commit that F10 names.
+- Current-tree verification: `grep -c '^| F[0-9]* | review-finding:pr-3377-f[0-9]* | da2ce7 ' docs/pr-reviews/pr-3377-review/PR-REVIEW.md` prints `6`.
+- Resolution reference: docs(pr-reviews): [#2411] record F4 to F9 of PR 3377
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8148266825
+
 ## Processing Log
 
 - 2026-12-25 20:22 UTC - Started audit. Review 6510149773 by `greptile-apps[bot]` holds one inline finding, F1; its summary comment (8075548691) repeats it and has no other request. The CodeRabbit comment 8075508381 is a review-limit notice with no finding, and review 6510139583 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
@@ -199,6 +227,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-25 20:39 UTC - Review 6510222488 by `greptile-apps[bot]` holds one inline finding, F3: the F2 verification search matched the F2 entry itself. Pushed the fix, replied to F3 (correcting the same claim in the reply to F2) and resolved the thread before writing this entry.
 - 2026-12-28 10:44 UTC - Review 6514334056 by `da2ce7` (approval) holds one inline finding, F4, and four in its body, F5 to F8; its comment 8092859200 holds an observation, F9, which the maintainer decided to act on. F4, F5, F6, F8 and F9 share one commit, because they share one entry in the progress log of the EPIC. Pushed the fixes, replied to F4 on its thread and resolved it, and answered F5 to F9 in one conversation comment, before writing this entry. The `ACK` comments of `da2ce7` and `josecelano` name the head before these fixes, so they no longer cover the head.
 - 2026-12-28 10:50 UTC - Review 6529249190 by `greptile-apps[bot]`, on the commit before the rows of F4 to F9 were pushed, holds one inline finding, F10: those rows were missing. The next commit had already added them. Replied to F10 on its thread and resolved the thread before writing this entry.
+- 2026-12-28 11:09 UTC - Review 6529263190 by `coderabbitai[bot]` (submitted 2026-12-28 10:47 UTC on the same commit as F10) holds F11 inline and F12 in its body. It was read late: the wait for reviews returned Greptile's review first and was restarted without listing the other reviews. The push that recorded F10 made the maintainer's `ACK` of the head before it stale, and the push of the F11 fix made his next `ACK` stale. Pushed the F11 fix, replied on its thread and resolved it, and answered F11 and F12 in one conversation comment, before writing this entry.
 
 ## Completion Rules
 
