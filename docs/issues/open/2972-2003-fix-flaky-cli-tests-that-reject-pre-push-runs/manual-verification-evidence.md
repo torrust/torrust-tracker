@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-28 08:30"
+last-updated-utc: "2026-12-28 11:43"
 ---
 
 # Manual Verification Evidence
@@ -546,15 +546,34 @@ write and no child process. The change of `RunningPoller::drop` runs only when a
 its poller, and none did. The poller tests then ran once more with the change of `drop`, without the patch: 17 rounds in 55
 seconds, 0 failed.
 
+### R13 - The poller loops on the final fixture
+
+After R12 the fake `gh` changed twice (`exec sleep 30`, and its own `PATH`), and so did the `PATH` that the tests give the
+poller. So the four poller loops ran again on 2026-12-28, 10:23 to 11:43 UTC, with the same script, patch and length as
+in R12 (4,800 seconds), `rustc 1.100.1` and Linux 7.0.0-56-generic. The branch was rebased on `develop` in between.
+
+```text
+wait-for-pr-review: rounds=1466 failed=0
+wait-for-pr-review: rounds=1466 failed=0
+wait-for-pr-review: rounds=1467 failed=0
+wait-for-pr-review: rounds=1466 failed=0
+```
+
+That is 5,865 rounds, above the 5,400 of R10, with no failure. At the rates before the fix, they would have about 15
+failures of F1 and 8 of F3. The load average was 15.2 at the start and 45.9 at the end. In R8 it was 14.9 before and
+9.5 after the first run. None of the 112 lookup errors of the four last rounds is `Text file busy`. The patch was
+removed afterwards. The loop of `shipped-features-check` was not repeated, because its fixture did not change after R12.
+
 ### V1, V2 and V3 - F1, F2 and F3 before and after the fix (M1, M2, M3)
 
-The commands, the toolchain, the load and the output are in R8 to R10 (before) and R12 (after).
+The commands, the toolchain, the load and the output are in R8 to R10 (before) and in R12 and R13 (after).
+R13 is the run on the final fixture of the poller tests.
 
 | Scenario | Failed rounds before the fix | Failed rounds after the fix | Result |
 | -------- | ---------------------------- | --------------------------- | ------ |
-| M1 (F1) | 6 of 2,307 | 0 of 6,490 | Passed |
-| M2 (F2) | 17 of 13,069 | 0 of 11,583 | Passed |
-| M3 (F3) | 3 of 2,307 | 0 of 6,490 | Passed |
+| M1 (F1) | 6 of 2,307 | 0 of 6,490 (R12) and 0 of 5,865 (R13) | Passed |
+| M2 (F2) | 17 of 13,069 | 0 of 11,583 (R12) | Passed |
+| M3 (F3) | 3 of 2,307 | 0 of 6,490 (R12) and 0 of 5,865 (R13) | Passed |
 
 ### V6 - The pre-push hook on the branch of the first pull request (M6)
 
