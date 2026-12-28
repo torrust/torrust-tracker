@@ -58,6 +58,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F8 | review-finding:pr-3372-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3372-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F10 | review-finding:pr-3372-f10 | da2ce7 | Suggestion | maintainability | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F11 | review-finding:pr-3372-f11 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3372-f12 | coderabbitai[bot] | Nit | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3372-f13 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F14 | review-finding:pr-3372-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -191,12 +195,66 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#issuecomment-8144749872>
 
+### F11 - Repeat the loops of M1 and M3 on the final fixture
+
+- PR number: 3372
+- Source review ID: 6528077096
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5072056929>
+- Concern: The fake `gh` changed after the loops of R12, so their 6,490 rounds do not cover the fixture under review.
+- Solution: The four poller loops ran again on the final fixture, with the same script, patch and length. R13 records them, and the rows of M1 and M3 name both runs.
+- Current-tree verification: Read the summaries of the four loops: 5,865 rounds, no failure. The temporary patch is removed from the source of the poller.
+- Resolution reference: `docs(issues): [#2972] record the poller loops on the final fixture`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5073548146>
+
+### F12 - Prevent the fallback to a host gh
+
+- PR number: 3372
+- Source review ID: 6528077096
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#pullrequestreview-6528077096>
+- Concern: The check of the mode does not cover a checkout on a file system that does not allow execution. There the fake cannot start, and the tests can run the real `gh` with the login of the developer.
+- Solution: The tests start the poller with a `PATH` that has only the directory of the fake `gh`, or no `gh` at all for the tests of `--gh-command`. The fake sets its own `PATH`. The check of the mode is removed.
+- Current-tree verification: With the executable bit of the fake removed, 27 of the 41 tests failed with `Permission denied (os error 13)` and no report had a login. With the bit back, the 41 tests pass.
+- Resolution reference: `test(dev-tools): [#2972] keep the real gh out of the PATH of the poller tests`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#issuecomment-8149260421>
+
+### F13 - Name both lookup-error logs that the loop keeps
+
+- PR number: 3372
+- Source review ID: 6528077096
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#pullrequestreview-6528077096>
+- Concern: The concern of F6 in this record says that the loop script keeps the log only for a failed round, but it also keeps the log of the last round.
+- Solution: The concern of F6 names both: the log of the last round and a copy for each failed round.
+- Current-tree verification: Compared the sentence with `evidence/loop.sh`.
+- Resolution reference: `docs(pr-reviews): name both lookup-error logs that the loop keeps`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#issuecomment-8149260421>
+
+### F14 - Mark F4 as pending
+
+- PR number: 3372
+- Source review ID: 6528077096
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#pullrequestreview-6528077096>
+- Concern: The evidence says that F4 "is fixed" in the second pull request, which does not exist yet.
+- Solution: The evidence says that F4 is not fixed yet and that its fix is planned for the second pull request.
+- Current-tree verification: Compared the sentence with the tasks T13 to T16 of the specification, which are `TODO`.
+- Resolution reference: `docs(issues): [#2972] say that F4 is not fixed yet`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#issuecomment-8149260421>
+
 ## Processing Log
 
 - 2026-12-25 20:12 UTC - After pushing the three fix commits, replied to the inline finding of review 6510080780 of `coderabbitai[bot]` (F1) and resolved its thread.
 - 2026-12-25 20:12 UTC - Replied to the three findings in the body of the same review (F2 to F4) in one comment. This record was created after the replies.
 - 2026-12-28 08:48 UTC - After rebasing the branch on `develop` and pushing the fixes of review 6514343427 of `da2ce7`, replied to its four inline findings (F5 to F8) and resolved their threads.
 - 2026-12-28 08:48 UTC - Replied to the two points in the body of that review (F9, F10) in one comment.
+- 2026-12-28 11:49 UTC - After pushing the fixes of review 6528077096 of `coderabbitai[bot]`, replied to its inline finding (F11) and resolved its thread.
+- 2026-12-28 11:49 UTC - Replied to the three findings in the body of that review (F12 to F14) in one comment.
 
 ## Completion Rules
 
