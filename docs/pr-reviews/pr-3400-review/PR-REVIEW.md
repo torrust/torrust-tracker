@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1, F2 and F3 are the three findings in the body of review 6534496521 by `coderabbitai[bot]`, at the head whose last commit is "docs(issues): record the spec-only PR in the #3398 specification". The review has no inline thread. The comment of `greptile-apps[bot]` has no finding. Review 6534411884 by `claude[bot]` was not processed: the account is not one of the reviewers whose reviews this pull request's author processes, and the maintainer was told.
+F1, F2 and F3 are the three findings in the body of review 6534496521 by `coderabbitai[bot]`, at the head whose last commit is "docs(issues): record the spec-only PR in the #3398 specification". The review has no inline thread. The comment of `greptile-apps[bot]` has no finding. Review 6534411884 by `claude[bot]` has no finding: its body is a notice that automated review is disabled for a pull request from a fork.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
