@@ -238,6 +238,7 @@ chihaya
 chrono
 ciphertext
 clippy
+clnt
 cloneable
 cmdline
 codecov
@@ -629,6 +630,7 @@ sslrootcert
 stabilised
 stackoverflow
 startswith
+statem
 staticlib
 strconv
 strfmon
