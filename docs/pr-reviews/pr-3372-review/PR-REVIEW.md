@@ -52,6 +52,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F2 | review-finding:pr-3372-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F3 | review-finding:pr-3372-f3 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F4 | review-finding:pr-3372-f4 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F5 | review-finding:pr-3372-f5 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3372-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3372-f7 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3372-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3372-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3372-f10 | da2ce7 | Suggestion | maintainability | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -107,10 +113,90 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#issuecomment-8075421571>
 
+### F5 - The kill of a stalled fake gh leaves its sleep running
+
+- PR number: 3372
+- Source review ID: 6514343427
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5060449225>
+- Concern: The poller kills only the shell of the fake `gh`. The `sleep 30` that the shell started goes on after the test, in five scenarios and on every run, so "One exception" in R11 is not complete.
+- Solution: The fake replaces itself with the `sleep` (`exec sleep 30`) in the three places that stall. R11 says what the review found and names the one scenario that keeps a `sleep` on purpose.
+- Current-tree verification: Listed the processes after a run of the poller tests: five `sleep 30` before the change, none after it. The 41 tests pass, and 16 repeated rounds had no failure.
+- Resolution reference: `test(dev-tools): [#2972] leave no sleep behind when a stalled fake gh is killed`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5071980805>
+
+### F6 - The 140 lookup errors come from five rounds
+
+- PR number: 3372
+- Source review ID: 6514343427
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5060449226>
+- Concern: The loop script empties the log of the patch before every round and keeps it only for a failed round, but R12 reads as if the errors of all 6,490 rounds were looked at.
+- Solution: R12 says that the kept errors come from the last round of each of the five loops, and what would not have been kept.
+- Current-tree verification: Read `evidence/loop.sh` and counted the kept errors: 28 in each of the five logs, none of them `Text file busy`.
+- Resolution reference: `docs(issues): [#2972] say which rounds the kept lookup errors come from`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5071981260>
+
+### F7 - The equal pace of the poller does not show an equal load
+
+- PR number: 3372
+- Source review ID: 6514343427
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5060449228>
+- Concern: Fixed waits set the pace of a poller round, and the binaries without them ran faster after the fix. So the numbers do not show the "same load" of AC3.
+- Solution: R12 says that the load was probably lower, gives the rates, and says that the result rests on the removed cause.
+- Current-tree verification: Recomputed the rates from the recorded rounds and seconds: 3.5 and 5.8 for `shipped-features-check`, 27.9 and 31.8 for `clippy-allow-reasons`, 0.31 in both runs for the poller.
+- Resolution reference: `docs(issues): [#2972] say that the load after the fix was probably lower`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5071981744>
+
+### F8 - The progress log of the EPIC says that row 28 has not started
+
+- PR number: 3372
+- Source review ID: 6514343427
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5060449234>
+- Concern: The last log entry on row 28 says that the row stays `TODO`, and `last-updated-utc` is older than the change of the row.
+- Solution: Added an entry for the approval and the start, with the new time in `last-updated-utc`. The branch was rebased, because `develop` had newer entries in the same place.
+- Current-tree verification: Read the row, the preamble and the end of the log together after the rebase.
+- Resolution reference: `docs(issues): [#2003] log the approval and the start of row 28`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#discussion_r5071982288>
+
+### F9 - The state of F1, a missing log entry and two old dates
+
+- PR number: 3372
+- Source review ID: 6514343427
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#pullrequestreview-6514343427>
+- Concern: The specification still says that F1 is not reproduced, the correction of the sixth F1 failure has no log entry, and the dates of the specification and of the evidence are older than their last change.
+- Solution: The paragraph says that F1 failed again on 2026-12-25. A new log entry corrects the one of 2026-12-25 14:15 UTC, and both dates are new.
+- Current-tree verification: Read the paragraph, the new log entry and both dates after the edit.
+- Resolution reference: `docs(issues): [#2972] bring the state of F1 and the progress log up to date`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#issuecomment-8144749872>
+
+### F10 - Put the rule about scripts in the write-unit-test skill
+
+- PR number: 3372
+- Source review ID: 6514343427
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3372#pullrequestreview-6514343427>
+- Concern: The rule that a test never writes a script and then starts it is only in comments of three test files, where the author of the next crate does not see it.
+- Solution: Not done in this pull request: it changes a skill, which is outside the scope of the fix. The maintainer decides whether to add it.
+- Current-tree verification: Searched `.claude/skills/write-unit-test/SKILL.md` for the rule: it is not there.
+- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3372#issuecomment-8144749872>
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3372#issuecomment-8144749872>
+
 ## Processing Log
 
 - 2026-12-25 20:12 UTC - After pushing the three fix commits, replied to the inline finding of review 6510080780 of `coderabbitai[bot]` (F1) and resolved its thread.
 - 2026-12-25 20:12 UTC - Replied to the three findings in the body of the same review (F2 to F4) in one comment. This record was created after the replies.
+- 2026-12-28 08:48 UTC - After rebasing the branch on `develop` and pushing the fixes of review 6514343427 of `da2ce7`, replied to its four inline findings (F5 to F8) and resolved their threads.
+- 2026-12-28 08:48 UTC - Replied to the two points in the body of that review (F9, F10) in one comment.
 
 ## Completion Rules
 
