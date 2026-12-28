@@ -220,6 +220,13 @@ settings, which is what a mandatory `mode` promises. `PGSSLMODE` is ignored and 
 in the log, because it has no effect. The check lives where the tracker initializes persistence,
 not in the configuration package.
 
+This check and the `ca_cert_path` checks of D7 are an exception to the note in
+`packages/AGENTS.md` that `configuration` is the only package that reads from the filesystem or
+the environment at startup. The reason: they do not load configuration. They look at what the
+database driver itself is about to read, the three variables and the CA file, so they belong
+next to the driver, and the configuration package stays free of driver knowledge. Whether that
+note is reworded is decided when the implementation is reviewed.
+
 Alternative considered and not chosen: only log a warning for the three variables. It is
 friendlier to an operator whose shell exports them for `psql`, but the trust change stays in
 effect.
