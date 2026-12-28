@@ -68,6 +68,8 @@ cost a review round.
   - Accepted by: {maintainer}
   - Date (UTC): {YYYY-MM-DD}
   - Where: {URL of the comment, or a statement of where it was given outside GitHub}
+  - Maintainer's words: {Only when it was given outside GitHub; delete it otherwise. The question that
+    the maintainer was asked and the answer, both quoted, not paraphrased.}
   - What: {the result that could not be observed, and the reason}
 
 #### Steps Performed

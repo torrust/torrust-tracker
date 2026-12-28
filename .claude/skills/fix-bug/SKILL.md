@@ -199,7 +199,11 @@ Record it in the evidence section of the scenario and in one line of the progres
 - the date (UTC);
 - where it was given: the URL of the comment, or a statement of where when it was given outside GitHub,
   for example "maintainer's session with the implementer" (see policy 9 of
-  [`AGENTS.md`](../../../AGENTS.md)); and
+  [`AGENTS.md`](../../../AGENTS.md));
+- when it was given outside GitHub, the maintainer's words: the question that the maintainer was asked
+  and the answer, both quoted and not paraphrased. The record is then the only trace of the decision,
+  and an answer that only says to go on is not an acceptance. The quotes go in the evidence section; the
+  line of the progress log need not repeat them; and
 - what was accepted, in one sentence: the result that could not be observed, and the reason.
 
 The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted
