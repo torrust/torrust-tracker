@@ -19,9 +19,9 @@ pub fn string(size: usize) -> String {
 /// port then does not block the rebind, because two sockets on different specific addresses can
 /// share a port. It does not protect against a socket bound to `0.0.0.0` on the same port.
 ///
-/// Only Linux routes the whole `127.0.0.0/8` range to the loopback interface without extra
-/// configuration; macOS and the BSDs configure only `127.0.0.1`. A test that binds this address
-/// should be ignored on other systems.
+/// macOS and the BSDs configure only `127.0.0.1`, so a test that binds this address runs on Linux
+/// only. Windows answers on the whole `127.0.0.0/8` range, but such a test is skipped there too,
+/// conservatively.
 ///
 /// issue: #2393
 #[must_use]
