@@ -4,17 +4,17 @@ description: Update Cargo dependencies with cargo update, telling Cargo.lock-onl
 metadata:
   author: torrust
   version: "1.12"
-semantic-links:
-  skill-links:
-    - update-github-workflow-actions
-  related-artifacts:
-    - .github/dependabot.yaml
-    - .claude/skills/update-github-workflow-actions/SKILL.md
-    - docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md
-    - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
-    - Cargo.toml
-    - Containerfile
-    - docs/containers.md
+  semantic-links:
+    skill-links:
+      - update-github-workflow-actions
+    related-artifacts:
+      - .github/dependabot.yaml
+      - .claude/skills/update-github-workflow-actions/SKILL.md
+      - docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md
+      - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
+      - Cargo.toml
+      - Containerfile
+      - docs/containers.md
 ---
 
 # Updating Dependencies
