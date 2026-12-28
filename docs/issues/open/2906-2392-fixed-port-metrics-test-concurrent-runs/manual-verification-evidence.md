@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
-last-updated-utc: "2026-12-28 11:06"
+last-updated-utc: "2026-12-28 11:08"
 ---
 
 # Manual Verification Evidence
@@ -161,7 +161,11 @@ Comparison with the code:
   pass.
 - Date and time (UTC): 2026-12-25 19:48:59 to 19:49:20
 - Artifact under test: `develop` at `bd8aebd13` with the T2 change to `tests/metrics/fixed_ports.rs`
-  (uncommitted at the time of the run, committed unchanged in the T2-T3 commit)
+  (uncommitted at the time of the run). The file was not edited between the run and the commit
+  `test(metrics): [#2906] bind the fixed-port listeners on a random loopback address`; no command
+  was run at the time to show that the committed file is the tested one. Correction of 2026-12-28
+  (review of PR #3376): this line said "committed unchanged in the T2-T3 commit" without the
+  commit subject or a command.
 - Operating system / environment: Linux 7.0.0-56-generic, stable Rust toolchain
   `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1`
 - Initial state: nothing listening on ports `17091`-`17094`; the binary rebuilt with

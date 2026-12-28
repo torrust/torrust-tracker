@@ -230,6 +230,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-28 11:06 UTC - Claude Code (Claude Fable 5.2) - Added the two test changes the maintainer decided, each in its own commit: the test holds the four ports on a second loopback address before the tracker starts, and a new scenario asserts the listeners' address and ports. The design reviews, four mutation checks (M1-M4) and a repeat of the 20 paired runs (40 of 40 passed) are in `manual-verification-evidence.md`.
 - 2026-12-28 11:07 UTC - Claude Code (Claude Fable 5.2) - Cleared the ticks of AC1-AC3 and of the `linter all` line (da2ce7's review of PR #3376, maintainer's decision of 2026-12-28): the author of the work ticked them in the T2-T3 commit, which the repository's rule forbids; a reviewer ticks a criterion once it is verified. That review found AC2 and AC3 to hold at the head it reviewed, before the test changes of 2026-12-28, and says that AC1 rests on the recorded runs. The Acceptance Verification table keeps the author's evidence for the reviewer.
 - 2026-12-28 11:08 UTC - Claude Code (Claude Fable 5.2) - Risks: "CI runs no tests off Linux" was out of date, `platform-behaviour.yaml` runs UDP server tests on Windows (da2ce7's review of PR #3376). Corrected here and in the same sentence of the EPIC's risks.
+- 2026-12-28 11:08 UTC - Claude Code (Claude Fable 5.2) - Evidence file, V2 artifact line: names the commit by its subject and says that no command showed the committed file to be the tested one (da2ce7's review of PR #3376).
 
 ## Acceptance Criteria
 
