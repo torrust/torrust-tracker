@@ -35,9 +35,13 @@ contributor how to go on.
 ## Before you start an agent
 
 1. The contributor has approved the issue specification (the file `ISSUE.md` or `EPIC.md` in its
-   folder under `docs/issues/open/`). You do not start implementation without that approval. When
+   folder under `docs/issues/open/`), and it is merged into `develop`, unless one of the exceptions in
+   the Workflow Overview of [`create-issue`](../skills/create-issue/SKILL.md#workflow-overview)
+   applies. You do not start implementation without both. When
    the specification is missing, ambiguous or does not match the code, ask the contributor to settle
-   it, and record the answer in the specification's progress log.
+   it, and record the answer in the specification's progress log. When the answer changes the merged
+   specification, [Plan The Work](../skills/create-issue/SKILL.md#plan-the-work) of `create-issue` says
+   which changes need a spec-only pull request, merged before the work that depends on them.
 2. Work in one task of the Implementation Plan at a time, in its order, unless the specification
    says tasks are independent.
 3. Give each agent its inputs in the task you hand it: the path of the specification, the task, the
@@ -53,7 +57,8 @@ contributor how to go on.
 1. **Implement.** Start the `implementer` on the task, round 1. Read the `verdict` of its reply file:
    - `DONE`: the task is implemented and committed. Go to the review.
    - `QUESTION`: ask the contributor the `questions` of the reply, record the answer in the
-     progress log of the specification, and continue the same implementer with the answer
+     progress log of the specification (step 1 of "Before you start an agent" says when the answer
+     needs a spec-only pull request first), and continue the same implementer with the answer
      (`SendMessage` to its ID, which keeps its context), in a new round with a new reply file.
    - `BLOCKED`: stop and tell the contributor what the agent says it lacks.
 2. **Review.** Start the `task-reviewer` on the same task, round 1, with the scope the
