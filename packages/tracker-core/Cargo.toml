@@ -24,6 +24,7 @@ db-compatibility-tests = [  ]
 testing = [ "dep:mockall" ]
 
 [dependencies]
+camino = "1"
 async-trait = "0"
 torrust-info-hash = "=0.3.0"
 chrono = { version = "0", default-features = false, features = [ "clock" ] }

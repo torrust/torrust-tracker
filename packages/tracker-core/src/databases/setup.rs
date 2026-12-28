@@ -10,6 +10,7 @@ use torrust_tracker_configuration::v3_0_0::database::Database;
 use super::driver::mysql::Mysql;
 use super::driver::postgres::Postgres;
 use super::driver::sqlite::Sqlite;
+use super::tls::check_before_connecting;
 use super::traits::{AuthKeyStore, SchemaMigrator, TorrentMetricsStore, WhitelistStore};
 
 /// A bundle of narrow-trait store references, one per persistence context.
@@ -107,8 +108,11 @@ pub async fn initialize_database(config: &Core) -> DatabaseStores {
 /// # Errors
 ///
 /// Returns the typed driver or migration error when persistence cannot be
-/// initialized.
+/// initialized, and before connecting, when the TLS settings cannot be applied
+/// as written: see `docs/database-tls.md`.
 pub async fn initialize_database_from_configuration(database: &Database) -> Result<DatabaseStores, super::error::Error> {
+    check_before_connecting(database, |name| std::env::var_os(name).is_some())?;
+
     match database {
         Database::Sqlite3 { path } => {
             let db = Arc::new(Sqlite::new(path)?);
