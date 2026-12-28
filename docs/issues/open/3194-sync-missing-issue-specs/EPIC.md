@@ -6,7 +6,7 @@ epic: null
 github-issue: 3194
 spec-path: docs/issues/open/3194-sync-missing-issue-specs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-25 19:44"
+last-updated-utc: "2026-12-28 10:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -59,7 +59,8 @@ The maintainer decided these in the session of this EPIC; they replace the open 
    ago.
    "Open spec" is about the content, not the folder: the folder follows the state of the issue, so the spec of an issue
    that is already done goes to `docs/issues/closed/` (decision 1), also when the issue was closed after the triage
-   (maintainer, 2026-12-25, finding F7 of the review record of PR #3346).
+   (maintainer, 2026-12-25, in the session chat of the coordinator of this EPIC; answers finding F7 of the review record
+   of PR #3346).
 5. **Special cases.**
    - #633 (Roadmap): will become its own document in the repository; it is not yet decided whether it is an EPIC or a
      special document. Its spec only says that, and keeps a link to the issue instead of copying its body.
