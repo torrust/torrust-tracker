@@ -1,0 +1,121 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3402 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3402.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- Read `isResolved` first: a resolved thread is never `OPEN`. GitHub also returns
+  `viewerCanResolve=false` for a thread that is already resolved, so consult `viewerCanResolve` only
+  while `isResolved` is `false`.
+- When the current identity cannot resolve an unresolved thread (`isResolved` and `viewerCanResolve`
+  are both `false`), keep the disposition established from the current tree and record
+  `Thread state=OPEN`. The reviewer or PR author resolves it; permission says nothing about whether
+  the concern was fixed.
+
+## Findings
+
+F1 is the inline thread of review 6534528612 by `greptile-apps[bot]`; F2 and F3 are the two findings of the body of review 6534545809 by `coderabbitai[bot]`. All three reviews were made on the first commit of the pull request, `docs(issues): add copied specs for the Docker Security Overhaul (#1457, #1458, #1461)`. The review 6534502231 of `claude[bot]` says automated review is disabled on forks and has no finding. The Greptile summary comment has no further finding.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | review-finding:pr-3402-f1 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3402-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F3 | review-finding:pr-3402-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+
+## Finding Details
+
+### F1 - The copy check misses changes
+
+- PR number: 3402
+- Source review ID: 6534528612
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3402#discussion_r5077241100
+- Concern: V2 of `manual-verification-evidence.md` checked only that each issue line appears somewhere in the spec, so it cannot detect added lines, reordered steps or changed repetition; the reviewer asked for an in-order comparison of each copied body with its source, allowing only the documented formatting changes.
+- Solution: Added a second pass to V2: for each issue, `diff -B` of the issue body against the copied body of the spec, with its output. #1457 and #1458 are identical; #1461 differs by exactly the three formatting lines that `linter markdown` required.
+- Current-tree verification: Read V2 in `docs/issues/open/3399-3194-specs-docker-security-overhaul/manual-verification-evidence.md` and its recorded `diff` output.
+- Resolution reference: docs(issues): compare the copied bodies in order and state the completion review
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#discussion_r5077333468
+
+### F2 - Manual verification checkpoint checked while M3 was TODO
+
+- PR number: 3402
+- Source review ID: 6534545809
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3402#pullrequestreview-6534545809
+- Concern: At the reviewed head, the checkpoint "Manual verification executed and recorded" of the sub-issue spec was checked while M3 (the scan of the pull request body) was still `TODO`.
+- Solution: M3 was recorded as `DONE` (V3 of the evidence file, with the scan of the opened pull request) in a commit pushed before the review was submitted, so the checkpoint is correct on the current tree. The reply of the PR conversation says the finding was already stale; the consolidated response gives the commit.
+- Current-tree verification: Read the M3 row, the T3 row and the checkpoint in `docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md`: M3 and T3 are `DONE`, and V3 of the evidence file is `DONE`.
+- Resolution reference: docs(issues): record the pull request scan of batch 5
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#issuecomment-8162806087
+
+### F3 - The completion review section only says "Pending"
+
+- PR number: 3402
+- Source review ID: 6534545809
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3402#pullrequestreview-6534545809
+- Concern: The "Implementation Completion Review" section of the sub-issue spec said only "Pending until the pull request is merged", without saying what the review records or when an `implementation-retrospective.md` is created.
+- Solution: Rewrote the section: it states what the review compares and that a retrospective is created only for a reusable lesson, a material design change or a meaningful deviation, with a progress-log entry as the alternative.
+- Current-tree verification: Read the section in `docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md`.
+- Resolution reference: docs(issues): compare the copied bodies in order and state the completion review
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3402#issuecomment-8162806087
+
+## Processing Log
+
+- 2026-12-28 18:24 UTC - Replied to F1 on its thread (resolved) and to F2 and F3 in a PR comment after pushing the commit `docs(issues): compare the copied bodies in order and state the completion review`. The audit record was not started then: it is started late, on the request of the coordinator of EPIC #3194, after those replies.
+- 2026-12-28 20:08 UTC - Posted the consolidated response that names the review and finding IDs (the earlier comment on F2 and F3 did not), and added the sentence about this audit to the description of the pull request. The record is created now, before the push that carries it.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
