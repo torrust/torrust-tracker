@@ -163,8 +163,23 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 The boundary is the contract tests of the health check API,
 `packages/axum-health-check-api-server/tests/server/contract.rs`, one per service. They already cover a service that
 refuses the connection, and a UDP service that never answers. The new tests register a listener that accepts and never
-replies. Each asserts the failed check in the report, inside an absolute limit, so that the red run fails instead of
-hanging. A unit test of the probe alone would not show that the report is delivered, which is what the user sees.
+replies. Every wait in them has an absolute limit, so that the red run fails instead of hanging. A unit test of the
+probe alone would not show that the report is delivered, which is what the user sees.
+
+Each test below exists once for the HTTP tracker and once for the REST API:
+
+| Test | What it does | What it asserts | Criteria |
+| ---- | ------------ | --------------- | -------- |
+| R1 | Registers the silent listener as the service, and next to it a service whose probe passes, as the test of the probe that panicked does. Asks for the health check. | The answer comes within the limit of Q1 plus one second, with HTTP `200` and the status `Error`. The entry of the silent service is the failed check with the message of T2. The entry of the other service is its real result, `Ok`. | AC1, AC2 |
+| R2 | The same request as R1, in the same test or one of its own. | The captured log has exactly one `WARN` line of the probe that names the URL of the silent listener. Its port belongs to this test only, so lines of other tests are not counted. | AC3 |
+| R3 | Asks for the health check with a client that gives up before the limit of Q1. Then the silent listener reads from the connection it accepted. | The read ends with the end of the stream within the limit of Q1 plus one second: the probe closed its connection, although nobody waits for the report. | AC4 |
+
+AC5 needs no new test: the existing tests of a service that works and of one that refuses the connection must pass
+unchanged. The test helper `torrust_tracker_test_helpers::logging` already captures `WARN` lines for tests. R2 needs
+the `WARN` line to name the probed URL when the limit is reached, as it does today for a refused connection; T2 keeps
+that.
+
+The manual scenarios M1 and M2 repeat the reproduction on a real tracker. No criterion depends on them alone.
 
 ## Implementation Plan
 
@@ -172,9 +187,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO | Regression tests, seen red | One test per service with a listener that accepts and stays silent; the red output is in the evidence file. |
-| T2  | TODO | Add the time limit to both probes | The tests of T1 pass. The message says that the service did not answer in time, like the UDP one. The `WARN` line is written. |
-| T3  | TODO | Recheck and close | V1 repeated with the same script on the final code; acceptance criteria and completion review. |
+| T1  | TODO | Regression tests, seen red | R1, R2 and R3 of the Regression Test Strategy for each service, with a listener that accepts and stays silent; the red output is in the evidence file. |
+| T2  | TODO | Add the time limit to both probes | The tests of T1 pass. The message says that the service did not answer in time, like the UDP one. The `WARN` line is written and names the probed URL. |
+| T3  | TODO | Recheck and close | V1 and V2 repeated with the same script and commands on the final code; acceptance criteria and completion review. |
 
 ## Commit Points
 
@@ -208,6 +223,7 @@ For tests, follow the `write-unit-test` skill and record the design review of ea
 - 2026-12-25 13:09 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the specification and the recommended answers: Q1 (a) and Q2 (a). The approval includes creating the public GitHub issue.
 - 2026-12-25 13:10 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3365 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3365>
 - 2026-12-28 10:12 UTC - Claude Code (Claude Fable 5.2) - The pull request of this specification is #3369, opened on 2026-12-25 (<https://github.com/torrust/torrust-tracker/pull/3369>). da2ce7's review of it raised that the fix makes the container report healthy while an HTTP service is stuck. The maintainer answered Q3 with (a), "Accept and record", in the session that processed the review.
+- 2026-12-28 10:21 UTC - Claude Code (Claude Fable 5.2) - Processed the review of #3369: Q3 and the change for monitors are recorded, the regression tests R1 to R3 cover AC1 to AC4, and the script takes the port as an argument and deletes its network rule on exit. Ran V1 again and V2, the REST API, for the first time: both reproduced. - `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
