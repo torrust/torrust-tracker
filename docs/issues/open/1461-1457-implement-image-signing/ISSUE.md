@@ -9,7 +9,7 @@ github-issue: 1461
 spec-path: docs/issues/open/1461-1457-implement-image-signing/ISSUE.md
 branch: "1461-1457-implement-image-signing"
 related-pr: null
-last-updated-utc: "2026-12-28 18:07"
+last-updated-utc: "2026-12-28 20:35"
 semantic-links:
   skill-links:
     - create-issue

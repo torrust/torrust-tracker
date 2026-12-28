@@ -6,7 +6,7 @@ epic: null
 github-issue: 1457
 spec-path: docs/issues/open/1457-docker-security-overhaul/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-28 18:07"
+last-updated-utc: "2026-12-28 20:35"
 semantic-links:
   skill-links:
     - create-issue

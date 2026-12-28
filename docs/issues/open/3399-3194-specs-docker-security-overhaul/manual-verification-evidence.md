@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md
-last-updated-utc: "2026-12-28 18:12"
+last-updated-utc: "2026-12-28 20:35"
 ---
 
 # Manual Verification Evidence
@@ -77,6 +77,67 @@ Met. #1458 and #1461 set `epic: 1457`, the parent GitHub links; #1457 has `epic:
    copied body of its spec (the text between `## Issue Body` and the next `##` heading that is not part of the copy:
    `## Subissues` in the EPIC, `## Progress Tracking` in the issues), and ran `diff -B <issue body> <spec body>`.
 
+3. Third pass, without `diff -B` (finding of the CodeRabbit review 6535994021 of PR #3402: `-B` ignores blank lines). The
+   plain `diff` of the issue body against the copied body prints only blank lines at the two ends, where the spec puts
+   a blank line after `## Issue Body` and before the next heading:
+
+```text
+=== 1457
+0a1
+> 
+9a11
+> 
+diff exit 1
+=== 1458
+0a1
+> 
+25a27
+> 
+diff exit 1
+=== 1461
+0a1
+> 
+11c12
+< **Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow**
+---
+> ### Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow
+308c309
+<    ```markdown
+---
+>    ````markdown
+326c327
+<    ```
+---
+>    ````
+diff exit 1
+```
+
+   Stripping the blank lines at the two ends of both texts, and nothing else, and running `diff` again:
+
+```text
+=== 1457
+diff exit 0
+=== 1458
+diff exit 0
+=== 1461
+11c11
+< **Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow**
+---
+> ### Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow
+308c308
+<    ```markdown
+---
+>    ````markdown
+326c326
+<    ```
+---
+>    ````
+diff exit 1
+```
+
+   The only remaining differences are the three formatting lines of #1461 described below; no blank line inside a copied
+   body was added or removed.
+
 #### Observed Result
 
 ```text
@@ -102,7 +163,7 @@ diff exit 1
 
 #### Conclusion
 
-Met. The copied bodies of #1457 and #1458 are identical to the issues (`diff` exit 0). #1461 differs by exactly the
+Met. The copied bodies of #1457 and #1458 are identical to the issues (`diff` exit 0, also without `-B` once the blank lines at the two ends are stripped). #1461 differs by exactly the
 three lines `linter markdown` required: the bold title line became a `###` heading (MD036) and the outer fence of the
 nested Markdown example was widened to four backticks, opening and closing (MD031, MD029, MD040). No added, removed or
 reordered line, no scope change. The #1457 spec also adds a Subissues table, a progress log and references, outside the
