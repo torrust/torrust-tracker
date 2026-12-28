@@ -346,7 +346,9 @@ this issue.
   to add a package". "Package Conventions" and "Layer Boundary Enforcement" stay as reference.
 - **Texts that become links:**
   - `packages/AGENTS.md` "Adding or Modifying a Package": the eight steps become a link to the
-    skill. The section keeps only what is specific to modifying a package.
+    skill. The section keeps only what is specific to modifying a package. Its "Testing Packages"
+    section gives `cargo test --doc -p <package-name>` with no condition; it gains the same note
+    that the command needs a library target.
   - `.claude/skills/add-workspace-member/SKILL.md`: step 4 moves to the new skill; the skill says
     it is one step of `create-workspace-package` when a crate is new.
   - `docs/templates/PACKAGE-README.md`: its header comment links the skill. Its license lines are
@@ -382,7 +384,7 @@ This is the content contract for `SKILL.md`, not its final wording. "All" means 
 | 10   | Test support: a `testing` feature only under rules A or D of ADR `20261021190318` (a server environment, or a mock or fixture that other packages' tests use), with the path-only self dev-dependency, its `deny.toml` self entry and, when needed, its `cargo machete` ignore entry. | Server; library with a shared mock or fixture |
 | 11   | Documentation: Package Catalog row; `packages/AGENTS.md` diagram and notes; dependency diagram; `src/AGENTS.md` container table; README and `Cargo.toml` of dependents; `project-words.txt`.                                                                          | All (each item when it applies)          |
 | 12   | CI: nothing by default. A dedicated job needs a path filter in the workflow and in `ci-gate`. A crate that depends on the root crate is added to the list in `release-new-version`.                                                                                   | When it applies                          |
-| 13   | Verify: `cargo metadata --no-deps`, `cargo machete`, `cargo deny check bans`, `cargo test -p <crate>`, `cargo test --doc -p <crate>`, the container `recipe` build, `linter all`, the pre-commit script; for a publishable crate the packaging dry run.               | All                                      |
+| 13   | Verify: `cargo metadata --no-deps`, `cargo machete`, `cargo deny check bans`, `cargo test -p <crate>`, `cargo test --doc -p <crate>` only for a crate with a library target (Cargo rejects it for a binary-only crate), the container `recipe` build, `linter all`, the pre-commit script; for a publishable crate the packaging dry run.               | All                                      |
 | 14   | First release: link to `docs/release-process/workspace-packages.md`.                                                                                                                                                                                                  | Publishable                              |
 
 ## Architectural Decisions
