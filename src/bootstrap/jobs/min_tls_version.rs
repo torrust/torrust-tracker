@@ -1,3 +1,5 @@
+// adr: docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md
+// issue: #3357
 //! The startup warning of a TLS listener that accepts TLS 1.2.
 //!
 //! The HTTP tracker job and the REST API job log the warning themselves, right after they build

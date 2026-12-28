@@ -1,3 +1,5 @@
+// adr: docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md
+// issue: #3357
 //! TLS certificate configuration for schema v3.
 //!
 //! **Field type convention**: use typed newtypes for fields with domain constraints —
