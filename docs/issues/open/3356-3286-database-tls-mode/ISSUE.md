@@ -8,8 +8,8 @@ epic: 3286
 github-issue: 3356
 spec-path: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
 branch: "3356-database-tls-mode"
-related-pr: 3362
-last-updated-utc: "2026-12-28 14:15"
+related-pr: 3393
+last-updated-utc: "2026-12-28 14:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -511,6 +511,7 @@ the model that produced them.
   local relay instead of `tcpdump`, which needs root. The `sqlx` assumptions of the Risks section
   held: the URL carries the settings and `verify_full` works, so no ADR is needed. No retrospective:
   no material design change. - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-28 14:20 UTC - Claude Code (Claude Sonnet 5.6) - Opened the implementation pull request #3393. - PR #3393
 
 ## Acceptance Criteria
 
