@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-28 17:20"
+last-updated-utc: "2026-12-28 17:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -286,7 +286,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4  | DONE   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
 | T5  | DONE   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
 | T6  | TODO   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
-| T7  | TODO   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
+| T7  | DONE   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
 | T8  | DONE   | Link the issue from the audit EPIC | Finding 03 status line and the EPIC findings table name the issue. Done in the spec pull request, as soon as the issue number exists. |
 
 ## Commit Points
@@ -315,7 +315,7 @@ increment (prose-first Arrange-Act-Assert comparison), recorded in the progress 
 - [x] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -421,6 +421,11 @@ the model that produced them.
   allowed warnings and in "Changes in 4.0.0". The line itself is checked in the manual scenarios (AC7): the
   tracker package has no public helper that captures log lines in tests, and none was built.
 
+- 2026-12-28 17:25 UTC - Claude Code (Claude Fable 5.2) - T7 done: M1 to M4 were run against the debug build of the tracker and
+  are recorded in `manual-verification-evidence.md`. All four gave the expected result. Two attempts to
+  restart the tracker on the same ports within a minute failed to bind the HTTP tracker listener; the
+  evidence file records them, the scenario was run on other ports, and the bind is outside this issue.
+
 ## Acceptance Criteria
 
 - [ ] AC1: A `tls_config` without `min_tls_version` means TLS 1.3. `"1.2"` and `"1.3"` are accepted. Any other
@@ -492,10 +497,10 @@ REST API, with a self-signed certificate. Record the `openssl version` used.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | HTTP tracker, default, TLS 1.2 client | `openssl s_client -connect 127.0.0.1:<http port> -tls1_2 </dev/null` | The handshake fails with a `protocol version` alert | TODO | `manual-verification-evidence.md` section V1 |
-| M2  | HTTP tracker and REST API, default, TLS 1.3 client | `openssl s_client ... -tls1_3 </dev/null` on both ports, and one announce with `curl --tlsv1.3 -k` | `Protocol: TLSv1.3` on both; the announce is answered; no TLS 1.2 warning in the tracker log | TODO | `manual-verification-evidence.md` section V2 |
-| M3  | REST API, default, TLS 1.2 client | `curl --tls-max 1.2 -k https://127.0.0.1:<api port>/api/health_check` | curl reports a TLS alert; no HTTP response | TODO | `manual-verification-evidence.md` section V3 |
-| M4  | Both listeners with `min_tls_version = "1.2"` | Restart with the setting on both `tls_config` tables; repeat M1 and M3 | Both connect with TLS 1.2; the tracker log has one warning per listener, and each warning carries the `service_role` and `instance_index` of its listener (AC7) | TODO | `manual-verification-evidence.md` section V4 |
+| M1  | HTTP tracker, default, TLS 1.2 client | `openssl s_client -connect 127.0.0.1:<http port> -tls1_2 </dev/null` | The handshake fails with a `protocol version` alert | DONE | `manual-verification-evidence.md` section V1 |
+| M2  | HTTP tracker and REST API, default, TLS 1.3 client | `openssl s_client ... -tls1_3 </dev/null` on both ports, and one announce with `curl --tlsv1.3 -k` | `Protocol: TLSv1.3` on both; the announce is answered; no TLS 1.2 warning in the tracker log | DONE | `manual-verification-evidence.md` section V2 |
+| M3  | REST API, default, TLS 1.2 client | `curl --tls-max 1.2 -k https://127.0.0.1:<api port>/api/health_check` | curl reports a TLS alert; no HTTP response | DONE | `manual-verification-evidence.md` section V3 |
+| M4  | Both listeners with `min_tls_version = "1.2"` | Restart with the setting on both `tls_config` tables; repeat M1 and M3 | Both connect with TLS 1.2; the tracker log has one warning per listener, and each warning carries the `service_role` and `instance_index` of its listener (AC7) | DONE | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
