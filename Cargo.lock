@@ -837,6 +837,7 @@ dependencies = [
  "serde",
  "serde_json",
  "syn 3.0.12",
+ "tempfile",
 ]
 
 [[package]]

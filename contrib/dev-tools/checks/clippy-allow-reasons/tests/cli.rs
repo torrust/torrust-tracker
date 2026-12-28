@@ -2,9 +2,9 @@ use std::ffi::OsStr;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
+use tempfile::{Builder, TempDir};
 
 #[test]
 fn it_should_report_a_changed_allow_without_a_native_reason() {
@@ -108,7 +108,7 @@ fn it_should_accept_supported_documented_attribute_shapes() {
 
 #[test]
 fn it_should_report_usage_errors_as_ndjson() {
-    let directory = FixtureDirectory::new();
+    let directory = fixture_root();
 
     let output = run_validator(directory.path(), &["--unexpected"]);
 
@@ -148,56 +148,23 @@ fn run_validator(directory: &Path, arguments: &[&str]) -> std::process::Output {
 }
 
 struct FixtureRepository {
-    root: std::path::PathBuf,
-}
-
-struct FixtureDirectory {
-    path: std::path::PathBuf,
-}
-
-impl FixtureDirectory {
-    fn new() -> Self {
-        let timestamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("system clock is before the Unix epoch")
-            .as_nanos();
-        let path = std::env::temp_dir().join(format!("clippy-allow-reasons-no-git-{}-{timestamp}", std::process::id()));
-
-        create_root(&path).unwrap_or_else(|error| panic!("{error}"));
-
-        Self { path }
-    }
-
-    fn path(&self) -> &Path {
-        &self.path
-    }
-}
-
-impl Drop for FixtureDirectory {
-    fn drop(&mut self) {
-        drop(fs::remove_dir_all(&self.path));
-    }
+    root: TempDir,
 }
 
 impl FixtureRepository {
     fn new() -> Self {
-        let timestamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("system clock is before the Unix epoch")
-            .as_nanos();
-        let root = std::env::temp_dir().join(format!("clippy-allow-reasons-{}-{timestamp}", std::process::id()));
+        let root = fixture_root();
 
-        create_root(&root).unwrap_or_else(|error| panic!("{error}"));
-        fs::create_dir(root.join("src")).expect("failed to create the source folder of the fixture");
-        git(root.as_path(), ["init", "--quiet", "--initial-branch=develop"]);
-        git(root.as_path(), ["config", "user.email", "tests@example.com"]);
-        git(root.as_path(), ["config", "user.name", "Validator tests"]);
+        fs::create_dir(root.path().join("src")).expect("failed to create the source folder of the fixture");
+        git(root.path(), ["init", "--quiet", "--initial-branch=develop"]);
+        git(root.path(), ["config", "user.email", "tests@example.com"]);
+        git(root.path(), ["config", "user.name", "Validator tests"]);
 
         Self { root }
     }
 
     fn path(&self) -> &Path {
-        &self.root
+        self.root.path()
     }
 
     fn establish_baseline(&self) {
@@ -278,12 +245,6 @@ impl FixtureRepository {
     }
 }
 
-impl Drop for FixtureRepository {
-    fn drop(&mut self) {
-        drop(fs::remove_dir_all(&self.root));
-    }
-}
-
 /// Repository-selecting variables from `git rev-parse --local-env-vars`.
 ///
 /// Git exports them to hooks, so a test run from a hook (for example the pre-push hook) would
@@ -350,19 +311,27 @@ fn it_should_list_every_variable_git_reports_as_repository_local() {
     );
 }
 
-/// Creates the root folder of a fixture. A folder that already exists belongs to another fixture, so it is an error.
-fn create_root(path: &Path) -> Result<(), String> {
-    fs::create_dir(path).map_err(|error| format!("failed to create the fixture root {}: {error}", path.display()))
+/// A new root folder for one fixture, removed when it is dropped.
+fn fixture_root() -> TempDir {
+    create_root(Builder::new().prefix("clippy-allow-reasons-")).unwrap_or_else(|error| panic!("{error}"))
+}
+
+/// Creates the root folder that `builder` names. The tests run in parallel, so a folder that already exists can belong
+/// to another fixture: it is never used again. With the random part of the name, `tempfile` tries another name.
+fn create_root(builder: &Builder<'_, '_>) -> Result<TempDir, String> {
+    builder
+        .tempdir()
+        .map_err(|error| format!("failed to create the fixture root: {error}"))
 }
 
 #[test]
 fn it_should_name_the_fixture_root_that_already_exists() {
-    let existing = FixtureDirectory::new();
+    let existing = fixture_root();
+    let name = existing.path().file_name().unwrap();
 
-    let error = create_root(existing.path()).unwrap_err();
+    let error = create_root(Builder::new().prefix(name).rand_bytes(0)).unwrap_err();
 
     assert!(error.contains(&existing.path().display().to_string()), "{error}");
-    assert!(error.contains("File exists"), "{error}");
 }
 
 fn git<const N: usize>(directory: &Path, arguments: [&str; N]) {

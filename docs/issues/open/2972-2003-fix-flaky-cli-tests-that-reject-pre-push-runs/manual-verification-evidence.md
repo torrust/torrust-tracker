@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-28 11:43"
+last-updated-utc: "2026-12-28 18:49"
 ---
 
 # Manual Verification Evidence
@@ -563,6 +563,51 @@ That is 5,865 rounds, above the 5,400 of R10, with no failure. At the rates befo
 failures of F1 and 8 of F3. The load average was 15.2 at the start and 45.9 at the end. In R8 it was 14.9 before and
 9.5 after the first run. None of the 112 lookup errors of the four last rounds is `Text file busy`. The patch was
 removed afterwards. The loop of `shipped-features-check` was not repeated, because its fixture did not change after R12.
+
+### R14 - The F4 fixture says what failed (T13)
+
+The `git` helper of the tests of `clippy-allow-reasons` now reports the command, the folder, the exit status and the
+stderr of `git`. The root of a fixture is created with `create_dir`, which fails when the folder exists, instead of
+`create_dir_all`. One test shows each message. With `create_dir_all` put back the first test failed, and without the
+stderr the second one failed.
+
+With these messages and without the fix, three loops of `clippy-allow-reasons` ran at the same time for 75 seconds on
+2026-12-28, about 18:48 UTC: 5,554 rounds, one failure. It shows the cause of F4 itself, the second fixture that gets
+the name of the first:
+
+```text
+thread 'it_should_report_a_changed_allow_without_a_native_reason' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:190:51:
+failed to create the fixture root /tmp/clippy-allow-reasons-2879390-1798483690672582066: File exists (os error 17)
+```
+
+### R15 - Design review of the F4 fix (T14), and the length of the loop after it
+
+The cause is H3: two tests of one process read the same nanosecond, so their fixtures have one name. The fix is a root
+folder from `tempfile`, as in the tests of the other two tools.
+
+- **A unique folder from `tempfile` (chosen).** The name has a random part, the folder is created only if it does not
+  exist, and another name is tried if it does. So two fixtures never share a folder.
+- **The hand-made name with a counter.** Also unique in one process, and it needs no dependency. But the tests would
+  keep their own code to name, create and remove folders, in two places.
+- **The hand-made name with `create_dir`, as after T13.** Two fixtures no longer share a folder, but the test still
+  fails when the names are equal.
+
+The ownership points of the specification:
+
+- **Who creates and removes.** Each test owns its folder through `TempDir`, which removes it also when the test
+  fails. Before, a fixture whose `git init` failed left its folder behind, because the value that removes it did not
+  exist yet.
+- **Children and deadlines.** The tests start `git` and the validator with `output()`, which waits for the child. No
+  child runs in the background and no test waits for a time, so there is no deadline to set.
+- **Checkpoint.** `fixture_root` is now the only place that creates a root, for the fixture with a repository and for
+  the one without. The two types with their own `Drop` are replaced by `TempDir`.
+
+`it_should_name_the_fixture_root_that_already_exists` is the deterministic test of the cause: it asks for the name of a
+folder that exists and expects an error that names it.
+
+The length of the loop after the fix, written down before it starts. All recorded rounds of `clippy-allow-reasons`
+without the fix count, also those of R6, R12 and R14: 62 of 176,710 failed. Seven failures at that rate need 19,951
+rounds, so the loop needs at least **20,000 rounds**.
 
 ### V1, V2 and V3 - F1, F2 and F3 before and after the fix (M1, M2, M3)
 
