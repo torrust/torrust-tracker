@@ -9,7 +9,7 @@ github-issue: 1461
 spec-path: docs/issues/open/1461-1457-implement-image-signing/ISSUE.md
 branch: "1461-1457-implement-image-signing"
 related-pr: null
-last-updated-utc: "2026-12-28 20:35"
+last-updated-utc: "2026-12-28 20:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -365,6 +365,7 @@ Response:
 
 - 2026-12-28 12:00 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Copied the body of issue #1461 into this spec (EPIC #3194, batch 5, sub-issue #3399); no review against the code.
 - 2026-12-28 20:27 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Correction of the entry above, written without reading a clock: the body of issue #1461 was copied into this spec at 18:07:12 UTC (commit time, `git log`). `last-updated-utc` was corrected to 18:07.
+- 2026-12-28 20:43 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - `last-updated-utc` is the time of the last edit of this file, from the clock; it now says so, and it follows each later edit (the entry above said it was corrected to the time of the copy, which was not the rule).
 
 ## References
 
