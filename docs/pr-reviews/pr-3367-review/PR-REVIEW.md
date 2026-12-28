@@ -65,6 +65,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F14 | review-finding:pr-3367-f14 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F15 | review-finding:pr-3367-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F16 | review-finding:pr-3367-f16 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F17 | review-finding:pr-3367-f17 | greptile-apps[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -231,8 +232,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6514337333
 - Concern: Second point of the comment https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8092985598: the fix rests on the drop set being complete, which the reviewer could not check without a Windows host. The comment proposes a Windows test.
-- Solution: Not changed here. It concerns the fix that is already on `develop`, not this close-out. It was handed to the maintainer, who has not decided yet how it is handled.
-- Current-tree verification: None was run for this point.
+- Solution: Investigated by the probe recorded in manual-verification V3: on real Windows, WSAEMSGSIZE and WSAECONNRESET reach recv_from and are dropped, and WSAENETRESET (not in the drop set) could not be provoked (inconclusive). On 2026-12-28 the maintainer decided to record this openly rather than keep it private, and to extend the classifier to drop WSAENETRESET and other recoverable receive errors as a public hardening follow-up in its own issue and PR. The follow-up remains the disposition here.
+- Current-tree verification: The probe builds with `cargo build`; its recorded Windows run is in manual-verification V3.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
@@ -276,6 +277,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: N/A (finding in the review body, no thread)
 
+### F17 - The V3 run could not be repeated or traced
+
+- PR number: 3367
+- Source review ID: 6531308394
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6531308394
+- Concern: V3 recorded the probe result but not its toolchain, command or run URL, and the linked extract had no durable source, so a teammate could not repeat the Windows check or trace its output. The spec asks for the toolchain and run URL of each run.
+- Solution: Committed the probe source under `evidence/receive-error-probe/` and rewrote V3 to record the stable toolchain, the `cargo run` command, the run URL and the full output; the check is now reproducible from this repository alone. The same change opens the WSAENETRESET result in V3.
+- Current-tree verification: `linter markdown`, `linter cspell` and `linter lychee` pass; the committed probe builds with `cargo build`.
+- Resolution reference: docs(issues): add the UDP receive-error probe and open the WSAENETRESET result
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5076819097
+
 ## Processing Log
 
 - 2026-12-25 13:28 UTC - Started audit. Greptile review 6508051599 has one inline finding (F1); its review body repeats it and adds no other request. CodeRabbit posted only its rate-limit notice. Review 6508033758 by `claude[bot]`, an account outside the watched reviewers, is not processed.
@@ -284,6 +298,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 08:33 UTC - Correction to the entries above, after da2ce7 review 6514337333. The id `5d1e8b3e4` in the entries of 13:34 and 13:38 is the commit `docs(pr-reviews): start the review audit of PR #3367`. The first entry gives the wrong reason for not processing review 6508033758 by `claude[bot]`: every reviewer is processed, and that review holds only an automated notice with no finding.
 - 2026-12-28 08:56 UTC - Processed da2ce7 review 6514337333 (F3 to F11) and comment 8092985598 (F12). The fixes were pushed at 08:55 UTC, the head being the commit `docs(pr-reviews): correct two statements in the review audit of PR #3367`; then the five threads got replies and were resolved, and one comment answers F8 to F12. The second point of comment 8092985598, whether Windows has further receive errors of this kind, is not changed here and was handed to the maintainer.
 - 2026-12-28 09:07 UTC - Processed CodeRabbit review 6528149236 (F14 to F16), whose three findings are in the review body and have no thread, and gave the second point of comment 8092985598 its own row (F13).
+- 2026-12-28 17:30 UTC - Processed Greptile review 6531308394 (F17): V3 recorded the probe result but not its toolchain, command, run URL or a durable source, so the Windows check could not be repeated. Committed the probe source under `evidence/receive-error-probe/` and rewrote V3 with the toolchain, command, run URL and full output (commit `docs(issues): add the UDP receive-error probe and open the WSAENETRESET result`), replied on the thread and resolved it. The maintainer decided on 2026-12-28 to record the WSAENETRESET result openly rather than keep it private and to handle the classifier hardening as a public follow-up; F13's solution now reflects that the probe answered the investigation.
 
 ## Completion Rules
 
