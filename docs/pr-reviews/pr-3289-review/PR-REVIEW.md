@@ -50,7 +50,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 | F2 | review-finding:pr-3289-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3289-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3289-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3289-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FOLLOW_UP | OPEN |
+| F5 | review-finding:pr-3289-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FOLLOW_UP | RESOLVED |
 | F6 | review-finding:pr-3289-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3289-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3289-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -187,6 +187,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - 2026-12-14 22:25 UTC - The maintainer ACKed `6a07d78c3`, which the audit pushes of round 3 made stale (told to the maintainer). CodeRabbit submitted review 6340720032 on the pushed head (F8-F9). Committed the F8 fix; the F9 fix (the corrected F4 verification) went into the same commit by mistake, together with this audit, so F9 cites that commit.
 - 2026-12-14 22:28 UTC - Pushed the F8-F9 fixes and the audit, replied on the two threads (reply URLs in the detail entries) and resolved the F8 thread; the F9 thread already showed as resolved. The validator reported ok. F5 stays open on purpose.
 - 2026-12-15 17:33 UTC - After the merge of PR 3289 (2026-12-15, on the maintainer's ACK of the head). F5 changes from `NO_ACTION` to `FOLLOW_UP`: the maintainer decided on 2026-12-15, in the implementing session, that the rule wording is fixed in a separate pull request, opened by another session as PR 3301 (not merged at this time); the F5 thread was told so (https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4933715433 and https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4933835419) and stays open. Correction of the entry of 2026-12-14 22:28 UTC: GitHub shows `coderabbitai[bot]` as the account that resolved the F8 thread, so this account's resolve call changed nothing. This entry rides in the close-out pull request of #3171.
+- 2026-12-28 11:11 UTC - F5: the follow-up, PR 3301, was merged on 2026-12-15. At the maintainer's request this account replied on the thread (https://github.com/torrust/torrust-tracker/pull/3289#discussion_r5073117296) and resolved it on 2026-12-28. No thread of PR 3289 is open.
 
 ## Completion Rules
 
