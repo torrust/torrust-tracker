@@ -192,6 +192,8 @@ are handled in public.
   [specification](../3356-3286-database-tls-mode/ISSUE.md).
 - Finding 03: [issue #3357](https://github.com/torrust/torrust-tracker/issues/3357),
   [specification](../3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
+- Finding 10, the installer pin: [issue #3354](https://github.com/torrust/torrust-tracker/issues/3354),
+  [specification](../3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md).
 
 A subissue, with its GitHub issue and its spec, is created when work on a
 finding starts. The finding file is the input for that spec. On 2026-12-14 the specs for finding
@@ -356,6 +358,8 @@ the model that produced them.
   asks whether the release plan stays. - [Open Questions](#open-questions)
 - 2026-12-25 12:58 UTC - Claude Code (Claude Fable 5.2) - Filed the subissue of finding 03, #3357, and linked it from the
   findings table, the subissue list and the finding file. - [Subissues](#subissues)
+- 2026-12-25 21:07 UTC - Claude Code (Claude Sonnet 5.6) - Implemented the installer pin of finding 10
+  (subissue #3354) and listed it under "Subissues". - [Subissues](#subissues)
 
 ## Acceptance Criteria
 
