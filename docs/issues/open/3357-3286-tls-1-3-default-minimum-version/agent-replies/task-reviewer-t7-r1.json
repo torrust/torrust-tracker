@@ -1,0 +1,70 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-fable-5-2",
+  "subject": "t7",
+  "round": 1,
+  "created-utc": "2026-12-28 17:37",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Tasks T1 to T7 of issue #3357 were reviewed on the branch 3357-3286-tls-1-3-default-minimum-version (8 commits over torrust/develop). The change matches the claimed scope: the min_tls_version field and the MinTlsVersion type in the configuration package, the rustls server configuration built in packages/axum-server/src/tls.rs as D2 says (TLS 1.3 only by default), six handshake and ALPN tests, the startup warning in the two bootstrap jobs, the operator documentation, the ADR and the manual evidence. linter all exits 0, the focused tests and cargo test --workspace pass (5472 passed, 0 failed, 5 ignored), and the tracker logs kept under .tmp/3357 agree with the recorded manual evidence. All eleven acceptance criteria pass. No scope creep was found. Six findings remain, none blocking: the ADR does not record the difference from RFC 9325 that the specification says it records, the evidence file leaves out a third failed start, the frontmatter still says planned and names the spec branch, and three smaller points.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md",
+      "description": "The specification says in Risks and Trade-offs that the default goes further than RFC 9325 (BCP 195) section 3.1.1 and that 'The ADR records this as a known and wanted difference'. The ADR does not mention RFC 9325 or BCP 195 at all (grep finds neither). Remediation: add the difference to the Consequences of the ADR (implementations must support TLS 1.2; the tracker supports it only behind the opt-in), with the RFC in the References, or correct the sentence of the specification."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3357-3286-tls-1-3-default-minimum-version/manual-verification-evidence.md, section Failures and Follow-up",
+      "description": "The file records two failed starts (17:22:22 and 17:22:46) and a successful restart on the ports of configuration A at 17:23:54. The kept logs show a third failed start that is not recorded: .tmp/3357/default-again.log, configuration A, 17:23:00, with the same 'could not bind HTTP tracker listener: Address already in use (os error 98)'. They also hold later probes (restart-probe.log, probe-37070.log, probe-c1.log, probe-c2.log; probe-c2.log has the size of a failed start). So the bind failure does not depend on min_tls_version, which supports the conclusion that it is outside this issue, but the record is incomplete. Remediation: record the third failed start and the probes with their results, and say where the bind failure was reported, because 'It was reported to the maintainer' cannot be checked from the repository."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md, frontmatter",
+      "description": "With every task DONE the frontmatter still has 'status: planned' and 'branch: \"3357-3286-tls-1-3-default-minimum-version-spec\"', the branch of the merged specification pull request, and 'related-pr: 3363' names only that pull request. Remediation: set the status to in-progress (or in-review once the implementation pull request is open), set the branch to 3357-3286-tls-1-3-default-minimum-version, and add the implementation pull request when it has a number."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md, Workflow Checkpoints",
+      "description": "The checkpoint 'Automatic verification completed (linter all, relevant tests, and any pre-push checks)' was left unticked by this review: linter all and the tests were run here, but no pre-push run is recorded in the progress log and none was run in this review. The plain 'cargo machete' also reports unused dependencies in three packages this change does not touch (a manual-verification crate under docs/issues/closed/1348-..., packages/e2e-tools and packages/hung-component-tracker); the progress log says it 'reports no unused dependency' without naming the form of the command (the pre-commit hook uses --with-metadata, not run here because it may modify Cargo.lock). Remediation: run the pre-commit and pre-push checks, record the commands and results in the progress log, then tick the checkpoint."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md, Progress Log (T1 and T4 entries)",
+      "description": "The write-unit-test skill asks for the completed prose-first Arrange-Act-Assert comparison to be recorded. The progress log has a 'Test design review' summary for each group of tests, not the comparison itself. The tests read clearly (one visible act, one independent expected value, guard-owned listener, absolute deadline), so nothing in the code needs to change. Remediation: state in the progress log that the prose-first comparison was done for each new test and what it changed, or that it changed nothing."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "src/bootstrap/jobs/http_tracker.rs and src/bootstrap/jobs/tracker_apis.rs, the tracing::warn! calls",
+      "description": "The warning carries min_tls_version as a field, which the specification D3 does not ask for and docs/logging.md documents. docs/logging.md (Values) says 'A setting is logged once, as a field of the Starting line of its service'. The Starting line does not exist yet (SI-10), so nothing is duplicated today. Remediation: none required now; when SI-10 adds the Starting line, decide whether the field stays on the warning. The warning is also logged before the bind, so a start that fails to bind has already logged it (seen in .tmp/3357/allow-1-2.first-attempt.log); that is consistent with D3 ('right after make_rust_tls returns')."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git log --oneline torrust/develop..HEAD: 8 commits (6372f1969, 6ad9aaaf9, 45e9fab69, 594db06a7, 96416cd11, 2883de115, b0078c207, b2758ac4e); git diff --stat torrust/develop...HEAD: 19 files, 1198 insertions, 38 deletions, all inside the In Scope list of the specification. The whole diff was read.",
+    "linter all: exit 0 (markdown, lychee, yaml, toml, cspell, clippy, rustfmt, shellcheck all passed).",
+    "cargo test -p torrust-tracker-configuration: 185 passed, 0 failed.",
+    "cargo test -p torrust-tracker-axum-server: unit tests 54 passed, idle_connections 9 passed, tls_minimum_version 6 passed, 0 failed.",
+    "cargo test -p torrust-tracker --lib min_tls: 2 passed (allows_tls_1_2).",
+    "cargo test --workspace: exit 0, 5472 passed, 0 failed, 5 ignored (the progress log has 5470 at T4, before the two unit tests of T5).",
+    "RUSTDOCFLAGS='-D warnings' cargo doc --no-deps for the configuration, axum-server and axum-rest-api-server packages: no warning, so the new intra-doc link of the REST API crate resolves.",
+    "cargo machete (plain form): reports unused dependencies only in three packages outside this change; nothing about packages/axum-server or rustls.",
+    "git diff 594db06a7..HEAD on the Rust files: only the 'adr:' and 'issue:' header comments and documentation comments, so the binary the manual scenarios ran against has the code of HEAD.",
+    "Tracker logs kept under .tmp/3357 (git-ignored) were read with jq: default.log has 0 WARN records and 0 lines with 'TLS 1.2' and ends with 'Torrust tracker successfully shutdown.'; allow-1-2-b.log has exactly two WARN records, target 'HTTP TRACKER' with service_role http_tracker and target 'API' with service_role tracker_rest_api, both with instance_index 0 and min_tls_version 1.2, identical to section V4 of the evidence file. diff default.toml allow-1-2-b.toml: only the three ports and the two min_tls_version lines differ.",
+    "Not verified: the client output of openssl s_client and curl in sections V1 to V4 was not kept in a file and no tracker was started in this review, so those outputs are taken from the evidence file; they agree with the handshake tests run here. The pre-push checks and 'cargo machete --with-metadata' were not run. The red runs recorded in the progress log (T3 baseline, the ALPN mutation) were not repeated, because this review changes no code; the rstest case 'a_client_that_offers_only_tls_1_2' shows that the same TLS 1.2 client connects when the server allows it, so the default-refusal test cannot pass without the feature.",
+    "AC1 PASS: packages/configuration/src/v3_0_0/tls.rs: serde default V1_3 and Default V1_3; tests it_should_require_tls_1_3_when_the_minimum_version_is_omitted, it_should_accept_a_supported_minimum_version (2 cases), it_should_reject_any_other_minimum_version_and_name_the_valid_ones (\"1.1\", \"1.4\", \"tls1.2\", empty, float 1.2, integer 13; each asserts that the error names \"1.2\" and \"1.3\"); the three override tests in v3_0_0/mod.rs. 185 tests pass.",
+    "AC2 PASS: it_should_refuse_a_tls_1_2_client_with_the_protocol_version_alert_by_default asserts Err(AlertReceived(ProtocolVersion)); it_should_accept_a_tls_1_3_client_by_default asserts Ok(TLSv1_3). Both pass against a listener built by make_rust_tls.",
+    "AC3 PASS: case a_client_that_offers_only_tls_1_2 of it_should_negotiate_the_newest_version_the_client_offers_when_tls_1_2_is_allowed asserts Ok(TLSv1_2); passes.",
+    "AC4 PASS: case a_client_that_offers_both_versions of the same test asserts Ok(TLSv1_3); passes.",
+    "AC5 PASS: manual-verification-evidence.md V1 (HTTP tracker refuses TLS 1.2, alert 70), V2 (both listeners TLS 1.3, announce answered), V3 (REST API refuses TLS 1.2, control over TLS 1.3 answers 200), V4 (both listeners accept TLS 1.2 with the option). Both bootstrap jobs pass the listener's TlsConfig unchanged to make_rust_tls (src/bootstrap/jobs/http_tracker.rs, tracker_apis.rs). The tracker-side logs were checked; the client output is as recorded.",
+    "AC6 PASS: it_should_offer_http2_and_then_http1_1_as_alpn_protocols passes; with_protocol_versions in packages/axum-server/src/tls.rs copies alpn_protocols from the base configuration. cargo test --workspace passes; the only existing tests changed are three TlsConfig literals that gained ..TlsConfig::default().",
+    "AC7 PASS: both jobs log tracing::warn! with service_role, instance_index and min_tls_version only when allows_tls_1_2 is true; .tmp/3357/allow-1-2-b.log has one WARN per listener that differ in target and service_role, and default.log has none. No automatic test of the line, as the verification plan allows.",
+    "AC8 PASS: packages/axum-server/Cargo.toml [dependencies]: rustls = { version = \"0.23\", default-features = false, features = [ \"std\", \"tls12\" ] }; the aws-lc-rs feature is only in [dev-dependencies].",
+    "AC9 PASS: section 'Minimum TLS version' of packages/configuration/src/v3_0_0/mod.rs, the field doc comment, the 'Setup SSL' section of packages/axum-rest-api-server/src/lib.rs, docs/containers.md and step 13 of packages/configuration/docs/migrate-v2-to-v3.md (with the comparison table row, the sequence item and the checklist item). The client list uses only rows of tls-1-3-client-support.md marked Read (aria2 Windows builds, Schannel on Windows 10 and Server 2016/2019, OpenSSL older than 1.1.1, libtorrent 1.2 with Boost older than 1.64) and leaves out the Java 8 row (snippet). The nginx 1.23.4 statement matches the proxy table. The documented behaviour matches the code and the tests, including the quoted environment value.",
+    "AC10 PASS: docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md exists, is listed in docs/adrs/index.md, and records the decision, the opt-in, D1, D2, D3 and the alternatives. See the finding about RFC 9325.",
+    "AC11 PASS: findings/03-minimum-tls-version-not-decided.md lines 8 and 12 and EPIC.md lines 111 and 193 of the audit EPIC name #3357 and link the specification.",
+    "Function length and nesting: no changed function is longer than 50 lines or nests more than 3 levels (make_rust_tls, protocol_versions, with_protocol_versions, MinTlsVersion::parse, the Deserialize impl, allows_tls_1_2, the two start_job changes).",
+    "Completion review: the progress-log entry 'T6 done' states why no retrospective is needed (D1 to D4 implemented as specified, small differences listed). Accepted: the differences it lists are the ones this review found in the code.",
+    "Specification checkboxes ticked by this review: AC1 to AC11 and the five generic acceptance items; the workflow checkpoints 'Acceptance criteria reviewed after implementation and updated with evidence', 'Evidence-based implementation completion review recorded', 'Reviewer validated acceptance criteria and updated checkboxes' and 'Independent reviewer replies recorded as reply files'. Left unticked: 'Automatic verification completed' (pre-push not evidenced), 'Spec progress is up to date before each commit' and 'Issue closed'."
+  ]
+}

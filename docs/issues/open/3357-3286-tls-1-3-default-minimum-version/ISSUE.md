@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: enhancement
-status: planned
+status: in-review
 priority: p2
 epic: 3286
 github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
-branch: "3357-3286-tls-1-3-default-minimum-version-spec"
+branch: "3357-3286-tls-1-3-default-minimum-version"
 related-pr: 3363
-last-updated-utc: "2026-12-28 17:33"
+last-updated-utc: "2026-12-28 17:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -316,10 +316,10 @@ increment (prose-first Arrange-Act-Assert comparison), recorded in the progress 
 - [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -437,34 +437,49 @@ the model that produced them.
   is the quoted one. The Acceptance Verification table has the evidence of each criterion; the criteria
   themselves are left unticked for the reviewer.
 
+- 2026-12-28 17:39 UTC - Claude Code (Claude Fable 5.2) - Independent task review, round 1 (`agent-replies/task-reviewer-t7-r1.json`,
+  a general-purpose agent that followed the `review-task` skill): `REVIEW_PASSED`, with four minor findings
+  and one nit, all applied. (1) The ADR now records the difference from RFC 9325, as the Risks section says.
+  (2) The evidence file records the third failed start and says where the bind failure was reported. (3) The
+  frontmatter has the implementation branch and `in-review`; `related-pr` gets the implementation pull request
+  when it has a number. (4) Correction of the T2 entry: plain `cargo machete` does report unused dependencies,
+  in three packages this change does not touch (`invalid-connection-id-client` under `docs/issues/closed/`,
+  `torrust-tracker-e2e-tools` and `torrust-tracker-hung-component-tracker`); it reports none for
+  `torrust-tracker-axum-server`, and the pre-commit hook, which runs its own form of the check, passed on
+  every commit. The reviewer counted 5472 passing tests in the workspace: the 5470 of the T4 entry was before
+  T5 added two. (5) The prose-first Arrange-Act-Assert comparison the `write-unit-test` skill asks for was
+  done only now, after the commits and not before them: one sentence each for Arrange, Act and Assert of
+  every new test, compared with its code. It changed nothing; the earlier "test design review" notes were a
+  shorter check and not that comparison. The reviewer ticked AC1 to AC11 and four workflow checkpoints.
+
 ## Acceptance Criteria
 
-- [ ] AC1: A `tls_config` without `min_tls_version` means TLS 1.3. `"1.2"` and `"1.3"` are accepted. Any other
+- [x] AC1: A `tls_config` without `min_tls_version` means TLS 1.3. `"1.2"` and `"1.3"` are accepted. Any other
       value (for example `"1.1"`, `"1.4"`, `"tls1.2"` or the float `1.2`) is a configuration error that names
       the valid values.
-- [ ] AC2: With the default, a client that offers only TLS 1.2 is refused during the handshake with the
+- [x] AC2: With the default, a client that offers only TLS 1.2 is refused during the handshake with the
       `protocol_version` alert, and a client that offers TLS 1.3 connects.
-- [ ] AC3: With `min_tls_version = "1.2"`, a client that offers only TLS 1.2 connects and the negotiated version
+- [x] AC3: With `min_tls_version = "1.2"`, a client that offers only TLS 1.2 connects and the negotiated version
       is TLS 1.2.
-- [ ] AC4: With `min_tls_version = "1.2"`, a client that offers TLS 1.2 and 1.3 negotiates TLS 1.3.
-- [ ] AC5: AC2 and AC3 hold for the HTTP tracker and for the REST API of a running tracker.
-- [ ] AC6: The TLS configuration still offers the ALPN protocols `h2` and `http/1.1`, and the existing HTTPS
+- [x] AC4: With `min_tls_version = "1.2"`, a client that offers TLS 1.2 and 1.3 negotiates TLS 1.3.
+- [x] AC5: AC2 and AC3 hold for the HTTP tracker and for the REST API of a running tracker.
+- [x] AC6: The TLS configuration still offers the ALPN protocols `h2` and `http/1.1`, and the existing HTTPS
       tests of the workspace pass unchanged.
-- [ ] AC7: A listener that allows TLS 1.2 logs one warning at startup that says so and carries the event fields
+- [x] AC7: A listener that allows TLS 1.2 logs one warning at startup that says so and carries the event fields
       `service_role` and `instance_index` of that listener, so the warnings of two listeners can be told apart.
       A listener with the default logs no such warning.
-- [ ] AC8: `packages/axum-server` declares its own `rustls` dependency with the `tls12` feature and no provider
+- [x] AC8: `packages/axum-server` declares its own `rustls` dependency with the `tls12` feature and no provider
       feature.
-- [ ] AC9: The documentation says that TLS 1.2 clients are refused by default, how to allow them per listener,
+- [x] AC9: The documentation says that TLS 1.2 clients are refused by default, how to allow them per listener,
       which clients need it (from the evidence file), and what to do behind a reverse proxy. The migration guide
       has the same as an upgrade step.
-- [ ] AC10: An ADR records the decision.
-- [ ] AC11: Finding 03 and the findings table of the audit EPIC link the GitHub issue.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC10: An ADR records the decision.
+- [x] AC11: Finding 03 and the findings table of the audit EPIC link the GitHub issue.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 

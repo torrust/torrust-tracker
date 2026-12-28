@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
-last-updated-utc: "2026-12-28 17:25"
+last-updated-utc: "2026-12-28 17:39"
 ---
 
 # Manual Verification Evidence
@@ -218,14 +218,19 @@ and both carry `instance_index`. This is what M4 and AC7 expect.
 
 ## Failures and Follow-up
 
-- Two attempts to start the tracker for V4 on the ports of configuration A failed. They were made
-  at 17:22:22 and 17:22:46, less than a minute after the tracker of V1 to V3 was stopped, and both
-  ended with `could not bind HTTP tracker listener: Address already in use (os error 98)`. The first
-  attempt had already logged the warning of the HTTP tracker, so the failure came after the TLS
-  configuration was built. V4 was then run on other ports (configuration B) and passed. At 17:23:54
-  the tracker started again on the ports of configuration A. The failed bind is not part of this
-  issue: the listener is bound by `packages/axum-http-server/src/server.rs`, which this change does
-  not touch. It was reported to the maintainer.
+- Three attempts to start the tracker on the ports of configuration A failed, less than a minute
+  after the tracker of V1 to V3 was stopped. Two were for V4, with `min_tls_version = "1.2"` on
+  those ports, at 17:22:22 and 17:22:46. The third, at 17:23:00, was a check with configuration A
+  itself, so the failure does not depend on `min_tls_version`. All three ended with
+  `could not bind HTTP tracker listener: Address already in use (os error 98)`. The first attempt
+  had already logged the warning of the HTTP tracker, so the failure came after the TLS
+  configuration was built. V4 was then run on other ports (configuration B) and passed. Right
+  after V4 its tracker was started once more on the ports of configuration B and bound them, and
+  at 17:23:54 the tracker started again on the ports of configuration A. The failed bind is not
+  part of this issue: the listener is bound by `packages/axum-http-server/src/server.rs`, which
+  this change does not touch. One more probe looked for the cause; it is not recorded here,
+  because the cause belongs to that other code. The failure was reported to the maintainer on
+  2026-12-28 in the Claude Code session that did this work, which has no public record.
 - The first run of step 4 of V4 (17:23:27.391) used a filter that printed none of the lines of
   interest; the step was run again at 17:23:33.196 with the filter shown above, and that run is the
   one recorded.

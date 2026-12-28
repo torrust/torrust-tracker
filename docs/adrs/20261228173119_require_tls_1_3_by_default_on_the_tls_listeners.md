@@ -95,6 +95,10 @@ It matters for two reasons:
   changes, so the migration guide has an upgrade step for it.
 - There is one place where the tracker builds a `rustls` server configuration. A later change that
   selects the crypto provider or the key exchange groups is made there.
+- The default goes further than RFC 9325 (BCP 195). Its section 3.1.1 says that implementations
+  must support TLS 1.2, should support TLS 1.3 and, if they implement it, must prefer it. The
+  tracker still supports TLS 1.2, behind the option, but does not accept it by default. This
+  difference is known and wanted: it is the decision of point 1.
 - A clean start may log a new warning; `docs/logging.md` lists it.
 
 ### Affected Code
@@ -118,3 +122,4 @@ It matters for two reasons:
 - [Place Process-Wide Settings in the Application Configuration Section](20261027145429_place_process_wide_settings_in_the_application_configuration_section.md):
   this setting is per listener, so it does not go in `[application]`.
 - [Define the lifecycle logging convention](20261214173840_define_the_lifecycle_logging_convention.md).
+- [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325.html) (BCP 195), section 3.1.1.
