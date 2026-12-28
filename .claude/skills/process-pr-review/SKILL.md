@@ -173,8 +173,9 @@ flag can end the trial. A finding about what the record says is processed like a
    [Validation Script](#validation-script)) and fix every reported failure. Refresh GraphQL
    thread data and show no unresolved
    actionable thread. Update the audit progressively and commit it separately
-   from product fixes. Right after the replies of a round, commit the audit record with their
-   URLs and push it, also when that push holds nothing else. So a round with fixes has two pushes:
+   from product fixes. The order of a round is: push the fixes, reply, resolve the threads (step 7),
+   then commit the audit record. It holds the reply URLs and the thread states that GitHub shows after
+   the resolution. Push it at once, also when that push holds nothing else. So a round with fixes has two pushes:
    the fixes, which the replies cite, and then the audit record, which cites the replies. Look for an
    `ACK` before this push too, with the command of step 6.
    An audit commit pushed after a reviewer's `ACK` makes that `ACK` stale (see
