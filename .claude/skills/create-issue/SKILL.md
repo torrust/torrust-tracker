@@ -6,13 +6,14 @@ semantic-links:
     - fix-bug
   related-artifacts:
     - .claude/skills/fix-bug/SKILL.md
+    - docs/security/vulnerability-remediation.md
     - docs/templates/ISSUE.md
     - docs/templates/EPIC.md
     - docs/templates/IMPLEMENTATION-RETROSPECTIVE.md
     - docs/templates/MANUAL-VERIFICATION-EVIDENCE.md
 metadata:
   author: torrust
-  version: "1.4"
+  version: "1.5"
 ---
 
 # Creating Issues
@@ -57,10 +58,18 @@ Lifecycle docs:
 5. **Pre-commit checks** and commit the spec
 6. **Open a spec-only PR** and merge it before the implementation starts
 
-The **spec-only PR** is the default for every issue. The only exception is a really simple task: the
-maintainer agrees that it is one when you
-[decide the spec-only PR](#decide-the-spec-only-pr-and-name-the-branch), and the progress log records
-it. For the spec-only PR:
+The **spec-only PR** is the default for every issue. It has three exceptions:
+
+- **A really simple task.** The maintainer agrees that it is one when you
+  [decide the spec-only PR](#decide-the-spec-only-pr-and-name-the-branch), and the progress log records
+  it.
+- **An urgent security patch.** The maintainer agrees in the same step that it cannot wait for the
+  spec-only PR. The progress log records that and what is left to do.
+- **A vulnerability that is not public yet.** Its specification stays on a local, unpushed branch until
+  the disclosure, as the [confidential process](../../../docs/security/vulnerability-remediation.md#process)
+  says, because merging it first would disclose the vulnerability before the fix exists.
+
+For the spec-only PR:
 
 - Open a branch containing only issue-spec/EPIC documentation changes
 - Submit and merge that PR into `develop` first
@@ -110,7 +119,7 @@ question because the specification is incomplete or does not match the code, ans
 the specification before implementation resumes.
 
 When the specification is already merged, these changes to it need a spec-only PR, merged before the
-implementation that depends on them starts, with the same exception for a really simple task:
+implementation that depends on them starts, with the same [exceptions](#workflow-overview):
 
 - a new phase; and
 - a change to the scope, to an acceptance criterion or to a recorded decision.
@@ -341,12 +350,12 @@ gh issue edit {number} --repo torrust/torrust-tracker --add-label "{label}"
 
 A spec-only PR comes first by default (see [Step 6](#step-6-spec-only-pr)). Right after the issue is
 created, and before you move, commit, or push anything, ask the maintainer only when you think that
-the task is really simple. The maintainer decides, and the progress log records the decision. The
+the task is really simple, or that it is a security patch too urgent for one. The maintainer decides, and the progress log records the decision. The
 answer sets the branch name:
 
 - Spec-only PR (default): `{issue-number}-{short-description}-spec`. The base name stays free for the
   implementation branch.
-- No spec-only PR (the maintainer agreed that the task is really simple):
+- No spec-only PR (the maintainer agreed to one of these two exceptions):
   `{issue-number}-{short-description}`.
 
 If you started on a temporary branch (for example, a draft name chosen before the issue number
@@ -401,8 +410,8 @@ git push {your-fork-remote} {branch}
 
 ### Step 6: Spec-Only PR
 
-Unless the maintainer agreed in Step 3 that the task is really simple, open a PR that contains only
-the issue specification changes, and merge it before the implementation starts:
+Unless one of the [exceptions](#workflow-overview) applies, open a PR that contains only the issue
+specification changes, and merge it before the implementation starts:
 
 1. Use the `{issue-number}-{short-description}-spec` branch chosen in Step 3 ("Decide the
    Spec-Only PR and Name the Branch"), cut from `develop`. Do not branch again. The base
