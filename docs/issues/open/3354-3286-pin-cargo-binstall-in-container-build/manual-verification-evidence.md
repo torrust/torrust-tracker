@@ -1,14 +1,14 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
-last-updated-utc: "2026-12-28 12:13"
+last-updated-utc: "2026-12-28 13:48"
 ---
 
 # Manual Verification Evidence
 
 ## Environment and Prerequisites
 
-- Date (UTC): V2 and V3 on 2026-12-25, V1 on 2026-12-28.
+- Date (UTC): V2 and V3 on 2026-12-25, V1 and V4 on 2026-12-28.
 - Artifact under test: the `Containerfile` of the commit
   `build(container): pin cargo-binstall and verify its checksum`, on `develop` at `bd4d189bf`. After
   the V2 run only one comment line of the `Containerfile` changed.
@@ -124,7 +124,27 @@ The three values are equal.
 ### V4 - CI Builds the Image (M4)
 
 - Goal: the `Container` workflow passes on the pull request.
-- Status: `TODO`. It needs the pull request.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Read the result of the `Container` workflow run of pull request #3391:
+   <https://github.com/torrust/torrust-tracker/actions/runs/52294646789>.
+2. Search the log of its `Test (Docker) (release)` job for `cargo-binstall`.
+
+#### Observed Result
+
+The run and the job ended with `success`. The two `Publish` jobs were skipped. Step `#12` is
+`chef 4/5` and step `#13` is `tester 3/5`; neither was `CACHED`:
+
+```text
+#12 0.649 /tmp/cargo-binstall.tgz: OK
+#13 5.347 /tmp/cargo-binstall.tgz: OK
+```
+
+#### Conclusion
+
+As expected. CI checked the archive in both stages.
 
 ## Failures and Follow-up
 

@@ -9,7 +9,7 @@ github-issue: 3354
 spec-path: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
 branch: "3354-pin-cargo-binstall-in-container-build"
 related-pr: 3391
-last-updated-utc: "2026-12-28 12:20"
+last-updated-utc: "2026-12-28 13:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -232,7 +232,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | T1  | DONE   | Pin and verify in the `Containerfile`  | Both stages install `cargo-binstall` from the pinned archive after a checksum check. `.hadolint.yaml` rationale updated.  |
 | T2  | DONE   | Document the update procedure          | Subsection in `docs/containers.md`; step in the `update-dependencies` skill that links to it.                             |
-| T3  | IN_PROGRESS | Verify                                 | Manual scenarios M1-M4 executed and recorded in `manual-verification-evidence.md`. Depends on T1.                         |
+| T3  | DONE   | Verify                                 | Manual scenarios M1-M4 executed and recorded in `manual-verification-evidence.md`. Depends on T1.                         |
 | T4  | DONE   | Link the audit draft                   | Finding 10 status and the EPIC progress log name this issue. Depends on the issue number.                                 |
 
 ## Commit Points
@@ -253,8 +253,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] GitHub issue created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -303,6 +303,9 @@ the model that produced them.
   a Docker daemon stopped in the middle of it. -
   [manual-verification-evidence.md](manual-verification-evidence.md)
 - 2026-12-28 12:20 UTC - Claude Code (Claude Opus 5.6) - Opened the implementation pull request. - #3391
+- 2026-12-28 13:48 UTC - Claude Code (Claude Opus 5.6) - All workflow checks passed on the pull request.
+  Recorded M4: the `Container` workflow built the image and checked the archive in both stages. -
+  [manual-verification-evidence.md](manual-verification-evidence.md)
 
 ## Acceptance Criteria
 
@@ -340,7 +343,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M1  | The image builds with the pin         | `docker build --no-cache-filter chef,tester --progress=plain --target release --tag torrust-tracker:release --file Containerfile .` on x86_64, then run the image and query the health check                       | Build succeeds; the install step runs in `chef` and `tester` (not `CACHED`) and the log shows `/tmp/cargo-binstall.tgz: OK` in both; the tracker starts    | DONE   | `manual-verification-evidence.md` section V1 |
 | M2  | A changed archive stops the build     | `docker build --target tester --build-arg CARGO_BINSTALL_SHA256_X86_64=<64 zeros> --file Containerfile .`, and the same for `--target chef`                         | Build fails at the `sha256sum -c` step with `FAILED`; nothing is unpacked                                 | DONE   | `manual-verification-evidence.md` section V2 |
 | M3  | The aarch64 checksum is the right one | Download the `aarch64` archive of the pinned release, run `sha256sum`, compare with the `ARG` value and with the asset digest GitHub reports                        | The three values are equal                                                                                | DONE   | `manual-verification-evidence.md` section V3 |
-| M4  | CI builds the image                   | Read the `Container` workflow run of the pull request                                                                                                              | `Test (Docker)` passes; the checksum line is shown as the cache note below says                                           | TODO   | `manual-verification-evidence.md` section V4 |
+| M4  | CI builds the image                   | Read the `Container` workflow run of the pull request                                                                                                              | `Test (Docker)` passes; the checksum line is shown as the cache note below says                                           | DONE   | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
