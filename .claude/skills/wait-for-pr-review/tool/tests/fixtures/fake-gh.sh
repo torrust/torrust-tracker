@@ -5,18 +5,18 @@ dir="$(dirname "$0")"
 echo "$*" >> "$dir/calls"
 case "$*" in
   "api user")
-    if [ -f "$dir/user-hangs" ]; then sleep 30; fi
+    if [ -f "$dir/user-hangs" ]; then exec sleep 30; fi
     if [ -f "$dir/user.json" ]; then cat "$dir/user.json"; else echo "no user" >&2; exit 1; fi ;;
   "auth status")
     if [ -f "$dir/auth-fails" ]; then echo "You are not logged in" >&2; exit 1; fi
-    if [ -f "$dir/auth-hangs" ]; then sleep 30; fi
+    if [ -f "$dir/auth-hangs" ]; then exec sleep 30; fi
     if [ -f "$dir/auth-leaves-pipe-open" ]; then (trap '' HUP; sleep 20 &); fi
     exit 0 ;;
   "api repos/torrust/torrust-tracker/pulls/7")
     if [ -f "$dir/api-fails" ]; then echo "HTTP 502" >&2; exit 1; fi
     n=$(cat "$dir/pull-calls" 2>/dev/null || echo 0)
     echo $((n + 1)) > "$dir/pull-calls"
-    if [ -f "$dir/pull-hangs-later" ] && [ "$n" -ge 1 ]; then sleep 30; fi
+    if [ -f "$dir/pull-hangs-later" ] && [ "$n" -ge 1 ]; then exec sleep 30; fi
     cat "$dir/pull.json" ;;
   "api --paginate --slurp repos/torrust/torrust-tracker/pulls/7/reviews?per_page=100")
     n=$(cat "$dir/review-calls" 2>/dev/null || echo 0)

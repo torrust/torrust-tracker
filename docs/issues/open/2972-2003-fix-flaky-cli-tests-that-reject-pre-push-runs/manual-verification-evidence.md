@@ -476,8 +476,12 @@ The ownership points of the specification:
   sent only `SIGKILL` to the poller, and the fake `gh` went on for up to 30 seconds. A poller that was started by
   hand showed it: after `SIGKILL` its `gh api user` was still in the process list, after `SIGTERM` it was not.
   `Drop` now sends `SIGTERM`, waits up to 5 seconds, and only then kills. A temporary test that failed on purpose
-  during the lookup then ended with the `interrupted` record, and its fake `gh` was gone. One exception
-  stays on purpose: the scenario `auth-leaves-pipe-open` starts a `sleep 20` that must outlive its parent.
+  during the lookup then ended with the `interrupted` record, and its fake `gh` was gone. The
+  review of pull request #3372 found more: the kill reached only the shell of the fake, and the `sleep 30` that the
+  shell had started went on. After one run of the poller tests, five such processes were still in the process list.
+  The fake now replaces itself with the `sleep` (`exec sleep 30`), and after a run none is left. One exception stays
+  on purpose: the scenario `auth-leaves-pipe-open`, which two tests use, starts a `sleep 20` that must outlive its
+  parent.
 - **Deadlines.** F1 waits for the logged call for 5 seconds at most, and then fails with the name of the call. The
   lookup ends by itself after 10 seconds, so the signal arrives inside it. `finish` waits for the end of the
   poller, which its own `--timeout-seconds` bounds.
