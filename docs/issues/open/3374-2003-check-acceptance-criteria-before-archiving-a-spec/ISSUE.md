@@ -9,7 +9,7 @@ github-issue: 3374
 spec-path: docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "3374-check-acceptance-criteria-before-archiving-a-spec-spec"
 related-pr: 3379
-last-updated-utc: "2026-12-28 10:44"
+last-updated-utc: "2026-12-28 10:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -358,7 +358,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
       every row of the `Acceptance Verification` table is exactly `DONE` or carries a valid marker in its
       Evidence cell.
 - [ ] AC4: A change that only modifies a specification already under `docs/issues/closed/` is not
-      checked (if D5 is answered (a)).
+      checked (D5 (a)).
 - [ ] AC5: The check runs in the pre-commit gate and, on pull requests, in the `Docs Lint` job, which runs on every
       pull request, and a failure there fails the gate or the job. No ruleset change is part of
       this issue: by the decision of #2525 recorded in `docs/github-rulesets.md` no status check is
@@ -392,7 +392,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | The #3175 case is refused                   | On a scratch branch cut from the implementation branch, add a copy of the #3175 folder as it was at `6fc66f364` (the parent of the archive commit `acfbd7d72`, where the specification is still open) under another name, `docs/issues/open/3175-copy-for-the-archive-check/`, with `spec-path` and the `related-artifacts` entry for its own `manual-verification-evidence.md` pointed at the copy (the frontmatter validator refuses a missing artifact of an open specification), and commit it as the baseline. The real closed folder stays, so every link to it still resolves. Then move the copy to `docs/issues/closed/` with `git mv`, confirm that `git status` shows renames into `docs/issues/closed/3175-copy-for-the-archive-check/` and no nested folder, make the frontmatter changes the archive commit made (`status`, `spec-path`), stage the result and run the pre-commit gate. | The gate fails and lists the unticked criteria with their line numbers. | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | A settled specification is accepted         | In the same scratch branch, tick the verified boxes, mark one as not applicable with a reason, and settle every row of the `Acceptance Verification` table (`DONE` with its evidence, or the marker in the Evidence cell of the marked criterion); stage the changes with `git add` and run the gate again.                                                                     | The gate passes.                                                      | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | An old closed specification is left alone   | On a second scratch branch cut from the implementation branch, without the changes of M1 and M2, change one link in a specification already under `docs/issues/closed/` that has unticked boxes, stage the change with `git add`, and run the gate.                                                                             | The gate passes (if D5 is answered (a)).                              | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | An old closed specification is left alone   | On a second scratch branch cut from the implementation branch, without the changes of M1 and M2, change one link in a specification already under `docs/issues/closed/` that has unticked boxes, stage the change with `git add`, and run the gate.                                                                             | The gate passes (D5 (a)).                                             | TODO   | `manual-verification-evidence.md` section V3 |
 | M4  | The CI step refuses and accepts             | Push the branch with the M1 change to a fork and open a draft pull request from it, in the fork against its own `develop` when the fork runs the workflows, otherwise against `torrust/torrust-tracker`. Wait for the `Docs Lint` job. Then push the M2 change and wait again. Close the pull request without merging it. | The job fails at the step of the check and its log names the unsettled lines; after the second push the job passes. | TODO   | `manual-verification-evidence.md` section V4, with the URLs of both runs |
 
 The scratch branches of M1 to M3 are not pushed; M4 pushes one, because only the provider can show the workflow step and its comparison with the merge base. Record the commands, the output and the toolchain in
