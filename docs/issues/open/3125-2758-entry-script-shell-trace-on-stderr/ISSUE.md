@@ -9,7 +9,7 @@ github-issue: 3125
 spec-path: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
 branch: "3125-entry-script-xtrace-spec"
 related-pr: 3383
-last-updated-utc: "2026-12-28 11:46"
+last-updated-utc: "2026-12-28 11:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -230,6 +230,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   the script's own JSON records become a separate issue; the `USER_ID` guard is checked separately.
   Branch updated to `develop` at `bd4d189bf`; the script is unchanged since V1.
 - 2026-12-28 11:46 UTC - Claude Code (Claude Fable 5.2) - Spec-only pull request opened: #3383.
+- 2026-12-28 11:55 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of PR 3383: the completion review
+  section now states its requirements.
 
 ## Acceptance Criteria
 
@@ -286,7 +288,18 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+After implementation and before the issue is closed:
+
+- Re-review every acceptance criterion against the behavior observed on the image built after the
+  fix (V2, V3 and the red and green runs), and fill in the Acceptance Verification table with that
+  evidence. A criterion is not `DONE` because a test passes; it is `DONE` when its evidence row
+  names what was run and seen.
+- Compare the result with this specification and record invalidated assumptions, material design
+  changes, unexpected validation findings and reusable lessons.
+- Retrospective: `Not yet assessed`. Create `implementation-retrospective.md` in this folder from
+  `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` when there is a reusable lesson, a material
+  design change or a meaningful deviation from this plan. Otherwise add a progress-log entry that
+  says why none was needed.
 
 ## References
 
