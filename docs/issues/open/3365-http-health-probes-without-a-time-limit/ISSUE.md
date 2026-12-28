@@ -242,9 +242,9 @@ A reviewer ticks a criterion once it is verified; the author of the work leaves 
 | M2  | The same for the REST API | The command of M1 with the port of the REST API, `11212`, as a fourth argument | As M1 | IN_PROGRESS | V2 (before the fix, done) |
 
 The scripts in `evidence/` are disposable: they automate a reproduction that needs a real tracker and an outside
-actor, and the maintained protection is the regression tests. They stay in this folder with the closed spec. The short
-Python parts only hold a lock, open a listener or edit a configuration file, where a Rust program would add a crate for
-a few lines.
+actor, and the maintained protection is the regression tests. They stay in this folder with the closed spec. The one
+Python part only opens a listener that accepts connections and never answers, where a Rust program would add a crate
+for a few lines.
 
 ### Acceptance Verification
 
