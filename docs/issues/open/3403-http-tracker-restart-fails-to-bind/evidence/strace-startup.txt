@@ -1,0 +1,13 @@
+1495796 socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC, IPPROTO_UDP) = 11
+1495796 bind(11, {sa_family=AF_INET, sin_port=htons(26969), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+1495796 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 12
+1495796 bind(12, {sa_family=AF_INET, sin_port=htons(27086), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+1495796 listen(12, 1024)                = 0
+1495796 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_IP) = 13
+1495796 setsockopt(13, SOL_SOCKET, SO_REUSEADDR, [1], 4) = 0
+1495796 bind(13, {sa_family=AF_INET, sin_port=htons(21280), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+1495796 listen(13, 128)                 = 0
+1495796 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_IP) = 14
+1495796 setsockopt(14, SOL_SOCKET, SO_REUSEADDR, [1], 4) = 0
+1495796 bind(14, {sa_family=AF_INET, sin_port=htons(21380), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+1495796 listen(14, 128)                 = 0
