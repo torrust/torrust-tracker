@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/closed/3378-repository-records-over-github-comments/ISSUE.md
-last-updated-utc: "2026-12-09 20:16"
+last-updated-utc: "2026-12-28 10:44"
 ---
 
 # Manual Verification Evidence
@@ -104,6 +104,32 @@ other action.
 Deviation from the scenario: it asks for a past EPIC comment. None with a decision was found, so
 the scenario ran on the PR review comment that this work itself acted on. The rule's steps are the
 same for any comment.
+
+#### Correction and Rerun (2026-12-28 10:44 UTC)
+
+The text above is unchanged. The task review in
+[`agent-replies/task-reviewer-pr3213-r1.json`](agent-replies/task-reviewer-pr3213-r1.json) found two
+errors in it:
+
+- The spec's Architectural Decisions section does not cite the review comment. The comment URL is in
+  the audit record of PR #3166, finding F15.
+- A past EPIC comment with a decision exists. The search in step 1 covered only EPIC #1347 and the
+  comments since 2026-12-01.
+
+The reviewer ran the scenario again on that comment, by `josecelano` on EPIC #1978 (2026-10-28), read
+with `gh-bot api repos/torrust/torrust-tracker/issues/comments/6474684603`. It allows the EPIC to be
+reopened while configuration schema v3.0.0 is unpublished.
+
+```text
+1. Read the repository first: the owning record is
+   docs/issues/closed/1978-configuration-overhaul-epic/EPIC.md.
+2. It already holds the decision (Progress Log entry of 2026-10-28 16:31 UTC and Risk 3), so there
+   is no discrepancy to report.
+3. Had it been missing, it would be recorded there first, with the comment URL as provenance.
+```
+
+The scenario is met on an EPIC comment, with one limit: the decision is in the repository too, so
+step 3 was reasoned and not performed.
 
 ### V3 - Search for repeated text (M3)
 
