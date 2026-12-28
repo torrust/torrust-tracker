@@ -8,8 +8,8 @@ epic: null
 github-issue: 3386
 spec-path: docs/issues/open/3386-package-creation-guide/ISSUE.md
 branch: "3386-package-creation-guide-spec"
-related-pr: null
-last-updated-utc: "2026-12-28 12:07"
+related-pr: 3389
+last-updated-utc: "2026-12-28 12:15"
 semantic-links:
   skill-links:
     - create-issue
@@ -458,6 +458,7 @@ with GPG.
 - 2026-11-27 08:51 UTC - Claude Code (Claude Fable 5.2) - Investigated the current rules against `develop` and drafted this spec with five open decisions for the maintainer.
 - 2026-12-28 11:26 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers to Q1 to Q6, checked the findings again against `develop` at `bd4d189bf` (the `LICENSE` counts were corrected: 17 of 18 AGPL crates, 21 publishable crates) and rewrote the scope for a skill that is the guide.
 - 2026-12-28 12:07 UTC - Claude Code (Claude Fable 5.2) - Maintainer approved the draft; GitHub issue #3386 created; spec moved to `docs/issues/open/`. A spec-only pull request comes first.
+- 2026-12-28 12:15 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3389.
 
 ## Acceptance Criteria
 
@@ -545,5 +546,5 @@ None planned.
   draft), #2583 (first publish of workspace crates), #2576 (package READMEs, closed), #2766 (where
   the request came up)
 - Follow-ups: F1, F2, F4 (issue numbers to be added)
-- Related PRs: none yet
+- Related PRs: #3389 (specification)
 - Related ADRs: see [Architectural Decisions](#architectural-decisions)
