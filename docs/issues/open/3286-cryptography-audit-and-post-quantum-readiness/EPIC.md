@@ -26,8 +26,8 @@ semantic-links:
 
 > **Stage: preliminary inventory.** This EPIC lists the problems found and some ideas to solve
 > them. It does not plan the work yet. It deviates from the EPIC template on purpose: there are
-> no subissues, phases or detailed acceptance criteria. Each finding becomes an issue with its
-> own spec when work on it starts.
+> no phases or detailed acceptance criteria, and no subissues are planned in advance. Each finding
+> becomes an issue with its own spec when work on it starts; [Subissues](#subissues) lists those filed.
 
 ## Goal
 
