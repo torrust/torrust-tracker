@@ -63,10 +63,14 @@ The maintainer decided on 2026-12-10 (finding 01, section "Decided"; these are n
 here):
 
 - It is handled in public, as hardening.
-- A `tls` table in `[core.database]` with a mandatory `mode` and no default. The modes are
-  `disabled`, `preferred`, `required`, `verify_ca` and `verify_full`. `ca_cert_path` is optional.
+- The `mode` is mandatory and has no default.
 - It goes into configuration schema 3.0.0, before the next major tracker release, because a
   mandatory field is a breaking change.
+
+The shape comes from the same finding, section "Ideas for the fix", item 1: a `tls` table in
+`[core.database]`, the modes `disabled`, `preferred`, `required`, `verify_ca` and `verify_full`,
+and an optional `ca_cert_path`. The maintainer approved it with this specification on
+2026-12-25 ([decision 4](#decisions)).
 
 Classification: `enhancement`. Nothing is broken; the configuration gains a mandatory security
 setting.
