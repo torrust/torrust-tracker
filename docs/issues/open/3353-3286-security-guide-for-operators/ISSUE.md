@@ -8,8 +8,8 @@ epic: 3286
 github-issue: 3353
 spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
 branch: "3353-3286-security-guide-for-operators"
-related-pr: null
-last-updated-utc: "2026-12-25 21:03"
+related-pr: 3381
+last-updated-utc: "2026-12-25 21:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -127,7 +127,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | DONE   | Write `docs/security/operator-guide.md`   | The page has the parts listed in scope. Verified by M1 and M2                                                                      |
 | T2  | DONE   | Link the page                             | `docs/index.md`, `docs/security/README.md` and `docs/containers.md` link to it. Depends on T1                                    |
 | T3  | DONE   | Re-check `develop` before the pull request | Findings 01, 03 and 07 and the installer pin of finding 10: what is merged is described as it is, the rest stays marked as planned. The stated commit is updated |
-| T4  | TODO   | Update the audit EPIC's progress log      | One line with the link to the issue and the pull request. Depends on T1                                                            |
+| T4  | DONE   | Update the audit EPIC's progress log      | One line with the link to the issue and the pull request. Depends on T1                                                            |
 
 Strategy: a spec-only pull request first (maintainer's decision of 2026-12-25, given in the
 working session of this issue), then one documentation pull request from the branch
@@ -219,6 +219,8 @@ the model that produced them.
   evidence names the correction commits and the repeated M2, the completion review gives a
   reason that covers the failed first review, and the Caddy note is rewrapped. -
   `agent-replies/task-reviewer-t1-r2.json`
+- 2026-12-25 21:12 UTC - Claude Code (Claude Fable 5.2) - Opened pull request #3381 and added the line
+  to the progress log of the audit EPIC (T4). AC7 is left for a reviewer to tick. - #3381
 
 ## Acceptance Criteria
 

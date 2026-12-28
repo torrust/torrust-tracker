@@ -360,6 +360,10 @@ the model that produced them.
   findings table, the subissue list and the finding file. - [Subissues](#subissues)
 - 2026-12-25 21:07 UTC - Claude Code (Claude Sonnet 5.6) - Implemented the installer pin of finding 10
   (subissue #3354) and listed it under "Subissues". - [Subissues](#subissues)
+- 2026-12-25 21:12 UTC - Claude Code (Claude Fable 5.2) - The security section of the
+  [Release Plan](#release-plan) is issue #3353. Its specification was merged with pull request
+  #3360, and pull request #3381 adds the page, `docs/security/operator-guide.md`. -
+  [specification](../3353-3286-security-guide-for-operators/ISSUE.md)
 
 ## Acceptance Criteria
 
