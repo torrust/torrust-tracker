@@ -9,7 +9,7 @@ github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-working-rules-review-process"
 related-pr: 3373
-last-updated-utc: "2026-12-25 20:09"
+last-updated-utc: "2026-12-28 10:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -123,9 +123,9 @@ The implementation of each group reads its passages again on the latest `develop
 
 - **#3073** is implemented: PR #3130 was merged on 2026-12-22. It edited `create-issue`, `open-pull-request`, `process-pr-review`, both templates and `AGENTS.md`, and added no new rule. The "Today" cells of B4, B6 and C3 were corrected after that merge.
 - **#2982** holds decision D6. C5 answers it, so its specification gets a progress-log entry and an updated D6 in the pull request of group C.
-- **#2503** adds sentences to steps 5, 7 and 9 of `process-pr-review`; C4 and C5 edit step 9. It also plans that the audit record is committed, with each reply URL, before the first resolution. C5 adds the push and does not change that order. Its "Derive log events from Git and GitHub timestamps" rule agrees with B6.
+- **#2503** adds sentences to steps 5, 7 and 9 of `process-pr-review`; C4 and C5 edit step 9. It also plans that the audit record is committed, with each reply URL, before the first resolution. Today the threads are resolved before the audit commit, and C5 says so in step 9, because the record then holds the thread states that GitHub shows. #2503 changes that sentence if it keeps its order. Its "Derive log events from Git and GitHub timestamps" rule agrees with B6.
 - **#2980** edits steps 5, 7 and 9 of `process-pr-review` (W9) and the reply sentence of step 7 (W7). C4 and C5 edit step 9.
-- **#2362** rewrites passages of steps 7 and 8, the Detail-Entry Fields and the Completion Checklist of `process-pr-review`. No rule of group C edits them.
+- **#2362** rewrites passages of steps 7 and 8, the Detail-Entry Fields and the Completion Checklist of `process-pr-review`. C1 adds a paragraph to step 7 and widens another item of that checklist; it does not edit the passages that #2362 quotes.
 - **#3263** changes the description and steps 1 and 2 of `process-pr-review`. C1 extends step 2.
 - **#2969** changes `create-issue` and `docs/templates/ISSUE.md`, which B1, B2, B3, B5 and B6 also edit.
 - **#2978** adds sentences to `AGENTS.md`, which group A also edits.
@@ -213,16 +213,17 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-25 12:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the findings of da2ce7's review 6487577531 of #3349: `create-feature-branch`, `open-pull-request` and `review-pr` agree with B2, `create-issue` counts the spec-only pull request among the steps of a scheduled draft, and `implement-task` asks for the merged specification. The searches of group B ran again on the present text.
 - 2026-12-25 20:04 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3349 (group B) was merged on 2026-12-25 at 19:54 UTC. T4: implemented C1 to C5 in `process-pr-review`, and recorded D6 in the specification of #2982. T5: M1 is done for group C, and M2 is done. The label file and its workflow, which left this issue, are now issue #3358. No retrospective is needed: that was the only material discovery, and it has its own issue.
 - 2026-12-25 20:09 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3373 for group C, the last of the three implementation pull requests. The pre-push checks passed on its first push.
+- 2026-12-28 10:26 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the findings of da2ce7's review 6514332254 of #3373. `process-pr-review`: step 7 says how to answer a thread that holds several findings, step 9 puts the audit commit after the resolution of the threads, and the `ACK` command accepts an empty body. The specification of #2982 follows D6 in every passage. The acceptance criteria are unticked again, because only a reviewer ticks them; the evidence table stays. Coordination says how C1 and C5 meet #2362 and #2503.
 
 ## Acceptance Criteria
 
-- [x] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in the passages that its row or its group heading says to change.
-- [x] AC2: No passage in `AGENTS.md`, in any skill under `.claude/skills/` or in the two templates contradicts one of the 14 rules. The evidence file records the search that found the skills to read.
-- [x] AC3: The specification of #2982 records the answer to D6, with its date and where it was given.
-- [x] AC4: The text names no person, account, machine or private document as the reason for a rule.
-- [x] `linter all` exits with code `0`
-- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in the passages that its row or its group heading says to change.
+- [ ] AC2: No passage in `AGENTS.md`, in any skill under `.claude/skills/` or in the two templates contradicts one of the 14 rules. The evidence file records the search that found the skills to read.
+- [ ] AC3: The specification of #2982 records the answer to D6, with its date and where it was given.
+- [ ] AC4: The text names no person, account, machine or private document as the reason for a rule.
+- [ ] `linter all` exits with code `0`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
