@@ -9,7 +9,7 @@ github-issue: 3356
 spec-path: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
 branch: "3356-database-tls-mode-spec"
 related-pr: 3362
-last-updated-utc: "2026-12-25 13:36"
+last-updated-utc: "2026-12-28 09:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,6 +24,7 @@ semantic-links:
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md
+    - docs/research/20261228-database-tls-ca-certificates/README.md
     - packages/configuration/src/v3_0_0/database.rs
     - packages/configuration/docs/migrate-v2-to-v3.md
     - packages/tracker-core/src/databases/setup.rs
@@ -93,8 +94,8 @@ ca_cert_path = "/etc/torrust/tracker/db-ca.pem"
 
 - `mode` is one of `disabled`, `preferred`, `required`, `verify_ca`, `verify_full`. There is no
   default.
-- `ca_cert_path` is optional. It is a path to a PEM file with exactly one CA certificate (D7
-  says why not more).
+- `ca_cert_path` is optional. It is a path to a PEM file with exactly one CA certificate. This
+  is a temporary limit (D7 says why).
 - The environment override follows the existing rule:
   `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE` and `...__TLS__CA_CERT_PATH`.
 - In the code, `ConnectionInfo` gains a `tls` field. Its type holds the mode as an enum and the
@@ -169,7 +170,9 @@ Without `ca_cert_path` the two verify modes use the trust roots of the TLS backe
 is the system store (`native-tls`, OpenSSL). With `ca_cert_path` the CA is added to those roots;
 it does not replace them (`sqlx-core-0.8.6/src/net/tls/tls_native_tls.rs`,
 `add_root_certificate`). The documentation must say "adds", because an operator may expect a
-private CA file to be the only trusted root.
+private CA file to be the only trusted root. It must also say that this will change: in the
+`sqlx` fix named in D7, an explicit CA file replaces the built-in roots instead of being added
+to them (read in the [research](../../../research/20261228-database-tls-ca-certificates/README.md), not run).
 [Finding 04](../3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
 changes the default roots when the driver moves to `rustls`; this issue only makes the trust
 setting explicit first, as that finding asks.
@@ -224,10 +227,18 @@ effect.
   (`sqlx-core-0.8.6/src/net/tls/tls_native_tls.rs`), which on the OpenSSL backend is
   `X509::from_pem` (`native-tls-0.2.18/src/imp/openssl.rs`) and reads only the first
   certificate. A second CA in the file would be ignored without a message, and a server that
-  chains to it would fail verification with an error that does not say why. The alternative,
-  splitting the file in the tracker and adding every CA as a root, needs typed driver options
-  instead of the URL of D4, so it is not done here; it can be revisited when the driver moves to
-  `rustls` (finding 04). See [Open Questions](#open-questions), Q1.
+  chains to it would fail verification with an error that does not say why.
+- The one-certificate limit is temporary (decision 5). The truncation is a defect of the
+  `native-tls` backend of `sqlx`, fixed on its main branch by
+  [transact-rs/sqlx#4553](https://github.com/transact-rs/sqlx/pull/4553), merged on 2026-12-17,
+  and in no release on 2026-12-28. When the tracker takes a `sqlx` release with the fix, the
+  check is removed in the same change. That upgrade is separate work, not part of this issue.
+  There is no way to accept a bundle before it: both drivers take one CA input and parse it
+  once, so the tracker cannot pass a second certificate, and `rustls` with `sqlx` 0.8.6 is not
+  an option either. The evidence is in the [research](../../../research/20261228-database-tls-ca-certificates/README.md).
+- The limit refuses the CA bundles that managed database providers publish. The error and the
+  documentation give the two ways around it: keep in the file only the CA that signed the
+  server's certificate, or leave `ca_cert_path` unset and add the CAs to the system trust store.
 - The tracker logs one warning at startup when the mode does not verify the server:
   - `disabled`: the connection is not encrypted.
   - `preferred`: the connection may fall back to plain text, and the server is not verified.
@@ -264,7 +275,9 @@ effect.
 - A new page `docs/database-tls.md`, linked from `docs/index.md`. It has: the five modes and the
   table of D4, which mode to choose (`verify_full`; when a lower mode is acceptable, for example
   a database on the same host over loopback), how `ca_cert_path` and the system trust store
-  work (including that the file holds one certificate), a worked example for MySQL and one for
+  work (including that the file holds one certificate for now, the two ways around that limit
+  for a provider's bundle, and that the file is added to the system roots today and will
+  replace them after the `sqlx` upgrade of D7), a worked example for MySQL and one for
   PostgreSQL, the PostgreSQL environment variables
   of D6, and the errors an operator will see.
 - `docs/containers.md`: the MySQL and PostgreSQL sections show the `tls` table and link to the
@@ -326,6 +339,8 @@ is committed, and no certificate expires in the repository.
 
 - Client certificates (mutual TLS).
 - Moving the driver from `native-tls` to `rustls` (finding 04).
+- Upgrading `sqlx` to a release that loads every certificate of the CA file, and removing the
+  one-certificate check with it (D7). It needs its own issue.
 - The RSA password exchange of MySQL without TLS (finding 05).
 - A minimum TLS version or a cipher choice for database connections.
 - Schema 2.0.0. It is not loaded at runtime.
@@ -446,6 +461,11 @@ the model that produced them.
   second review of pull request #3362: the driver reads only the first certificate of the
   file (read in the `native-tls` 0.2.18 source, not run). Left as an open question for the
   maintainer. - `review-finding:pr-3362-f2`
+- 2026-12-28 09:35 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision on the
+  one-certificate limit (decision 5) and closed the open question: the limit is temporary, until
+  a `sqlx` release loads the whole file. Added the two ways around it, the change of the trust
+  rule after that upgrade, and the research behind the decision. Nothing was run. -
+  [research](../../../research/20261228-database-tls-ca-certificates/README.md)
 
 ## Acceptance Criteria
 
@@ -554,17 +574,18 @@ Given by the maintainer in the agent session that wrote this specification, unle
    subissue. This decision reached this specification through the session that wrote the audit,
    not in this session.
 4. **The specification, 2026-12-25.** Approved as written, which allowed creating issue #3356.
+5. **One certificate in `ca_cert_path` (D7), 2026-12-28.** The tracker keeps `sqlx` 0.8.6 with
+   `native-tls` and refuses a file that does not hold exactly one certificate, as a temporary
+   limit. When a `sqlx` release loads every certificate of the file, the tracker upgrades and
+   removes the check in the same change. Given in the agent session that wrote the
+   [research](../../../research/20261228-database-tls-ca-certificates/README.md) and confirmed on the same day in the session that wrote this specification.
+   Not chosen: moving `sqlx` to `rustls` now, which also needs `sqlx` 0.9. An earlier version of
+   this specification named a third option, splitting the file in the tracker; the research
+   showed that it cannot work with `sqlx` 0.8.6.
 
 ## Open Questions
 
-For the maintainer, in the review of pull request #3362:
-
-1. **One certificate in `ca_cert_path` (D7).** A review of pull request #3362
-   (`review-finding:pr-3362-f2`) showed that the driver reads only the first certificate of the
-   file. Proposed, and written into this specification: the tracker refuses a file that does
-   not hold exactly one certificate. The alternative is to split the file in the tracker and
-   add every CA, which replaces the URL parameters of D4 with typed driver options. This choice
-   was made while processing the review, not by the maintainer.
+None. The question about one certificate in `ca_cert_path` is answered by decision 5.
 
 ## Risks and Trade-offs
 
@@ -583,8 +604,9 @@ For the maintainer, in the review of pull request #3362:
 - **A new dev-dependency (`rcgen`).** The alternative is committed fixture certificates, which
   expire and put a private key in the repository. `rcgen` stays out of the shipped binary.
 - **One CA certificate only.** An operator who rotates a CA, or whose database certificates
-  come from two CAs, cannot list both. Mitigation: the error says it, and the limit is revisited
-  with finding 04. See Q1.
+  come from two CAs, cannot list both, and a provider's CA bundle is refused. Mitigation: the
+  error and the documentation give the two ways around it (D7), and the limit ends with the
+  `sqlx` upgrade. Accepted in decision 5.
 - **Refusing to start on PostgreSQL environment variables may surprise an operator** whose
   environment exports them for other tools. The error names the variable and the fix. Accepted in decision 2.
 - **`required` gives a false sense of safety.** It encrypts but does not stop an active
@@ -611,6 +633,7 @@ assumptions, material design changes, unexpected validation findings, and reusab
 - EPIC: [EPIC.md](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md) (Release Plan,
   sources S9, S10, S12, S26)
 - Related finding: [finding 04](../3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
+- Research: [database TLS with operator-supplied CA certificates](../../../research/20261228-database-tls-ca-certificates/README.md)
 - Related PRs: #3217 (the audit draft)
 - [`sqlx` 0.8.6, `MySqlSslMode`](https://docs.rs/sqlx/0.8.6/sqlx/mysql/enum.MySqlSslMode.html)
 - [`sqlx` 0.8.6, `PgSslMode`](https://docs.rs/sqlx/0.8.6/sqlx/postgres/enum.PgSslMode.html)
