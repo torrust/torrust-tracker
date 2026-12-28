@@ -209,7 +209,8 @@ TLS 1.2" text from that file, and only from rows whose source was read.
 - Building the final `rustls` server configuration in `packages/axum-server/src/tls.rs` with the chosen versions.
 - The startup warning when TLS 1.2 is allowed.
 - Automatic tests for the configuration field and for the handshakes.
-- Documentation: the configuration crate documentation, `docs/containers.md`, the v2 to v3 migration guide, and
+- Documentation: the configuration crate documentation, `docs/containers.md`, the v2 to v3 migration guide,
+  `docs/logging.md` (the new warning in the list of warnings a clean run may log and in "Changes in 4.0.0"), and
   an ADR that records the decision.
 - After the GitHub issue exists: the issue link in finding 03 and in the findings table of the audit EPIC.
 
@@ -270,7 +271,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
 | T3  | TODO   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
 | T4  | TODO   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
-| T5  | TODO   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. Depends on: T4. |
+| T5  | TODO   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
 | T6  | TODO   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
 | T7  | TODO   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
 | T8  | DONE   | Link the issue from the audit EPIC | Finding 03 status line and the EPIC findings table name the issue. Done in the spec pull request, as soon as the issue number exists. |
