@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-last-updated-utc: "2026-12-28 10:27"
+last-updated-utc: "2026-12-28 10:39"
 ---
 
 # Manual Verification Evidence
@@ -155,38 +155,40 @@ docs/agents/orchestration.md:193
 
 #### Group B: steps performed
 
-Date and time (UTC): 2026-12-25 12:10, after the fixes for da2ce7's review 6487577531 of #3349. Artifact under test: the tree at the commit `docs(skills): [#3312] start an implementation from a merged specification`, on `develop` at `ba8c3fb34`. It holds every group B commit, from `docs(skills): [#3312] make the spec-only PR the default and set issue types in create-issue` to that one.
+Date and time (UTC): 2026-12-28 10:39, after the fixes for da2ce7's post-merge review 6514393413 of #3349, which pull request #3373 holds. Artifact under test: the tree at the commit `docs(skills): [#3312] do not ask a spec-only branch for a specification in open`, on `develop` at `315649381`. The searches now cover `docs/security/` too, and a fifth one looks for documents that ask only for an approved specification.
 
 1. Read `create-issue`, `docs/templates/ISSUE.md` and `docs/templates/EPIC.md` in full, and in `open-pull-request`, the two security skills, `cleanup-completed-issues`, `reopen-issue`, `create-feature-branch`, `review-pr` and `implement-task` the passages that change and the ones around them.
 2. Searched the instructions, skills, agents and templates for text about the same subjects, after the edits. The output shows the file and line of each match; each matching line was read.
 
 ```console
-$ git grep -nEi 'spec-only|spec-first|really simple' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
+$ git grep -nEi 'spec-only|spec-first|really simple' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents docs/security | grep -v '/tool/' | cut -d: -f1,2
+.claude/agents/orchestrator.md:44
+.claude/agents/orchestrator.md:61
 .claude/skills/create-feature-branch/SKILL.md:27
 .claude/skills/create-feature-branch/SKILL.md:80
-.claude/skills/create-issue/SKILL.md:41
-.claude/skills/create-issue/SKILL.md:54
-.claude/skills/create-issue/SKILL.md:58
-.claude/skills/create-issue/SKILL.md:60
-.claude/skills/create-issue/SKILL.md:62
+.claude/skills/create-feature-branch/SKILL.md:93
+.claude/skills/create-issue/SKILL.md:42
+.claude/skills/create-issue/SKILL.md:55
+.claude/skills/create-issue/SKILL.md:59
+.claude/skills/create-issue/SKILL.md:61
 .claude/skills/create-issue/SKILL.md:63
-.claude/skills/create-issue/SKILL.md:68
-.claude/skills/create-issue/SKILL.md:86
-.claude/skills/create-issue/SKILL.md:112
-.claude/skills/create-issue/SKILL.md:113
-.claude/skills/create-issue/SKILL.md:262
-.claude/skills/create-issue/SKILL.md:340
-.claude/skills/create-issue/SKILL.md:342
-.claude/skills/create-issue/SKILL.md:344
-.claude/skills/create-issue/SKILL.md:347
+.claude/skills/create-issue/SKILL.md:64
+.claude/skills/create-issue/SKILL.md:67
+.claude/skills/create-issue/SKILL.md:72
+.claude/skills/create-issue/SKILL.md:77
+.claude/skills/create-issue/SKILL.md:95
+.claude/skills/create-issue/SKILL.md:121
+.claude/skills/create-issue/SKILL.md:271
 .claude/skills/create-issue/SKILL.md:349
-.claude/skills/create-issue/SKILL.md:402
-.claude/skills/create-issue/SKILL.md:404
-.claude/skills/create-issue/SKILL.md:408
-.claude/skills/create-issue/SKILL.md:416
-.claude/skills/create-issue/SKILL.md:421
-.claude/skills/create-issue/SKILL.md:426
-.claude/skills/implement-task/SKILL.md:27
+.claude/skills/create-issue/SKILL.md:351
+.claude/skills/create-issue/SKILL.md:353
+.claude/skills/create-issue/SKILL.md:356
+.claude/skills/create-issue/SKILL.md:358
+.claude/skills/create-issue/SKILL.md:411
+.claude/skills/create-issue/SKILL.md:417
+.claude/skills/create-issue/SKILL.md:425
+.claude/skills/create-issue/SKILL.md:430
+.claude/skills/create-issue/SKILL.md:435
 .claude/skills/implement-task/SKILL.md:28
 .claude/skills/open-pull-request/SKILL.md:205
 .claude/skills/open-pull-request/SKILL.md:213
@@ -196,49 +198,51 @@ $ git grep -nEi 'spec-only|spec-first|really simple' -- AGENTS.md .claude/skills
 .claude/skills/review-pr/SKILL.md:42
 .claude/skills/triage-github-security-findings/SKILL.md:58
 AGENTS.md:196
+docs/agents/orchestration.md:135
 docs/templates/ISSUE.md:139
 ```
 
 ```console
-$ git grep -nEi 'gh issue create|issue type|--label|`(security|bug|EPIC)`' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
+$ git grep -nEi 'gh issue create|issue type|--label|`(security|bug|EPIC)`' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents docs/security | grep -v '/tool/' | cut -d: -f1,2
 .claude/skills/catalog-security-vulnerabilities/SKILL.md:77
-.claude/skills/create-issue/SKILL.md:20
-.claude/skills/create-issue/SKILL.md:24
+.claude/skills/create-issue/SKILL.md:21
 .claude/skills/create-issue/SKILL.md:25
 .claude/skills/create-issue/SKILL.md:26
 .claude/skills/create-issue/SKILL.md:27
-.claude/skills/create-issue/SKILL.md:29
+.claude/skills/create-issue/SKILL.md:28
 .claude/skills/create-issue/SKILL.md:30
-.claude/skills/create-issue/SKILL.md:35
-.claude/skills/create-issue/SKILL.md:49
-.claude/skills/create-issue/SKILL.md:95
-.claude/skills/create-issue/SKILL.md:165
-.claude/skills/create-issue/SKILL.md:173
-.claude/skills/create-issue/SKILL.md:316
+.claude/skills/create-issue/SKILL.md:31
+.claude/skills/create-issue/SKILL.md:36
+.claude/skills/create-issue/SKILL.md:50
+.claude/skills/create-issue/SKILL.md:104
+.claude/skills/create-issue/SKILL.md:174
+.claude/skills/create-issue/SKILL.md:182
+.claude/skills/create-issue/SKILL.md:325
 .claude/skills/fix-bug/SKILL.md:21
 .claude/skills/fix-bug/SKILL.md:22
-.claude/skills/process-pr-review/SKILL.md:92
-.claude/skills/process-pr-review/SKILL.md:291
+.claude/skills/process-pr-review/SKILL.md:109
+.claude/skills/process-pr-review/SKILL.md:343
 .claude/skills/triage-github-security-findings/SKILL.md:61
+docs/security/public-scanner-findings.md:129
 docs/templates/ISSUE.md:75
 docs/templates/PR-REVIEW-TEMPLATE.md:40
 ```
 
 ```console
-$ git grep -nEi 'fully resolve|closing keyword' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
-.claude/skills/create-issue/SKILL.md:69
-.claude/skills/create-issue/SKILL.md:423
+$ git grep -nEi 'fully resolve|closing keyword' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents docs/security | grep -v '/tool/' | cut -d: -f1,2
+.claude/skills/create-issue/SKILL.md:78
+.claude/skills/create-issue/SKILL.md:432
 .claude/skills/open-pull-request/SKILL.md:209
 .claude/skills/open-pull-request/SKILL.md:227
 .claude/skills/open-pull-request/SKILL.md:271
-.claude/skills/process-pr-review/SKILL.md:195
+.claude/skills/process-pr-review/SKILL.md:247
 .claude/skills/reopen-issue/SKILL.md:141
 .claude/skills/review-pr/SKILL.md:43
 .claude/skills/review-pr/SKILL.md:44
 ```
 
 ```console
-$ git grep -nEi 'append-only|date -u|current (date|time)|last-updated-utc' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
+$ git grep -nEi 'append-only|date -u|current (date|time)|last-updated-utc' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents docs/security | grep -v '/tool/' | cut -d: -f1,2
 .claude/skills/cleanup-completed-issues/SKILL.md:187
 .claude/skills/cleanup-completed-issues/SKILL.md:193
 .claude/skills/cleanup-completed-issues/SKILL.md:194
@@ -251,8 +255,8 @@ $ git grep -nEi 'append-only|date -u|current (date|time)|last-updated-utc' -- AG
 .claude/skills/create-adr/SKILL.md:120
 .claude/skills/create-adr/SKILL.md:130
 .claude/skills/create-adr/SKILL.md:216
-.claude/skills/create-issue/SKILL.md:173
-.claude/skills/process-pr-review/SKILL.md:182
+.claude/skills/create-issue/SKILL.md:182
+.claude/skills/process-pr-review/SKILL.md:234
 .claude/skills/reopen-issue/SKILL.md:88
 .claude/skills/reopen-issue/SKILL.md:89
 .claude/skills/review-pr/SKILL.md:116
@@ -274,10 +278,22 @@ docs/templates/README.md:21
 docs/templates/REFACTOR-PLAN.md:6
 ```
 
+```console
+$ git grep -nEi 'specification (is )?approved|approved (issue )?spec|has approved the issue' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents docs/security | grep -v '/tool/' | cut -d: -f1,2
+.claude/agents/implementer.md:3
+.claude/agents/implementer.md:15
+.claude/agents/orchestrator.md:3
+.claude/agents/orchestrator.md:37
+.claude/skills/README.md:71
+.claude/skills/implement-task/SKILL.md:3
+.claude/skills/implement-task/SKILL.md:21
+docs/agents/orchestration.md:135
+```
+
 #### Group B: result
 
-- B1: the default and its exception are in the Workflow Overview of `create-issue`, in "Decide the Spec-Only PR and Name the Branch", in Step 6 (no longer called optional) and in the checkpoint of `docs/templates/ISSUE.md`. `implement-task` says that the merged specification comes first. The changes to a merged specification are in "Plan The Work" and in the paragraph about ADRs. The checkpoints of existing specifications keep their old text, which Out of Scope says.
-- B2: "Keep an Approved Draft Without an Issue" in `create-issue`. `docs/issues/drafts/README.md` lists the case too. Three skills asked for something else and now agree: `create-feature-branch` gave every spec-only branch an issue number, `open-pull-request` asked for an issue link in every pull request, and `review-pr` asked for `Related to` in every spec-only one. The exception of the last two is for all work without an issue, because `update-dependencies` allows a trivial update without one.
+- B1: the default and its exception are in the Workflow Overview of `create-issue`, in "Decide the Spec-Only PR and Name the Branch", in Step 6 (no longer called optional) and in the checkpoint of `docs/templates/ISSUE.md`. `implement-task` says that the merged specification comes first and that a merged draft without an issue is not enough. The three exceptions are in the Workflow Overview of `create-issue`: a really simple task, an urgent security patch, and a vulnerability that is not public yet, whose specification `docs/security/vulnerability-remediation.md` keeps on a local branch. The `orchestrator` and `implementer` agents and `docs/agents/orchestration.md` ask for a merged specification, and send an answer that changes it to "Plan The Work". The changes to a merged specification are in "Plan The Work" and in the paragraph about ADRs. The checkpoints of existing specifications keep their old text, which Out of Scope says.
+- B2: "Keep an Approved Draft Without an Issue" in `create-issue`. `docs/issues/drafts/README.md` lists the case too. Three skills asked for something else and now agree: `create-feature-branch` gave every spec-only branch an issue number and asked each branch for a specification in `open/`, `open-pull-request` asked for an issue link in every pull request, and `review-pr` asked for `Related to` in every spec-only one. The exception of the last two is for all work without an issue, because `update-dependencies` allows a trivial update without one.
 - B3: "Issue Types" and "Create the Issue" in `create-issue`, and one step in each security skill. `fix-bug`, `implement-task` and `docs/templates/ISSUE.md` say that work can be a bug whatever its labels or type say, which still holds. `docs/security/public-scanner-findings.md` asks for the `Security` label and a priority, which agrees.
 - B3, label file: not changed. On 2026-12-25, `.github/labels.json` has no entry for 21 labels that GitHub has: `EPIC` and 20 others, such as `p1`, `ADR` and `refactor`. A run of the label workflow would delete them. Its push trigger names the file as `/.github/labels.json`. The leading slash probably keeps the trigger from matching, but this was not tested. The specification leaves the file and the workflow to a bug specification of its own.
 - B4: the rule under the table of `open-pull-request` and the paragraph after the diff check. `review-pr` and `process-pr-review` ask that a pull request fully resolves the issue; `review-pr` links to the rule for what that means.
