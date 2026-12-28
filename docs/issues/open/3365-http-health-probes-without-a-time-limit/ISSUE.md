@@ -68,6 +68,20 @@ ADR on request log levels expects a `WARN` when a health check cannot reach its 
   limit of 5 seconds. It is a gap for the day one of them is stuck, which is when the health check matters most.
 - Nobody can cause it through the health check itself.
 
+### What the fix changes for a monitor
+
+Today a stuck service turns the container unhealthy, but only because the health check does not answer at all. After
+the fix the report arrives in time and says which service failed, in its body: the status is `Error`, and the HTTP
+status code is `200`, as for every failed check today. `probe_services` returns the report with no status code of its
+own. The container's check, `http_health_check`, counts any 2xx answer as healthy. So after the fix:
+
+- The container no longer turns unhealthy when the HTTP tracker or the REST API is stuck. It already stays healthy when
+  a service refuses the connection; the closed specification of issue #2726 records that.
+- A monitor that reads only the HTTP status code sees a healthy tracker. A monitor has to read the `status` field of
+  the report.
+
+The maintainer accepted this change on 2026-12-28 (Q3 in Design Decisions).
+
 ### Verified against `torrust/develop` at `bd8aebd13` (2026-12-25)
 
 Reproduction outcome: **Reproduced** for the HTTP tracker, in `manual-verification-evidence.md`. A network rule
@@ -95,16 +109,24 @@ also 10 seconds later.
 - The UDP probe, which already has a limit.
 - The time limits of the probed services themselves.
 - Repeated `WARN` lines while a service stays down: the ADR accepts them.
+- The HTTP status code of a report with a failed check, and what the container's check does with it. Changing either
+  would also change the answer for a service that refuses the connection, so it is not part of this bug (Q3).
 
 ## Design Decisions
 
 The maintainer (josecelano) approved this specification with every recommendation of the table on 2026-12-25, in the
 session that wrote it, with the words "Approve, open both". So the answers are Q1 (a) and Q2 (a).
 
+Q3 came later, from da2ce7's review of the pull request of this specification
+([comment 5060440301](https://github.com/torrust/torrust-tracker/pull/3369#discussion_r5060440301)). The maintainer
+answered it on 2026-12-28 at 10:12 UTC, in the session that processed that review, with the words "Accept and
+record". So the answer is Q3 (a).
+
 | ID | Question | Options | Recommendation |
 | -- | -------- | ------- | -------------- |
-| Q1 | How long does a probe wait? | (a) 2 seconds, fixed, as the UDP probe does. (b) Another fixed value. (c) A configuration option. | (a). The probes run at the same time, so the report takes about 2 seconds at worst. That is inside the 5 seconds of the container `HEALTHCHECK`. Nobody has asked for an option. |
+| Q1 | How long does a probe wait? | (a) 2 seconds, fixed, as the UDP probe does. (b) Another fixed value. (c) A configuration option. | (a). The probes run at the same time, so the report takes about 2 seconds at worst. That is inside the 5 seconds of the container `HEALTHCHECK`. Nobody has asked for an option. Q3 says what an answer in time changes for the container. |
 | Q2 | Does the health check API also limit how long it waits for any probe? | (a) No, each probe owns its limit. (b) Yes, as a second protection against a future probe without one. | (a). It is the smaller change, and each probe can say why it failed. With (b) the handler must also stop the task, or tasks still pile up. |
+| Q3 | After the fix the report for a stuck service arrives in time and with HTTP `200`, so the container no longer turns unhealthy for it. Is that accepted? | (a) Accept it and record it: a monitor reads the `status` field. (b) The fix also makes a failed check turn the container unhealthy. (c) Leave the specification as it was. | (a). It is what already happens when a service refuses the connection. (b) changes the answer for every failed check and for every monitor, so it needs its own issue. |
 
 ## Architectural Decisions
 
@@ -180,6 +202,7 @@ For tests, follow the `write-unit-test` skill and record the design review of ea
 - 2026-12-25 12:55 UTC - Claude Code (Claude Opus 5.6) - Drafted from da2ce7's note on PR 3331. Reproduced for the HTTP tracker, and found that every abandoned health check leaves a connection open. Q1 and Q2 are open for the maintainer - `manual-verification-evidence.md`
 - 2026-12-25 13:09 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the specification and the recommended answers: Q1 (a) and Q2 (a). The approval includes creating the public GitHub issue.
 - 2026-12-25 13:10 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3365 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3365>
+- 2026-12-28 10:12 UTC - Claude Code (Claude Fable 5.2) - The pull request of this specification is #3369, opened on 2026-12-25 (<https://github.com/torrust/torrust-tracker/pull/3369>). da2ce7's review of it raised that the fix makes the container report healthy while an HTTP service is stuck. The maintainer answered Q3 with (a), "Accept and record", in the session that processed the review.
 
 ## Acceptance Criteria
 
@@ -187,8 +210,8 @@ A reviewer ticks a criterion once it is verified; the author of the work leaves 
 
 - [ ] AC1: When the HTTP tracker or the REST API accepts the probe and does not answer, the health check answers within
       the limit of Q1 plus one second.
-- [ ] AC2: That report has the status `Error`, names the stuck service as failed, and shows the real result of the other
-      services.
+- [ ] AC2: That report is served with HTTP `200`, has the status `Error`, names the stuck service as failed, and shows
+      the real result of the other services.
 - [ ] AC3: The tracker writes one `WARN` for each probe that reaches the limit.
 - [ ] AC4: No connection of a probe stays open after its limit, also when the client of the health check gave up first.
 - [ ] AC5: The reports for a service that works and for one that refuses the connection do not change.
@@ -233,6 +256,9 @@ a few lines.
 - A service that is well but slower than the limit is reported as failed. Mitigation: the health endpoints do no work
   that waits, and 2 seconds is what the UDP probe already allows.
 - The tests need about 2 seconds each. Mitigation: they run at the same time as the others.
+- The container no longer turns unhealthy when an HTTP service is stuck, and a monitor that reads only the HTTP status
+  code no longer notices it. Accepted by the maintainer (Q3). Mitigation: the report names the failed service in its
+  `status` and `details` fields, and the tracker writes a `WARN`.
 
 ## Implementation Completion Review
 
