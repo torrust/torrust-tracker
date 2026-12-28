@@ -292,6 +292,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 10:03 UTC - Found review 6528785859 by `coderabbitai[bot]`: one inline finding (F15) and one in its body (F16).
 - 2026-12-28 10:05 UTC - Replied on the thread of F15 and resolved it (`isResolved: true`). The push of its fix, made just before, had not gone through, which was noticed afterwards: the reply came before the commit was in the pull request.
 - 2026-12-28 10:09 UTC - Pushed the fixes of F15 and F16 and posted a conversation response for review 6528785859 that names F16 and the late push of F15.
+- 2026-12-28 10:16 UTC - Review 6528835011 by `coderabbitai[bot]` (10:06 UTC) is its answer on the thread of F15: it did not find the cited commit at the head it read, which was the head before the late push. It holds no new finding. Replied on the thread that the commit is in the pull request since 10:09 UTC. The thread is resolved.
 
 ## Completion Rules
 
