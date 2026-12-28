@@ -9,7 +9,7 @@ github-issue: 2982
 spec-path: docs/issues/open/2982-2278-review-round-tool/ISSUE.md
 branch: "2982-review-round-tool"
 related-pr: null
-last-updated-utc: "2026-12-25 20:01"
+last-updated-utc: "2026-12-28 10:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -54,7 +54,7 @@ EPIC #2278 is itself a child of EPIC #2003 - Overhaul: Automation Tools and AI A
 
 ## Goal
 
-One tool runs the mechanical steps of a review round in a fixed order: list every open thread, check the work before the push, then push once (D6 decides whether a second push for the audit record is allowed), reply, resolve and confirm that no thread is left open. A wrong order then fails with a message, and the facts in the replies come from `git` and GitHub, not from typing.
+One tool runs the mechanical steps of a review round in a fixed order: list every open thread, check the work before the push, then push the fixes, reply, resolve, push the audit record (D6) and confirm that no thread is left open. A wrong order then fails with a message, and the facts in the replies come from `git` and GitHub, not from typing.
 
 ## Background
 
@@ -116,7 +116,7 @@ The EPIC also sets two limits this tool must respect:
 - A command with three steps, in this order:
   - **start**: list every unresolved thread and every review-body finding of the pull request, and write a work list. Report a review of the head commit that is still pending (see D3).
   - **check**: run the linter, the commit-id check and the audit validator, and fail when a work-list item has no commit and no recorded decision.
-  - **publish**: push once (or twice, if D6 selects its option B), post one reply per thread from a template that takes the commit subject from `git log` (or, for an item decided with no fix commit, the no-fix reply form of D5), resolve the threads, and confirm that no actionable thread is left unresolved.
+  - **publish**: push the fixes, post one reply per thread from a template that takes the commit subject from `git log` (or, for an item decided with no fix commit, the no-fix reply form of D5), resolve the threads, push the audit commit that the author makes with the reply URLs (D6), and confirm that no actionable thread is left unresolved.
 - Replying and resolving a thread in the tool, with the thread shown first, in place of the Bash scripts (see D2).
 - The skill text that tells an author and the `pr-review-handler` agent to use the tool.
 - Tests of each step against fixtures, with no call to GitHub.
@@ -135,7 +135,7 @@ The EPIC also sets two limits this tool must respect:
 
 ## Open Decisions
 
-D6 is decided (Option B). None of the others is. Each of them has a recommendation for the maintainer.
+D6 is decided (Option B), and the EPIC settles D1. The others are open, each with a recommendation for the maintainer.
 
 ### D1: Language
 
@@ -192,12 +192,12 @@ Recommendation: decide both in a short design note in this specification's folde
 
 Option B needs a hand-over that the other options do not need. The audit commit holds the reply URLs, the URLs exist only after `publish` posted the replies, and the tool never commits (Out of Scope). So the author must make that commit in the middle of `publish`. D6 selects Option B, so this applies. The design note (T3) defines the exact commands and messages, within these limits:
 
-- `publish` stops after the first push and the replies. Whether it resolves the threads before or after the audit commit is for the design note. It prints the reply URL of each thread and says that the author must record them in the audit record and commit.
+- `publish` stops after the first push and the replies. It resolves the threads before the audit commit, as step 9 of `process-pr-review` says. It prints the reply URL of each thread and says that the author must record them in the audit record and commit.
 - The author records the URLs and creates the audit commit, signed. The design note says how the tool knows that this commit belongs to the round, for example by the work list of `start`.
 - The second push is a push like the first: `publish` does not make it when `check` did not pass on the current `HEAD` (Design and Ownership Review). So the author runs `check` again on the `HEAD` that has the audit commit, and then lets `publish` finish.
 - When the audit commit is missing, `publish` makes no second push, says that the round is not finished and names the missing commit. It posts no reply twice (AC8).
 
-Decision: **Option B**, two pushes. The maintainer decided it on 2026-12-16 in the session chat of issue #3312. The rule is in `process-pr-review`, step 9: right after the replies of a round, the audit record is committed with their URLs and pushed, also when that push holds nothing else. T2 does not ask this question again.
+Decision: **Option B**, two pushes. The maintainer decided it on 2026-12-16 in the session chat of issue #3312. The rule is in `process-pr-review`, step 9: after the replies of a round and the resolution of its threads, the audit record is committed with the reply URLs and pushed at once, also when that push holds nothing else. T2 does not ask this question again.
 
 ### D7: How the tool is allowed to change GitHub
 
@@ -223,7 +223,7 @@ Recommendation: not in this issue. It is about checks, not about a review round,
   - `docs/adrs/20260929183441_build_container_from_positive_lists_with_external_only_dependency_cache.md` (workspace members, `default-members`, `.dockerignore`).
   - `docs/adrs/20260519000000_define_global_cli_output_contract.md` (the output contract the new command follows; the existing thread tool uses `stdout-result-data`).
   - `docs/adrs/20261124182709_review_pull_requests_without_a_mandatory_reviewer.md` (limits D3).
-- ADRs to create: None known. If D6 changes when reply URLs enter the audit record, decide at T2 whether that is an ADR or a change of the `process-pr-review` contract recorded in the EPIC.
+- ADRs to create: None known. D6 is a change of the `process-pr-review` contract, which #3312 made in step 9 and recorded in EPIC #2003, so T2 has no ADR to decide for it.
 
 During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand.
 
@@ -261,7 +261,7 @@ Strategy: progressive, with a design note first, because the open decisions chan
 | T5  | TODO   | Implement `start`                                   | Lists every unresolved thread and review-body finding, writes the work list, reports pending requested reviews as D3 decides. Unit tests with fixtures.                                                                 |
 | T6  | TODO   | Design review of the first vertical slice           | T4 and T5 compared with the Design and Ownership Review and the design note; one progress-log line, or changes made before T7.                                                                                          |
 | T7  | TODO   | Implement `check`                                   | Runs the linter, the commit-id check and the validator as D4 decides; fails on a work-list item with no commit and no decision; unit tests for each failure.                                                            |
-| T8  | TODO   | Implement `publish`                                 | The number of pushes D6 decides (one with option A or C, two with option B), replies from the template, resolution, final count of unresolved threads; `--dry-run`; refusal cases of the invariants above; unit tests against the fakes. |
+| T8  | TODO   | Implement `publish`                                 | Two pushes (D6), the fixes and then the audit commit, replies from the template, resolution, final count of unresolved threads; `--dry-run`; refusal cases of the invariants above; unit tests against the fakes. |
 | T9  | TODO   | Compare with the existing scripts and skills        | Each of the three Bash scripts and the commit-id snippet is either replaced by the tool and removed, or kept with a recorded reason. No rule is stated twice.                                                            |
 | T10 | TODO   | Update the skills and the agent                     | `process-pr-review`, `resolve-review-threads`, `wait-for-pr-review`, `open-pull-request` and `pr-review-handler` name the tool as D8 decides; new skill versions. Depends on T9.                                        |
 | T11 | TODO   | Record the verification                             | M1 to M5 in `manual-verification-evidence.md`; acceptance criteria reviewed; completion review recorded.                                                                                                                |
@@ -306,14 +306,15 @@ For the tasks that add tests, use the `write-unit-test` skill and do the design 
 
 - 2026-12-03 13:32 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Specification written after the GitHub issue, which was filed on 2026-11-19 without one, to synchronize the repository with GitHub. Not yet reviewed by the maintainer. Claims checked on `develop` at `939c3dd79`.
 - 2026-12-25 20:01 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Recorded the maintainer's decision for D6: Option B, two pushes (2026-12-16, in the session chat of issue #3312). The other decisions stay open.
+- 2026-12-28 10:25 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - After da2ce7's review 6514332254 of #3373, the Goal, the Scope, the ADR note, T8, AC4, AC5 and M1 follow Option B of D6, and the threads are resolved before the audit commit. The introduction of Open Decisions says that the EPIC settles D1.
 
 ## Acceptance Criteria
 
 - [ ] AC1: This specification records the maintainer's decision for each of D1 to D9, and the design note exists and was reviewed.
 - [ ] AC2: `start` lists every unresolved thread of the pull request, including threads on earlier commits, and every review-body finding of a review that the work list does not cover yet.
 - [ ] AC3: `check` exits non-zero, and names the cause, when the linter fails, when a changed file cites a commit id of the branch, when the audit validator fails, or when a work-list item has neither a commit nor a recorded decision.
-- [ ] AC4: `publish` refuses to act when `check` has not passed on the current `HEAD`. With option B of D6, this also holds for the second push: `check` must have passed on the `HEAD` that has the audit commit.
-- [ ] AC5: `publish` pushes at most the number of times D6 decides. With option B of D6, it makes the second push only after the author created the audit commit; when that commit is missing, it makes no second push and reports that the round is not finished. Every reply it posts for an item with a fix commit cites the subject of a commit that is on the pushed branch. Every reply it posts for an item with a recorded decision and no fix commit uses the no-fix reply form of D5 and cites no commit.
+- [ ] AC4: `publish` refuses to act when `check` has not passed on the current `HEAD`. This also holds for the second push (D6): `check` must have passed on the `HEAD` that has the audit commit.
+- [ ] AC5: `publish` pushes at most twice (D6). It makes the second push only after the author created the audit commit; when that commit is missing, it makes no second push and reports that the round is not finished. Every reply it posts for an item with a fix commit cites the subject of a commit that is on the pushed branch. Every reply it posts for an item with a recorded decision and no fix commit uses the no-fix reply form of D5 and cites no commit.
 - [ ] AC6: `publish` resolves no thread without a reply, resolves no thread the identity cannot resolve, and ends with the count of unresolved actionable threads.
 - [ ] AC7: `publish --dry-run` changes nothing on GitHub and on the remote branch.
 - [ ] AC8: A second `publish` after a failure in the middle posts no reply twice.
@@ -344,7 +345,7 @@ The command name `review-round` below is a placeholder until D2 is decided.
 
 | ID  | Scenario                              | Human-oriented command/steps                                                                                                                                              | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | A real round, start to publish        | On the implementation pull request of this issue, after a review with at least two threads: run `review-round start`, fix and commit, run `check`, then `publish`. Only with option B of D6: when `publish` stops after the replies, record the reply URLs in the audit record, commit, run `check` again and let `publish` finish (D6). | The number of pushes D6 decides (one with option A or C; two with option B, the second with only the audit commit); one reply per thread: a fixed thread cites a commit subject, a thread decided with no fix commit has the no-fix reply of D5; all threads resolved; final count zero. With option B of D6, also: `publish` stopped after the replies and printed the reply URLs, and it made the second push only after `check` passed on the `HEAD` with the audit commit. If the audit commit is missing, `publish` makes no second push and says so, and M1 is not `DONE`. | TODO   | `manual-verification-evidence.md` section V1 |
+| M1  | A real round, start to publish        | On the implementation pull request of this issue, after a review with at least two threads: run `review-round start`, fix and commit, run `check`, then `publish`. When `publish` stops after the replies, record the reply URLs in the audit record, commit, run `check` again and let `publish` finish (D6). | Two pushes (D6), the second with only the audit commit; one reply per thread: a fixed thread cites a commit subject, a thread decided with no fix commit has the no-fix reply of D5; all threads resolved; final count zero. Also: `publish` stopped after the replies and printed the reply URLs, and it made the second push only after `check` passed on the `HEAD` with the audit commit. If the audit commit is missing, `publish` makes no second push and says so, and M1 is not `DONE`. | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | The wrong order fails                 | Run `review-round publish` right after `start`, before any commit and before `check`.                                                                                     | A refusal that names the missing step; nothing pushed, nothing posted.                                  | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | A branch commit id is caught          | Cite an abbreviated commit id of the branch in a changed Markdown file, commit, run `review-round check`.                                                                  | Non-zero exit that names the id and the file.                                                           | TODO   | `manual-verification-evidence.md` section V3 |
 | M4  | Dry run                               | Run `review-round publish --dry-run` on a prepared round, then `git ls-remote` for the branch and `github-review-threads fetch` for the pull request.                      | The planned actions are printed; the remote head and the threads are unchanged.                         | TODO   | `manual-verification-evidence.md` section V4 |
