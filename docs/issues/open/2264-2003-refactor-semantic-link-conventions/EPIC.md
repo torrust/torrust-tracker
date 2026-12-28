@@ -6,7 +6,7 @@ epic: 2003
 github-issue: 2264
 spec-path: docs/issues/open/2264-2003-refactor-semantic-link-conventions/EPIC.md
 epic-owner: da2ce7
-last-updated-utc: "2026-12-28 10:45"
+last-updated-utc: "2026-12-28 10:59"
 semantic-links:
   skill-links:
     - create-issue
@@ -644,11 +644,12 @@ For each completed subissue, the default completion policy is:
   `docs/issues/drafts/2264-extend-strict-profiles-and-author-guidance/ISSUE.md`
 - 2026-10-04 19:18 UTC - da2ce7 - Recorded the semantic-linking discussion's outcome and the goals-and-boundaries parts that name this EPIC (PR #2428, review 5400754664) under Decisions Recorded on This EPIC; marked the Open Questions they answer and noted the scope of orders 5 and 7 in the subissue table.
 - 2026-10-09 10:25 UTC - da2ce7 - Addressed the maintainer's first review of PR #2425: removed the
-- 2026-12-28 10:45 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Added a pointer in Relationship to EPIC #2003 to the exception that EPIC #2003 approved for issue #3374 on 2026-12-25: a mode of the validator in the pre-commit gate and in the `Docs Lint` job. Nothing else in this EPIC changes.
   triaged draft from the unordered proposals list, moved its triage reason into the entry above,
   and recorded that row 2.3 becomes `BLOCKED` until row 4 is done if it needs a new
   `schema-version`, while row 3 proceeds without it -
   `docs/pr-reviews/pr-2425-review/PR-REVIEW.md`
+- 2026-12-28 10:45 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Added a pointer in Relationship to EPIC #2003 to the exception that EPIC #2003 approved for issue #3374 on 2026-12-25: a mode of the validator in the pre-commit gate and in the `Docs Lint` job. Nothing else in this EPIC changes.
+- 2026-12-28 10:59 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Correction: the entry of 2026-12-28 10:45 UTC was first inserted inside the entry of 2026-10-09 10:25 UTC, after its first line, which split that entry. It now stands after it, and the older entry reads as before. Found by Greptile's review 6529353637 of PR #3379.
 
 ## Risks and Trade-offs
 
