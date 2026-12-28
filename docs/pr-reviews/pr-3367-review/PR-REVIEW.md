@@ -51,6 +51,16 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3367-f1 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3367-f2 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F3 | review-finding:pr-3367-f3 | da2ce7 | Major | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3367-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3367-f5 | da2ce7 | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3367-f6 | da2ce7 | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3367-f7 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3367-f8 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3367-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3367-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3367-f11 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F12 | review-finding:pr-3367-f12 | da2ce7 | Suggestion (inferred) | security | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -80,12 +90,143 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5055324697
 
+### F3 - UDP documentation still claimed the cut on every platform
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5060444288
+- Concern: The spec recorded AC3 as holding, while `request.rs`, the crate doc of `udp-server` and the register row of the inbound tolerance ADR still described the cut with no platform or called other platforms unverified.
+- Solution: The three places name Linux and macOS for the cut and Windows for the drop. A sweep also changed the `handle_packet` test comment and added an amendment to the scrape-cap ADR. The AC3 evidence row names them, and a new progress-log entry says that the earlier statement was not right for AC3.
+- Current-tree verification: `grep -rn "Other platforms are not verified" docs/adrs` prints nothing; the changed passages were read at the pushed head.
+- Resolution reference: docs(udp): name the platforms on which a long datagram is cut
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5072042630
+
+### F4 - The shutdown task inventory described the receive loop before the fix
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5060444292
+- Concern: `task-inventory.md` said in two places that any receive error ends the UDP receive loop.
+- Solution: Both passages now speak only of an error that is not tied to one datagram; the first says that the others drop the datagram, with a link to the ADR.
+- Current-tree verification: Both passages were read against `classify_received` in `packages/udp-server/src/server/launcher.rs`.
+- Resolution reference: docs(shutdown-process): say which UDP receive errors end the loop
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5072043241
+
+### F5 - The affected range of the report was wider than the tagged sources support
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5060444296
+- Concern: The report stated one range and one mechanism; releases before `v2.2.0` have a 65535-byte buffer, and `v2.2.0` to `v3.0.0-alpha.11` stall by another mechanism.
+- Solution: The report has a table with one mechanism per range and says that no release was run. The affected-versions table of the spec matches it. The advisory keeps its single range; changing it is a maintainer decision.
+- Current-tree verification: `git grep` for `MAX_PACKET_SIZE` and for the `recv_from` call in every release tag; the receive loops of six tags before `v3.0.0-alpha.1` were read, and those of `v3.0.0-alpha.11` and `v3.0.0`.
+- Resolution reference: docs(security): state affected releases and user action for the UDP receive loop
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5072043820
+
+### F6 - The report did not tell an operator what to do
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5060444303
+- Concern: `docs/security/vulnerability-remediation.md` asks for the user action and the fixed versions; the report gave no next step and did not say that the version string cannot tell a fixed build.
+- Solution: Added the section "What an operator should do", and the statement on earlier `develop` builds, the version string and scanners.
+- Current-tree verification: Read `docs/security/analysis/reports/2026-12-15_udp-receive-loop-windows-oversized-datagram.md` at the pushed head.
+- Resolution reference: docs(security): state affected releases and user action for the UDP receive loop
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5072044289
+
+### F7 - The audit cited a commit of this branch by its id
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5060444309
+- Concern: Two detail lines and two log entries of this record cited a branch commit by its short id.
+- Solution: The detail lines name the commit by its subject. The log takes appended entries only, so an entry maps the id to the subject.
+- Current-tree verification: The commit-id check of `open-pull-request` prints only that one id, which is in the two older log entries and in the entry that maps it.
+- Resolution reference: docs(pr-reviews): correct two statements in the review audit of PR #3367
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5072044925
+
+### F8 - The security record pointer ran into the next sentence
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6514337333
+- Concern: Without backticks and a full stop, the pointer above `classify_received` joined the next sentence in the rendered docs.
+- Solution: It has the form used in `auth.rs`, followed by an empty doc line.
+- Current-tree verification: Read the doc comment of `classify_received`.
+- Resolution reference: docs(udp-server): format the security record pointer of classify_received
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
+
+### F9 - The audit gave the wrong reason for skipping an automated notice
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6514337333
+- Concern: The log said that review 6508033758 was not processed because of its account; the workflow processes every reviewer.
+- Solution: An appended log entry gives the right reason: the review holds only an automated notice with no finding.
+- Current-tree verification: Read the body of review 6508033758 with the GitHub API.
+- Resolution reference: docs(pr-reviews): correct two statements in the review audit of PR #3367
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
+
+### F10 - The report did not link the comment where the hypothesis began
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6514337333
+- Concern: Comment 7629912820 on pull request #3230 already described the UDP receive loop on Windows.
+- Solution: The report names that comment as the source and keeps the later review comment beside it.
+- Current-tree verification: Read comment 7629912820 with the GitHub API: its first observation is the hypothesis.
+- Resolution reference: docs(security): state affected releases and user action for the UDP receive loop
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
+
+### F11 - The title had no issue reference
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6514337333
+- Concern: `open-pull-request` asks for `[#<issue>]` in the title of a pull request that closes an issue.
+- Solution: The title now has `[#3366]`.
+- Current-tree verification: The GitHub API returned the new title.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
+
+### F12 - The report named one trigger; the fix and its ADR name two
+
+- PR number: 3367
+- Source review ID: 6514337333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3367#pullrequestreview-6514337333
+- Concern: Raised in the pull request comment https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8092985598, which calls itself an observation from the review named above. The report described only the oversized datagram. `WSAECONNRESET` reached the same code, does not depend on the buffer size and is not stopped by filtering on size.
+- Solution: The report names both errors, has a column for each in the affected-releases table, and says that filtering by size stops only the first. It says that the second was read in the source and not reproduced.
+- Current-tree verification: Read the receive loops of the tags named in F5.
+- Resolution reference: docs(security): state affected releases and user action for the UDP receive loop
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#issuecomment-8144925953
+
 ## Processing Log
 
 - 2026-12-25 13:28 UTC - Started audit. Greptile review 6508051599 has one inline finding (F1); its review body repeats it and adds no other request. CodeRabbit posted only its rate-limit notice. Review 6508033758 by `claude[bot]`, an account outside the watched reviewers, is not processed.
 - 2026-12-25 13:34 UTC - Pushed the F1 fix and this record (head `5d1e8b3e4`, 13:33 UTC), replied on the F1 thread and resolved it.
 - 2026-12-25 13:38 UTC - Greptile review 6508126477 on `5d1e8b3e4` raised F2. Replied on its thread and resolved it before updating this record.
 - 2026-12-28 08:33 UTC - Correction to the entries above, after da2ce7 review 6514337333. The id `5d1e8b3e4` in the entries of 13:34 and 13:38 is the commit `docs(pr-reviews): start the review audit of PR #3367`. The first entry gives the wrong reason for not processing review 6508033758 by `claude[bot]`: every reviewer is processed, and that review holds only an automated notice with no finding.
+- 2026-12-28 08:56 UTC - Processed da2ce7 review 6514337333 (F3 to F11) and comment 8092985598 (F12). The fixes were pushed at 08:55 UTC, the head being the commit `docs(pr-reviews): correct two statements in the review audit of PR #3367`; then the five threads got replies and were resolved, and one comment answers F8 to F12. The second point of comment 8092985598, whether Windows has further receive errors of this kind, is not changed here and was handed to the maintainer.
 
 ## Completion Rules
 
