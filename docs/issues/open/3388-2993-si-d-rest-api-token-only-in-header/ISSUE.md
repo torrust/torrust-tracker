@@ -8,8 +8,8 @@ epic: 2993
 github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
 branch: "3388-si-d-rest-api-token-only-in-header-spec"
-related-pr: null
-last-updated-utc: "2026-12-28 12:13"
+related-pr: 3392
+last-updated-utc: "2026-12-28 12:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -289,6 +289,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-28 11:41 UTC - Claude Code (Claude Fable 5.2), SI-D session - Rechecked the facts against `develop` `bd4d189bf`: the middleware is unchanged, the audit is now EPIC #3286 in `docs/issues/open/`, and the EPIC specification lists this work as a planned sub-issue. Added T8b (the exit-code line of the EPIC specification). Still not approved; no GitHub issue created.
 - 2026-12-28 12:12 UTC - Claude Code (Claude Fable 5.2), SI-D session - The maintainer approved the specification with the recommended option of every decision (D1 A, D2 A, D3 A, D4 A, D5 A with 32 bytes, D6) and T8b. Recorded them under "Maintainer Decisions".
 - 2026-12-28 12:13 UTC - Claude Code (Claude Fable 5.2), SI-D session - Created the GitHub issue #3388 as `josecelano-bot` and moved this specification to `docs/issues/open/`. GitHub did not store the issue type `Task` and refused the sub-issue link under #2993, because the contributor account has no push access; both wait for the maintainer. A spec-only pull request comes first (branch `3388-si-d-rest-api-token-only-in-header-spec`).
+- 2026-12-28 12:25 UTC - Claude Code (Claude Fable 5.2), SI-D session - Opened the spec-only pull request 3392. It also carries task T8b (the exit-code line of the EPIC specification) in a commit of its own.
 
 ## Acceptance Criteria
 
