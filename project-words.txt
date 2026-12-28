@@ -306,6 +306,7 @@ erdgeist
 esac
 evente
 eventfd
+exitcode
 exploitability
 factsheet
 fastrand
