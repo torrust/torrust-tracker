@@ -9,7 +9,7 @@ github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
 branch: "3388-si-d-rest-api-token-only-in-header-spec"
 related-pr: 3392
-last-updated-utc: "2026-12-28 12:25"
+last-updated-utc: "2026-12-28 12:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -290,6 +290,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-28 12:12 UTC - Claude Code (Claude Fable 5.2), SI-D session - The maintainer approved the specification with the recommended option of every decision (D1 A, D2 A, D3 A, D4 A, D5 A with 32 bytes, D6) and T8b. Recorded them under "Maintainer Decisions".
 - 2026-12-28 12:13 UTC - Claude Code (Claude Fable 5.2), SI-D session - Created the GitHub issue #3388 as `josecelano-bot` and moved this specification to `docs/issues/open/`. GitHub did not store the issue type `Task` and refused the sub-issue link under #2993, because the contributor account has no push access; both wait for the maintainer. A spec-only pull request comes first (branch `3388-si-d-rest-api-token-only-in-header-spec`).
 - 2026-12-28 12:25 UTC - Claude Code (Claude Fable 5.2), SI-D session - Opened the spec-only pull request 3392. It also carries task T8b (the exit-code line of the EPIC specification) in a commit of its own.
+- 2026-12-28 12:30 UTC - Claude Code (Claude Fable 5.2), SI-D session - Review of pull request 3392 (review-finding:pr-3392-f1): AC6 allowed a remaining `token=` only in tests, so the documentation sentence that D4 requires ("the server does not accept `?token=`") would have failed it. AC6 now also allows text that says the server refuses the query form.
 
 ## Acceptance Criteria
 
@@ -298,7 +299,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - [ ] AC3: A request with a configured token in `Authorization: Bearer` is served, with or without a `token` query parameter (D2).
 - [ ] AC4: The replies for no credentials, a wrong header token and a malformed header are unchanged.
 - [ ] AC5: The request log still shows `token=***` for a request that carries the parameter, refused or served.
-- [ ] AC6: No line outside `docs/issues/` and `docs/pr-reviews/` teaches the query form or says the server accepts it; every remaining `token=` is a test of the refusal, of the log masking or of the client's URL stripping, and the inventory in the evidence file says which.
+- [ ] AC6: No line outside `docs/issues/` and `docs/pr-reviews/` teaches the query form or says the server accepts it. Every remaining `token=` is one of these, and the inventory in the evidence file says which: text that says the server refuses the query form (the documentation sentence of D4, the rustdoc and the skills), a test of the refusal, a test of the log masking or of the client's URL stripping, or a line that is not about the admin token.
 - [ ] AC7: The decision is recorded in the two ADRs and in EPIC #144 (D3), and the EPIC specification has the SI-D row and the new Outcome line.
 - [ ] AC8: The description of the implementation pull request holds the release-note line of D4.
 - [ ] AC9: The README recipe creates a token of 32 random bytes (D5).
