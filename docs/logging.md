@@ -261,6 +261,7 @@ Warnings a clean run may log, because the configuration asks for them:
 | ------- | ------ | ----------------- |
 | `No services enabled in configuration` | `APPLICATION` (today the module path of `src/app.rs`) | the configuration enables no service, so the tracker idles |
 | `UDP connection ID validation is DISABLED for this listener. …` | `UDP_TRACKER` (today `UDP TRACKER`) | the operator set `connection_id_validation` to `Disabled` |
+| `TLS 1.2 connections are accepted on this listener because its min_tls_version is "1.2". …` | `HTTP_TRACKER` or `REST_API` (today `HTTP TRACKER` or `API`), with `service_role`, `instance_index` and `min_tls_version` | the operator set `min_tls_version = "1.2"` in the `tls_config` of that listener; one line for each such listener |
 | `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!` | module path | a temporary entry: SI-3 rejects this configuration at startup and removes the line |
 
 The `WARN` that a tracker with usage statistics disabled used to log for every ignored event
@@ -410,6 +411,13 @@ Operators upgrading from 3.x should check these points:
 9. **The `DEBUG` lines of the UDP core announce and scrape services have the target `UDP TRACKER`**
    (issue #3060). They had the module path of their source; a filter on `UDP TRACKER` now shows
    them at `debug`.
+10. **A TLS listener that accepts TLS 1.2 logs a `WARN` at startup** (issue #3357). The HTTP
+    tracker and the REST API require TLS 1.3 by default. A listener whose `tls_config` sets
+    `min_tls_version = "1.2"` logs `TLS 1.2 connections are accepted on this listener because its
+    min_tls_version is "1.2". They cannot use post-quantum key exchange. Remove min_tls_version
+    from its tls_config to require TLS 1.3.` once, with the fields `service_role`, `instance_index`
+    and `min_tls_version`. A listener with the default logs no such line. A clean-start check that
+    fails on any `WARN` must allow this one, or the listener must require TLS 1.3.
 
 ### Changes announced for later in 4.0.0
 

@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-28 17:17"
+last-updated-utc: "2026-12-28 17:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -284,7 +284,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | DONE   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
 | T3  | DONE   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
 | T4  | DONE   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
-| T5  | TODO   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
+| T5  | DONE   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
 | T6  | TODO   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
 | T7  | TODO   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
 | T8  | DONE   | Link the issue from the audit EPIC | Finding 03 status line and the EPIC findings table name the issue. Done in the spec pull request, as soon as the issue number exists. |
@@ -412,6 +412,14 @@ the model that produced them.
   whole outcome (the negotiated version, or the `rustls` error the client got) with one expected value; the
   three `"1.2"` cases are one test with three cases because only the client's offer changes. The ALPN test stays
   in the same file: it asserts on the configuration and needs no listener.
+
+- 2026-12-28 17:20 UTC - Claude Code (Claude Fable 5.2) - T5 done. The shared place D3 asks for is the new module
+  `src/bootstrap/jobs/min_tls_version.rs`: it holds the message and the decision (`allows_tls_1_2`, with two
+  unit tests), and each job writes its own `tracing::warn!` because the target of a log line must be a
+  constant at the call site. The line also carries `min_tls_version` as a field. The targets are the ones the
+  two services log under today (`HTTP TRACKER` and `API`). `docs/logging.md` has the warning in the list of
+  allowed warnings and in "Changes in 4.0.0". The line itself is checked in the manual scenarios (AC7): the
+  tracker package has no public helper that captures log lines in tests, and none was built.
 
 ## Acceptance Criteria
 
