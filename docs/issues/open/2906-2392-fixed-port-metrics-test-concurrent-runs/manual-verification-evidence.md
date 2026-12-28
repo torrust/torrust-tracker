@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
-last-updated-utc: "2026-12-25 19:50"
+last-updated-utc: "2026-12-28 11:06"
 ---
 
 # Manual Verification Evidence
@@ -189,6 +189,67 @@ V2b: exit status `0`, `test result: ok. 1 passed; 0 failed`.
 Two concurrent runs on one machine no longer collide (AC1), and a process holding the same ports
 on `127.0.0.1` does not block the test either. A process that holds one of these ports on
 `0.0.0.0` still does, as the helper's documentation says; nothing in the suite does that.
+
+### Review round of 2026-12-28 - guard and port assertions
+
+Two increments, each reviewed after it passed and committed on its own, at the maintainer's
+decision of 2026-12-28 (issue progress log).
+
+- Date and time (UTC): 2026-12-28 11:01:08 to 11:01:56
+- Artifact under test: the PR branch at the commit
+  `test(metrics): [#2906] assert that the listeners are on the configured fixed ports`. The runs
+  used the working-tree file before that commit; a copy of it saved before the runs was compared
+  with the committed file afterwards
+  (`cmp <copy> <(git show HEAD:tests/metrics/fixed_ports.rs)`, no difference).
+- Operating system / environment: Linux 7.0.0-56-generic, stable Rust toolchain
+  `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1`
+- Status: `DONE`
+
+#### Increment 1 - the test holds the ports as another run would
+
+Prose written for the runner's Arrange: another run of this binary already holds the four fixed
+ports on its own loopback address; the tracker then starts on this run's address.
+
+Comparison with the code: `AnotherRunOnTheSameFixedPorts::holding_them_on_an_address_other_than(fixed_ports_ip)`
+names that state and sits in the runner's Arrange, before the fixture starts. It owns only the four
+sockets (two TCP listeners, two UDP sockets) and the choice of a second address, which it draws
+again if it equals the run's own, so the guard cannot fail by chance. The sockets are released
+when the value is dropped at the end of the runner. The Act and the assertions are untouched.
+
+#### Increment 2 - the listeners are on the configured ports
+
+Prose: Act, read the addresses the tracker registered for its HTTP and UDP listeners. Assert, they
+are the run's address at ports `17091` and `17092` (HTTP) and `17093` and `17094` (UDP).
+
+Comparison with the code: the new scenario `it_should_listen_on_the_configured_fixed_ports` reads
+the registered URLs through the existing `common` helpers and compares them with four literal
+socket addresses built from `fixed_ports_ip`, which the runner passes in by name. The expected
+ports are written out in the assertion, not derived from the configuration constant.
+`listener_addresses()` only turns URLs into sorted socket addresses.
+
+#### Mutation checks
+
+Each mutation was applied to the working tree, `cargo +stable test --test metrics-fixed-ports`
+was run, and the file was restored from the saved copy.
+
+| ID | Mutation | Result |
+| --- | --- | --- |
+| M1 | Both HTTP `bind_address` values back to `0.0.0.0` | `FAILED`: `ServiceStartup { service: "HTTP tracker", ... AddrInUse }` |
+| M2 | Both UDP `bind_address` values back to `0.0.0.0` | `FAILED`: `ServiceStartup { service: "UDP tracker", ... AddrInUse }` |
+| M3 | First HTTP listener on port `0` | `FAILED`: left `[127.32.41.183:17092, 127.32.41.183:59985]`, right `[127.32.41.183:17091, 127.32.41.183:17092]` |
+| M4 | Second UDP listener on port `0` | `FAILED`: left `[127.81.92.239:17093, 127.81.92.239:47400]`, right `[127.81.92.239:17093, 127.81.92.239:17094]` |
+
+After the restore the test passed again (`test result: ok. 1 passed`).
+
+#### V2 repeated with the new test
+
+The V1b loop, unchanged, from 11:01:35 to 11:01:56: every pair exited `0` and `0`. 40 runs, 40
+with `test result: ok. 1 passed`, 0 with `AddrInUse`.
+
+#### Conclusion
+
+A single run now fails if a listener returns to `0.0.0.0` or to port `0`, and two concurrent runs
+still pass, each holding four more sockets on a second address.
 
 ## Failures and Follow-up
 

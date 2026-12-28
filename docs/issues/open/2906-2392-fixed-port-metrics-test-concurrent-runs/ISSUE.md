@@ -9,7 +9,7 @@ github-issue: 2906
 spec-path: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
 branch: "2906-fixed-port-metrics-test-concurrent-runs"
 related-pr: 3376
-last-updated-utc: "2026-12-28 10:57"
+last-updated-utc: "2026-12-28 11:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -227,6 +227,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   on the run's address at ports `17091`-`17094`; and clear the ticks of AC1-AC3 and of the `linter all` line,
   which the author of the work had ticked against the repository's rule. Regression Test Strategy
   updated; the other changes follow in their own commits.
+- 2026-12-28 11:06 UTC - Claude Code (Claude Fable 5.2) - Added the two test changes the maintainer decided, each in its own commit: the test holds the four ports on a second loopback address before the tracker starts, and a new scenario asserts the listeners' address and ports. The design reviews, four mutation checks (M1-M4) and a repeat of the 20 paired runs (40 of 40 passed) are in `manual-verification-evidence.md`.
 
 ## Acceptance Criteria
 
@@ -261,8 +262,8 @@ Evidence policy: every recorded command result names the toolchain that produced
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | DONE | V2 in `manual-verification-evidence.md`: 20 paired runs, 40 of 40 passed, none with `AddrInUse`. |
-| AC2 | DONE | Diff review: the four listeners keep ports `17091`-`17094` and their metrics settings; only the address changes, from `0.0.0.0` to a random `127.a.b.c`. The scenario functions and their assertions are unchanged. |
+| AC1 | DONE | V2 in `manual-verification-evidence.md`: 20 paired runs, 40 of 40 passed, none with `AddrInUse`; repeated on 2026-12-28 with the guard in place, and M1 and M2 show that a single run fails on `0.0.0.0`. |
+| AC2 | DONE | Diff review: the four listeners keep ports `17091`-`17094` and their metrics settings; only the address changes, from `0.0.0.0` to a random `127.a.b.c`. The scenario functions and their assertions are unchanged; since 2026-12-28 a new scenario asserts the four ports (M3 and M4 in the evidence). |
 | AC3 | DONE | Diff review: the module comment of `tests/metrics/fixed_ports.rs` says why the ports are fixed and how concurrent runs avoid each other; `tests/AGENTS.md` describes the same pattern. |
 
 ## Risks and Trade-offs
