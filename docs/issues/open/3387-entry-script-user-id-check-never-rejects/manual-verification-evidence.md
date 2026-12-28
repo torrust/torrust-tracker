@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3387-entry-script-user-id-check-never-rejects/ISSUE.md
-last-updated-utc: "2026-12-28 12:10"
+last-updated-utc: "2026-12-28 12:24"
 ---
 
 # Manual Verification Evidence
@@ -38,9 +38,11 @@ one call per case, for example `./repro.sh 999 -e USER_ID=999`. For each case th
    and the ownership of the storage directory and the installed configuration file;
 4. removes the container and its anonymous volumes.
 
-The copy of the script in this folder differs from the one that ran only in the double quotes
-added around `$out` and `$IMG`, which the repository's shell linter requires; neither value
-contains a space, so the commands are the same.
+The copy of the script in this folder differs from the one that ran in two ways. Double quotes
+were added around `$out` and `$IMG`, which the repository's shell linter requires; neither value
+contains a space, so the commands are the same. And it now creates its output directory `ev/`
+itself (`mkdir -p ev || exit 1`): for the recorded runs that directory was created by hand before
+the first case. Run the script from a directory where it may create `ev/`.
 
 The raw output of each case is in [`evidence/`](evidence/). The script records stderr with the
 shell trace lines of the helper functions (`clean`, `to_lc`, `cmp_lc`, `echo`, `tr`) filtered out

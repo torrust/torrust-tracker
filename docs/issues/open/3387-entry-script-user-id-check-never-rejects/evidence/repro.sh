@@ -3,6 +3,7 @@
 IMG=torrust-tracker-3125:before
 name="uidbug-$1"; shift
 out=ev/$name
+mkdir -p ev || exit 1
 docker rm -fv "$name" >/dev/null 2>&1
 echo "\$ docker run -d --name $name $* $IMG" > "$out".txt
 docker run -d --name "$name" "$@" "$IMG" >/dev/null
