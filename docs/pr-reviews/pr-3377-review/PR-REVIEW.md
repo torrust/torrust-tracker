@@ -57,6 +57,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F7 | review-finding:pr-3377-f7 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F8 | review-finding:pr-3377-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F9 | review-finding:pr-3377-f9 | da2ce7 | Suggestion (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3377-f10 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -177,6 +178,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#issuecomment-8147643853
 
+### F10 - The audit lacked the findings of the latest review
+
+- PR number: 3377
+- Source review ID: 6529249190
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5072990607
+- Concern: at the commit "docs(pr-reviews): [#2411] mark the Greptile severities of PR 3377 as inferred and their finding IDs as N/A" the audit listed only F1 to F3, while the progress log of the EPIC already said that the push addressed the review of `da2ce7`.
+- Solution: valid for that commit. The next commit, "docs(pr-reviews): [#2411] record F4 to F9 of PR 3377", was pushed before this review was read and added the rows. They were written after the replies on purpose, so that each row cites a reply that exists (F2); between the two pushes the record is behind GitHub.
+- Current-tree verification: `grep -c '^| F[0-9]* | review-finding:pr-3377-f[0-9]* | da2ce7 ' docs/pr-reviews/pr-3377-review/PR-REVIEW.md` prints `6`.
+- Resolution reference: docs(pr-reviews): [#2411] record F4 to F9 of PR 3377
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3377#discussion_r5073023765
+
 ## Processing Log
 
 - 2026-12-25 20:22 UTC - Started audit. Review 6510149773 by `greptile-apps[bot]` holds one inline finding, F1; its summary comment (8075548691) repeats it and has no other request. The CodeRabbit comment 8075508381 is a review-limit notice with no finding, and review 6510139583 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
@@ -184,6 +198,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-25 20:31 UTC - Review 6510189706 by `greptile-apps[bot]`, on the commit that added this record, holds one inline finding, F2: the record gave F1 the state `RESOLVED` before the reply existed. The next commit had already fixed it. Replied to F2 on its thread and resolved the thread before writing this entry.
 - 2026-12-25 20:39 UTC - Review 6510222488 by `greptile-apps[bot]` holds one inline finding, F3: the F2 verification search matched the F2 entry itself. Pushed the fix, replied to F3 (correcting the same claim in the reply to F2) and resolved the thread before writing this entry.
 - 2026-12-28 10:44 UTC - Review 6514334056 by `da2ce7` (approval) holds one inline finding, F4, and four in its body, F5 to F8; its comment 8092859200 holds an observation, F9, which the maintainer decided to act on. F4, F5, F6, F8 and F9 share one commit, because they share one entry in the progress log of the EPIC. Pushed the fixes, replied to F4 on its thread and resolved it, and answered F5 to F9 in one conversation comment, before writing this entry. The `ACK` comments of `da2ce7` and `josecelano` name the head before these fixes, so they no longer cover the head.
+- 2026-12-28 10:50 UTC - Review 6529249190 by `greptile-apps[bot]`, on the commit before the rows of F4 to F9 were pushed, holds one inline finding, F10: those rows were missing. The next commit had already added them. Replied to F10 on its thread and resolved the thread before writing this entry.
 
 ## Completion Rules
 
