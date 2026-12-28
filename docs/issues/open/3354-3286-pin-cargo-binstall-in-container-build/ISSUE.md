@@ -9,7 +9,7 @@ github-issue: 3354
 spec-path: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
 branch: "3354-pin-cargo-binstall-in-container-build"
 related-pr: 3391
-last-updated-utc: "2026-12-28 16:57"
+last-updated-utc: "2026-12-28 17:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -311,6 +311,10 @@ the model that produced them.
   #3391: a pass of the `update-dependencies` skill that updates only a pinned tool now reaches a
   pull request. The maintainer approved this skill change on 2026-12-28 in the working session. The
   audit record is `docs/pr-reviews/pr-3391-review/PR-REVIEW.md`. - #3391
+- 2026-12-28 17:55 UTC - Claude Code (Claude Opus 5.6) - Rebased on `develop` again, for the same kind of conflict
+  with #3357. Moved the `semantic-links` block of the `update-dependencies` skill under `metadata`,
+  as Greptile and CodeRabbit asked. The maintainer approved it on 2026-12-28 in the working session.
+  Seven other skills have the same misplaced block; they are not part of this issue. - #3391
 
 ## Acceptance Criteria
 

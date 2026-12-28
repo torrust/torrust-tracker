@@ -49,6 +49,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3391-f1 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3391-f2 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3391-f3 | coderabbitai[bot] | Minor | metadata | RE_RAISE_OF:F2 | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -65,10 +67,38 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3391#discussion_r5076524138
 
+### F2 - The links of the update-dependencies skill sit where the validator ignores them
+
+- PR number: 3391
+- Source review ID: 6533679613
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3391#discussion_r5076549580
+- Concern: The new `Containerfile` and `docs/containers.md` links are in a top-level `semantic-links` block. The convention requires `metadata.semantic-links` in a skill, and the frontmatter validator ignores the top-level block. The reviewer asks to move the whole block under `metadata`.
+- Solution: Valid. The whole block is now under `metadata`, with the same entries. The placement is older than this pull request, and seven other skills still have it; they are not changed here. The finding asks for a change to a skill, so the maintainer was asked first; he approved the move on 2026-12-28 in the working session with the agent.
+- Current-tree verification: Ran `frontmatter-validator` on the skill file three times. With an unknown key in the nested block it exits 1 with `invalid-semantic-links`; with the same key in the old top-level block it exits 0; the committed file exits 0. The validator checks the shape of the block in a skill, not that each path exists, so the paths were checked separately: every `related-artifacts` path exists.
+- Resolution reference: docs(skills): nest the links of update-dependencies under metadata
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3391#discussion_r5077087980
+
+### F3 - The new artifact links belong under metadata.semantic-links
+
+- PR number: 3391
+- Source review ID: 6533765029
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3391#pullrequestreview-6533765029
+- Concern: The two new entries extend the top-level `semantic-links` block of the skill, which the validator does not read. The reviewer asks to nest the block under `metadata`, with these entries. Same change as F2.
+- Solution: Valid, and fixed with F2 by the same commit.
+- Current-tree verification: Same runs as F2.
+- Resolution reference: docs(skills): nest the links of update-dependencies under metadata
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3391#issuecomment-8159338410
+
 ## Processing Log
 
 - 2026-12-28 16:57 UTC - Started audit. Review 6530291389 by `greptile-apps[bot]` holds one finding, F1, in an inline thread. The Greptile summary (comment 8150103356) and the CodeRabbit review-limit notice (comment 8150036762) have no finding, and review 6530263936 of `claude[bot]` is an automatic notice with no request in it, so none of them has a row.
 - 2026-12-28 17:01 UTC - The fix is pushed. Replied to F1 (comment 5076524138, created 17:01:11 UTC) and resolved its thread.
+- 2026-12-28 17:55 UTC - Second round: review 6533679613 by `greptile-apps[bot]` holds F2 in an inline thread, and review 6533765029 by `coderabbitai[bot]` holds F3 in its body, so F3 has no thread. F3 asks for the same change as F2.
+- 2026-12-28 17:58 UTC - The fix is pushed. Replied to F2 (comment 5077087980, created 17:58:00 UTC) and resolved its thread, and answered F3 in a conversation comment (8159338410, created 17:58:02 UTC).
 
 ## Completion Rules
 
