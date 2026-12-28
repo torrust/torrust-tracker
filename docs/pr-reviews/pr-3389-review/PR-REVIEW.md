@@ -67,7 +67,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read step 9 of the checklist table and the `deny.toml` row of the artifacts table in `docs/issues/open/3386-package-creation-guide/ISSUE.md`: both state the dependency condition.
 - Resolution reference: docs(issues): apply the deny.toml step of #3386 to any crate that depends on a restricted crate
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_REPLY_URL
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073910898
 
 ### F2 - The doc-test command fails for a binary-only crate
 
@@ -80,7 +80,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Ran `cargo test --doc -p torrust-tracker-e2e-tools` (stable Rust toolchain of the workspace) on a binary-only package: it printed `error: no library targets found in package` and exited 101. Read step 13 in the specification: the command is conditional.
 - Resolution reference: docs(issues): limit the doc-test command of #3386 to crates with a library target
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_REPLY_URL
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073911188
 
 ### F3 - Step 4 needs the exception for a path-only self dev-dependency
 
@@ -93,7 +93,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read rule A.3 of `docs/adrs/20261021190318_share_workspace_test_support_through_testing_features.md` ("It has no `version`") and steps 4 and 10 of the specification.
 - Resolution reference: docs(issues): state that a self dev-dependency has no version in the spec of #3386
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_REPLY_URL
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073911441
 
 ### F4 - The test-support rule leaves out shared fixtures
 
@@ -106,7 +106,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the amendment of 2026-11-16 in the ADR (rule D covers any test fixture other packages' tests use) and `packages/primitives/Cargo.toml`, whose `testing` feature gates `peer::fixture` and whose `[package.metadata.cargo-machete]` ignores the self dev-dependency.
 - Resolution reference: docs(issues): include shared fixtures in the testing-feature rule of the spec of #3386
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_REPLY_URL
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073911710
 
 ### F5 - Step 13 gives a doc-test command that fails for binary-only packages
 
@@ -117,14 +117,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: The same concern as F2: `cargo test --doc -p <crate>` fails for a package with no library target, and step 13 applies it to all kinds. The comment adds that `packages/AGENTS.md` line 133 has the same unconditional command.
 - Solution: No further change: the commit that fixes F2 makes the command conditional and adds the `packages/AGENTS.md` note to the scope.
 - Current-tree verification: Same verification as F2.
-- Resolution reference: PENDING_REPLY_URL
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073912034
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_REPLY_URL
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073912034
 
 ## Processing Log
 
 - 2026-12-28 12:28 UTC - Started audit. Reviews on the pull request: 6530241142 (`greptile-apps[bot]`, two inline comments) and 6530247653 (`coderabbitai[bot]`, three inline comments), both on commit `f9d27f7c1`. Review 6530209725 (`claude[bot]`) is not processed: that account is not one of the reviewers this pull request's author processes, and the maintainer was told.
 - 2026-12-28 12:28 UTC - Recorded F1 to F5 and committed the fixes for F1 to F4; F5 is a re-raise of F2. Replies are not posted yet.
+- 2026-12-28 12:34 UTC - Pushed the fixes and the audit start (head `c744d867c`), then replied on the five threads between 12:33:41 and 12:33:49 UTC and recorded the reply URLs. CodeRabbit had resolved the threads of F3 and F4 after the replies; resolved the threads of F1, F2 and F5. `validate-audit-record.py --pr-number 3389` reported 5 rows and 0 failures. A GraphQL fetch showed no unresolved thread.
 
 ## Completion Rules
 
