@@ -183,6 +183,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-25 13:38 UTC - The fixes are pushed. Replied on the threads of F1 and F2 and resolved both.
 - 2026-12-28 10:02 UTC - Review 6514337892 by `da2ce7` (`CHANGES_REQUESTED`) holds four inline findings, F3 to F6, and three nits in its body, F7 to F9. Every claim was checked against the code and is correct. F3 needed a decision; the maintainer gave it on 2026-12-28 and the specification records it as Q4. Nothing is replied to yet.
 - 2026-12-28 10:10 UTC - The fixes are pushed. Replied on the threads of F3 to F6 and resolved the four. F7 to F9 come from the review body and are answered together in comment 8146798745; the description of the pull request now counts two dictionary words (F9). The review of `da2ce7` stays `CHANGES_REQUESTED` until a new review.
+- 2026-12-28 17:27 UTC - The maintainer (josecelano) dismissed review 6514337892 at 17:26 UTC, with a message saying that all seven findings are fixed and that he decided the blocking one (Q4 of the specification). `da2ce7` did not review again. The review no longer blocks the pull request; the rows F3 to F9 do not change.
 
 ## Completion Rules
 
