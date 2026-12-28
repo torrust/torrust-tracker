@@ -53,6 +53,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F3 | review-finding:pr-3389-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3389-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3389-f5 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F2 | NO_ACTION | SUPERSEDED |
+| F6 | review-finding:pr-3389-f6 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3389-f7 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | RESOLVED |
 
 ## Finding Details
 
@@ -121,11 +123,40 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073912034
 
+### F6 - The audit marked F1 and F2 resolved before their replies existed
+
+- PR number: 3389
+- Source review ID: 6530416144
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073928833
+- Concern: At commit `c744d867c` the audit recorded F1 and F2 as `RESOLVED`, but both threads were unresolved and had no replies. GitHub is authoritative for review-thread state, so the rows should stay `OPEN` until the replies and resolutions happen, and then record the real reply URLs.
+- Solution: The concern was correct for that commit: the audit start was committed and pushed with the final thread states and placeholder reply URLs, before the replies. The replies were posted after the push, the open threads were resolved, and the next commit recorded the real reply URLs. No further change to the rows; the mistake is logged in the Processing Log.
+- Current-tree verification: A GraphQL fetch of the review threads showed the threads of F1 to F5 resolved (F1, F2 and F5 by `josecelano-bot`, F3 and F4 by `coderabbitai[bot]`). `validate-audit-record.py --pr-number 3389` reported 0 failures.
+- Resolution reference: docs(pr-reviews): record the replies to F1 to F5 in the PR #3389 audit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5077338933
+
+### F7 - Review 6530209725 is skipped because of its author
+
+- PR number: 3389
+- Source review ID: 6530416144
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5073928847
+- Concern: The log skips review 6530209725 only because it came from `claude[bot]`, while the repository asks to run `process-pr-review` on every review received, whoever wrote it. The reviewer asks to read that review and record its findings, or record that it has no actionable request.
+- Solution: No action. The maintainer decided on 2026-12-28, in the session of this pull request's author, that this review is not processed (his words: "No, skip it"). The Processing Log records the decision and corrects the earlier entry that said he had been told.
+- Current-tree verification: Read the Processing Log of this record: it names review 6530209725, the decision and its date.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5077339210
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3389#discussion_r5077339210
+
 ## Processing Log
 
 - 2026-12-28 12:28 UTC - Started audit. Reviews on the pull request: 6530241142 (`greptile-apps[bot]`, two inline comments) and 6530247653 (`coderabbitai[bot]`, three inline comments), both on commit `f9d27f7c1`. Review 6530209725 (`claude[bot]`) is not processed: that account is not one of the reviewers this pull request's author processes, and the maintainer was told.
 - 2026-12-28 12:28 UTC - Recorded F1 to F5 and committed the fixes for F1 to F4; F5 is a re-raise of F2. Replies are not posted yet.
 - 2026-12-28 12:34 UTC - Pushed the fixes and the audit start (head `c744d867c`), then replied on the five threads between 12:33:41 and 12:33:49 UTC and recorded the reply URLs. CodeRabbit had resolved the threads of F3 and F4 after the replies; resolved the threads of F1, F2 and F5. `validate-audit-record.py --pr-number 3389` reported 5 rows and 0 failures. A GraphQL fetch showed no unresolved thread.
+- 2026-12-28 18:25 UTC - Correction of two earlier entries. The first entry says "the maintainer was told" about review 6530209725; when that entry was written and pushed he had not been told. He was told later the same day, and he decided on 2026-12-28, in the author's session, that the review is not processed ("No, skip it"). The same commit recorded F1 to F5 with their final thread states before the replies were posted (finding F6).
+- 2026-12-28 18:25 UTC - Recorded review 6530416144 (`greptile-apps[bot]`, two inline comments on commit `c744d867c`) as F6 and F7, after replying on both threads at 18:24:42 and 18:24:44 UTC. The threads are not resolved yet.
+- 2026-12-28 18:26 UTC - Resolved the threads of F6 and F7. A GraphQL fetch showed no unresolved thread. `validate-audit-record.py --pr-number 3389` reported 7 rows and 0 failures.
 
 ## Completion Rules
 
