@@ -6,7 +6,7 @@ epic: 2003
 github-issue: 2264
 spec-path: docs/issues/open/2264-2003-refactor-semantic-link-conventions/EPIC.md
 epic-owner: da2ce7
-last-updated-utc: "2026-10-09 10:41"
+last-updated-utc: "2026-12-28 10:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -323,7 +323,9 @@ well enough that #2003 can later choose the execution surface.
 The initial frontmatter validator is approved early child work because the current ambiguity is
 already affecting document authors. Pre-commit is its single approved integration tier; it may also
 accept direct paths and support manual whole-tree validation. CI integration, shared runners,
-caching, policy composition, and broader orchestration remain deferred to #2003. Its validation
+caching, policy composition, and broader orchestration remain deferred to #2003. One exception is
+approved there: issue #3374 may add a mode of the validator to the pre-commit gate and to the
+`Docs Lint` job (EPIC #2003, "#3374 goes ahead of the architecture decision", 2026-12-25). Its validation
 semantics and fixtures should survive later relocation into the architecture chosen by #2003.
 
 The boundary matters because #2003 also covers repository actions such as dependency updates and
@@ -642,6 +644,7 @@ For each completed subissue, the default completion policy is:
   `docs/issues/drafts/2264-extend-strict-profiles-and-author-guidance/ISSUE.md`
 - 2026-10-04 19:18 UTC - da2ce7 - Recorded the semantic-linking discussion's outcome and the goals-and-boundaries parts that name this EPIC (PR #2428, review 5400754664) under Decisions Recorded on This EPIC; marked the Open Questions they answer and noted the scope of orders 5 and 7 in the subissue table.
 - 2026-10-09 10:25 UTC - da2ce7 - Addressed the maintainer's first review of PR #2425: removed the
+- 2026-12-28 10:45 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Added a pointer in Relationship to EPIC #2003 to the exception that EPIC #2003 approved for issue #3374 on 2026-12-25: a mode of the validator in the pre-commit gate and in the `Docs Lint` job. Nothing else in this EPIC changes.
   triaged draft from the unordered proposals list, moved its triage reason into the entry above,
   and recorded that row 2.3 becomes `BLOCKED` until row 4 is done if it needs a new
   `schema-version`, while row 3 proceeds without it -
