@@ -8,8 +8,8 @@ epic: 3286
 github-issue: 3354
 spec-path: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
 branch: "3354-pin-cargo-binstall-in-container-build"
-related-pr: null
-last-updated-utc: "2026-12-28 12:13"
+related-pr: 3391
+last-updated-utc: "2026-12-28 12:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -302,6 +302,7 @@ the model that produced them.
   pull request. No retrospective: the implementation follows the spec, and the one failed build was
   a Docker daemon stopped in the middle of it. -
   [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-28 12:20 UTC - Claude Code (Claude Opus 5.6) - Opened the implementation pull request. - #3391
 
 ## Acceptance Criteria
 
@@ -401,5 +402,5 @@ Notes:
 
 - Finding 10: [build and release supply chain](../3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md)
 - EPIC: [cryptography audit and post-quantum readiness](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)
-- Related PRs: #3217 (the audit draft)
+- Related PRs: #3217 (the audit draft), #3361 (this spec), #3391 (the implementation)
 - Related issues: #2853 (the last change to the same `Containerfile` stages)
