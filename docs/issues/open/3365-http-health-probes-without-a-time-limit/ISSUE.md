@@ -84,8 +84,10 @@ The maintainer accepted this change on 2026-12-28 (Q3 in Design Decisions).
 
 ### Verified against `torrust/develop` at `bd8aebd13` (2026-12-25)
 
-Reproduction outcome: **Reproduced** for the HTTP tracker, in `manual-verification-evidence.md`. A network rule
-simulated the stuck service. The REST API probe has the same code and was not run.
+Reproduction outcome: **Reproduced** for the HTTP tracker (V1) and for the REST API (V2), in
+`manual-verification-evidence.md`. A network rule simulated the stuck service. V1 was run on 2026-12-25. Both were run
+on 2026-12-28 from this specification's branch, which has the same code; the table shows V1 of 2026-12-25, and V2 gave
+the same answers for the REST API.
 
 | Service | Answer of the health check | Log line about the service |
 | ------- | -------------------------- | -------------------------- |
@@ -94,7 +96,7 @@ simulated the stuck service. The REST API probe has the same code and was not ru
 | Accepts and stays silent | none in 30 s | none |
 
 After seven health checks whose clients gave up, the tracker still had seven connections open to the silent service,
-also 10 seconds later.
+also 10 seconds later. Every run gave these numbers.
 
 ## Scope
 
@@ -154,7 +156,7 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 - Analysis: the section "What happens".
 - Reproduction: done, V1 in `manual-verification-evidence.md`.
 - Regression tests: written and seen red before the fix (T1).
-- Fix, green run and like-for-like recheck with the same script (T2 and T3).
+- Fix, green run and like-for-like recheck with the same script and commands as V1 and V2 (T2 and T3).
 
 ## Regression Test Strategy
 
@@ -236,8 +238,8 @@ A reviewer ticks a criterion once it is verified; the author of the work leaves 
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | The HTTP tracker accepts and stays silent | `unshare -rn bash evidence/v1-stuck-service.sh` | Before the fix: no answer in 30 s and connections pile up. After it: a failed check, a `WARN` and no open connections | IN_PROGRESS | V1 (before the fix, done) |
-| M2  | The same for the REST API | The same script with the port of the REST API | As M1 | TODO | |
+| M1  | The HTTP tracker accepts and stays silent | `unshare -rn bash evidence/v1-stuck-service.sh <tracker binary> evidence/v1-tracker.toml <run directory>` | Before the fix: no answer in 30 s and connections pile up. After it: a failed check, a `WARN` and no open connections | IN_PROGRESS | V1 (before the fix, done) |
+| M2  | The same for the REST API | The command of M1 with the port of the REST API, `11212`, as a fourth argument | As M1 | IN_PROGRESS | V2 (before the fix, done) |
 
 The scripts in `evidence/` are disposable: they automate a reproduction that needs a real tracker and an outside
 actor, and the maintained protection is the regression tests. They stay in this folder with the closed spec. The short
