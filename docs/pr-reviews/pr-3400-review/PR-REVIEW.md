@@ -46,13 +46,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1, F2 and F3 are the three findings in the body of review 6534496521 by `coderabbitai[bot]`, at the head whose last commit is "docs(issues): record the spec-only PR in the #3398 specification". The review has no inline thread. The comment of `greptile-apps[bot]` has no finding. Review 6534411884 by `claude[bot]` has no finding: its body is a notice that automated review is disabled for a pull request from a fork.
+F1, F2 and F3 are the three findings in the body of review 6534496521 by `coderabbitai[bot]`, at the head whose last commit is "docs(issues): record the spec-only PR in the #3398 specification". The review has no inline thread. The first comment of `greptile-apps[bot]` has no finding. F4 is the inline thread of its review 6534663476, at the head whose last commit is "docs(pr-reviews): add the review audit of PR 3400". Review 6534411884 by `claude[bot]` has no finding: its body is a notice that automated review is disabled for a pull request from a fork.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 | review-finding:pr-3400-f1 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F2 | review-finding:pr-3400-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F3 | review-finding:pr-3400-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F4 | review-finding:pr-3400-f4 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -95,9 +96,23 @@ F1, F2 and F3 are the three findings in the body of review 6534496521 by `codera
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3400#issuecomment-8159910985
 
+### F4 - The audit skipped the `claude[bot]` review because of its author
+
+- PR number: 3400
+- Source review ID: 6534663476
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3400#discussion_r5077354621
+- Concern: The audit said that review 6534411884 was not processed because it came from `claude[bot]`. `AGENTS.md` requires processing every review, whoever wrote it, and telling the maintainer does not record an exception.
+- Solution: Read the review. Its body is a notice that automated review is disabled for a pull request from a fork, and it has no finding. The Findings introduction now says that instead of saying the review was not processed.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3400/reviews/6534411884 --jq .body` printed the notice; read the Findings introduction of this record.
+- Resolution reference: docs(pr-reviews): say what the claude[bot] review of PR 3400 holds
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3400#discussion_r5077394123
+
 ## Processing Log
 
 - 2026-12-28 18:20 UTC - Started audit, late: the consolidated reply was posted before this record existed. Review 6534496521 (`coderabbitai[bot]`, submitted 2026-12-28T18:10:54Z) has three findings in its body; a GraphQL query of the review threads returned `totalCount: 0`. The three fixes were pushed (last commit date 2026-12-28T18:16:02Z) and the reply https://github.com/torrust/torrust-tracker/pull/3400#issuecomment-8159910985 was created at 2026-12-28T18:19:20Z.
+- 2026-12-28 18:30 UTC - Review 6534663476 (`greptile-apps[bot]`, submitted 2026-12-28T18:26:23Z) has one inline thread, F4. The fix was pushed (commit date 2026-12-28T18:27:24Z), the reply was created at 2026-12-28T18:30:31Z, and the `resolveReviewThread` mutation returned `isResolved: true`.
 
 ## Completion Rules
 
