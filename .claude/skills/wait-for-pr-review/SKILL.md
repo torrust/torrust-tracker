@@ -3,7 +3,7 @@ name: wait-for-pr-review
 description: Wait for reviews from any reviewer with a deterministic Rust poller that spends no tokens, then run the review loop. Use when waiting for a review of an opened or updated PR.
 metadata:
   author: torrust
-  version: "1.6"
+  version: "1.7"
   semantic-links:
     related-artifacts:
       - .claude/skills/wait-for-pr-review/tool/Cargo.toml
@@ -276,8 +276,16 @@ distinct reviews in the audit record
 (`docs/pr-reviews/pr-<PR_NUMBER>-review/PR-REVIEW.md`) that have at least one `FIXED` finding. A
 restarted session, or a different agent or harness taking over the pull request, therefore resumes
 with the right count instead of starting at zero. When asking, say how many rounds ran, which
-findings keep coming back, and what you suggest. The contributor can raise the limit for that pull
-request; record the new limit in the pull request conversation.
+findings keep coming back, and what you suggest.
+
+The contributor can raise either limit for that pull request. Git is the source of truth
+(`AGENTS.md`, policy 9), so record the new limit in the repository before you push the next fix:
+append an entry to the Processing Log of the audit record with the new limit, the date and time from
+`date -u`, where it was given (`session chat`, or the URL of a comment the contributor wrote) and the
+contributor's words, not your paraphrase. If the pull request has no audit record yet, which can
+happen at the failed-check limit, append the entry to the progress log of its issue spec; without a
+spec, create the audit record from the template for it. Push the entry together with that fix. A
+comment in the pull request conversation is optional and never the source.
 
 ## A Review a Maintainer Requested
 
