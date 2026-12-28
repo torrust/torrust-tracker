@@ -523,8 +523,11 @@ removed afterwards.
 | Three packages, 2,000 s: `clippy-allow-reasons` (F4, not fixed yet) | 14:17 to 14:51 | 63,577 | 19 |
 | Four loops of the poller, 4,800 s | 14:51 to 16:11 | 4 x 1,469 = 5,876 | 0 |
 
-At the rates before the fix, these rounds would have about 17 failures of F1, 15 of F2 and 8 of F3. None of the
-140 lookup errors that the patch recorded is `Text file busy`. All of them come from tests that make the lookup fail.
+At the rates before the fix, these rounds would have about 17 failures of F1, 15 of F2 and 8 of F3. The
+script keeps the lookup errors of the failed rounds and of the last round of each loop only. There was no failed
+round of the poller, so 140 errors were kept, 28 from the last round of each of the five loops. None of them is
+`Text file busy`: all come from tests that make the lookup fail. A lookup that failed with `Text file busy` in an
+earlier round, without making a test fail, would not have been kept.
 
 What differs from the run before the fix: the load average was 1.5 at the start instead of 14.9, so other programs
 used the machine less. The loops made their own load: the poller ran at the same rate as before (0.31 rounds a
