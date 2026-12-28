@@ -62,6 +62,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F12 | review-finding:pr-3363-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3363-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F14 | review-finding:pr-3363-f14 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3363-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3363-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3363-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -247,6 +250,45 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5072546396
 
+### F15 - D1 promises an environment override that fails for an HTTP tracker
+
+- PR number: 3363
+- Source review ID: 6531305205
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074636553
+- Concern: D1 says the field can also be set with a `TORRUST_TRACKER_CONFIG_OVERRIDE_*` variable and gives the REST API as an example. `http_trackers` is a list, and the repository's analysis of a flat service configuration found that an override of a list item by its index fails. T1 could pass with the REST API example alone. The reviewer asks to limit the promise to the REST API or to plan indexed-list support.
+- Solution: Valid. D1 now says the override works for the REST API and not for an HTTP tracker, names the existing limitation and its record, and says this issue does not change it. T1 tests the override of the REST API and records what the indexed override of an HTTP tracker does. Indexed-list support is not planned here: it is a change of the configuration loader for every listener field, outside this issue.
+- Current-tree verification: Read `docs/issues/closed/2067-1978-analyze-flat-service-configuration/analysis.md`: it says the override `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_TRACKERS__0__BIND_ADDRESS` fails because the environment path is merged as a map and `http_trackers` must be a sequence. The override was not run for this pull request. Read D1 and the T1 row in the current tree.
+- Resolution reference: docs(issues): [#3357] limit the environment override of min_tls_version to the REST API
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F16 - Scenario M4 does not check the identity fields of the warning
+
+- PR number: 3363
+- Source review ID: 6531305205
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074636567
+- Concern: M4 expects one warning per listener but does not ask for `service_role` and `instance_index`, so two warnings without the fields would pass M4 and fail AC7.
+- Solution: Valid. The expected result of M4 now says that each warning carries the `service_role` and `instance_index` of its listener, and names AC7.
+- Current-tree verification: Read the M4 row and AC7 in the current tree: both name the two fields.
+- Resolution reference: docs(issues): [#3357] check the identity fields of the warning in scenario M4
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F17 - The aria2 row lists 1.35.0 as enough whatever its TLS library
+
+- PR number: 3363
+- Source review ID: 6531305205
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5074636582
+- Concern: aria2 1.35.0 built with OpenSSL 1.0.x cannot negotiate TLS 1.3, but the row gives 1.35.0 or later as the condition. The reviewer asks to add the version of the TLS library.
+- Solution: Valid. The row now requires 1.35.0 or later built with a library that has TLS 1.3 (OpenSSL 1.1.1 or later, GnuTLS 3.6.4 or later) and lists 1.35.0 or later built with an older library as not able to. The library versions are those of the library table of the same file.
+- Current-tree verification: Read the row and the OpenSSL and GnuTLS rows of the library table in the current tree. No aria2 build was run.
+- Resolution reference: docs(issues): [#3357] qualify aria2 1.35.0 by the version of its TLS library
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-25 20:18 UTC - Started audit. Review 6510109073 by `coderabbitai[bot]` holds four findings: F1 in an inline thread, F2 to F4 in its body only, so they have no thread. The Greptile summary (comment of 2026-12-25 13:11 UTC) has no finding, and review 6507912561 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
@@ -258,6 +300,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 09:54 UTC - The update of this record for round 2 was pushed at 09:53 UTC. Review 6528693992 by `greptile-apps[bot]`, made on the push of 09:50 UTC, holds one finding, F14, about that gap. Replied in its thread.
 - 2026-12-28 09:54 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 14 rows and 0 failures. Resolved the thread of F14.
 - 2026-12-28 13:41 UTC - No review arrived after the entry above. The branch was rebased on `develop`, because the merge of pull request #3362 conflicted with it in the "Subissues" section of the EPIC; the section now lists finding 01 and finding 03 in the format that pull request introduced. The rebase changes the head, so the `ACK` comments of `da2ce7` (2026-12-26) and of the maintainer (2026-12-28 09:38 UTC and 10:13 UTC) name commits that are no longer the head.
+- 2026-12-28 13:54 UTC - Round 3. Review 6531305205 by `coderabbitai[bot]` (2026-12-28 13:49 UTC), made on the rebased head, holds three findings in inline threads, F15 to F17. Their three fix commits and this update of the record are pushed together; the replies and the thread states follow in a later entry.
 
 ## Completion Rules
 

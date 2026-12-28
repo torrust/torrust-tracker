@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-28 13:40"
+last-updated-utc: "2026-12-28 13:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -372,6 +372,12 @@ the model that produced them.
   logging the warning, in the Claude Code session that wrote this specification (2026-12-28), so the note above
   that he has not seen the change no longer holds. The branch was rebased on `develop` the same day, because the
   merge of the specification of finding 01 conflicted with it in the "Subissues" section of the EPIC. - #3363
+
+- 2026-12-28 13:54 UTC - Claude Code (Claude Fable 5.2) - Applied a third review, from `coderabbitai[bot]` (2026-12-28), made on the
+  rebased branch. D1 and T1 limit the environment override to the REST API, because an override of a list item
+  by its index fails today; M4 checks the two identity fields of the warning; the client evidence qualifies
+  aria2 1.35.0 by the version of its TLS library. The findings are F15 to F17 of
+  `docs/pr-reviews/pr-3363-review/PR-REVIEW.md`. - #3363
 
 ## Acceptance Criteria
 
