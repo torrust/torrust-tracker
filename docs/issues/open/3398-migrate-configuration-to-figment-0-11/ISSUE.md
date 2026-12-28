@@ -272,7 +272,7 @@ Each scenario starts the tracker binary with a complete configuration in
 | M1  | Numeric database password in TOML                | `cargo run` with `password = 987654321` in `[core.database]`                                      | Start fails; the error names `core.database.password`; `987654321` is absent | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | Numeric access token from an environment override | `cargo run` with `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__ACCESS_TOKENS__ADMIN=424242`          | Start fails; the error names the option and the source; `424242` is absent   | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | `core.database` as an array (before and after)   | `cargo run` with `database = ["mysql://db_user:TestPasswordInTheDsn01@127.0.0.1:3306/torrust"]`   | Before the fix the string is shown; after it, it is absent                   | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | Valid configuration                              | `cargo run` with the default development configuration and one valid override                     | The tracker starts and the override is applied                               | TODO   | `manual-verification-evidence.md` section V4 |
+| M4  | Valid configuration with one override            | `TORRUST_TRACKER_CONFIG_OVERRIDE_HEALTH_CHECK_API__BIND_ADDRESS=127.0.0.1:1399 cargo run` with the default development configuration, then `curl -i http://127.0.0.1:1399/health_check` | The tracker starts; the health check API answers `200` on port 1399, the overridden address | TODO   | `manual-verification-evidence.md` section V4 |
 
 ### Disposable Verification Scripts
 
