@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-flaky-cli-tests"
 related-pr: 3372
-last-updated-utc: "2026-12-25 19:54"
+last-updated-utc: "2026-12-28 08:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -460,8 +460,9 @@ D5 is applied to F1 in every case, because its reasons do not depend on H1. Once
 seen in any real test, D4 is applied to every fixture with the pattern, because the pattern then is a
 known cause of failures. That alone does not show the cause of F2 or F3: each of them needs a failure of
 its own, in the loops or the hook repetitions before the fix, whose output or recorded lookup error is
-`Text file busy`. F1 is not reproduced yet. While that is so, such a failure of any test that uses its
-fixture is enough. If F1 fails again before the fix, it needs a failure of its own, as F2 and F3 do.
+`Text file busy`. F1 was not reproduced when this was written, and until it was, such
+a failure of any test that uses its fixture would have been enough. If F1 fails again before the fix, it needs a
+failure of its own, as F2 and F3 do. It did fail again on 2026-12-25 (section R8 of the evidence).
 
 T13 to T16 are the second pull request. Its loops (M4) also run with the patch, so points 5 and 7 hold for
 it too. T17 is done in both pull requests. T12 is done and is committed with this specification.
@@ -540,6 +541,7 @@ GPG.
 - 2026-12-25 19:46 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test changes and approved them for commit and pull request on 2026-12-25 in the session. T5, T8, T11 and T19 are done.
 - 2026-12-25 19:51 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Final verification of the first pull request: `linter all` and the pre-push hook pass, M1 to M3 are done, and the branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`. T17 and M6 stay open for the second pull request.
 - 2026-12-25 19:54 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Opened PR #3372, the first implementation pull request (F1, F2, F3 and the hook fixture). The second one (F4) follows after its merge.
+- 2026-12-28 08:30 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the reviews of `coderabbitai[bot]` and `da2ce7` on PR #3372. This corrects the entry of 2026-12-25 14:15 UTC: the report of one of the six F1 failures does not show `Text file busy` itself; the patch recorded the error in that round (section R8). The fake `gh` no longer leaves a `sleep` behind when it is killed, and section R12 says what the loops after the fix do not show about the lookup errors and the load.
 
 ## Acceptance Criteria
 

@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-22 21:27"
+last-updated-utc: "2026-12-28 08:30"
 ---
 
 # Manual Verification Evidence
