@@ -371,7 +371,7 @@ the model that produced them.
       which clients need it (from the evidence file), and what to do behind a reverse proxy. The migration guide
       has the same as an upgrade step.
 - [ ] AC10: An ADR records the decision.
-- [x] AC11: Finding 03 and the findings table of the audit EPIC link the GitHub issue.
+- [ ] AC11: Finding 03 and the findings table of the audit EPIC link the GitHub issue.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
