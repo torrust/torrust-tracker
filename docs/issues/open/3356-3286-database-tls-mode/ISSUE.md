@@ -132,10 +132,12 @@ The configuration fails to load, and so the tracker does not start, when:
 
 Why `ca_cert_path` is rejected with a mode that does not verify: the driver would never use it
 to decide anything, so accepting it would let an operator believe the server is verified when it
-is not. Why PEM text is rejected: `sqlx-core` treats a value that starts with `-----BEGIN` and
-ends with `-----` as an inline certificate, not a path (`src/net/tls/mod.rs`,
-`impl From<String> for CertificateInput`). The field is a path, so the configuration does not
-pass such a value on.
+is not. Why PEM text is rejected: the field is a path. Both URL parsers pass the value to
+`ssl_ca` (MySQL) or `ssl_root_cert` (PostgreSQL), which always take a file path
+(`src/options/parse.rs` and `src/options/mod.rs` of each driver), so PEM text would fail later
+as a missing file, with an error that does not explain it. The conversion of text that starts
+with `-----BEGIN` into an inline certificate (`sqlx-core`, `src/net/tls/mod.rs`,
+`impl From<String> for CertificateInput`) is used for `PGSSLROOTCERT`, not for the URL.
 
 The configuration package does not read the file. Whether it exists and is a valid certificate
 is checked at startup (D7).
