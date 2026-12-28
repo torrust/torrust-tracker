@@ -194,6 +194,54 @@
 //! ssl_key_path = "./storage/tracker/lib/tls/localhost.key"
 //! ```
 //!
+//! ### Minimum TLS version
+//!
+//! A listener with a `tls_config` accepts **TLS 1.3 only** by default. A client that offers only
+//! TLS 1.2 is refused during the handshake with the `protocol_version` alert, before any HTTP
+//! request is read.
+//!
+//! To accept TLS 1.2 clients as well, set `min_tls_version` in the `tls_config` of that listener.
+//! The option is per listener, so the HTTP tracker can allow TLS 1.2 while the API keeps the
+//! default:
+//!
+//! ```toml
+//! [[http_trackers]]
+//! bind_address = "0.0.0.0:7070"
+//!
+//! [http_trackers.tls_config]
+//! ssl_cert_path = "./storage/tracker/lib/tls/localhost.crt"
+//! ssl_key_path = "./storage/tracker/lib/tls/localhost.key"
+//! min_tls_version = "1.2" # optional; the default is "1.3"
+//! ```
+//!
+//! The valid values are the strings `"1.3"` and `"1.2"`. Any other value, the number `1.2`
+//! included, is a configuration error. `"1.2"` means TLS 1.2 **and** TLS 1.3: a client that offers
+//! both still gets TLS 1.3. A TLS 1.2 connection cannot use post-quantum key exchange, so the
+//! tracker logs a warning at startup for each listener that allows it.
+//!
+//! Clients known to need `"1.2"` (the sources are in the client evidence of issue #3357):
+//!
+//! - the official Windows builds of aria2;
+//! - clients that use the Windows system TLS on Windows 10 or Windows Server 2016 and 2019;
+//! - clients linked against OpenSSL older than 1.1.1, which is the system OpenSSL of Ubuntu 16.04,
+//!   Debian 8 and 9, and `CentOS` 7;
+//! - libtorrent 1.2 built with Boost older than 1.64.
+//!
+//! Several clients are unknown, and nobody measured how much tracker traffic still uses TLS 1.2.
+//!
+//! **Behind a reverse proxy** the option concerns only the connection from the proxy to the
+//! tracker, and only when that connection uses TLS (the listener has a `tls_config`). The proxy
+//! decides what it accepts from clients. If the proxy talks TLS to the tracker, make the proxy
+//! offer TLS 1.3 before you allow TLS 1.2: nginx older than 1.23.4 does not offer it to an upstream
+//! by default and needs `proxy_ssl_protocols TLSv1.2 TLSv1.3;`.
+//!
+//! **Environment override.** For the API the option can be set with
+//! `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION`. The value must keep its
+//! double quotes (`'"1.2"'` in a shell), because a bare `1.2` is read as a number and refused. An
+//! HTTP tracker cannot be reached by an override, because an override cannot address an item of
+//! the `http_trackers` list: set the option in the configuration file or in
+//! `TORRUST_TRACKER_CONFIG_TOML`.
+//!
 //! ## Type conventions for configuration fields
 //!
 //! Configuration struct fields whose value space is **smaller than the raw primitive** must be

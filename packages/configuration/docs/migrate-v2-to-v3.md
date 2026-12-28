@@ -31,6 +31,7 @@ configuration before loading it with the active runtime.
 | No announce `ip` opt-in      | Per-HTTP-tracker `use_ip_from_query_string`                      | #1987    | Active |
 | Unbounded announce interval  | `[core.announce_policy] interval` / `interval_min` ≤ `2147483647` | #2466    | Active |
 | Fixed shutdown timings       | Optional `[application.shutdown]` budgets                        | #2668    | Active |
+| TLS 1.2 and 1.3 accepted     | TLS 1.3 only; optional `min_tls_version = "1.2"` per `tls_config`  | #3357    | Active |
 
 ## Practical migration sequence
 
@@ -48,6 +49,8 @@ configuration before loading it with the active runtime.
    converted configuration. Omit `[core.database]` for a public deployment
    that does not enable a persistence-backed capability; otherwise configure
    its selected database explicitly.
+8. Decide for each listener with a `tls_config` whether it must still accept
+   TLS 1.2 clients; they are refused by default (step 13).
 
 ## Step 1: Update the schema version
 
@@ -444,6 +447,60 @@ event_listener_drain_in_secs` is below `deadline_in_secs`. The container
 runtime must wait at least `deadline_in_secs` plus 5 seconds before it sends
 `SIGKILL`; see [Stopping the Tracker](../../../docs/containers.md#stopping-the-tracker).
 
+## Step 13: Decide whether a TLS listener must accept TLS 1.2 (behavior change)
+
+**Issue**: #3357 — TLS 1.3 is the default minimum version of the TLS listeners
+
+This step needs no change to the file, but the behavior changes. With a v2
+configuration an HTTP tracker or REST API listener with a TLS table accepted TLS
+1.2 and TLS 1.3. In v3 it accepts **TLS 1.3 only** by default: a client that
+offers only TLS 1.2 is refused during the handshake with the `protocol_version`
+alert.
+
+To accept TLS 1.2 clients as well, add the optional `min_tls_version` to the
+`tls_config` of each listener that needs it:
+
+```toml
+[http_trackers.tls_config]
+ssl_cert_path = "/etc/torrust/tracker/tls/tracker.crt"
+ssl_key_path = "/etc/torrust/tracker/tls/tracker.key"
+min_tls_version = "1.2" # optional; the default is "1.3"
+```
+
+| Value             | The listener accepts | Startup log                         |
+| ----------------- | -------------------- | ----------------------------------- |
+| omitted or `"1.3"` | TLS 1.3              | nothing                             |
+| `"1.2"`           | TLS 1.2 and TLS 1.3  | one `WARN` line for that listener   |
+
+Any other value, the number `1.2` included, is a configuration error. A TLS 1.2
+connection cannot use post-quantum key exchange, which is why it is no longer
+accepted without a decision of the operator.
+
+Known clients that need `"1.2"`:
+
+- the official Windows builds of aria2;
+- clients that use the Windows system TLS on Windows 10 or Windows Server 2016
+  and 2019;
+- clients linked against OpenSSL older than 1.1.1, the system OpenSSL of Ubuntu
+  16.04, Debian 8 and 9, and CentOS 7;
+- libtorrent 1.2 built with Boost older than 1.64.
+
+Several clients are unknown, and nobody measured how much tracker traffic still
+uses TLS 1.2.
+
+**Behind a reverse proxy.** If the proxy terminates TLS and talks plain HTTP to
+the tracker, nothing changes: the proxy decides which versions clients may use.
+If the proxy talks TLS to the tracker, the proxy is the TLS client. Make it
+offer TLS 1.3 first: nginx older than 1.23.4 does not offer it to an upstream by
+default and needs `proxy_ssl_protocols TLSv1.2 TLSv1.3;`. Allow TLS 1.2 on the
+tracker listener only if the proxy cannot.
+
+**Environment override.** For the REST API the option can be set with
+`TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION`; the
+value keeps its double quotes (`'"1.2"'` in a shell), because a bare `1.2` is
+read as a number and refused. An HTTP tracker cannot be reached by an override:
+set the option in the file or in `TORRUST_TRACKER_CONFIG_TOML`.
+
 ## Complete representative v3 configuration
 
 This configuration shows a direct TLS HTTP tracker, one UDP listener, an HTTP
@@ -540,6 +597,7 @@ Use this checklist to verify your configuration is ready for v3:
 - [ ] `use_ip_from_query_string` left disabled unless client-supplied peer IPs are trusted
 - [ ] `interval` and `interval_min` in `[core.announce_policy]` are at most `2147483647`
 - [ ] `[application.shutdown]` budgets reviewed (optional; the container runtime waits at least `deadline_in_secs` plus 5 seconds)
+- [ ] TLS listeners reviewed: TLS 1.2 clients are refused unless the listener sets `min_tls_version = "1.2"`
 - [ ] Network database URLs replaced with component fields; database passwords are non-empty
 - [ ] Explicit SQLite configuration retained during the fixed-SQLite bridge period
 
