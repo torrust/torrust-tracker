@@ -157,6 +157,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-28 18:25 UTC - Correction of two earlier entries. The first entry says "the maintainer was told" about review 6530209725; when that entry was written and pushed he had not been told. He was told later the same day, and he decided on 2026-12-28, in the author's session, that the review is not processed ("No, skip it"). The same commit recorded F1 to F5 with their final thread states before the replies were posted (finding F6).
 - 2026-12-28 18:25 UTC - Recorded review 6530416144 (`greptile-apps[bot]`, two inline comments on commit `c744d867c`) as F6 and F7, after replying on both threads at 18:24:42 and 18:24:44 UTC. The threads are not resolved yet.
 - 2026-12-28 18:26 UTC - Resolved the threads of F6 and F7. A GraphQL fetch showed no unresolved thread. `validate-audit-record.py --pr-number 3389` reported 7 rows and 0 failures.
+- 2026-12-28 18:30 UTC - Correction of the previous entry, which says the threads of F6 and F7 were resolved by the author. A GraphQL fetch of `resolvedBy` showed that `greptile-apps[bot]` resolved the thread of F6 after the reply; the author resolved only the thread of F7.
 
 ## Completion Rules
 
