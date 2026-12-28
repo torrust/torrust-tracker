@@ -9,7 +9,7 @@ github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version-spec"
 related-pr: 3363
-last-updated-utc: "2026-12-28 14:07"
+last-updated-utc: "2026-12-28 17:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -280,7 +280,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO   | Add `min_tls_version` to `TlsConfig` | The enum, the default `"1.3"`, parsing of `"1.2"` and `"1.3"`, rejection of other values. Unit tests in the configuration package, including one that sets the field of the REST API with an environment override and one that records what the indexed override of an HTTP tracker does (D1). Every `TlsConfig { .. }` literal in the workspace compiles. Depends on: nothing. |
+| T1  | DONE   | Add `min_tls_version` to `TlsConfig` | The enum, the default `"1.3"`, parsing of `"1.2"` and `"1.3"`, rejection of other values. Unit tests in the configuration package, including one that sets the field of the REST API with an environment override and one that records what the indexed override of an HTTP tracker does (D1). Every `TlsConfig { .. }` literal in the workspace compiles. Depends on: nothing. |
 | T2  | TODO   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
 | T3  | TODO   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
 | T4  | TODO   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
@@ -312,7 +312,7 @@ increment (prose-first Arrange-Act-Assert comparison), recorded in the progress 
 - [x] Folder-style spec drafted in `docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -383,6 +383,15 @@ the model that produced them.
 - 2026-12-28 14:07 UTC - Claude Code (Claude Fable 5.2) - Applied a fourth review, from `coderabbitai[bot]` (2026-12-28): D1 says that
   an HTTP tracker can also get the setting from `TORRUST_TRACKER_CONFIG_TOML`, and that only the per-value
   override is unavailable for it. The finding is F18 of the same record. - #3363
+
+- 2026-12-28 17:10 UTC - Claude Code (Claude Fable 5.2) - The specification pull request #3363 was merged on 2026-12-28 17:05 UTC.
+  T1 done on the implementation branch: `MinTlsVersion` and the `min_tls_version` field, with unit tests written
+  first (they failed to compile without the type). The two points D1 left as "not run" were run with
+  `cargo test -p torrust-tracker-configuration` (stable Rust toolchain, 185 tests pass): from the environment an
+  unquoted `1.2` is refused as a float and the error names both valid values, the quoted form `"1.2"` works for
+  the REST API, and the indexed override of an HTTP tracker fails to load with "found map, expected a sequence".
+  Test design review: each test has one act and asserts only what the type decides; the three override tests
+  sit with the other override tests of the schema module, because the loader and not the type decides them.
 
 ## Acceptance Criteria
 

@@ -556,6 +556,7 @@ mod tests {
     use crate::v3_0_0::logging::TraceStyle;
     use crate::v3_0_0::network::ExternalIp;
     use crate::v3_0_0::shutdown::{Shutdown, ShutdownBudgetInSecs};
+    use crate::v3_0_0::tls::MinTlsVersion;
     use crate::v3_0_0::tracker_api::HttpApi;
     use crate::v3_0_0::udp_tracker::UdpTracker;
     use crate::validator::{SemanticValidationError, Validator};
@@ -909,6 +910,99 @@ mod tests {
 
             // Assert
             assert_eq!(shutdown.deadline_in_secs.get(), 30);
+
+            Ok(())
+        });
+    }
+
+    const REST_API_WITH_TLS: &str =
+        "[http_api]\n\n[http_api.tls_config]\nssl_cert_path = \"certificate.pem\"\nssl_key_path = \"private-key.pem\"";
+
+    const HTTP_TRACKER_WITH_TLS: &str = "[[http_trackers]]\n\n[http_trackers.tls_config]\nssl_cert_path = \"certificate.pem\"\nssl_key_path = \"private-key.pem\"";
+
+    #[test]
+    #[allow(
+        clippy::result_large_err,
+        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    )]
+    fn configuration_should_allow_to_override_the_minimum_tls_version_of_the_rest_api_with_a_quoted_env_var() {
+        figment::Jail::expect_with(|jail| {
+            // Arrange
+            jail.set_env(
+                "TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION",
+                "\"1.2\"",
+            );
+            let info = mandatory_options_toml_with(REST_API_WITH_TLS);
+
+            // Act
+            let configuration = Configuration::load(&info).expect("configuration should load");
+
+            // Assert
+            let tls_config = configuration
+                .http_api
+                .expect("the REST API should be configured")
+                .tls_config
+                .expect("the REST API should have a TLS configuration");
+            assert_eq!(tls_config.min_tls_version, MinTlsVersion::V1_2);
+
+            Ok(())
+        });
+    }
+
+    #[test]
+    #[allow(
+        clippy::result_large_err,
+        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    )]
+    fn configuration_should_reject_an_unquoted_minimum_tls_version_from_an_env_var_and_name_the_valid_values() {
+        figment::Jail::expect_with(|jail| {
+            // Arrange: without quotes the environment provider reads `1.2` as a number.
+            jail.set_env("TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION", "1.2");
+            let info = mandatory_options_toml_with(REST_API_WITH_TLS);
+
+            // Act
+            let error = Configuration::load(&info)
+                .expect_err("a number should not be a minimum TLS version")
+                .to_string();
+
+            // Assert
+            assert!(
+                error.contains("\"1.2\"") && error.contains("\"1.3\"") && error.contains("MIN_TLS_VERSION"),
+                "the error should name the key and both valid values: {error}"
+            );
+
+            Ok(())
+        });
+    }
+
+    /// An environment override cannot address an item of the `http_trackers` list by its index:
+    /// the provider merges the path as a table, and a table is not a list. This holds for every
+    /// field of a listener, so an HTTP tracker gets `min_tls_version` from the complete
+    /// configuration only (the file or `TORRUST_TRACKER_CONFIG_TOML`).
+    #[test]
+    #[allow(
+        clippy::result_large_err,
+        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    )]
+    fn configuration_should_fail_to_load_when_an_env_var_overrides_the_minimum_tls_version_of_an_http_tracker_by_index() {
+        figment::Jail::expect_with(|jail| {
+            // Arrange
+            jail.set_env(
+                "TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_TRACKERS__0__TLS_CONFIG__MIN_TLS_VERSION",
+                "\"1.2\"",
+            );
+            let info = mandatory_options_toml_with(HTTP_TRACKER_WITH_TLS);
+
+            // Act
+            let error = Configuration::load(&info)
+                .expect_err("an indexed override of a list item should not load")
+                .to_string();
+
+            // Assert
+            assert!(
+                error.contains("expected a sequence") && error.contains("HTTP_TRACKERS"),
+                "the error should say that the list was given as a table: {error}"
+            );
 
             Ok(())
         });

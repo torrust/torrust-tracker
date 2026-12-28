@@ -111,6 +111,7 @@ mod tests {
         let err = make_rust_tls(&TlsConfig {
             ssl_cert_path: utf8_path(&cert_file),
             ssl_key_path: utf8_path(&key_file),
+            ..TlsConfig::default()
         })
         .await
         .expect_err("bad_cert_and_key_files");
@@ -155,6 +156,7 @@ mod tests {
         let err = make_rust_tls(&TlsConfig {
             ssl_cert_path: Utf8PathBuf::from(""),
             ssl_key_path: Utf8PathBuf::from(""),
+            ..TlsConfig::default()
         })
         .await
         .expect_err("missing_config");
