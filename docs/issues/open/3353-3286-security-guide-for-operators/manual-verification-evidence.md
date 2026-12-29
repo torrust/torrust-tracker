@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
-last-updated-utc: "2026-12-25 21:03"
+last-updated-utc: "2026-12-29 12:24"
 ---
 
 # Manual Verification Evidence
@@ -182,6 +182,15 @@ Step 4: both downloads take the installer from the `main` branch, not from a rel
 
 Met. None of the four changes is merged at that commit, and the page marks the four as planned
 and states that commit.
+
+#### Repeated at `51cbcb139` (2026-12-29)
+
+`develop` moved after the run above: the installer pin of finding 10 was merged with pull
+request #3391. Steps 1, 3 and 4 were repeated at commit `51cbcb139`, and `tls.rs` was searched again. The
+database configuration has no TLS field, `TlsConfig` holds only the two paths, and the `token`
+query parameter is still read. The `Containerfile` now downloads a `cargo-binstall` release
+archive of the version in `ARG CARGO_BINSTALL_VERSION` and checks it with `sha256sum -c`. The
+page was changed to describe the pin as merged and the other three changes as planned.
 
 ## Failures and Follow-up
 

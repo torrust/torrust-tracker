@@ -21,8 +21,8 @@ It comes from the [cryptography audit][audit] of December 2026. Every statement 
 code, to a finding of that audit, or to one of the audit's [sources][sources] (cited as S1, S2
 and so on).
 
-> **State of this page:** it describes the `develop` branch at commit `c56dcdcf5` (2026-12-25).
-> Four changes are decided for the next major release (4.0.0) and are **not merged yet**. They
+> **State of this page:** it describes the `develop` branch at commit `51cbcb139` (2026-12-29).
+> Three changes are decided for the next major release (4.0.0) and are **not merged yet**. They
 > are marked "Planned before 4.0.0" and listed in [Planned before 4.0.0](#planned-before-400).
 
 To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not open a public issue.
@@ -162,7 +162,11 @@ commit this page describes.** The details can change until each change is merged
 | The database TLS `mode` becomes mandatory for MySQL and PostgreSQL                                 | The tracker does not start with those drivers until you choose a mode                                    | [finding 01][f01] |
 | TLS 1.3 becomes the default minimum version, with an option to allow TLS 1.2                       | Clients that only speak TLS 1.2 are refused unless you allow them                                        | [finding 03][f03] |
 | The REST API stops accepting the token in the `token` query parameter                              | Only the `Authorization` header works                                                                    | [finding 07][f07] |
-| The installer that the container build downloads is pinned                                         | Nothing to do. It protects the release image                                                             | [finding 10][f10] |
+
+A fourth change of the release plan is already merged: the container build installs a fixed
+version of the `cargo-binstall` installer and checks its SHA-256 checksum
+([`Containerfile`][code-containerfile], [finding 10][f10]). It protects the build of the release
+image, and you have nothing to do.
 
 ## Known Gaps
 
@@ -236,6 +240,7 @@ and more aggressive timeline (S2). What the project waits for is in the audit's 
 [code-udp-server]: ../../packages/configuration/src/v3_0_0/udp_tracker_server.rs
 [code-auth]: ../../packages/axum-rest-api-server/src/v1/middlewares/auth.rs
 [code-request-log]: ../../packages/axum-server/src/request_log.rs
+[code-containerfile]: ../../Containerfile
 [code-cookie]: ../../packages/udp-core/src/connection_cookie.rs
 [code-peer-key]: ../../packages/tracker-core/src/authentication/key/peer_key.rs
 [code-peer-ip]: ../../packages/http-protocol/src/v1/services/peer_ip_resolver.rs

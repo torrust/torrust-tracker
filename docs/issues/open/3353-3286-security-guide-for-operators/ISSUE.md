@@ -9,7 +9,7 @@ github-issue: 3353
 spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
 branch: "3353-3286-security-guide-for-operators"
 related-pr: 3381
-last-updated-utc: "2026-12-28 11:52"
+last-updated-utc: "2026-12-29 12:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -225,6 +225,10 @@ the model that produced them.
   the page and the note of the Caddy example tell the operator to enable `on_reverse_proxy`
   without saying that the listener must then be reachable only from the proxy. Both now state
   that prerequisite. - `review-finding:pr-3381-f1`
+- 2026-12-29 12:24 UTC - Claude Code (Claude Sonnet 5.6) - Rebased the branch of pull request #3381.
+  `develop` had merged the installer pin of finding 10 (pull request #3391), so the page now
+  describes it as merged and marks three changes as planned. Repeated M3 at `51cbcb139`. -
+  `manual-verification-evidence.md` section V3
 
 ## Acceptance Criteria
 
