@@ -87,7 +87,7 @@ fixture that other packages' tests use. When one applies, the ADR requires:
 
 ```sh
 cargo metadata --no-deps --format-version 1 > /dev/null
-cargo machete
+cargo machete --with-metadata
 cargo deny check bans
 cargo test -p <crate>
 cargo test --doc -p <crate>   # only for a crate with a library target
@@ -96,13 +96,13 @@ linter all
 ./contrib/dev-tools/git/hooks/pre-commit.sh
 ```
 
-For a publishable crate also run the packaging check:
+For a publishable crate also run the packaging check of the pre-push hook:
 
 ```sh
-cargo package -p <crate>
+cargo +stable package --workspace --no-verify --allow-dirty
 ```
 
-It fails while a workspace dependency of the crate is not on crates.io yet; publish the
-dependencies first (see the release process).
+`cargo package -p <crate>` is not a substitute: it builds against the versions of the workspace
+dependencies that are on crates.io, which can be missing or older than the local ones.
 
 `cargo test --doc` fails with `no library targets found` for a binary-only crate.
