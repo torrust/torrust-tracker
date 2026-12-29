@@ -80,7 +80,7 @@ fixture that other packages' tests use. When one applies, the ADR requires:
 
 - the `testing` feature, with a comment that says what it gates;
 - a path-only dev-dependency of the package on itself that enables the feature;
-- the self entry in `deny.toml`;
+- the self entry in the `wrappers` of the package in `deny.toml`, only when it has a ban entry there;
 - a `cargo machete` ignore entry when no target of the package names the crate.
 
 ## Verification
