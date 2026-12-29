@@ -51,6 +51,28 @@ impl TrackerContainer {
 
         let container = Docker::run(&self.image, &self.name, options).expect("A tracker local docker image should be running");
 
+        self.running = Some(container);
+
+        self.wait_until_healthy_with_clean_logs();
+    }
+
+    /// Restarts the running container, so that the entry script runs a second time on the same
+    /// file system, as it does under a restart policy.
+    ///
+    /// # Panics
+    ///
+    /// Will panic if the container is not running or can't be restarted.
+    pub fn restart(&self) {
+        let container = self.running.as_ref().expect("Container should be running to restart it");
+
+        tracing::info!("Restarting docker tracker container: {} ...", self.name);
+
+        Docker::restart(container).expect("Container should be restarted");
+
+        self.wait_until_healthy_with_clean_logs();
+    }
+
+    fn wait_until_healthy_with_clean_logs(&self) {
         tracing::info!("Waiting for the container {} to be healthy ...", self.name);
 
         let is_healthy = Docker::wait_until_is_healthy(&self.name, Duration::from_secs(10));
@@ -58,8 +80,6 @@ impl TrackerContainer {
         assert!(is_healthy, "Unhealthy tracker container: {}", self.name);
 
         tracing::info!("Container {} is healthy ...", &self.name);
-
-        self.running = Some(container);
 
         self.assert_logs_are_clean();
     }
