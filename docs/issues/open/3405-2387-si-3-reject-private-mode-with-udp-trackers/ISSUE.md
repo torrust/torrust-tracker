@@ -9,7 +9,7 @@ github-issue: 3405
 spec-path: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
 branch: "3405-2387-si-3-reject-private-mode-with-udp-trackers"
 related-pr: 3432
-last-updated-utc: "2026-12-29 13:52"
+last-updated-utc: "2026-12-29 15:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -207,6 +207,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-29 13:40 UTC - Claude Code (Opus 5.6), SI-3 session - PR 3406 merged; implemented T1 to T6 on `develop` `b9ee521a6`. One addition to the file list: the unit test of the shipped templates only loaded them, so it could not detect a template that the validation rejects; it now validates them too. Manual scenarios M1 to M3 are in `manual-verification-evidence.md`. No retrospective: the code matched the specification, and nothing material was found.
 - 2026-12-29 13:48 UTC - Claude Code (Opus 5.6), SI-3 session - Independent review before the pull request passed (`agent-replies/task-reviewer-t6-r1.json`); its findings are fixed: these timestamps, the name of one unit test, the comments that point from the code to the ADR, and this note: `log_udp_tracker_services_not_started` is removed, not reduced, because only its `INFO` line was left; the caller logs it. The reply file cites the old name of the test, `it_should_accept_udp_trackers_only_in_a_public_tracker`, now `it_should_accept_a_tracker_that_is_public_or_has_no_udp_trackers`.
 - 2026-12-29 13:52 UTC - Claude Code (Opus 5.6), SI-3 session - The pre-commit gate (with `linter all`) passed on every commit and the pre-push gate on the push. Opened the implementation pull request, PR 3432.
+- 2026-12-29 15:47 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3432 (finding F1): AC3 was checked while four of the seven shipped configurations were only validated, not started. All seven were started; the results are in `manual-verification-evidence.md` section V4.
 
 ## Acceptance Criteria
 
@@ -255,7 +256,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | --- | --- | --- |
 | AC1 | DONE | Process test `inconsistent_settings::it_should_fail_startup_before_any_service_starts_when_a_private_tracker_has_a_udp_tracker`; `manual-verification-evidence.md` section V1; rerun by the reviewer |
 | AC2 | DONE | Unit test `it_should_accept_a_tracker_that_is_public_or_has_no_udp_trackers`; `manual-verification-evidence.md` sections V2 and V3; rerun by the reviewer |
-| AC3 | DONE | `it_should_load_every_shipped_configuration_template` loads and validates the seven templates; the reviewer started the development, UDP benchmarking and no-persistence ones. The other four were validated, not started |
+| AC3 | DONE | `it_should_load_every_shipped_configuration_template` loads and validates the seven templates; the seven start and exit `0`, unchanged: `manual-verification-evidence.md` section V4 |
 | AC4 | TODO | ADR `20261229133322` is written and indexed and records decision D9; an ADR is accepted when its pull request merges |
 | AC5 | DONE | `docs/logging.md`, "Changes in 4.0.0", item 10 |
 

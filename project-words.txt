@@ -240,6 +240,7 @@ bools
 bottlenecked
 bufs
 buildid
+bwrap
 byteorder
 callgrind
 callsites

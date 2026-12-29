@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
-last-updated-utc: "2026-12-29 13:48"
+last-updated-utc: "2026-12-29 15:47"
 ---
 
 # Manual Verification Evidence
@@ -12,7 +12,7 @@ Show, with the real release binary, what the tracker does today with a private c
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-29, from 13:35 to 13:39.
+- Date and time (UTC): 2026-12-29, from 13:35 to 13:39 (V0 to V3) and from 15:46 to 15:47 (V4).
 - Artifacts under test, both `cargo build --release --bin torrust-tracker` with `rustc 1.100.1 (20ddd0171 2026-11-25)` (stable):
   - **before**: `develop` at `b9ee521a6`, without any change of this issue;
   - **after**: the same commit plus the changes of this pull request in `packages/configuration` and `src/app.rs`.
@@ -172,6 +172,45 @@ The level, target and message of every record of the two runs, sorted and with t
 #### Conclusion
 
 Met. The two UDP trackers listen, and the log is the one of before.
+
+### V4 - Every shipped configuration starts (AC3)
+
+- Goal: each of the seven files in `share/default/config` starts, without a change to the file.
+- Initial state: the release binary built from this branch at `test(tracker): [#3405] assert the validation result of every shipped template`, with the same compiler as above. The two database servers were new containers, MySQL 8.4.13 (`mysql:8.4`) and PostgreSQL 17.12 (`postgres:17`), with the database, user and password of the templates, published on `127.0.0.1`.
+- Status: `DONE`
+
+The container templates use the path `/var/lib/torrust/tracker/database` and the host names `mysql` and `postgres`. `bwrap` supplied both, so the tracker ran directly on the host, not in the container image:
+
+```bash
+printf '127.0.0.1 localhost mysql postgres\n' > .tmp/si3/hosts
+for t in share/default/config/tracker.*.toml; do
+  n=$(basename "$t" .toml)
+  echo "== $t"
+  bwrap --dev-bind / / --tmpfs /var/lib --dir /var/lib/torrust/tracker/database \
+    --ro-bind .tmp/si3/hosts /etc/hosts \
+    bash .tmp/si3/run.sh target/release/torrust-tracker "$t" ".tmp/si3/$n"
+done
+```
+
+#### Observed Result
+
+| File | Health check answered | Listening sockets | Exit code | `WARN`/`ERROR` records |
+| --- | --- | --- | --- | --- |
+| `tracker.container.mysql.toml` | yes | tcp 127.0.0.1:1313 | 0 | one `WARN` |
+| `tracker.container.no-persistence.toml` | yes | tcp 0.0.0.0:1313, tcp 0.0.0.0:7070, udp 0.0.0.0:6969 | 0 | none |
+| `tracker.container.postgresql.toml` | yes | tcp 127.0.0.1:1313 | 0 | one `WARN` |
+| `tracker.container.sqlite3.toml` | yes | tcp 127.0.0.1:1313 | 0 | one `WARN` |
+| `tracker.development.sqlite3.toml` | yes | tcp 0.0.0.0:1212, tcp 0.0.0.0:7070, tcp 0.0.0.0:7171, tcp 127.0.0.1:1313, udp 0.0.0.0:6868, udp 0.0.0.0:6969 | 0 | none |
+| `tracker.e2e.container.sqlite3.toml` | yes | tcp 0.0.0.0:1212, tcp 0.0.0.0:1313, tcp 0.0.0.0:7070, udp 0.0.0.0:6969 | 0 | none |
+| `tracker.udp.benchmarking.toml` | yes | tcp 127.0.0.1:1313, udp 0.0.0.0:3000 | 0 | none |
+
+The `WARN` is the same message in the three files, `No services enabled in configuration`: they have no UDP tracker, HTTP tracker or REST API section. After the run, the MySQL and the PostgreSQL database each had the tables `_sqlx_migrations`, `keys`, `torrent_aggregate_metrics`, `torrents` and `whitelist`.
+
+The `start` and `end` lines of `run.sh` are left out: in this run they differ from the timestamps of the tracker's records by up to half a second. No result here depends on them.
+
+#### Conclusion
+
+Met. The seven files start and stop with `0`.
 
 ## Test Evidence
 
