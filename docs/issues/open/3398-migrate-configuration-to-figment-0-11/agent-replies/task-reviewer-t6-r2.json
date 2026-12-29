@@ -1,0 +1,45 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t6",
+  "round": 2,
+  "created-utc": "2026-12-29 12:37",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Scope: the whole issue, tasks T1 to T7, after the rebase onto develop. Both major findings of round 1 are fixed, AC1 to AC9 hold, and the workspace tests and linters pass. I found no configuration shape that shows a secret beyond the two recorded limitations, and none of the non-secret options I tried lost its value. One minor and one nit finding remain; neither blocks.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md, Implementation Completion Review and the Progress Log entry it relies on",
+      "description": "The section says that no retrospective is needed because the implementation follows the plan, and the log entry of 12:15 UTC says that nothing deviated from it. Since then the review found two gaps and the rule of the paths was redesigned (T7). Remediation: update the reason so that it covers T7, for example that the lesson (a secret can also show at the paths above its option) is recorded in the decision 'A path is secret by its relation to a secret option', or write a short implementation-retrospective.md."
+    },
+    {
+      "severity": "Nit",
+      "location": "packages/configuration/src/secret_options.rs, can_hold_a_secret",
+      "description": "The code does not say why an empty path is excluded, although can_reach alone would treat it as a table above every secret. A reader who removes the check hides every message without a path; one test in lib.rs, about source paths, fails then. Remediation: one comment line with the reason."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "Read the new rule as new code: can_reach covers a path above, at or below a secret option and one that leaves the way at an array index; is_other_database_option covers what is below core.database except the six named options themselves.",
+    "Probe: a temporary test loaded 48 configuration shapes through Configuration::load and searched Display and Debug. Every shape that leaked in round 1 is hidden, except a DSN in driver, a DSN in port and a DSN as a key, which are the recorded limitations. Non-secret options of core, http_api, http_api.tls_config and http_trackers keep their value, and the fixed messages of the package are still shown. Two shapes did not test what they were meant to, because the TOML put http_api and udp_trackers inside the logging table; http_api as a string is covered by the override.",
+    "Probe: 10 malformed TOML texts through redact_secret_values kept only the location.",
+    "Mutations, each compiled and then restored: the array index not followed failed 2 tests; what is below a named database option shown failed 1; the tables above a secret not covered failed 5; the empty path treated as a secret failed 1. The first three match the progress log.",
+    "After the trials the file was restored and git diff was empty.",
+    "Stable Rust toolchain: cargo test --workspace exit 0, 5520 passed, 0 failed; the package has 216 tests; cargo check --workspace --all-targets exit 0; cargo machete --with-metadata exit 0. The Cargo.lock it left under docs/issues/closed/3366-* was deleted.",
+    "linter all: exit 0, run with this reply file and the ticks in place.",
+    "Not run: pre-push checks, the pre-commit script as a whole, and the manual scenarios (their record was read, not repeated).",
+    "AC1 PASS: the requirement is 0.11 without the env feature, figment is the only package upgraded in Cargo.lock, and the workspace check and tests pass.",
+    "AC2 PASS: six TOML cases and seven override cases, the boolean case, M1 and M2.",
+    "AC3 PASS: 8 kinds on 2 secret paths; the catch-all arm is the one checked by mutation in round 1.",
+    "AC4 PASS: the array cases, the probe and M3.",
+    "AC5 PASS: six database options and http_api.tls_config keep their value, and the missing password message is kept; the probe confirms more options.",
+    "AC6 PASS: the syntax error test and the 10 malformed texts of the probe.",
+    "AC7 PASS: the test of three chained errors, which checks order, redaction and the kept value.",
+    "AC8 PASS: the reading_values tests and the test of the mandatory options in lib.rs.",
+    "AC9 PASS: http_api as a string and as an array, core.database as a string and as an array, and a table in driver, all through loading; core with an error built by hand, because loading reports a missing mandatory option first, which the probe confirmed; M5 and M6.",
+    "Other criteria: linter, tests, manual scenarios M1 to M6, documentation and the re-review PASS. The module documentation states both limitations.",
+    "Completion review: a reason for no retrospective exists but is out of date; see the minor finding.",
+    "Function length and nesting: no changed function is longer than 50 lines or nests more than 3 levels."
+  ]
+}

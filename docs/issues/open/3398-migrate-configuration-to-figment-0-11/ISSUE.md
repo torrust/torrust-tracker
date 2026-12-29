@@ -231,10 +231,10 @@ increment recorded in the progress log.
 - [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -250,6 +250,7 @@ increment recorded in the progress log.
 - 2026-12-29 12:15 UTC - Claude Code (Claude Opus 5.6) - No user documentation quotes a configuration error (`grep` for `for key "` and `invalid type: found` over the documentation outside `docs/issues` and `docs/pr-reviews`), so only the module documentation changed. Completion review: no retrospective, because the design is the one of this specification and nothing deviated from the plan.
 - 2026-12-29 12:32 UTC - Claude Code (Claude Opus 5.6) - The first task review (`agent-replies/task-reviewer-t6-r1.json`) failed the work with two major findings: a table written in a database option that is not a secret, and `http_api` written as a string or as an array, still showed the secret. Both are fixed as T7, with AC9, M5 and M6. Three new cases, two of `http_api` and one of `driver`, failed before the fix. The two cases of `core` use an error built by hand, because loading checks the mandatory options of `core` first and does not report these errors. Breaking each new clause on purpose failed the tests: the array index not followed (2), the table above not a secret (5), what is below a non-secret database option shown (1). The package has 216 tests, all passing. The suggestion about a DSN in the wrong option and the note about key names are recorded as accepted limitations; the misleading text for an unknown variant is changed.
 - 2026-12-29 12:32 UTC - Claude Code (Claude Opus 5.6) - PR #3395 was merged on 2026-12-29 at 12:09 UTC, so `develop` requires `"0.10"`. Rebased on it; this issue lifts the pin, and `Cargo.lock` starts from the one of that PR. All manual scenarios were run again on the rebased binary. For PR #3393: an error about `core.database.tls`, or about an option below it, hides the value until `secret_options.rs` names them.
+- 2026-12-29 12:38 UTC - Claude Code (Claude Opus 5.6) - The second task review (`agent-replies/task-reviewer-t6-r2.json`) passed, with AC1 to AC9 verified. Its two small findings are done: a comment on the empty path in `secret_options.rs`, and the retrospective, because T7 changed the design. This replaces the 12:15 entry that said none was needed.
 
 ## Acceptance Criteria
 
@@ -264,11 +265,11 @@ unticked.
 - [x] AC6: A TOML syntax error on the line of a secret keeps its location and drops the source line, with the `toml_edit` message format.
 - [x] AC7: An error with several chained errors keeps all of them, each redacted, in the original order.
 - [x] AC8: Tests pin the loading behavior named in T5.
-- [ ] AC9: A table that contains a secret option (`core`, `core.database`, `http_api`) written as a string or as an array, and a table written in a database option that is not a secret, do not show the value in the error.
+- [x] AC9: A table that contains a secret option (`core`, `core.database`, `http_api`) written as a string or as an array, and a table written in a database option that is not a secret, do not show the value in the error.
 - [x] `linter all` exits with code `0`
 - [x] Relevant tests pass
 - [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
@@ -305,15 +306,15 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                                                                                                                                                           |
 | ----- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC1   | TODO                   | `Cargo.toml`, `Cargo.lock`; `cargo check --workspace --all-targets` and the package tests (stable Rust toolchain)                                                                                                                  |
-| AC2   | TODO                   | `secret_options.rs`: the two tables of cases, TOML and override, and the boolean test; M1, M2                                                                                                                                      |
-| AC3   | TODO                   | `it_should_not_print_the_value_that_a_kind_holds_when_the_option_is_a_secret`, 8 kinds on 2 options. A kind that `figment` does not have yet cannot be built; the out-of-range and message cases go through the same catch-all arm |
-| AC4   | TODO                   | The array cases of both tables; M3                                                                                                                                                                                                 |
-| AC5   | TODO                   | `it_should_still_print_the_value_of_a_database_option_that_is_not_a_secret`, `it_should_keep_the_messages_that_this_package_writes_about_the_database_table`                                                                       |
-| AC6   | TODO                   | `it_should_keep_the_location_and_drop_the_source_line_of_a_toml_syntax_error`                                                                                                                                                      |
-| AC7   | TODO                   | `it_should_redact_each_chained_error_and_keep_all_of_them_in_order`                                                                                                                                                                |
-| AC8   | TODO                   | The `reading_values` tests in `v3_0_0/mod.rs`; for a missing mandatory option, `it_should_require_each_mandatory_option_when_loading_an_explicit_file` in `lib.rs`, which existed                                                  |
-| AC9   | TODO                   | The cases of `http_api`, `core` and `driver` in the tests of `secret_options.rs`; M5, M6                                                                                                                                           |
+| AC1   | DONE                   | `Cargo.toml`, `Cargo.lock`; `cargo check --workspace --all-targets` and the package tests (stable Rust toolchain)                                                                                                                  |
+| AC2   | DONE                   | `secret_options.rs`: the two tables of cases, TOML and override, and the boolean test; M1, M2                                                                                                                                      |
+| AC3   | DONE                   | `it_should_not_print_the_value_that_a_kind_holds_when_the_option_is_a_secret`, 8 kinds on 2 options. A kind that `figment` does not have yet cannot be built; the out-of-range and message cases go through the same catch-all arm |
+| AC4   | DONE                   | The array cases of both tables; M3                                                                                                                                                                                                 |
+| AC5   | DONE                   | `it_should_still_print_the_value_of_a_database_option_that_is_not_a_secret`, `it_should_keep_the_messages_that_this_package_writes_about_the_database_table`                                                                       |
+| AC6   | DONE                   | `it_should_keep_the_location_and_drop_the_source_line_of_a_toml_syntax_error`                                                                                                                                                      |
+| AC7   | DONE                   | `it_should_redact_each_chained_error_and_keep_all_of_them_in_order`                                                                                                                                                                |
+| AC8   | DONE                   | The `reading_values` tests in `v3_0_0/mod.rs`; for a missing mandatory option, `it_should_require_each_mandatory_option_when_loading_an_explicit_file` in `lib.rs`, which existed                                                  |
+| AC9   | DONE                   | The cases of `http_api`, `core` and `driver` in the tests of `secret_options.rs`; M5, M6                                                                                                                                           |
 
 ## Risks and Trade-offs
 
@@ -333,8 +334,7 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: not needed. The implementation follows the plan and the decisions of this
-  specification; the reason is in the progress log.
+- Retrospective: [implementation-retrospective.md](implementation-retrospective.md).
 
 ## References
 
