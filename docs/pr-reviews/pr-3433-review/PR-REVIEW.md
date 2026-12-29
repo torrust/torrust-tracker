@@ -52,6 +52,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F2 | review-finding:pr-3433-f2 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F1 | FIXED | NON_RESOLVABLE |
 | F3 | review-finding:pr-3433-f3 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3433-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3433-f5 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -107,12 +108,26 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087048083>
 
+### F5 - Placeholder reply URLs and premature RESOLVED in the intermediate commit
+
+- PR number: 3433
+- Source review ID: 6546435798
+- Reviewer finding ID: P2 ("Audit records unfinished replies")
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087065086>
+- Concern: In the intermediate commit `f57f4a5c`, the F3 and F4 entries still held `<REPLY_URL_F3>` and `<REPLY_URL_F4>` placeholders and F3 was marked `RESOLVED` before its thread was replied to or resolved.
+- Solution: No further change to F3/F4 beyond what already landed. The placeholders were replaced with the real reply URLs and both threads were resolved in commit `docs(pr-reviews): record F3/F4 replies and resolutions for PR #3433` (head `856c9063`), which was the second push of the same round. The review landed on the first push, between the two. Recorded F5 for traceability.
+- Current-tree verification: `grep -nc "Reply URL: <REPLY_URL" docs/pr-reviews/pr-3433-review/PR-REVIEW.md` returned `0`, so no reply-URL field is still a placeholder; the F3 and F4 entries now carry their `discussion_r5087047813` and `discussion_r5087048083` reply URLs, and the GraphQL thread query shows F3 and F4 `isResolved: true`.
+- Resolution reference: docs(pr-reviews): record F3/F4 replies and resolutions for PR #3433; <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087092020>
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087092020>
+
 ## Processing Log
 
 - 2026-12-29 14:12 UTC - Started audit for PR #3433. Greptile reviewed 4/5 with one P2 documentation finding (F1) on the ADR's Windows-coverage claim; no other reviewer has posted. Accepted F1 and fixed the ADR wording.
 - 2026-12-29 14:18 UTC - Pushed the F1 fix as `docs(adrs): limit the Windows integration-coverage claim to WSAEMSGSIZE` (head `314f2588`). Replied to the thread (<https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5086841242>) with the FIXED disposition and resolution reference, then resolved it (GraphQL `resolveReviewThread` returned `isResolved: true`). No unresolved actionable thread remains.
 - 2026-12-29 14:22 UTC - CodeRabbit review `6546147944` (on the pre-fix commit `bfcd9cc5`) re-raised the F1 ADR-coverage point in its review body (no inline thread). Recorded it as F2 (`RE_RAISE_OF:F1`, `NON_RESOLVABLE`), already fixed on the current head by the F1 commit. Posted a consolidated reply (<https://github.com/torrust/torrust-tracker/pull/3433#issuecomment-8188599548>) naming the review ID and both finding IDs. No code change needed.
 - 2026-12-29 14:28 UTC - Two new findings about this audit record: F3 (greptile-apps[bot], the record had shortened the Status Values and Completion Rules sections that the template marks copied verbatim) and F4 (coderabbitai[bot], F1's recorded `grep` did not print the ADR line it was cited for). Restored both template sections from `PR-REVIEW-TEMPLATE.md` and corrected F1's verification command, committed as `docs(pr-reviews): restore verbatim audit template sections and correct F1 verification` (head `f57f4a5c`). Replied to both threads (F3 <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087047813>, F4 <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087048083>) and resolved them (GraphQL `resolveReviewThread` returned `isResolved: true` for both). No unresolved actionable thread remains.
+- 2026-12-29 14:40 UTC - Greptile review `6546435798` landed on the intermediate commit `f57f4a5c` (before the reply-URL push) and flagged the placeholders and F3's premature `RESOLVED` (F5). The current head `856c9063` already carried the real reply URLs and both threads resolved. Replied to F5 (<https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087092020>) explaining the two-push timing, resolved its thread (`isResolved: true`), and recorded F5. No code or ADR change.
 
 ## Completion Rules
 
