@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md
-last-updated-utc: "2026-12-28 20:43"
+issue-spec: docs/issues/closed/3399-3194-specs-docker-security-overhaul/ISSUE.md
+last-updated-utc: "2026-12-29 13:08"
 ---
 
 # Manual Verification Evidence
@@ -196,6 +196,80 @@ commit grep=1
 
 Met: no match for a closing keyword in the title, body or commit messages (grep exit code 1), and the body names the
 three issues and both sub-issue and EPIC in one `Related to` line.
+
+### V4 - Check the merged result (AC1 to AC3)
+
+- Goal: the merged `develop` holds the three specs, their frontmatter agrees with the issues, their bodies still match
+  the issues, and the EPIC lists the five children of #1457.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. At 2026-12-29 13:08 UTC, ran this script against `4e92cc03c`, the merge of PR #3402:
+
+```bash
+M=4e92cc03c
+# Strip carriage returns, trailing spaces and the blank lines at the two ends.
+trim() { tr -d '\r' | sed 's/[[:space:]]*$//' | sed '/./,$!d' | tac | sed '/./,$!d' | tac; }
+for n in 1457 1458 1461; do
+  f=$(git ls-tree -r --name-only "$M" docs/issues | grep -E "/$n-[^/]+/(ISSUE|EPIC)\.md$")
+  echo "== $f"
+  git show "$M:$f" | grep -E '^(status|epic|github-issue|spec-path):'
+  git show "$M:$f" | grep -oF 'not reviewed against the code'
+  diff <(gh-bot api "repos/torrust/torrust-tracker/issues/$n" --jq .body | trim) \
+    <(git show "$M:$f" | awk '/^## Issue Body$/{p=1;next} /^## (Subissues|Progress Tracking)$/{p=0} p' | trim)
+  echo "diff exit $?"
+done
+git show "$M:docs/issues/open/1457-docker-security-overhaul/EPIC.md" | grep -oE '^\| [0-9] \| #[0-9]+'
+```
+
+#### Observed Result
+
+```text
+== docs/issues/open/1457-docker-security-overhaul/EPIC.md
+status: in-progress
+epic: null
+github-issue: 1457
+spec-path: docs/issues/open/1457-docker-security-overhaul/EPIC.md
+not reviewed against the code
+diff exit 0
+== docs/issues/open/1458-1457-create-secure-credentials-guide/ISSUE.md
+status: planned
+epic: 1457
+github-issue: 1458
+spec-path: docs/issues/open/1458-1457-create-secure-credentials-guide/ISSUE.md
+not reviewed against the code
+diff exit 0
+== docs/issues/open/1461-1457-implement-image-signing/ISSUE.md
+status: planned
+epic: 1457
+github-issue: 1461
+spec-path: docs/issues/open/1461-1457-implement-image-signing/ISSUE.md
+not reviewed against the code
+11c11
+< **Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow**
+---
+> ### Step-by-Step Guide: Integrating Image Signing with Cosign in a GitHub Workflow
+308c308
+<    ```markdown
+---
+>    ````markdown
+326c326
+<    ```
+---
+>    ````
+diff exit 1
+| 1 | #1458
+| 2 | #1459
+| 3 | #1460
+| 4 | #1461
+| 5 | #1463
+```
+
+#### Conclusion
+
+Met. The bodies of #1457 and #1458 are identical to the issues, #1461 differs only by the three formatting lines of V2,
+and the Subissues table of the EPIC has the five children.
 
 ## Automatic checks
 
