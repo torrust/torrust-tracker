@@ -8,8 +8,8 @@ epic: null
 github-issue: 3416
 spec-path: docs/issues/open/3416-document-pull-request-merge-state/ISSUE.md
 branch: 3416-document-pull-request-merge-state-spec
-related-pr: null
-last-updated-utc: "2026-12-29 09:42"
+related-pr: 3417
+last-updated-utc: "2026-12-29 09:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -168,6 +168,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-29 09:30 UTC - Claude Code (Claude Fable 5.2) - Specification drafted after a read-only investigation of pull requests #3367, #3393 and #3394. The maintainer approved in the session, on the same day, placing the text in `docs/github-rulesets.md` with a pointer in the `merge-pull-request` skill.
 - 2026-12-29 09:42 UTC - Claude Code (Claude Opus 5.6) - The maintainer reviewed the draft in the session, asked for a spec-only pull request first so that other contributors can comment, and pointed out the automatic review request for the maintainers team on #3393. The specification now covers that request. Issue #3416 created and the specification moved to `docs/issues/open/`. GitHub did not store the issue type `Task`, because the account that created the issue has no push access; a maintainer has to set it.
+- 2026-12-29 09:48 UTC - Claude Code (Claude Opus 5.6) - Spec-only pull request #3417 opened.
 
 ## Acceptance Criteria
 
