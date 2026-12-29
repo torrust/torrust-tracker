@@ -36,6 +36,10 @@ const SECRET_OPTIONS: [(&[&str], Scope); 3] = [
 /// What replaces the value of a secret option in an error.
 const NOT_SHOWN: &str = "a value of another type (not shown: the option is a secret)";
 
+/// What replaces an error that can hold the value of a secret option in a way this module does not
+/// take apart.
+const INVALID_VALUE_NOT_SHOWN: &str = "invalid value (not shown: the option is a secret)";
+
 /// What follows the location of a TOML syntax error instead of the source line.
 const SOURCE_LINE_NOT_SHOWN: &str = " (the line is not shown: it can hold a secret)";
 
@@ -50,11 +54,15 @@ fn toml_syntax_error_location(message: &str) -> Option<&str> {
         .flatten()
 }
 
-fn is_secret_option(path: &[String]) -> bool {
-    SECRET_OPTIONS.iter().any(|(secret_path, scope)| match scope {
-        Scope::WithEverythingBelow => path.len() >= secret_path.len() && path.iter().zip(*secret_path).all(|(a, b)| a == b),
-        Scope::TheValueItself => path.len() == secret_path.len() && path.iter().zip(*secret_path).all(|(a, b)| a == b),
-    })
+/// The scope of the secret option that `path` belongs to, or `None` when it is not a secret.
+fn secret_scope(path: &[String]) -> Option<&'static Scope> {
+    SECRET_OPTIONS
+        .iter()
+        .find(|(secret_path, scope)| match scope {
+            Scope::WithEverythingBelow => path.len() >= secret_path.len() && path.iter().zip(*secret_path).all(|(a, b)| a == b),
+            Scope::TheValueItself => path.len() == secret_path.len() && path.iter().zip(*secret_path).all(|(a, b)| a == b),
+        })
+        .map(|(_, scope)| scope)
 }
 
 /// Replaces, in every error of `error`, the value of a secret option with a fixed text.
@@ -83,16 +91,27 @@ fn redact_one(mut error: figment::Error) -> figment::Error {
         return error;
     }
 
-    if !is_secret_option(&error.path) {
+    let Some(scope) = secret_scope(&error.path) else {
         return error;
-    }
+    };
 
     let redacted_kind = match &error.kind {
         Kind::InvalidType(_, expected) => Kind::InvalidType(Actual::Other(NOT_SHOWN.to_string()), expected.clone()),
         Kind::InvalidValue(_, expected) => Kind::InvalidValue(Actual::Other(NOT_SHOWN.to_string()), expected.clone()),
         Kind::Unsupported(_) => Kind::Unsupported(Actual::Other(NOT_SHOWN.to_string())),
         Kind::UnsupportedKey(_, expected) => Kind::UnsupportedKey(Actual::Other(NOT_SHOWN.to_string()), expected.clone()),
-        _ => return error,
+        Kind::UnknownVariant(_, expected) => Kind::UnknownVariant(NOT_SHOWN.to_string(), expected),
+        // These hold a length, a key name or a file path, not the value.
+        Kind::InvalidLength(..)
+        | Kind::UnknownField(..)
+        | Kind::MissingField(_)
+        | Kind::DuplicateField(_)
+        | Kind::FileNotFound(_) => return error,
+        // The messages about the database table itself are fixed texts of this package, and they tell
+        // the user what to fix.
+        Kind::Message(_) if matches!(scope, Scope::TheValueItself) => return error,
+        // Any other kind, also one that `figment` adds later, can hold the value.
+        _ => Kind::Message(INVALID_VALUE_NOT_SHOWN.to_string()),
     };
     error.kind = redacted_kind;
 
@@ -102,6 +121,7 @@ fn redact_one(mut error: figment::Error) -> figment::Error {
 #[cfg(test)]
 mod tests {
     use figment::Figment;
+    use figment::error::{Actual, Kind};
     use figment::providers::{Format, Toml};
     use rstest::rstest;
 
@@ -243,6 +263,65 @@ mod tests {
         assert!(
             displayed.to_lowercase().contains("core.database.password"),
             "the error should name the option: {displayed}"
+        );
+    }
+
+    // Loading cannot produce every kind today, so these errors are built by hand.
+    #[rstest]
+    #[case::an_invalid_type(Kind::InvalidType(Actual::Str("TestSecret01".to_string()), "a string".to_string()), "TestSecret01")]
+    #[case::an_invalid_value(Kind::InvalidValue(Actual::Str("TestSecret02".to_string()), "a string".to_string()), "TestSecret02")]
+    #[case::an_unsupported_type(Kind::Unsupported(Actual::Str("TestSecret03".to_string())), "TestSecret03")]
+    #[case::an_unsupported_key(Kind::UnsupportedKey(Actual::Str("TestSecret04".to_string()), "a string".into()), "TestSecret04")]
+    #[case::an_unknown_variant(Kind::UnknownVariant("TestSecret05".to_string(), &["mysql"]), "TestSecret05")]
+    #[case::a_signed_integer_out_of_range(Kind::ISizeOutOfRange(-987_654_321), "987654321")]
+    #[case::an_unsigned_integer_out_of_range(Kind::USizeOutOfRange(987_654_321), "987654321")]
+    #[case::a_message_of_a_deserializer(Kind::Message("bad token TestSecret06".to_string()), "TestSecret06")]
+    fn it_should_not_print_the_value_that_a_kind_holds_when_the_option_is_a_secret(
+        #[case] kind: Kind,
+        #[case] secret_value: &str,
+        #[values("core.database.password", "http_api.access_tokens.admin")] option_path: &str,
+    ) {
+        let error = figment::Error::from(kind).with_path(option_path);
+
+        let redacted = redact_secret_values(error);
+
+        let displayed = redacted.to_string();
+        assert!(!displayed.contains(secret_value), "the error text holds the secret value");
+        assert!(
+            !format!("{redacted:?}").contains(secret_value),
+            "the error Debug holds the secret value"
+        );
+        assert!(
+            displayed.contains("the option is a secret"),
+            "the error should say why the value is not shown: {displayed}"
+        );
+        assert_eq!(redacted.path.join("."), option_path, "the error should keep the option path");
+    }
+
+    #[rstest]
+    #[case::an_invalid_length(Kind::InvalidLength(3, "one token".to_string()))]
+    #[case::an_unknown_field(Kind::UnknownField("passphrase".to_string(), &["password"]))]
+    #[case::a_missing_field(Kind::MissingField("password".into()))]
+    #[case::a_duplicate_field(Kind::DuplicateField("password"))]
+    #[case::a_missing_file(Kind::FileNotFound("tracker.toml".into()))]
+    fn it_should_keep_a_kind_that_holds_no_value_when_the_option_is_a_secret(#[case] kind: Kind) {
+        let error = figment::Error::from(kind.clone()).with_path("core.database.password");
+
+        let redacted = redact_secret_values(error);
+
+        assert_eq!(redacted.kind, kind);
+    }
+
+    #[test]
+    fn it_should_keep_the_messages_that_this_package_writes_about_the_database_table() {
+        let displayed = load_error_for(
+            "[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = \"mysql\"\nhost = \"127.0.0.1\"\nuser = \"db_user\"\ndatabase = \"torrust\"\n",
+        )
+        .to_string();
+
+        assert!(
+            displayed.contains("network database configuration requires a `password` field"),
+            "the error should say what to fix: {displayed}"
         );
     }
 
