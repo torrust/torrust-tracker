@@ -8,8 +8,8 @@ epic: null
 github-issue: 3419
 spec-path: docs/issues/open/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
 branch: "3419-ignore-udp-receive-error-probe-lock-file"
-related-pr: 3420
-last-updated-utc: "2026-12-29 11:57"
+related-pr: 3423
+last-updated-utc: "2026-12-29 12:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -88,7 +88,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] GitHub issue created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded
@@ -102,6 +102,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-29 10:45 UTC - Agent (Claude Sonnet 5.6) - Maintainer approved the draft; issue #3419 created and the spec moved to `docs/issues/open/`; spec-only PR first (default)
 - 2026-12-29 10:49 UTC - Agent (Claude Sonnet 5.6) - Opened the spec-only pull request #3420
 - 2026-12-29 11:55 UTC - Agent (Claude Sonnet 5.6) - Added the ignore rule and rechecked (V2); no retrospective: nothing deviated from the plan
+- 2026-12-29 12:02 UTC - Agent (Claude Sonnet 5.6) - Pre-push checks passed and the fix pull request #3423 was opened
 
 ## Acceptance Criteria
 
