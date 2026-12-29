@@ -261,7 +261,6 @@ Warnings a clean run may log, because the configuration asks for them:
 | ------- | ------ | ----------------- |
 | `No services enabled in configuration` | `APPLICATION` (today the module path of `src/app.rs`) | the configuration enables no service, so the tracker idles |
 | `UDP connection ID validation is DISABLED for this listener. …` | `UDP_TRACKER` (today `UDP TRACKER`) | the operator set `connection_id_validation` to `Disabled` |
-| `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!` | module path | a temporary entry: SI-3 rejects this configuration at startup and removes the line |
 
 The `WARN` that a tracker with usage statistics disabled used to log for every ignored event
 (`Ignoring … event from an unknown or metrics-disabled listener …`) no longer exists (issue #3031): a
@@ -410,6 +409,10 @@ Operators upgrading from 3.x should check these points:
 9. **The `DEBUG` lines of the UDP core announce and scrape services have the target `UDP TRACKER`**
    (issue #3060). They had the module path of their source; a filter on `UDP TRACKER` now shows
    them at `debug`.
+10. **A private tracker with UDP trackers configured does not start** (exit `2`). Earlier versions
+    logged the `WARN` `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!`
+    and ran without them. Remove every `[[udp_trackers]]` section, or set `core.private = false` and
+    remove `[core.private_mode]` if it is present.
 
 ### Changes announced for later in 4.0.0
 
@@ -429,8 +432,7 @@ line, with the exact old and new text. The planned changes are:
   `Tracker stopped` (SI-18), one metrics summary line (SI-21), `run_id` on every record (SI-22);
 - levels: failed, panicked and aborted jobs are `ERROR`, and the lines that say how the stop is
   ordered are `DEBUG` (SI-14);
-- configuration: UDP trackers in private mode are rejected at startup (SI-3), and three duration
-  keys get a unit in their name (SI-4).
+- configuration: three duration keys get a unit in their name (SI-4).
 
 There is no deprecation period: the old and the new names are never logged together (ADR
 [Define the lifecycle logging convention](adrs/20261214173840_define_the_lifecycle_logging_convention.md)).
