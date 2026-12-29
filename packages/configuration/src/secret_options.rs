@@ -11,49 +11,40 @@
 //! option is replaced, also one that `figment` adds later. The rest of a `figment` error holds the
 //! option path and metadata of the source (its name, its profile and where it was added), not values.
 //!
+//! Two things are out of its reach. The path and an unknown option name are always shown, so a secret
+//! written as a key is shown. The value of an option that is not a secret is shown too, so a DSN with
+//! a password that is written in `core.database.driver`, for example, is shown.
+//!
 //! A TOML syntax error is different: it has no option path and quotes the whole source line, which
 //! can be the line of a secret. Its location is kept and the line is dropped. The loaders report
 //! a syntax error as a missing mandatory option today, so this text does not reach a user yet; the
 //! redaction keeps it safe when that changes.
 use figment::error::{Actual, Kind};
 
-/// How much of the configuration tree below a path holds secret values.
-enum Scope {
-    /// The option at the path and everything below it.
-    WithEverythingBelow,
-    /// The option at the path and everything below it, except below the keys listed here.
-    ///
-    /// The keys are the options of a table that are not secrets. The rest is a secret, because a
-    /// table written as a string or as an array can hold a secret at a path the schema does not have.
-    WithEverythingBelowExcept(&'static [&'static str]),
-}
-
-/// The database table. It holds a password, and it can be written by mistake as a DSN with one.
-const DATABASE_TABLE: [&str; 2] = ["core", "database"];
-
 /// The options that hold secrets, as paths in the configuration tree.
 ///
-/// Add an option here when it becomes a `SecretString`. The test of this module loads an invalid
+/// Add an option here when it becomes a `SecretString`. The tests of this module load an invalid
 /// value for each entry.
-const SECRET_OPTIONS: [(&[&str], Scope); 3] = [
+const SECRET_OPTIONS: [&[&str]; 2] = [
     // The database password.
-    (&["core", "database", "password"], Scope::WithEverythingBelow),
+    &["core", "database", "password"],
     // The REST API access tokens, a map of labels to tokens.
-    (&["http_api", "access_tokens"], Scope::WithEverythingBelow),
-    // The database table, when it is written as a string, or as an array of strings, such as a DSN
-    // with a password.
-    (
-        &DATABASE_TABLE,
-        Scope::WithEverythingBelowExcept(&["driver", "path", "host", "port", "user", "database"]),
-    ),
+    &["http_api", "access_tokens"],
 ];
 
+/// The database table.
+const DATABASE_TABLE: [&str; 2] = ["core", "database"];
+
+/// The options of the database table that are not secrets. Anything else below the table is treated
+/// as a secret, also what is below one of these options, because none of them is a table.
+const DATABASE_OPTIONS_THAT_ARE_NOT_SECRETS: [&str; 6] = ["driver", "path", "host", "port", "user", "database"];
+
 /// What replaces the value of a secret option in an error.
-const NOT_SHOWN: &str = "a value of another type (not shown: the option is a secret)";
+const NOT_SHOWN: &str = "a value that is not shown because the option is a secret";
 
 /// What replaces an error that can hold the value of a secret option in a way this module does not
 /// take apart.
-const INVALID_VALUE_NOT_SHOWN: &str = "invalid value (not shown: the option is a secret)";
+const INVALID_VALUE_NOT_SHOWN: &str = "invalid value, not shown because the option is a secret";
 
 /// What follows the location of a TOML syntax error instead of the source line.
 const SOURCE_LINE_NOT_SHOWN: &str = " (the line is not shown: it can hold a secret)";
@@ -69,18 +60,35 @@ fn toml_syntax_error_location(message: &str) -> Option<&str> {
         .flatten()
 }
 
-fn is_secret_option(path: &[String]) -> bool {
-    SECRET_OPTIONS.iter().any(|(secret_path, scope)| {
-        let is_at_or_below = path.len() >= secret_path.len() && path.iter().zip(*secret_path).all(|(a, b)| a == b);
+/// Whether the value at `path` is a secret or can contain one.
+fn can_hold_a_secret(path: &[String]) -> bool {
+    !path.is_empty() && (SECRET_OPTIONS.iter().any(|secret_path| can_reach(path, secret_path)) || is_other_database_option(path))
+}
 
-        is_at_or_below
-            && match scope {
-                Scope::WithEverythingBelow => true,
-                Scope::WithEverythingBelowExcept(not_secrets) => path
-                    .get(secret_path.len())
-                    .is_none_or(|key| !not_secrets.contains(&key.as_str())),
-            }
-    })
+/// Whether the value at `path` can contain the secret at `secret_path`, or be a part of it.
+///
+/// It can in three cases: `path` is a table that contains the option, and the table was written as
+/// something else, such as a string; `path` is the option or is below it; or `path` leaves the way to
+/// the option at an array index, because a table can be written as an array of its options in order.
+fn can_reach(path: &[String], secret_path: &[&str]) -> bool {
+    path.iter()
+        .zip(secret_path)
+        .find(|(key, secret_key)| key != secret_key)
+        .is_none_or(|(key, _)| key.parse::<usize>().is_ok())
+}
+
+/// Whether `path` is below the database table and is not one of its options that are not secrets.
+fn is_other_database_option(path: &[String]) -> bool {
+    let Some((table, option)) = path.split_at_checked(DATABASE_TABLE.len()) else {
+        return false;
+    };
+
+    table == DATABASE_TABLE
+        && match option {
+            [] => false,
+            [option] => !DATABASE_OPTIONS_THAT_ARE_NOT_SECRETS.contains(&option.as_str()),
+            _ => true,
+        }
 }
 
 /// Replaces, in every error of `error`, the value of a secret option with a fixed text.
@@ -109,7 +117,7 @@ fn redact_one(mut error: figment::Error) -> figment::Error {
         return error;
     }
 
-    if !is_secret_option(&error.path) {
+    if !can_hold_a_secret(&error.path) {
         return error;
     }
 
@@ -232,6 +240,11 @@ mod tests {
         "TestPasswordInTheDsn02",
         "core.database"
     )]
+    #[case::a_table_in_a_database_option_that_is_not_a_secret(
+        "[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = { mysql = \"TestPasswordInTheDriver01\" }\n",
+        "TestPasswordInTheDriver01",
+        "core.database.driver"
+    )]
     fn it_should_name_the_option_and_the_expected_type_and_not_print_the_value_of_a_secret_option(
         #[case] options_toml: &str,
         #[case] secret_value: &str,
@@ -295,6 +308,13 @@ mod tests {
         "[\"mysql://db_user:TestPasswordInTheDsn04@127.0.0.1:3306/torrust\"]",
         "TestPasswordInTheDsn04",
         "core.database"
+    )]
+    #[case::the_rest_api_written_as_a_token("HTTP_API", "TestTokenInAnOverride02", "TestTokenInAnOverride02", "http_api")]
+    #[case::the_rest_api_written_as_an_array(
+        "HTTP_API",
+        "[\"127.0.0.1:1212\", {ssl_cert_path=\"a\", ssl_key_path=\"b\"}, {admin=777123}]",
+        "777123",
+        "http_api"
     )]
     fn it_should_name_the_option_and_not_print_the_value_of_a_secret_option_that_comes_from_an_environment_override(
         #[case] overridden_option: &str,
@@ -419,6 +439,23 @@ mod tests {
         assert_eq!(redacted.path.join("."), option_path, "the error should keep the option path");
     }
 
+    // The mandatory options of `core` are checked first, so loading does not report these errors today.
+    #[rstest]
+    #[case::the_core_table("core")]
+    #[case::an_element_of_the_core_table_written_as_an_array("core.1")]
+    fn it_should_not_print_the_value_of_a_table_that_contains_a_secret_option(#[case] table_path: &str) {
+        let secret_value = "TestPasswordInTheDsn05";
+        let dsn = format!("mysql://db_user:{secret_value}@127.0.0.1:3306/torrust");
+        let error = figment::Error::from(Kind::InvalidType(Actual::Str(dsn), "a table".to_string())).with_path(table_path);
+
+        let redacted = redact_secret_values(error);
+
+        assert!(
+            !format!("{redacted} {redacted:?}").contains(secret_value),
+            "the error holds the secret value"
+        );
+    }
+
     #[rstest]
     #[case::an_invalid_length(Kind::InvalidLength(3, "one token".to_string()))]
     #[case::an_unknown_field(Kind::UnknownField("passphrase".to_string(), &["password"]))]
@@ -440,6 +477,16 @@ mod tests {
         assert!(
             displayed.contains("network database configuration requires a `password` field"),
             "the error should say what to fix: {displayed}"
+        );
+    }
+
+    #[test]
+    fn it_should_still_print_the_value_of_a_rest_api_option_that_is_not_a_secret() {
+        let displayed = load_error_for("[core]\nlisted = false\nprivate = false\n[http_api]\ntls_config = 1005\n").to_string();
+
+        assert!(
+            displayed.contains("1005"),
+            "a non-secret value should stay in the error: {displayed}"
         );
     }
 
