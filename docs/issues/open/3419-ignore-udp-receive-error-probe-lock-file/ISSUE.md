@@ -8,8 +8,8 @@ epic: null
 github-issue: 3419
 spec-path: docs/issues/open/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
 branch: "3419-ignore-udp-receive-error-probe-lock-file-spec"
-related-pr: null
-last-updated-utc: "2026-12-29 10:45"
+related-pr: 3420
+last-updated-utc: "2026-12-29 10:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -100,6 +100,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-29 10:15 UTC - Agent (Claude Sonnet 5.6) - Drafted the spec after reproducing the bug - `manual-verification-evidence.md` V1
 - 2026-12-29 10:45 UTC - Agent (Claude Sonnet 5.6) - Maintainer approved the draft; issue #3419 created and the spec moved to `docs/issues/open/`; spec-only PR first (default)
+- 2026-12-29 10:49 UTC - Agent (Claude Sonnet 5.6) - Opened the spec-only pull request #3420
 
 ## Acceptance Criteria
 
