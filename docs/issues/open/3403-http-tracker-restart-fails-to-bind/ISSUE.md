@@ -8,8 +8,8 @@ epic: null
 github-issue: 3403
 spec-path: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
 branch: "3403-http-tracker-restart-fails-to-bind"
-related-pr: 3404
-last-updated-utc: "2026-12-29 13:39"
+related-pr: 3430
+last-updated-utc: "2026-12-29 13:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -236,6 +236,7 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - 2026-12-29 13:25 UTC - Claude Code (Claude Opus 5.6) - The maintainer asked in the same session to implement the fix there ("Implement it here"). T1 and T2: the regression test failed without the fix and passes with it, and all the tests of the package pass. T3: the five scenarios were run again with the fixed tracker and every restart worked. - `manual-verification-evidence.md` (V8 and V9)
 - 2026-12-29 13:25 UTC - Claude Code (Claude Opus 5.6) - Completion review: the fix is the one that this specification planned, with the same test and boundary, and nothing new was learned, so there is no retrospective.
 - 2026-12-29 13:39 UTC - Claude Code (Claude Opus 5.6) - The independent acceptance review passed with three minor findings. All three were accepted: the statements about other Unix systems and about the CI are corrected here and in the documentation comment, and T3 is done. The fix itself did not change after V9. - `agent-replies/task-reviewer-t3-r1.json`
+- 2026-12-29 13:43 UTC - Claude Code (Claude Opus 5.6) - Opened the pull request of the fix, #3430. - <https://github.com/torrust/torrust-tracker/pull/3430>
 
 ## Acceptance Criteria
 
@@ -314,4 +315,4 @@ for a few lines.
 
 - Related issues: #3357 (where the failure was seen), #3326 (its evidence records the same failure), #1671 (the
   `ipv6_v6only` option)
-- Related PRs: #1928 (introduced the `socket2` listener), #3404 (this specification)
+- Related PRs: #1928 (introduced the `socket2` listener), #3404 (this specification), #3430 (the fix)
