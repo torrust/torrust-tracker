@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: enhancement
-status: draft
+status: planned
 priority: p2
 epic: 2387
-github-issue: null
-spec-path: docs/issues/drafts/2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
-branch: "{issue-number}-2387-si-3-reject-private-mode-with-udp-trackers-spec"
-related-pr: null
-last-updated-utc: "2026-12-02 17:50"
+github-issue: 3405
+spec-path: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
+branch: "3405-2387-si-3-reject-private-mode-with-udp-trackers-spec"
+related-pr: 3406
+last-updated-utc: "2026-12-28 18:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -21,20 +21,24 @@ semantic-links:
     - packages/configuration/src/v3_0_0/mod.rs
     - packages/configuration/src/validator.rs
     - packages/test-helpers/src/configuration.rs
+    - tests/configuration/cli_configuration.rs
+    - docs/logging.md
+    - docs/architecture/application-jobs.md
+    - packages/configuration/docs/migrate-v2-to-v3.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Reject private mode with UDP trackers configured at startup
+# Issue #3405 - Reject private mode with UDP trackers configured at startup
 
 **Parent EPIC:** #2387 - Make Tracker Startup and Shutdown Logs Coherent for Operators. Sub-issue SI-3 of 23.
 
-**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
+The maintainer approved this specification on 2026-12-28. The specification pull request merges before any code.
 
-- Implements: D9, in [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md).
+- Implements: D9, in [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md).
 - Depends on: Nothing.
-- Working order and rules common to all sub-issues: [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
-- Evidence of today's behavior: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
+- Working order and rules common to all sub-issues: [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
+- Evidence of today's behavior: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
 
 ## Goal
 
@@ -48,39 +52,85 @@ Today the tracker logs `WARN Could not start UDP trackers while in private mode.
 
 ### In Scope
 
-- Validate the combination where the configuration is validated (semantic validation, before any service starts) and return a typed startup error.
+- Reject, in the cross-field validation of the v3 configuration (before any service starts), a configuration with `core.private = true` and at least one `[[udp_trackers]]` section.
 - Remove the `WARN` and the branch that skips the UDP trackers.
-- An ADR for the decision: alternatives (keep the warning, reject, start UDP anyway), the reason UDP is not supported in private mode, and the consequence for existing configurations.
-- Check the default and example configuration files, the container documents and the tests for this combination and fix them.
-- The message a user sees, proposed in the specification pull request.
-- Update the catalogue of lifecycle lines and the section "Changes in 4.0.0" in `docs/logging.md` for every line this issue changes.
+- An ADR for the decision.
+- The test helpers, the documents and the shipped configurations that describe or build this combination.
+- The catalogue of lifecycle lines and the section "Changes in 4.0.0" in `docs/logging.md`.
 
 ### Out of Scope
 
 - Supporting private mode over UDP.
 - Other configuration validations.
 - The `No UDP trackers configured` line, which stays as an `INFO` (its target comes from SI-5).
+- The v2 configuration types, which the tracker does not load.
+- Tests that build a private configuration with a UDP tracker from `ephemeral()` and compose containers directly, without the validation (REST API tests). The REST API test environment requires a UDP tracker section to compose its containers.
 
-## Findings of the coordinator's check (2026-11-24)
+## Behavior
 
-The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` on 2026-11-24. Nothing changed since the draft was written; these are cases the draft did not name. The session that completes the draft checks each one and decides how its specification uses it.
+### The rule
 
-- The check belongs where sections can be compared: `impl Validator for Configuration` (`packages/configuration/src/v3_0_0/mod.rs:535-540`), with its error in `packages/configuration/src/validator.rs:13`. `Core::validate` (`core.rs:109`) cannot see `udp_trackers`. The error surfaces as `Error::SemanticValidation` (`src/bootstrap/app.rs:59-61`).
-- Today's skip is `should_start_udp_tracker_services` (`src/app.rs:484-490`); the `WARN` is `log_udp_tracker_services_not_started` (`src/app.rs:492-503`). The unit test `it_should_not_start_udp_tracker_services_for_a_private_tracker` (`src/app.rs:860-871`) pins the skip.
-- `ephemeral_private()` and `ephemeral_private_and_listed()` (`packages/test-helpers/src/configuration.rs:139,159`) build on `ephemeral()`, which has a UDP tracker (`:64`). They become invalid configurations. They are used in 28 places (REST API, HTTP core and HTTP server tests; none in `src/app.rs`).
-- No shipped configuration under `share/default/config/` has `private = true`.
-- EPIC #2993's specification mentions the skip (`docs/issues/open/2993-secrets-and-client-error-text/EPIC.md:87`). Its coordinator was told on 2026-11-24 and rewrote that line in PR 3025 to name this issue's startup failure; the check in its `evidence/reproduce.sh` never ran (its private configuration has no UDP tracker) and PR 3025 removes it. Nothing in #2993 depends on the skip.
-- A configuration or semantic-validation failure exits `2` (see the recheck of 2026-12-02 below). The UDP packages have no private-mode check at all, which the ADR can state.
+| `core.private` | `udp_trackers` | Result |
+| --- | --- | --- |
+| `true` | one or more | Rejected: exit `2` |
+| `true` | absent or `[]` | Starts; logs `No UDP trackers configured` (`INFO`) |
+| `false` | any | As today |
 
-The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+`listed` does not change the result. The configuration reports one consistency error at a time: the new check runs after the `core` check and before the shutdown budgets.
 
-- A startup failure no longer exits `1` for configuration errors: `Error::Configuration` and `Error::SemanticValidation` exit `USAGE_ERROR` = `2` (`Error::exit_code` in `src/app.rs:102`, `src/bootstrap/app.rs:51-60`, `src/bootstrap/exit_code.rs`); only `Error::Composition` exits `1`. The rejection of private mode with UDP trackers therefore exits `2`, as `docs/logging.md`, "Changes in 4.0.0", item 4 already says. The failure ends with a `startup_failure` record (`src/bootstrap/logging/report.rs`) that carries `exit_code`.
-- The `Configuration` helpers (`ephemeral_private`, `ephemeral_private_and_listed`) have 28 use sites, none in `src/app.rs`.
+### What the user sees
+
+A new variant, `SemanticValidationError::UdpTrackersInPrivateMode`, with the text:
+
+```text
+UDP trackers cannot run in private mode because they do not check authentication keys, but `core.private` is `true` and `[[udp_trackers]]` are configured. Remove every `[[udp_trackers]]` section, or set `core.private = false` and remove `[core.private_mode]` if it is present.
+```
+
+The tracker writes one `startup_failure` record on standard error and exits with `2`:
+
+```json
+{"timestamp":"…","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration is inconsistent. Correct the reported settings and restart: <the text above>","exit_code":2}
+```
+
+The record shape comes from the code (`src/main.rs`, `src/bootstrap/logging/report.rs`); T6 captures the real one.
+
+## Changes by file
+
+| File | Change |
+| --- | --- |
+| `packages/configuration/src/validator.rs` | The new variant |
+| `packages/configuration/src/v3_0_0/mod.rs` | The check in `impl Validator for Configuration` (`Core::validate` cannot see `udp_trackers`), with its unit tests |
+| `packages/configuration/src/v3_0_0/core.rs` | Rustdoc of `private`: no UDP trackers |
+| `src/app.rs` | `should_start_udp_tracker_services` no longer reads `private`; `log_udp_tracker_services_not_started` keeps only the `INFO` line; the unit test `it_should_not_start_udp_tracker_services_for_a_private_tracker` is removed |
+| `packages/test-helpers/src/configuration.rs` | `ephemeral_private()` and `ephemeral_private_and_listed()` set `udp_trackers = None`, so they build configurations the tracker accepts. Their 28 use sites (HTTP core, HTTP server, tracker core) read no UDP tracker section |
+| `tests/configuration/cli_configuration/` | Process test: exit `2`, one `startup_failure` record naming both settings, no service `Starting` line |
+| `docs/logging.md` | See below |
+| `docs/architecture/application-jobs.md` | The UDP service group is gated on configured listeners only |
+| `packages/configuration/docs/migrate-v2-to-v3.md` | A step and a checklist item: private trackers remove their UDP trackers |
+| `docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md` | The row of the removed `WARN` |
+| `docs/adrs/`, `docs/adrs/index.md` | The ADR |
+
+Changes in `docs/logging.md`:
+
+- remove the row of the `Could not start UDP trackers while in private mode…` warning from "Warnings a clean run may log";
+- add item 10 to "Changes in 4.0.0": "**A private tracker with UDP trackers configured does not start** (exit `2`). Earlier versions logged the `WARN` `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!` and ran without them. Remove every `[[udp_trackers]]` section, or set `core.private = false` and remove `[core.private_mode]` if it is present.";
+- remove "UDP trackers in private mode are rejected at startup (SI-3)" from the announced changes.
+
+No shipped configuration under `share/default/config/` has `private = true`, so none changes.
+
+## Test Boundaries
+
+| Boundary | What it proves |
+| --- | --- |
+| Unit, configuration crate | The rule table: private with one UDP tracker is rejected; private with no section and with `[]` is accepted; public with a UDP tracker is accepted |
+| Process test, root package | The binary exits `2` with the record and starts no service (AC1) |
+| Existing tests | `it_should_not_start_udp_tracker_services_without_udp_trackers` and the empty-list and public cases in `src/app.rs` stay; the HTTP and tracker core private-mode tests pass with the changed helpers |
 
 ## Architectural Decisions
 
 - Related decisions: D9 of the EPIC. After SI-2 is merged, the logging ADR it creates governs this work.
-- ADRs to create: one root ADR, "Reject private mode with UDP trackers configured" (final title in the specification pull request). Related: the configuration validation ADRs, linked in the specification pull request.
+- ADR to create: a root ADR in `docs/adrs/`, "Reject private mode with UDP trackers configured". It records the alternatives (keep the warning, reject, start UDP anyway, support keys over UDP), the reason (the UDP packages do not check authentication keys), and the consequence for existing configurations.
+- Related ADR: [Separate configuration value invariants from consistency validation](../../../adrs/20260723184019_separate_configuration_value_invariants_from_consistency_validation.md); this rule depends on two options, so it belongs in `Validator`.
 
 During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand. If a decision of the EPIC does not hold in the code, stop, record the finding and ask the maintainer.
 
@@ -127,8 +177,8 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md`
-- [ ] Draft completed by the sub-issue session and approved by the maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Draft completed by the sub-issue session and approved by the maintainer
+- [x] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -149,10 +199,14 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
+- 2026-12-28 12:08 UTC - Claude Code (Sonnet 5.6), SI-3 session - Completed the draft against `develop` `bd4d189bf`: behavior, message, file list and test boundaries. Correction: the private-mode test helpers break no test (only the bootstrap runs the validation); they change so they build accepted configurations.
+- 2026-12-28 18:24 UTC - Claude Code (Opus 5.6), SI-3 session - The maintainer approved the completed draft as written. Created issue #3405 and moved the specification to `docs/issues/open/`.
+- 2026-12-28 18:31 UTC - Claude Code (Opus 5.6), SI-3 session - Opened the specification pull request, PR 3406.
+- 2026-12-28 18:40 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3406 (finding F1): the message and the "Changes in 4.0.0" text also tell the operator to remove `[core.private_mode]` when switching to public mode, because `Core::validate` rejects that section in a public tracker.
 
 ## Acceptance Criteria
 
-- [ ] AC1: A private configuration with a UDP tracker exits non-zero before any service starts, with a message that names both settings.
+- [ ] AC1: A private configuration with a UDP tracker exits `2` before any service starts, with a `startup_failure` record that names both settings.
 - [ ] AC2: A private configuration without UDP trackers and a public configuration with UDP trackers start as before.
 - [ ] AC3: Every configuration file shipped in the repository starts.
 - [ ] AC4: The ADR is accepted.
@@ -177,7 +231,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Rejected configuration | Set `private = true` in a copy of the development configuration, which has two UDP trackers, and start | No service starts; the message says what to change; non-zero exit code | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Rejected configuration | Set `private = true` in a copy of the development configuration, which has two UDP trackers, and start | No service starts; the message says what to change; exit code `2` | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | Private without UDP | Remove the UDP trackers from that copy and start | It starts with no `WARN` | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | Public with UDP | Start with the unchanged development configuration | It starts as before | TODO | `manual-verification-evidence.md` section V3 |
 
@@ -217,6 +271,6 @@ After implementation, compare the result with this specification. Record invalid
 
 ## References
 
-- Parent EPIC: #2387, [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md)
-- Decisions: [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md) (D9)
-- Baseline: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md)
+- Parent EPIC: #2387, [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md)
+- Decisions: [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md) (D9)
+- Baseline: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md)
