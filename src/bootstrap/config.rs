@@ -54,6 +54,7 @@ mod tests {
     use torrust_tracker_configuration::Info;
     use torrust_tracker_configuration::v3_0_0::Configuration;
     use torrust_tracker_configuration::v3_0_0::shutdown::Shutdown;
+    use torrust_tracker_configuration::validator::Validator as _;
 
     use super::{Error, initialize_configuration};
 
@@ -299,7 +300,11 @@ mod tests {
         for template in templates {
             let info = Info::new(template.to_string()).expect("configuration source should be valid");
 
-            Configuration::load(&info).unwrap_or_else(|error| panic!("template should load: {template}: {error}"));
+            let configuration =
+                Configuration::load(&info).unwrap_or_else(|error| panic!("template should load: {template}: {error}"));
+            configuration
+                .validate()
+                .unwrap_or_else(|error| panic!("template should be consistent: {template}: {error}"));
         }
     }
 

@@ -206,6 +206,16 @@ pub(super) fn write_configuration(workspace: &tempfile::TempDir, name: &str, hea
     (config_path, storage_path)
 }
 
+/// Turns the configuration at `config_path` into one of a private tracker with a UDP tracker, which
+/// the tracker rejects.
+pub(super) fn make_private_with_udp_tracker(config_path: &Path) {
+    let config = std::fs::read_to_string(config_path).expect("read tracker configuration");
+    assert!(config.contains("private = false"), "the fixture configuration is public");
+    std::fs::write(config_path, config.replace("private = false", "private = true"))
+        .expect("write private tracker configuration");
+    append_udp_tracker(config_path);
+}
+
 fn append_udp_tracker(config_path: &Path) {
     let mut config = std::fs::read_to_string(config_path).expect("read tracker configuration");
     config.push_str(UDP_TRACKER_CONFIGURATION);

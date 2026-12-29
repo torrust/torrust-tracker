@@ -11,7 +11,8 @@ use std::time::Duration;
 use tokio::process::{Child, Command};
 
 use super::command::{
-    configure_tracker_command, tracker_binary, tracker_command, write_configuration, write_configuration_in_directory,
+    configure_tracker_command, make_private_with_udp_tracker, tracker_binary, tracker_command, write_configuration,
+    write_configuration_in_directory,
 };
 use super::output::TrackerOutputCapture;
 use super::{RETRY_INTERVAL, parse_records};
@@ -71,6 +72,21 @@ impl NativeTrackerStartAttempt {
             permission_restore: None,
             workspace: Some(workspace),
             source_path,
+        }
+    }
+
+    /// A readable, well-formed configuration whose settings contradict each other: private mode and a
+    /// UDP tracker.
+    pub fn with_private_mode_and_a_udp_tracker() -> Self {
+        let workspace = tempfile::tempdir().expect("create temporary inconsistent-configuration workspace");
+        let (source_path, _) = write_configuration(&workspace, "private-with-udp", 0);
+        make_private_with_udp_tracker(&source_path);
+
+        Self {
+            command: tracker_command(&source_path, None, None, None, None),
+            permission_restore: None,
+            workspace: Some(workspace),
+            source_path: Some(source_path),
         }
     }
 
@@ -196,6 +212,23 @@ impl NativeTrackerFailedStartResult {
         assert_eq!(
             record["exit_code"], CONFIGURATION_ERROR_EXIT_CODE,
             "the record names another exit code\ntracker output:\n{}",
+            self.output
+        );
+    }
+
+    /// No service logged that it was starting or had started.
+    pub fn assert_no_service_started(&self) {
+        let service_lines: Vec<_> = parse_records(&self.output)
+            .into_iter()
+            .filter(|record| {
+                record["message"]
+                    .as_str()
+                    .is_some_and(|message| message.starts_with("Starting") || message.starts_with("Started"))
+            })
+            .collect();
+        assert!(
+            service_lines.is_empty(),
+            "a service started before the failure: {service_lines:?}\ntracker output:\n{}",
             self.output
         );
     }
