@@ -47,9 +47,11 @@ reason), `ConnectionReset` and `Interrupted`. A new member must satisfy one rule
 the next receive blocks until a new datagram arrives. An error that can repeat without a new
 datagram would make the loop spin at full CPU, so unknown errors stay fatal.
 
-The codes 10040, 10052, 10051 and 10065 are compared on every platform, so a unit test on Linux
-covers the Windows case. The Windows behaviour itself is covered by the `platform_windows` tests,
-run by the platform-behaviour workflow.
+The codes 10040, 10052, 10051 and 10065 are compared on every platform, so unit tests on Linux
+cover their classification. The `platform_windows` tests, run by the platform-behaviour workflow,
+cover the real Windows behaviour of `WSAEMSGSIZE` only. The three added ICMP-derived codes have
+classifier unit tests, not Windows integration tests, because the condition cannot be provoked on
+demand; the reproduction limit is recorded in issue #3413's manual-verification evidence.
 
 A dropped oversized datagram is lost, not cut and parsed as on Linux. This is accepted: the
 datagram is larger than any valid request.
