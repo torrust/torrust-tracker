@@ -4,14 +4,14 @@ description: Create or maintain reusable Markdown templates in docs/templates. U
 metadata:
   author: torrust
   version: "1.0"
-semantic-links:
-  related-artifacts:
-    - docs/templates/
-    - docs/templates/README.md
-    - docs/index.md
-    - docs/AGENTS.md
-    - .claude/skills/add-new-skill/SKILL.md
-    - .claude/skills/write-markdown-docs/SKILL.md
+  semantic-links:
+    related-artifacts:
+      - docs/templates/
+      - docs/templates/README.md
+      - docs/index.md
+      - docs/AGENTS.md
+      - .claude/skills/add-new-skill/SKILL.md
+      - .claude/skills/write-markdown-docs/SKILL.md
 ---
 
 # Creating Markdown Templates
