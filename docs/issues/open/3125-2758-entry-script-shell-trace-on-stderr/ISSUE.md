@@ -114,7 +114,8 @@ start wrote 50 lines on standard error, all JSON; the command above wrote the sa
 
 ### In Scope
 
-- `share/container/entry_script_sh`: remove `set -x`.
+- `share/container/entry_script_sh`: remove `set -x`, and add the `torrust` user only when it does
+  not exist, so a restarted container writes no plain-text line (T5).
 - A maintained regression check: the e2e runner fails when the tracker container's standard error
   has a line that is not a JSON object (see Regression Test Strategy).
 - Docs: `docs/logging.md` (drop the container trace paragraph, keep `fromjson?` for `cargo run`),
@@ -176,6 +177,7 @@ script. The smallest maintained test that runs the real artifact is the e2e test
 - `TrackerContainer` (`src/console/ci/e2e/tracker_container.rs`) asserts, where it already checks
   for a panic record (`assert_there_are_no_panics_in_logs`, after the container is healthy and after
   it stops), that this list is empty, and prints the offending lines when not.
+- The runner also restarts the container and checks the stream again (T5).
 - Red: the runner against the image built before the fix fails on the first trace line. Green: the
   same command against the image built after the fix passes.
 
@@ -203,6 +205,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2   | `fix(container)`: the entry script trace | Commit after focused validation. |
 | T3   | `docs(issues)`: green run and recheck evidence | Commit after the recheck. |
 | T4   | `docs`: logging and container pages, EPIC row | Commit after `linter all`. |
+| T5   | `test(e2e)`: restart the container; `fix(container)`: add the user once | Test committed red, then the fix. |
 
 ## Progress Tracking
 
@@ -213,9 +216,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Spec reviewed
 - [x] Spec-only PR merged into `develop` before implementation (#3383, 2026-12-29)
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, pre-push checks)
 - [x] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -241,22 +244,25 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-29 11:23 UTC - Claude Code (Claude Sonnet 5.6) - Task review round 1 failed AC1 and AC4:
   a restarted container wrote an `adduser` line that is not JSON. T5 added a restart to the e2e
   runner (red), fixed the entry script, and rechecked (V4). This replaces the earlier statement that
-  no retrospective was needed.
+  no retrospective was needed. Fixing it here, not narrowing AC1, was the implementer's choice: the
+  approved goal and AC1 require it.
+- 2026-12-29 11:29 UTC - Claude Code (Claude Sonnet 5.6) - Task review round 2: V3 was run again on
+  the final image, as the round asked.
 
 ## Acceptance Criteria
 
-- [ ] AC1: With the default configuration, every non-empty line of the release container's standard
+- [x] AC1: With the default configuration, every non-empty line of the release container's standard
   error is a JSON object, and standard output is empty (from `docker logs`, streams split).
 - [x] AC2: The e2e tests runner fails when the tracker container's standard error has a line that is
   not a JSON object, and names the line; proven red against the image built before the fix.
 - [x] AC3: `docs/containers.md` gives the command that runs the entry script under `sh -x`, and that
   command writes the trace followed by the tracker's records on the image built after the fix.
-- [ ] AC4: `docs/logging.md` no longer describes a container trace or lists #3125 as an open
+- [x] AC4: `docs/logging.md` no longer describes a container trace or lists #3125 as an open
   follow-up; the `fromjson?` advice stays only where other lines can still appear (`cargo run`).
 - [x] `linter all` exits with code `0`
 - [x] Relevant tests pass (unit tests of the new function; the e2e runner against the new image)
 - [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -282,10 +288,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   | V2 (first start), V4 (restart, after T5); to be re-reviewed |
+| AC1   | DONE   | V2 (first start), V4 (restart); task review r2 on the final `after` image: first start 54 lines, after `docker restart` 164, all JSON, standard output empty |
 | AC2   | DONE   | Unit tests of `console::ci::e2e` (41 passed); e2e runner exits 101 on the `before` image naming the lines, 0 on the `after` image (T1, T3, repeated in task review r1) |
-| AC3   | DONE   | V3; task review r1 ran the documented command on the `after` image: 66 trace lines, then 54 JSON records |
-| AC4   | TODO   | PR diff and V4; to be re-reviewed |
+| AC3   | DONE   | V3 on the final `after` image, repeated in task review r2: 67 trace lines, then 54 JSON records |
+| AC4   | DONE   | Task review r2: `docs/logging.md` names no container trace and no #3125, `fromjson?` is advised only for `cargo run`; the restarted container writes only JSON |
 
 ## Risks and Trade-offs
 
@@ -307,10 +313,7 @@ After implementation and before the issue is closed:
   names what was run and seen.
 - Compare the result with this specification and record invalidated assumptions, material design
   changes, unexpected validation findings and reusable lessons.
-- Retrospective: [implementation-retrospective.md](implementation-retrospective.md). Create `implementation-retrospective.md` in this folder from
-  `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` when there is a reusable lesson, a material
-  design change or a meaningful deviation from this plan. Otherwise add a progress-log entry that
-  says why none was needed.
+- Retrospective: [implementation-retrospective.md](implementation-retrospective.md).
 
 ## References
 

@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
-last-updated-utc: "2026-12-29 11:23"
+last-updated-utc: "2026-12-29 11:29"
 ---
 
 # Manual Verification Evidence
@@ -191,7 +191,7 @@ record.
 
 ### V3 - The trace on demand on the fixed image (M3)
 
-- Date (UTC): 2026-12-29 11:00. Status: `DONE`
+- Date (UTC): 2026-12-29 11:28, on the final image (both fixes, `sha256:efff4f226d5c…`). Status: `DONE`
 
 #### Steps Performed
 
@@ -201,14 +201,15 @@ record.
 #### Observed Result
 
 ```text
-stdout_lines=0 stderr_lines=120 json=54 trace=66
+stdout_lines=0 stderr_lines=121 json=54 trace=67
 ```
 
 Full [standard error](evidence/v3-stderr.txt): the trace first, then the tracker's records.
 
 #### Conclusion
 
-The documented command gives the same trace that the image wrote before the fix.
+The documented command gives the trace that the image wrote before the fix, plus one line for the new
+`id torrust` check.
 
 ### T5 - A restarted container (found by the task review)
 
@@ -232,7 +233,7 @@ Green: the same command against the image built with
 
 ### V4 - Restart on the fixed image (M4)
 
-- Date (UTC): 2026-12-29 11:21. Status: `DONE`
+- Date (UTC): 2026-12-29 11:21, image `sha256:efff4f226d5c…`. Status: `DONE`
 
 #### Steps Performed
 
