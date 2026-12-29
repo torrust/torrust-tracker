@@ -652,11 +652,14 @@ thread 'it_should_accept_supported_documented_attribute_shapes' panicked at cont
 `git init --quiet --no-such-option` failed in /tmp/clippy-allow-reasons-2550333-1798483598584179776 with exit status: 129: error: unknown option `no-such-option'
 ```
 
-### V6 - The pre-push hook on the branch of the first pull request (M6)
+### V6 - The pre-push hook on the branch of each pull request (M6)
 
 `./contrib/dev-tools/git/hooks/pre-push.sh` on 2026-12-25, 19:47 to 19:51 UTC, load average 22.88 at the start and
 21.65 at the end, `rustc` 1.100.1. All six steps passed, exit code 0. M6 stays open until the hook has also passed on
 the branch of the second pull request.
+
+On the branch of the second pull request, rebased on `develop` that day, the same hook ran on 2026-12-29, 13:23 to
+13:27 UTC, load average 7.22 at the start and 25.58 at the end, `rustc` 1.100.1. All six steps passed, exit code 0.
 
 ## Failures and Follow-up
 
