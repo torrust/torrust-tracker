@@ -242,19 +242,19 @@ increment recorded in the progress log.
 A reviewer ticks a criterion once it is verified; the author of the work leaves the criteria
 unticked.
 
-- [ ] AC1: `packages/configuration/Cargo.toml` requires `figment` `"0.11"`, and the workspace builds and passes its tests with `figment` 0.11.
-- [ ] AC2: For each secret option (`core.database.password`, each entry of `http_api.access_tokens`, and `core.database` written as a string), an invalid value from the TOML source and from an environment override is absent from the `Display` and the `Debug` of the error, and the error names the option. Text that `figment` prints about a provider (its name, profile, code location and `emitted` flag) is not the configured value; the tests use values that this text cannot contain, except the boolean case described in the note for T1.
-- [ ] AC3: On a secret path, every `Kind` that can carry a value is redacted: `InvalidType`, `InvalidValue`, `Unsupported`, `UnsupportedKey`, `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` as decided, and a kind the code does not name. A test covers each.
-- [ ] AC4: `core.database` written as an array does not show its elements in the error.
-- [ ] AC5: An error for an option that is not a secret still shows its value, and the fixed messages about the database table (for example the missing `password` field) are still shown.
-- [ ] AC6: A TOML syntax error on the line of a secret keeps its location and drops the source line, with the `toml_edit` message format.
-- [ ] AC7: An error with several chained errors keeps all of them, each redacted, in the original order.
-- [ ] AC8: Tests pin the loading behavior named in T5.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] AC1: `packages/configuration/Cargo.toml` requires `figment` `"0.11"`, and the workspace builds and passes its tests with `figment` 0.11.
+- [x] AC2: For each secret option (`core.database.password`, each entry of `http_api.access_tokens`, and `core.database` written as a string), an invalid value from the TOML source and from an environment override is absent from the `Display` and the `Debug` of the error, and the error names the option. Text that `figment` prints about a provider (its name, profile, code location and `emitted` flag) is not the configured value; the tests use values that this text cannot contain, except the boolean case described in the note for T1.
+- [x] AC3: On a secret path, every `Kind` that can carry a value is redacted: `InvalidType`, `InvalidValue`, `Unsupported`, `UnsupportedKey`, `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` as decided, and a kind the code does not name. A test covers each.
+- [x] AC4: `core.database` written as an array does not show its elements in the error.
+- [x] AC5: An error for an option that is not a secret still shows its value, and the fixed messages about the database table (for example the missing `password` field) are still shown.
+- [x] AC6: A TOML syntax error on the line of a secret keeps its location and drops the source line, with the `toml_edit` message format.
+- [x] AC7: An error with several chained errors keeps all of them, each redacted, in the original order.
+- [x] AC8: Tests pin the loading behavior named in T5.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 

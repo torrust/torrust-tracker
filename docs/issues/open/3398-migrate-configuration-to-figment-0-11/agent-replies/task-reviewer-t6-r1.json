@@ -1,0 +1,62 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t6",
+  "round": 1,
+  "created-utc": "2026-12-29 12:23",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. Scope: the whole issue, tasks T1 to T6. AC1 to AC8 hold as written and are ticked, and all checks pass. Two option shapes still print a configured secret in Display and Debug: a value below a named key of the database table (driver written as a table), which contradicts the In Scope rule of the specification, and the http_api table written as a string or as an array, which contradicts its Goal. Both fixes are small. No secret was found leaking through provider metadata, origins or chains.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "packages/configuration/src/secret_options.rs, is_secret_option, Scope::WithEverythingBelowExcept",
+      "description": "The exception covers everything below a named key, not only the key. '[core.database] driver = { mysql = \"TestSecret\" }' prints: invalid type: found string \"TestSecret\", expected unit for key \"core\" > \"database\" > \"driver\" > \"mysql\". The specification puts in scope 'every path below core.database that the configuration schema does not name', and the schema does not name core.database.driver.mysql. The same value inside an array (database = [{ mysql = \"TestSecret\" }]) is hidden. Remediation: exempt only a path that ends at the named key, for example 'match &path[secret_path.len()..] { [key] => !not_secrets.contains(&key.as_str()), _ => true }', with a test for this shape seen failing first. I tried that expression: it compiles and the 210 package tests pass. Correct the doc comment of the variant, which says 'except below the keys listed here'."
+    },
+    {
+      "severity": "Major",
+      "location": "packages/configuration/src/secret_options.rs, SECRET_OPTIONS",
+      "description": "The parent table of the access tokens has the gap that was fixed for core.database. The override HTTP_API=TestSecret prints: invalid type: found string \"TestSecret\", expected struct HttpApi for key \"http_api\". The override HTTP_API=[\"127.0.0.1:1\", {ssl_cert_path=\"a\",ssl_key_path=\"b\"}, {admin=777123}] prints the token 777123 at http_api.2.admin, because serde reads an array as the fields in order. No acceptance criterion names this shape, but the Goal says that an error never shows the value of a secret option. Remediation: add (&[\"http_api\"], WithEverythingBelowExcept(&[\"bind_address\", \"tls_config\", \"public_url\"])) with tests for the string and the array. With the first finding fixed, errors below http_api.tls_config would also hide their value, so decide how to name nested non-secret options (PR #3393 needs the same for core.database.tls). If the maintainer prefers to leave this shape out, record that decision in the specification. The core table is not affected: written as a string or array, it fails first as a missing mandatory option."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "packages/configuration/src/secret_options.rs, the non-secret keys of core.database",
+      "description": "A DSN written in the wrong option is printed whole: driver = \"mysql://u:TestSecret@h/d\" gives unknown variant with the full string, and a DSN in port does the same. This follows the specification (AC5 and Risks keep these values), so it does not block. It is a plausible mistake, because schema v2 took a DSN in core.database.path. Remediation: consider hiding a value that contains '://' at any path below core.database, or record the shape as an accepted limitation."
+    },
+    {
+      "severity": "Nit",
+      "location": "packages/configuration/src/secret_options.rs, module documentation and the UnknownField arm",
+      "description": "A key name is printed: a DSN used as a key of [core.database] appears in the UnknownField kind and in the path. The specification accepts key names, but the comment 'a key name ..., not the value' and the module text could say that a secret written as a key, or as an access token label, is shown."
+    },
+    {
+      "severity": "Nit",
+      "location": "packages/configuration/src/secret_options.rs, NOT_SHOWN used for UnknownVariant",
+      "description": "The array case reads 'unknown variant: found `a value of another type (not shown...)`', but the value has the right type and is an unknown name. Remediation: use a neutral text for this kind, such as 'a value (not shown: the option is a secret)'."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md, Progress Log, Test design entry",
+      "description": "write-unit-test makes the temporary Arrange, Act and Assert prose mandatory for each test-producing increment; the log says that none was written and the comparison was made by reading. The deviation is stated and the tests read clearly. Remediation: do the comparison as the skill says for the tests added in answer to this review."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "Read figment 0.11.0: error.rs, value/de.rs, value/parse.rs, value/magic.rs and providers/data.rs. Only Kind and path can hold configured text; Context holds tags or Origin (profile and provider metadata); prev is unlinked by into_iter, and each part is redacted.",
+    "Probe: a temporary test in secret_options.rs loaded 27 configurations through Configuration::load and searched Display and Debug for the secret. Leaks: driver as a table, a DSN in driver, a DSN in port, a DSN as a key, http_api as a string, http_api as a positional array. No leak: array of tables, positional and nested arrays of core.database, inline tables from an override, access_tokens as an array, nested tokens, dates, floats, overrides with a single underscore, core as an array. The file was restored and git diff was empty.",
+    "Mutations, each compiled and then restored: the catch-all arm printing the kind failed 6 tests; only the table itself secret failed 2 (both array cases); the chain order not reversed failed 1.",
+    "cargo test -p torrust-tracker-configuration (stable Rust toolchain): 210 passed. cargo test --workspace: exit 0, 5514 passed, 0 failed. cargo check --workspace --all-targets: exit 0.",
+    "linter all: exit 0. cargo machete --with-metadata, the form of the pre-commit hook: exit 0, no unused dependency. Plain cargo machete exits 1 on three manifests this branch does not touch. The untracked Cargo.lock it left under docs/issues/closed/3366-* was deleted.",
+    "Not run: pre-push checks, the pre-commit script as a whole, and the manual scenarios (their record was read, not repeated).",
+    "AC1 PASS: Cargo.toml requires 0.11 without the env feature; Cargo.lock has figment 0.11.0 and only its dependency changes; workspace check and tests pass.",
+    "AC2 PASS: five TOML cases and five override cases assert on Display, Debug and the option name; the boolean case asserts as the note for T1 says; M1 and M2.",
+    "AC3 PASS: 8 kinds on 2 secret paths. A kind that figment does not have yet cannot be built; the out-of-range and message cases go through the same catch-all arm, and the mutation of that arm fails them.",
+    "AC4 PASS: the array cases of both tables, the mutation above, the probe, and V0 against V3 of the manual evidence.",
+    "AC5 PASS: six non-secret database options keep their value, and the missing password message is kept.",
+    "AC6 PASS: the syntax error test keeps 'TOML parse error at line 2, column' and drops the line, in Display and Debug.",
+    "AC7 PASS: the test of three chained errors checks the exact order of the paths, the redaction and the kept non-secret value.",
+    "AC8 PASS: five reading_values tests in v3_0_0/mod.rs and the existing test of the mandatory options in lib.rs (line 722).",
+    "Other criteria: linter PASS; relevant tests PASS; manual scenarios M1 to M4 PASS, recorded with commands, output and conclusions; documentation PASS, a search found no user documentation that quotes a configuration error. Re-review of the criteria PENDING: it follows the fixes of the two Major findings.",
+    "Completion review: the specification states why no retrospective is needed, which is accepted for the work reviewed.",
+    "Function length and nesting: no changed function is longer than 50 lines or nests more than 3 levels."
+  ]
+}
