@@ -11,7 +11,7 @@
     {
       "severity": "Major",
       "location": "docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/manual-verification-evidence.md, V3 (M3)",
-      "description": "PENDING. The review-task skill requires each mandatory manual scenario to be executed against the finished artifact and recorded in this file. V3 ran at 11:00 on image sha256:96805307949e, before commit d8a53b553 changed the entry script; the final image is sha256:efff4f226d5c. The recorded 66 trace lines no longer match: this review got 67 on the final image, because the `id torrust` command is traced too. Remediation: run V3 again on the final image, and record the image id, the counts and the stderr file. V2 has the same image, but V4 covers its first start on the final image; name the image id in V4."
+      "description": "PENDING. The review-task skill requires each mandatory manual scenario to be executed against the finished artifact and recorded in this file. V3 ran at 11:00 on image sha256:96805307949e, before the commit `fix(container): [#3125] do not add the torrust user again when the container restarts` changed the entry script; the final image is sha256:efff4f226d5c. The recorded 66 trace lines no longer match: this review got 67 on the final image, because the `id torrust` command is traced too. Remediation: run V3 again on the final image, and record the image id, the counts and the stderr file. V2 has the same image, but V4 covers its first start on the final image; name the image id in V4."
     },
     {
       "severity": "Minor",
