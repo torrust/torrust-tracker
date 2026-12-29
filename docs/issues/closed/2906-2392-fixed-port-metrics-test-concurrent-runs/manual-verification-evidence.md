@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
-last-updated-utc: "2026-12-28 11:08"
+issue-spec: docs/issues/closed/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
+last-updated-utc: "2026-12-28 19:04"
 ---
 
 # Manual Verification Evidence
