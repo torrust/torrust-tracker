@@ -1890,6 +1890,109 @@ mod tests {
         }
     }
 
+    /// How the loader reads a value, which is the behavior of `figment` and of its TOML parser.
+    ///
+    /// These tests pin it, so an upgrade that changes what a configuration means is noticed.
+    mod reading_values {
+        use crate::Info;
+        use crate::v3_0_0::Configuration;
+        use crate::v3_0_0::database::Database;
+
+        /// Loads the mandatory options followed by `options_toml`, with only these environment
+        /// overrides.
+        #[allow(
+            clippy::result_large_err,
+            reason = "figment::Jail::expect_with requires the framework Result callback type"
+        )]
+        fn load(options_toml: &str, overrides: &[(&str, &str)]) -> Configuration {
+            let config_toml = format!(
+                r#"
+                    [metadata]
+                    schema_version = "3.0.0"
+
+                    [logging]
+                    trace_filter = "info"
+
+                    [core]
+                    listed = false
+                    private = false
+
+                    {options_toml}
+                "#
+            );
+            let mut configuration = None;
+
+            figment::Jail::expect_with(|jail| {
+                jail.clear_env();
+                for (option, value) in overrides {
+                    jail.set_env(format!("TORRUST_TRACKER_CONFIG_OVERRIDE_{option}"), value);
+                }
+                let info = Info {
+                    config_toml: Some(config_toml),
+                    config_toml_path: String::new(),
+                    explicit_config_toml_path: None,
+                };
+                configuration = Some(Configuration::load(&info).expect("the configuration should load"));
+                Ok(())
+            });
+
+            configuration.expect("the jail should have run the load")
+        }
+
+        #[test]
+        fn it_should_read_brackets_with_only_a_space_as_an_empty_list_when_they_come_from_an_override() {
+            let configuration = load("", &[("HTTP_TRACKERS", "[ ]")]);
+
+            assert_eq!(configuration.http_trackers, Some(vec![]));
+        }
+
+        #[test]
+        fn it_should_remove_the_surrounding_whitespace_of_a_string_when_it_comes_from_an_override() {
+            let configuration = load("", &[("CORE__DATABASE__PATH", "  ./tracker one.db  ")]);
+
+            assert_eq!(
+                configuration.core.database,
+                Some(Database::Sqlite3 {
+                    path: "./tracker one.db".to_string()
+                })
+            );
+        }
+
+        #[test]
+        fn it_should_keep_the_surrounding_whitespace_of_a_string_when_the_override_quotes_it() {
+            let configuration = load("", &[("CORE__DATABASE__PATH", "\"  ./tracker one.db  \"")]);
+
+            assert_eq!(
+                configuration.core.database,
+                Some(Database::Sqlite3 {
+                    path: "  ./tracker one.db  ".to_string()
+                })
+            );
+        }
+
+        #[test]
+        fn it_should_keep_an_access_token_label_whole_when_it_holds_a_dot() {
+            let configuration = load("[http_api.access_tokens]\n\"ci.bot\" = \"TestToken\"", &[]);
+
+            let access_tokens = configuration
+                .http_api
+                .expect("the REST API should be configured")
+                .access_tokens;
+            assert!(
+                access_tokens.contains_key("ci.bot"),
+                "the labels should hold `ci.bot`: {:?}",
+                access_tokens.keys()
+            );
+        }
+
+        #[test]
+        fn it_should_accept_an_inline_table_that_spans_lines_which_toml_1_1_allows() {
+            let configuration = load("announce_policy = {\n    interval = 1399,\n}", &[]);
+
+            assert_eq!(configuration.core.announce_policy.interval.get(), 1399);
+        }
+    }
+
     mod smoke {
         use crate::Info;
         use crate::v3_0_0::Configuration;
