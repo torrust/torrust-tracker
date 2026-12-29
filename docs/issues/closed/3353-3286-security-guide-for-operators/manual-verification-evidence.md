@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
-last-updated-utc: "2026-12-29 12:24"
+issue-spec: docs/issues/closed/3353-3286-security-guide-for-operators/ISSUE.md
+last-updated-utc: "2026-12-29 14:29"
 ---
 
 # Manual Verification Evidence
