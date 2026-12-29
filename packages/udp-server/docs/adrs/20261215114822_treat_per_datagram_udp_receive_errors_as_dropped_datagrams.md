@@ -7,6 +7,7 @@ semantic-links:
     - packages/udp-server/tests/server/platform_windows.rs
     - .github/workflows/platform-behaviour.yaml
     - docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
+    - docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
 ---
 
 <!-- skill-link: create-adr -->
@@ -40,13 +41,15 @@ The loop classifies each receive outcome as one of three cases:
 - **Stop**: any other error, and the end of the stream; end the loop and report the failure, as before.
 
 The drop set is `WSAEMSGSIZE` (matched by raw OS error 10040, because the standard library gives it
-no `ErrorKind`), `ConnectionReset` and `Interrupted`. A new member must satisfy one rule: after the
-error the next receive blocks until a new datagram arrives. An error that can repeat without a new
+no `ErrorKind`), the recoverable Windows ICMP-derived codes `WSAENETRESET` (10052),
+`WSAENETUNREACH` (10051) and `WSAEHOSTUNREACH` (10065) (also matched by raw OS code, for the same
+reason), `ConnectionReset` and `Interrupted`. A new member must satisfy one rule: after the error
+the next receive blocks until a new datagram arrives. An error that can repeat without a new
 datagram would make the loop spin at full CPU, so unknown errors stay fatal.
 
-The code 10040 is compared on every platform, so a unit test on Linux covers the Windows case.
-The Windows behaviour itself is covered by the `platform_windows` tests, run by the
-platform-behaviour workflow.
+The codes 10040, 10052, 10051 and 10065 are compared on every platform, so a unit test on Linux
+covers the Windows case. The Windows behaviour itself is covered by the `platform_windows` tests,
+run by the platform-behaviour workflow.
 
 A dropped oversized datagram is lost, not cut and parsed as on Linux. This is accepted: the
 datagram is larger than any valid request.
@@ -76,6 +79,13 @@ datagram is larger than any valid request.
 - 2026-12-28, [issue #3366](https://github.com/torrust/torrust-tracker/issues/3366): the related artifact that names the
   issue spec now gives its path under `docs/issues/closed/`, because the spec moved there when the issue got its number.
   The decision is unchanged.
+- 2026-12-29, [issue #3413](https://github.com/torrust/torrust-tracker/issues/3413): the drop set gains three recoverable
+  Windows ICMP-derived receive errors, each matched by raw OS code and each satisfying the membership rule above (ICMP
+  feedback for one earlier outbound datagram, cleared by the receive call that reports it, so the next receive blocks for a
+  genuine datagram and the loop cannot busy-spin): `WSAENETRESET` (10052, ICMP "time exceeded" for an earlier reply whose
+  time-to-live expired in transit), `WSAENETUNREACH` (10051, ICMP "network unreachable") and `WSAEHOSTUNREACH` (10065, ICMP
+  "host unreachable"). They are the same ICMP-derived family as the already-dropped `WSAECONNRESET`. The three-way
+  classification and the membership rule are unchanged; only the set of per-datagram codes widens.
 
 ## References
 
