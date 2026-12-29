@@ -9,7 +9,7 @@ github-issue: 3125
 spec-path: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
 branch: "3125-entry-script-xtrace"
 related-pr: 3383
-last-updated-utc: "2026-12-29 10:47"
+last-updated-utc: "2026-12-29 11:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -190,9 +190,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ----------------------- |
 | T0  | DONE   | Reproduce on the release image | V1 in the evidence file: standard error has trace lines before the JSON records. |
 | T1  | DONE   | Strict NDJSON check: function, unit tests, assertion in `TrackerContainer` | Unit tests pass; the e2e runner against the image built before the fix **fails** and prints the trace lines (red run recorded). |
-| T2  | TODO   | Remove `set -x` from the entry script | The image built after the fix writes no trace. |
-| T3  | TODO   | Green and like-for-like recheck | The e2e runner passes against the new image; V2 repeats V1: every standard error line parses as JSON, standard output is empty. |
-| T4  | TODO   | Docs | `docs/logging.md`, `docs/containers.md` (the `sh -x` command), EPIC row 15 updated. |
+| T2  | DONE   | Remove `set -x` from the entry script | The image built after the fix writes no trace. |
+| T3  | DONE   | Green and like-for-like recheck | The e2e runner passes against the new image; V2 repeats V1: every standard error line parses as JSON, standard output is empty. |
+| T4  | DONE   | Docs | `docs/logging.md`, `docs/containers.md` (the `sh -x` command), EPIC row 15 updated. |
 
 ## Commit Points
 
@@ -211,11 +211,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Option chosen by the maintainer (A, 2026-12-28)
 - [x] Spec reviewed
 - [x] Spec-only PR merged into `develop` before implementation (#3383, 2026-12-29)
-- [ ] Implementation completed
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
+- [x] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Implementation completion review recorded
+- [x] Implementation completion review recorded
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -234,6 +234,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   section now states its requirements.
 - 2026-12-29 10:47 UTC - Claude Code (Claude Sonnet 5.6) - T1: the strict check is in the e2e
   runner; red against the image built before the fix (80 lines that are not JSON).
+- 2026-12-29 11:02 UTC - Claude Code (Claude Sonnet 5.6) - T2 to T4: `set -x` removed; e2e runner
+  green against the fixed image; V2 and V3 done; docs updated. No retrospective: the change matched
+  the plan, with no design change and no reusable lesson.
 
 ## Acceptance Criteria
 
@@ -266,8 +269,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1  | Reproduce on the release image | `docker build --target release`, `docker run -d -e USER_ID=$(id -u)`, `docker logs` with the streams split, count lines that parse as JSON | Trace lines on standard error (bug present) | DONE | V1 |
-| M2  | Recheck after the fix | The same steps on the image built after the fix | Every standard error line is JSON; standard output empty | TODO | V2 |
-| M3  | Trace on demand | `docker run --entrypoint /bin/sh <image> -x /usr/local/bin/entry.sh /usr/bin/torrust-tracker` on the image built after the fix | Trace lines appear, then the JSON records | TODO | V3 |
+| M2  | Recheck after the fix | The same steps on the image built after the fix | Every standard error line is JSON; standard output empty | DONE | V2 |
+| M3  | Trace on demand | `docker run --entrypoint /bin/sh <image> -x /usr/local/bin/entry.sh /usr/bin/torrust-tracker` on the image built after the fix | Trace lines appear, then the JSON records | DONE | V3 |
 
 ### Acceptance Verification
 
@@ -298,7 +301,7 @@ After implementation and before the issue is closed:
   names what was run and seen.
 - Compare the result with this specification and record invalidated assumptions, material design
   changes, unexpected validation findings and reusable lessons.
-- Retrospective: `Not yet assessed`. Create `implementation-retrospective.md` in this folder from
+- Retrospective: not needed (see the progress log, 2026-12-29 11:02). Create `implementation-retrospective.md` in this folder from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` when there is a reusable lesson, a material
   design change or a meaningful deviation from this plan. Otherwise add a progress-log entry that
   says why none was needed.

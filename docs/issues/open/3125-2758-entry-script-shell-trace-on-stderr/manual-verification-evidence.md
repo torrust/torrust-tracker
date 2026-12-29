@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
-last-updated-utc: "2026-12-29 10:47"
+last-updated-utc: "2026-12-29 11:02"
 ---
 
 # Manual Verification Evidence
@@ -155,6 +155,60 @@ The container wrote 80 lines on stderr that are not JSON objects:
 
 The count differs from the 66 of V1 because the runner starts the container with its own
 configuration and environment.
+
+### T3 - Regression test green (after the fix)
+
+- Date (UTC): 2026-12-29. Artifact: the release image built from the code of
+  `fix(container): [#3125] stop the entry script writing a shell trace on stderr`, tagged
+  `torrust-tracker-3125:after`, image id `sha256:96805307949e…`.
+- Status: `DONE`
+
+The command of T1 with `--tracker-image torrust-tracker-3125:after` exited `0`. The unit tests of
+`console::ci::e2e` passed (41 passed, 0 failed).
+
+### V2 - Recheck the reproduction on the fixed image (M2)
+
+- Initial state: as V1, with the image above and no container named `tracker-3125-v2`.
+- Date (UTC): 2026-12-29 11:00. Status: `DONE`
+
+#### Steps Performed
+
+The steps of V1: `docker run -d -e USER_ID=$(id -u)`, wait until healthy, `docker logs` with the
+streams split, `docker stop`, `docker rm`, the same counts.
+
+#### Observed Result
+
+```text
+stdout_lines=0 stderr_lines=54 json=54 trace=0
+```
+
+Full [standard error](evidence/v2-stderr.txt); standard output was empty.
+
+#### Conclusion
+
+The bug is gone: the 66 trace lines of V1 are not written, and every line on standard error is a JSON
+record.
+
+### V3 - The trace on demand on the fixed image (M3)
+
+- Date (UTC): 2026-12-29 11:00. Status: `DONE`
+
+#### Steps Performed
+
+1. `docker run -d --name tracker-3125-v3 -e USER_ID=$(id -u) --entrypoint /bin/sh torrust-tracker-3125:after -x /usr/local/bin/entry.sh /usr/bin/torrust-tracker`
+2. After 6 seconds, `docker logs tracker-3125-v3` with the streams split, then `docker rm -f`.
+
+#### Observed Result
+
+```text
+stdout_lines=0 stderr_lines=120 json=54 trace=66
+```
+
+Full [standard error](evidence/v3-stderr.txt): the trace first, then the tracker's records.
+
+#### Conclusion
+
+The documented command gives the same trace that the image wrote before the fix.
 
 ## Failures and Follow-up
 
