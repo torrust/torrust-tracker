@@ -3,19 +3,21 @@ name: add-workspace-member
 description: Add or remove a Cargo workspace member in the root members list. Use when adding a tool or package crate, or deciding whether the container image tests it.
 metadata:
   author: torrust
-  version: "2.0"
+  version: "2.1"
 semantic-links:
   related-artifacts:
     - Cargo.toml
     - Containerfile
     - .dockerignore
     - .claude/skills/add-rust-dependency/SKILL.md
+    - .claude/skills/create-workspace-package/SKILL.md
     - docs/adrs/20260929183441_build_container_from_positive_lists_with_external_only_dependency_cache.md
 ---
 
 # Add a Cargo Workspace Member
 
-Use this workflow when changing the root `Cargo.toml` `[workspace]` section. Every in-repo crate
+Use this workflow when changing the root `Cargo.toml` `[workspace]` section. For a new crate it is
+one step of [`create-workspace-package`](../create-workspace-package/SKILL.md). Every in-repo crate
 is listed explicitly in `members`, including crates reachable as path dependencies, because the
 cargo-chef `--external-only` skeleton strips path dependencies and would otherwise lose them.
 
@@ -40,11 +42,7 @@ Do not edit the `Containerfile` for a package change; it contains no per-package
    - A crate anywhere else (for example `contrib/dev-tools/…`) needs its own `!/path/to/crate/`
      line in the interim AI-harness block. Remove the line when the crate leaves the workspace.
    - Never add a broad negation; admit the crate directory only.
-4. For a publishable crate, write its `README.md` from
-   [`docs/templates/PACKAGE-README.md`](../../../docs/templates/PACKAGE-README.md) and set
-   `description`, `keywords` and `categories` (no `documentation` field: crates.io then links the
-   crate's own docs.rs page).
-5. Removing a member: delete it from `members`, from `default-members` if present, and its
+4. Removing a member: delete it from `members`, from `default-members` if present, and its
    `.dockerignore` line if it had one.
 
 ## Verification

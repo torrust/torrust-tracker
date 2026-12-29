@@ -108,20 +108,15 @@ contract.
 
 ## Adding or Modifying a Package
 
-1. Create the directory under `packages/<new-package>/` with a `Cargo.toml` and `src/lib.rs`.
-2. Add the package to the workspace `[members]` in the root `Cargo.toml`.
-3. Add it to the [Package Catalog in `docs/packages.md`](../docs/packages.md#package-catalog).
-4. Follow the naming conventions above.
-5. Each package must have:
-   - A crate-level doc comment in `src/lib.rs` explaining its purpose and layer.
-   - At minimum one unit test (doc-test acceptable for simple utility crates).
-6. Run `cargo machete` after adding dependencies — unused deps must not be committed.
-7. Run `linter all` before committing.
-8. **Layer boundary enforcement**: `deny.toml` at the workspace root configures `cargo deny check bans` to
-   prevent cross-layer dependency violations. If you add a dependency on a server-layer or protocol crate
-   to a package that isn't listed in that crate's `wrappers` list, the check will fail.
-   See [`docs/packages.md`](../docs/packages.md) for the forbidden edge table and
-   [`deny.toml`](../deny.toml) for the full configuration.
+To add a package, follow the
+[`create-workspace-package`](../.claude/skills/create-workspace-package/SKILL.md) skill.
+
+When you modify a package:
+
+- Run `cargo machete` after changing dependencies, and `linter all` before committing.
+- `deny.toml` prevents dependencies that cross layers (`cargo deny check bans`). A new dependency on
+  a restricted crate needs the package in that crate's `wrappers` list: see
+  [layer boundary enforcement](../docs/packages.md#layer-boundary-enforcement).
 
 ## Testing Packages
 
@@ -129,7 +124,7 @@ contract.
 # All tests for a specific package
 cargo test -p <package-name>
 
-# Doc tests only
+# Doc tests only (needs a library target)
 cargo test --doc -p <package-name>
 
 # MySQL and PostgreSQL driver suites in tracker-core (each needs its container and the feature)

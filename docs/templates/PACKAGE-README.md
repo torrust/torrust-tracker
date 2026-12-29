@@ -5,6 +5,8 @@ Copy it to `<package directory>/README.md`, replace every `<placeholder>`, delet
 sections that do not apply and delete these comments. See the quality bar in
 docs/issues/closed/2576-1669-update-all-package-readmes/ISSUE.md.
 
+To create a package, follow .claude/skills/create-workspace-package/SKILL.md.
+
 Rules:
 - This template has no YAML frontmatter on purpose: a copied README would show it on crates.io
   and docs.rs. For the same reason it carries no `semantic-links`.
