@@ -16,9 +16,15 @@ use figment::error::{Actual, Kind};
 enum Scope {
     /// The option at the path and everything below it.
     WithEverythingBelow,
-    /// Only an error about the value at the path itself: a table written as a plain string.
-    TheValueItself,
+    /// The option at the path and everything below it, except below the keys listed here.
+    ///
+    /// The keys are the options of a table that are not secrets. The rest is a secret, because a
+    /// table written as a string or as an array can hold a secret at a path the schema does not have.
+    WithEverythingBelowExcept(&'static [&'static str]),
 }
+
+/// The database table. It holds a password, and it can be written by mistake as a DSN with one.
+const DATABASE_TABLE: [&str; 2] = ["core", "database"];
 
 /// The options that hold secrets, as paths in the configuration tree.
 ///
@@ -29,8 +35,12 @@ const SECRET_OPTIONS: [(&[&str], Scope); 3] = [
     (&["core", "database", "password"], Scope::WithEverythingBelow),
     // The REST API access tokens, a map of labels to tokens.
     (&["http_api", "access_tokens"], Scope::WithEverythingBelow),
-    // The database table, when it is written as a string such as a DSN with a password.
-    (&["core", "database"], Scope::TheValueItself),
+    // The database table, when it is written as a string, or as an array of strings, such as a DSN
+    // with a password.
+    (
+        &DATABASE_TABLE,
+        Scope::WithEverythingBelowExcept(&["driver", "path", "host", "port", "user", "database"]),
+    ),
 ];
 
 /// What replaces the value of a secret option in an error.
@@ -54,15 +64,18 @@ fn toml_syntax_error_location(message: &str) -> Option<&str> {
         .flatten()
 }
 
-/// The scope of the secret option that `path` belongs to, or `None` when it is not a secret.
-fn secret_scope(path: &[String]) -> Option<&'static Scope> {
-    SECRET_OPTIONS
-        .iter()
-        .find(|(secret_path, scope)| match scope {
-            Scope::WithEverythingBelow => path.len() >= secret_path.len() && path.iter().zip(*secret_path).all(|(a, b)| a == b),
-            Scope::TheValueItself => path.len() == secret_path.len() && path.iter().zip(*secret_path).all(|(a, b)| a == b),
-        })
-        .map(|(_, scope)| scope)
+fn is_secret_option(path: &[String]) -> bool {
+    SECRET_OPTIONS.iter().any(|(secret_path, scope)| {
+        let is_at_or_below = path.len() >= secret_path.len() && path.iter().zip(*secret_path).all(|(a, b)| a == b);
+
+        is_at_or_below
+            && match scope {
+                Scope::WithEverythingBelow => true,
+                Scope::WithEverythingBelowExcept(not_secrets) => path
+                    .get(secret_path.len())
+                    .is_none_or(|key| !not_secrets.contains(&key.as_str())),
+            }
+    })
 }
 
 /// Replaces, in every error of `error`, the value of a secret option with a fixed text.
@@ -91,9 +104,9 @@ fn redact_one(mut error: figment::Error) -> figment::Error {
         return error;
     }
 
-    let Some(scope) = secret_scope(&error.path) else {
+    if !is_secret_option(&error.path) {
         return error;
-    };
+    }
 
     let redacted_kind = match &error.kind {
         Kind::InvalidType(_, expected) => Kind::InvalidType(Actual::Other(NOT_SHOWN.to_string()), expected.clone()),
@@ -109,7 +122,7 @@ fn redact_one(mut error: figment::Error) -> figment::Error {
         | Kind::FileNotFound(_) => return error,
         // The messages about the database table itself are fixed texts of this package, and they tell
         // the user what to fix.
-        Kind::Message(_) if matches!(scope, Scope::TheValueItself) => return error,
+        Kind::Message(_) if error.path == DATABASE_TABLE => return error,
         // Any other kind, also one that `figment` adds later, can hold the value.
         _ => Kind::Message(INVALID_VALUE_NOT_SHOWN.to_string()),
     };
@@ -187,6 +200,11 @@ mod tests {
     #[case::the_database_written_as_a_dsn(
         "[core]\nlisted = false\nprivate = false\ndatabase = \"mysql://db_user:TestPasswordInTheDsn01@127.0.0.1:3306/torrust\"\n",
         "TestPasswordInTheDsn01",
+        "core.database"
+    )]
+    #[case::the_database_written_as_an_array(
+        "[core]\nlisted = false\nprivate = false\ndatabase = [\"mysql://db_user:TestPasswordInTheDsn02@127.0.0.1:3306/torrust\"]\n",
+        "TestPasswordInTheDsn02",
         "core.database"
     )]
     fn it_should_name_the_option_and_the_expected_type_and_not_print_the_value_of_a_secret_option(
@@ -364,15 +382,24 @@ mod tests {
         assert!(!debugged.contains(secret_value), "the error Debug holds the secret value");
     }
 
-    #[test]
-    fn it_should_still_print_the_value_of_an_option_that_is_not_a_secret() {
-        let displayed = load_error_for(
-            "[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = \"mysql\"\nport = \"not-a-port\"\n",
-        )
+    #[rstest]
+    #[case::the_driver("driver = \"oracle\"", "oracle")]
+    #[case::the_host("driver = \"mysql\"\nhost = 1001", "1001")]
+    #[case::the_port("driver = \"mysql\"\nport = \"not-a-port\"", "not-a-port")]
+    #[case::the_user("driver = \"mysql\"\nuser = 1002", "1002")]
+    #[case::the_database_name("driver = \"mysql\"\ndatabase = 1003", "1003")]
+    #[case::the_path("driver = \"sqlite3\"\npath = 1004", "1004")]
+    fn it_should_still_print_the_value_of_a_database_option_that_is_not_a_secret(
+        #[case] database_toml: &str,
+        #[case] value: &str,
+    ) {
+        let displayed = load_error_for(&format!(
+            "[core]\nlisted = false\nprivate = false\n[core.database]\n{database_toml}\n"
+        ))
         .to_string();
 
         assert!(
-            displayed.contains("not-a-port"),
+            displayed.contains(value),
             "a non-secret value should stay in the error: {displayed}"
         );
     }
