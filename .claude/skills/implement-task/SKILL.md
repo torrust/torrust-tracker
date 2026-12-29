@@ -3,7 +3,7 @@ name: implement-task
 description: "Implement one task of an approved issue spec with TDD, manual evidence and signed commits. Use when implementing a task of an approved spec; a bug's analysis follows fix-bug."
 metadata:
   author: torrust
-  version: "1.1"
+  version: "1.2"
   semantic-links:
     related-artifacts:
       - .claude/agents/implementer.md
@@ -24,8 +24,15 @@ step belong to other skills, which are linked and not copied. The session that i
 itself, or through the [`implementer`](../../agents/implementer.md) agent, which preloads it.
 
 The specification is merged into `develop` before the implementation starts, unless its progress log
-records that the maintainer agreed that the task is really simple (see
-[Step 6](../create-issue/SKILL.md#step-6-spec-only-pr) of `create-issue`).
+records one of the three exceptions of `create-issue` (see its
+[Workflow Overview](../create-issue/SKILL.md#workflow-overview)): a really simple task, an urgent
+security patch, or a vulnerability that is not public yet.
+
+A merged specification in `docs/issues/drafts/` is not enough: it has no issue, and its work is not
+scheduled. The implementation starts when the specification is in `docs/issues/open/` (see
+[Keep an Approved Draft Without an Issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue)).
+The specification of a vulnerability that is not public yet is the one case that stays in
+`docs/issues/drafts/`, on its local branch.
 
 Follow `AGENTS.md` for the repository's rules: the Beck rules of simple design, the quality gate
 (`./contrib/dev-tools/git/hooks/pre-commit.sh`), the code style and the engineering policies.
@@ -58,7 +65,8 @@ Follow `AGENTS.md` for the repository's rules: the Beck rules of simple design, 
 5. **Verify against the finished artifact.** Run the manual scenarios of the specification and record
    the actual commands, output, logs and conclusions in the issue-local
    `manual-verification-evidence.md`; for a bug, include the first reproduction and the final
-   like-for-like recheck. The output of automated tests is not manual evidence. Do not leave meaningful
+   like-for-like recheck, and when the row of either is `BLOCKED`, ask for the acceptance that
+   [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations) requires. The output of automated tests is not manual evidence. Do not leave meaningful
    behavior untested without writing the reason in the code, the specification or the pull-request
    notes. See the [verification types](../../../docs/testing.md#verification-types).
 6. **Record the completion review.** Compare the result with the specification. Create the

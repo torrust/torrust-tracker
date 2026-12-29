@@ -1,0 +1,9 @@
++ '[' release '=' debug ]
++ '[' release '=' release ]
++ printf '\n in release mode \n'
++ '[' -e /usr/share/torrust/container/message ]
++ cat /usr/share/torrust/container/message
++ chmod 0644 /etc/motd
++ cd /home/torrust
+/usr/local/bin/entry.sh: cd: line 90: can't cd to /home/torrust: No such file or directory
++ exit 1

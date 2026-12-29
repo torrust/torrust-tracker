@@ -37,15 +37,9 @@ ignored:
   # adding unnecessary image size and build time.
   #
   # The pipe operations in this Containerfile are:
-  # - `curl -L --proto '=https' --tlsv1.2 -sSf https://... | bash`: downloads
-  #   the cargo-binstall installer script from a GitHub raw URL (`/main/` branch).
-  #   The URL points to a branch, not a pinned commit. The risk is that an
-  #   upstream compromise could inject malicious content. However, the `-sSf`
-  #   flags already make curl return a non-zero exit code on HTTP/download
-  #   failures, and the downstream `cargo binstall` step will fail if the
-  #   script produced no binary. This is a known trade-off accepted by the
-  #   project: pinning to a specific commit would require manual updates on
-  #   every upstream release and the upstream is a trusted dependency.
+  # - `echo "<sha256>  <file>" | sha256sum -c -`: checks the downloaded
+  #   cargo-binstall archive against the pinned checksum. The exit status of the
+  #   pipe is that of `sha256sum`, so a mismatch, or an empty input, fails the step.
   # - `ldd ... | grep ... | awk ...`: simple text processing for single-file
   #   library discovery. If the pipe fails, the `cp` target is empty and the
   #   subsequent build step (or runtime) will fail immediately.

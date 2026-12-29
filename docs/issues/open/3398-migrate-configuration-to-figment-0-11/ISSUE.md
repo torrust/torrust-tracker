@@ -1,0 +1,321 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: planned
+priority: p2
+epic: null
+github-issue: 3398
+spec-path: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
+branch: "3398-migrate-configuration-to-figment-0-11-spec"
+related-pr: 3400
+last-updated-utc: "2026-12-28 18:15"
+semantic-links:
+  skill-links:
+    - create-issue
+    - update-dependencies
+    - handle-secrets
+    - write-unit-test
+  related-artifacts:
+    - packages/configuration/Cargo.toml
+    - packages/configuration/src/secret_options.rs
+    - packages/configuration/src/v3_0_0/mod.rs
+    - packages/configuration/src/v2_0_0/mod.rs
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/update-dependencies/SKILL.md
+    - docs/issues/open/3398-migrate-configuration-to-figment-0-11/manual-verification-evidence.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #3398 - Migrate `torrust-tracker-configuration` to `figment` 0.11
+
+## Goal
+
+`torrust-tracker-configuration` builds and works with `figment` 0.11, and a configuration error
+still never shows the value of a secret option.
+
+## Background
+
+`figment` 0.11.0 was published on 2026-12-27. The package does not build against it: the
+`redact_one` function in `packages/configuration/src/secret_options.rs` moves out of `error.kind`
+(E0507), and `figment::Error` now boxes its contents.
+
+PR #3395 defers the release by changing the requirement in `packages/configuration/Cargo.toml` from
+`"0"` to `"0.10"`. When this specification was drafted, that PR was open and `develop` still had
+`"0"`. This issue lifts the pin, or replaces `"0"` if the pin was never merged.
+
+`secret_options.rs` was added by #2999. It replaces the value of a secret option in a `figment`
+error with a fixed text, because `figment` reports a value of the wrong type together with the
+value. The migration changes the type that this code inspects, so the guarantee of #2999 has to be
+proven again on the new version. A build that only compiles is not enough.
+
+### What changes in `figment` 0.11
+
+Read from the "Breaking Changes" section of the 0.11.0 `CHANGELOG.md` and from the source of both
+versions.
+
+Errors:
+
+- `Error` holds a `Box<ErrorInner>` and dereferences to it. `path` and `kind` stay public fields.
+- `error::Kind` is `#[non_exhaustive]` and has a new variant, `FileNotFound(PathBuf)`.
+- The `metadata` and `profile` fields of `Error` are gone. An error has a private context and
+  `Error::origins()` returns the providers (and profiles) it comes from.
+- `Display` changed. The key path is written as `for key "core" > "database" > "password"`, and
+  each origin follows on its own line, for example
+  `from TOML source string (profile "default", key "default.core.database.password")`.
+- `Debug` prints the context: the provider name, the code location where the provider was added,
+  the file path for a file source, and `emitted`. It does not print configuration values.
+- `Error::chain()` no longer drops errors chained before.
+
+Loading:
+
+- The TOML parser is `toml_edit` 0.25 (TOML 1.1) instead of `toml` 0.8.
+- The environment variable parser was rewritten. Observed differences: a value of `[ ]` is an
+  empty array (it was an array with one empty string); surrounding whitespace is removed also when
+  the value is kept as a string (`"  a,b  "` gives `a,b`).
+- A key path can address a key that contains a dot, and can index into an array. A path such as
+  `"a..b"` now means `["a", "", "b"]`.
+- `Figment::find_value()` reports a missing key with only the last segment in `MissingField`.
+- A relative path given to `Toml::file()` is resolved when the provider is added to the figment.
+- The `env` feature is no longer needed.
+
+### Where the new error can carry a configured value
+
+Checked on a prototype built against 0.11.0:
+
+| Place                                          | Carries a value?                               | Handling                                         |
+| ---------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ |
+| `Kind::InvalidType`, `InvalidValue`            | Yes (`Actual`)                                 | Replaced today; keep                             |
+| `Kind::Unsupported`, `UnsupportedKey`          | Yes (`Actual`)                                 | Replaced today; keep                             |
+| `Kind::UnknownVariant`                         | Yes (the string found)                         | Not replaced today; replace                      |
+| `Kind::ISizeOutOfRange`, `USizeOutOfRange`     | Yes (the number)                               | Not replaced today; replace                      |
+| `Kind::Message`                                | Yes, when a deserializer writes the value      | See the decision below                           |
+| A variant that a later `figment` adds          | Unknown                                        | Replace: the catch-all arm hides the value       |
+| `Kind::InvalidLength`                          | No (a length)                                  | Keep                                             |
+| `Kind::UnknownField`, `MissingField`           | No (a key name)                                | Keep                                             |
+| `Kind::DuplicateField`, `FileNotFound`         | No (a key name, a file path)                   | Keep                                             |
+| `path`                                         | No (key names)                                 | Keep                                             |
+| Origins in `Display`                           | No (provider name, profile, interpolated key)  | Keep; covered by a test                          |
+| Context in `Debug`                             | No (provider metadata)                         | Keep; covered by a test                          |
+| TOML syntax error (`Kind::Message`)            | Yes (the source line)                          | Location kept, line dropped today; keep and test |
+
+One gap exists on both versions and is fixed here (maintainer decision, see
+[Architectural Decisions](#architectural-decisions)): when `core.database` is written as an array,
+the error is `UnknownVariant` for the first string, at the path `core.database.0`. That path is not
+a secret path today, so a DSN with a password written as `database = ["mysql://..."]` is shown.
+
+## Scope
+
+### In Scope
+
+- Change the `figment` requirement to `"0.11"` and remove the `env` feature.
+- Update `Cargo.lock` for `figment` only.
+- Make `redact_one` build and keep its behavior on 0.11.
+- Hide the value for every `Kind` that can carry one on a secret path, including variants added
+  by a later `figment`.
+- Treat every path below `core.database` that the configuration schema does not name as a secret
+  path, so the array form is covered.
+- Tests for each row of the table above, and for the loading behavior that changed.
+- Update the module documentation of `secret_options.rs` and any user documentation that quotes a
+  configuration error.
+
+### Out of Scope
+
+- Changes to the configuration schema.
+- Using new `figment` features (`Env::parser()`, `Data::required()`, `preserve_order`).
+- Reporting a TOML syntax error as such instead of as a missing mandatory option.
+- The `v2_0_0` loader beyond what is needed to build: it shares `From<figment::Error>`.
+
+## Architectural Decisions
+
+- Related ADRs: none.
+- ADRs to create: none known.
+
+Decisions:
+
+- **The catch-all arm hides the value.** On a secret path, a `Kind` that is not known to be free
+  of values is replaced by a message with the fixed text. A new `figment` variant is then safe by
+  default, and the price is a less precise error for that variant until the code names it.
+- **`Kind::Message` on a secret path.** The messages at exactly `core.database` are written by
+  this package (`build_network_database`, `reject_network_fields`) from fixed strings, and they
+  tell the user what to fix. They are kept. A `Message` below a `WithEverythingBelow` secret path
+  comes from a deserializer that this package does not control, and it is replaced. The
+  implementation confirms this rule with a test for each side; if it cannot be held, all messages
+  on secret paths are replaced and the fixed messages are restored another way.
+- **The array form of `core.database` is fixed in this issue.** Maintainer decision, 2026-12-28,
+  given in the implementation session: the gap belongs to the work of #2999 (EPIC #2993), the fix
+  is small, and it is folded into the migration instead of a separate subissue.
+
+## Design and Ownership Review
+
+Not applicable.
+
+## Bug-Fix Process
+
+The migration is a task. The array form of `core.database` is a defect in unreleased code, so that
+part follows `.claude/skills/fix-bug/SKILL.md`:
+
+- analysis: done, see Background;
+- reproduction: done with the tracker binary and classified as reproduced, see section V0 of
+  `manual-verification-evidence.md`. A configuration with
+  `database = ["mysql://db_user:<password>@host/db"]` prints the string in the error;
+- regression-test boundary: a unit test in `secret_options.rs` through `Configuration::load`;
+- red evidence before the fix, green after, and a final recheck with the tracker binary, recorded
+  in `manual-verification-evidence.md`.
+
+## Regression Test Strategy
+
+Unit tests in `packages/configuration/src/secret_options.rs`, at the boundary the user meets:
+`Configuration::load` for errors that come from loading, and `redact_secret_values` directly for
+errors that loading cannot produce today (a hand-built `Kind`, a chained error, a TOML syntax
+error). Each test asserts on both `Display` and `Debug`.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task                                              | Notes / Expected Output                                                                                                                                                  |
+| --- | ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T1  | TODO   | Raise the requirement and make the package build  | `figment = "0.11"`, no `env` feature, `Cargo.lock` updated for `figment` only, `redact_one` borrows `error.kind`. The existing tests pass, with the one below adjusted. |
+| T2  | TODO   | Hide the value for every kind that can carry one  | `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` (as decided) and the catch-all arm. One test per kind.                                                 |
+| T3  | TODO   | Cover the array form of `core.database`           | Red test first, then the secret-path change. Depends on T2.                                                                                                              |
+| T4  | TODO   | Prove `Display`, `Debug`, origins and chains      | Tests: value from TOML, from an environment override, from both sources at once; a chain of two errors keeps both, redacted, in order.                                   |
+| T5  | TODO   | Pin the loading behavior that changed             | Tests: `[ ]` and surrounding whitespace in an override; an access-token label with a dot; a mandatory option that is missing; a TOML 1.1 construct loads.                |
+| T6  | TODO   | Documentation and evidence                        | Module docs of `secret_options.rs`; user docs that quote an error; `manual-verification-evidence.md`.                                                                    |
+
+Note for T1: the test case `a_boolean_access_token` uses `true` as the secret value and fails on
+0.11 because `Debug` now prints `emitted: Some(true)`. That text is provider metadata, not the
+configured value, and a boolean has no value that cannot collide with it. The case stays and
+asserts on the full `Display` and on the `Debug` of the error's `kind`, the only field that can
+hold the value. Every other case uses a value that provider metadata cannot contain and keeps the
+assertions on the full `Display` and the full `Debug`.
+
+Note for T5: PR #3393 adds `core.database.tls` (a mode and a certificate path, no secret). If it
+merges first, check that its errors stay readable under the rule of T3.
+
+## Commit Points
+
+| Task | Coherent change set                                    | Commit policy                                        |
+| ---- | ------------------------------------------------------ | ---------------------------------------------------- |
+| T1   | Requirement, lockfile, borrow fix, adjusted test       | Commit after focused validation and required review. |
+| T2   | Redaction of the remaining kinds, with their tests     | Commit after focused validation and required review. |
+| T3   | Red test and fix for the array form                    | Commit after focused validation and required review. |
+| T4   | Tests for display, debug, origins and chains           | Commit after focused validation and required review. |
+| T5   | Tests for loading behavior                             | Commit after focused validation and required review. |
+| T6   | Documentation and manual verification evidence         | Commit after focused validation and required review. |
+
+Tests are written with the `write-unit-test` skill, with the design review after each passing
+increment recorded in the progress log.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/migrate-configuration-to-figment-0-11/ISSUE.md`
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+      when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-28 17:47 UTC - Claude Code (Claude Sonnet 5.6 for the analysis, Claude Fable 5.2 for the draft) - Drafted the specification from the 0.11.0 changelog, a source comparison of 0.10.19 and 0.11.0, and an uncommitted prototype built against 0.11.0 (168 package tests pass, 1 fails as described in the note for T1). Recorded the maintainer's decision of 2026-12-28, given in the implementation session, to fix the array form of `core.database` in this issue.
+- 2026-12-28 17:55 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft in the implementation session on 2026-12-28. Created issue #3398 as the contributor account; GitHub stored no issue type, because the account has no push access, so the `Task` type is left for a maintainer to set. Moved the specification to `docs/issues/open/`. The spec-only PR is kept (the default): the task was not proposed as really simple.
+- 2026-12-28 18:03 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only PR #3400.
+- 2026-12-28 18:15 UTC - Claude Code (Claude Fable 5.2) - Reproduced the array form of `core.database` with the tracker binary at 18:12 UTC and recorded it in section V0 of `manual-verification-evidence.md`. The bug-fix process asks for this before the specification is reviewed; it was done after the maintainer's approval, in answer to a review of PR #3400. Until then the defect had only been observed through `Configuration::load` in a temporary test. Also in answer to that review: the note for T1 and AC2 now say how the boolean case is asserted, and scenario M4 names its override and its check.
+
+## Acceptance Criteria
+
+A reviewer ticks a criterion once it is verified; the author of the work leaves the criteria
+unticked.
+
+- [ ] AC1: `packages/configuration/Cargo.toml` requires `figment` `"0.11"`, and the workspace builds and passes its tests with `figment` 0.11.
+- [ ] AC2: For each secret option (`core.database.password`, each entry of `http_api.access_tokens`, and `core.database` written as a string), an invalid value from the TOML source and from an environment override is absent from the `Display` and the `Debug` of the error, and the error names the option. Text that `figment` prints about a provider (its name, profile, code location and `emitted` flag) is not the configured value; the tests use values that this text cannot contain, except the boolean case described in the note for T1.
+- [ ] AC3: On a secret path, every `Kind` that can carry a value is redacted: `InvalidType`, `InvalidValue`, `Unsupported`, `UnsupportedKey`, `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` as decided, and a kind the code does not name. A test covers each.
+- [ ] AC4: `core.database` written as an array does not show its elements in the error.
+- [ ] AC5: An error for an option that is not a secret still shows its value, and the fixed messages about the database table (for example the missing `password` field) are still shown.
+- [ ] AC6: A TOML syntax error on the line of a secret keeps its location and drops the source line, with the `toml_edit` message format.
+- [ ] AC7: An error with several chained errors keeps all of them, each redacted, in the original order.
+- [ ] AC8: Tests pin the loading behavior named in T5.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `cargo test -p torrust-tracker-configuration` (stable Rust toolchain)
+- `cargo check --workspace --all-targets` (stable Rust toolchain)
+- `cargo machete`
+- `./contrib/dev-tools/git/hooks/pre-commit.sh`
+- Pre-push checks before the implementation PR
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+Each scenario starts the tracker binary with a complete configuration in
+`TORRUST_TRACKER_CONFIG_TOML` and a test value in place of the secret, and reads stderr and the log.
+
+| ID  | Scenario                                         | Human-oriented command/steps                                                                      | Expected Result                                                              | Status | Evidence                                     |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| M1  | Numeric database password in TOML                | `cargo run` with `password = 987654321` in `[core.database]`                                      | Start fails; the error names `core.database.password`; `987654321` is absent | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | Numeric access token from an environment override | `cargo run` with `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__ACCESS_TOKENS__ADMIN=424242`          | Start fails; the error names the option and the source; `424242` is absent   | TODO   | `manual-verification-evidence.md` section V2 |
+| M3  | `core.database` as an array (before and after)   | `cargo run` with `database = ["mysql://db_user:TestPasswordInTheDsn01@127.0.0.1:3306/torrust"]`   | Before the fix the string is shown; after it, it is absent                   | TODO   | `manual-verification-evidence.md` section V3 |
+| M4  | Valid configuration with one override            | `TORRUST_TRACKER_CONFIG_OVERRIDE_HEALTH_CHECK_API__BIND_ADDRESS=127.0.0.1:1399 cargo run` with the default development configuration, then `curl -i http://127.0.0.1:1399/health_check` | The tracker starts; the health check API answers `200` on port 1399, the overridden address | TODO   | `manual-verification-evidence.md` section V4 |
+
+### Disposable Verification Scripts
+
+None planned.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1   | TODO                   |          |
+| AC2   | TODO                   |          |
+| AC3   | TODO                   |          |
+| AC4   | TODO                   |          |
+| AC5   | TODO                   |          |
+| AC6   | TODO                   |          |
+| AC7   | TODO                   |          |
+| AC8   | TODO                   |          |
+
+## Risks and Trade-offs
+
+- **A redaction that is too wide hides useful errors.** Treating everything below `core.database`
+  that the schema does not name as secret can hide a harmless value. Mitigation: AC5, and the
+  schema's own fields (`driver`, `host`, `port`, `user`, `database`, `path`) keep their errors.
+- **The error text changes for users.** Scripts or documentation that match the old
+  `for key "default.core..."` text stop matching. Mitigation: T6 updates the documentation; the PR
+  description says so.
+- **Environment values are parsed differently.** Whitespace around a value is now always removed,
+  which also applies to a password given in an override. Mitigation: T5 pins the behavior and the
+  PR description names it; a value that needs surrounding whitespace can be quoted.
+- **`toml_edit` accepts TOML 1.1.** A file that was rejected before can now load. No mitigation is
+  planned: it is the upstream format.
+- **Assumption:** `figment` 0.11.0 supports the workspace MSRV (it declares no `rust-version`; the
+  prototype builds on stable). The `msrv` CI job confirms it.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
+## References
+
+- Related issues: #2999, EPIC #2993
+- Related PRs: #3395 (the `"0.10"` pin), #3393 (adds `core.database.tls`)
+- `figment` 0.11.0 changelog: <https://github.com/SergioBenitez/Figment/blob/master/CHANGELOG.md>

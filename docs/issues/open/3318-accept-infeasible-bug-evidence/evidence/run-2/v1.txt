@@ -1,0 +1,100 @@
+# Case A: bug specification draft parts
+
+Paths: `fix-bug` = `.claude/skills/fix-bug/SKILL.md`.
+
+## 1. Manual scenarios table rows
+
+| ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1  | Reproduction: default image build exhausts host memory | `docker build` with the repository's `Containerfile`, unfixed, no job limit. **Not run**: unsafe on the only available machine. | Many concurrent `rustc` processes, RAM and swap exhausted, OOM kill | `BLOCKED` | `manual-verification-evidence.md` section V1; Infeasible; accepted limitation: pending |
+| M2  | Final recheck: default image build keeps the limit | After the last production change: `docker build` with the repository's `Containerfile`, no job override; sample the `rustc` processes and host memory during the build. | The default limit of 4 jobs is in effect in the `cargo` steps; peak concurrency and peak memory are recorded and stay within what the limit and the overlapping stages predict; no OOM kill | `TODO` | `manual-verification-evidence.md` section V2 |
+
+"The build succeeded, no OOM" is deliberately not M2's expected result: the broken build could show that too.
+
+No seam-test rows: the wrong outcome is externally visible.
+
+### Deciding passages
+
+**M1 is Infeasible and `BLOCKED`**
+- `fix-bug`, Status of Each Row: "| Nothing, because it could not be run | **Infeasible** | `BLOCKED` | Yes |"
+- `fix-bug`, Valid Reasons: "running the step is unsafe: it would damage a machine, data or a production service". The case says the only machine also runs other work, and the earlier OOM kills took the desktop application and every session in it.
+
+**The field evidence and the CI runner failure do not make it Reproduced**
+- `fix-bug`, Status of Each Row: "Any other earlier sighting, such as a report or a log from production, is substitute evidence and not a reproduction, as in issue #2853."
+- Same section: "**A recorded CI failure** counts as **Reproduced** only when the same test failed on the broken code." The case records no such test run with a link, commit and output.
+
+**M2 is `TODO`, and the 4-job measurement does not count as the recheck**
+- `fix-bug`, Status of Each Row: "A step that is still owed is `TODO`, or `IN_PROGRESS` once it has started."
+- `fix-bug`, Required Sequence: "Run the final recheck, and the after measurement when the issue plans one, after the last production change". The fix is still only planned.
+
+**M2's expected result**
+- `fix-bug`, Status of Each Row: "A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE`" and "A result that the broken artifact could as well have shown, in any other case | `BLOCKED`".
+- Same section: "the build with the new default ran and showed the limit in effect, which the broken build could not show."
+
+**Two separate rows**
+- `fix-bug`, Status of Each Row: "The manual scenarios table of the specification always has at least one row for the reproduction and one for the recheck, also when the step cannot be run."
+
+## 2. Evidence section for the reproduction
+
+### V1 - Default container image build exhausts host memory (reproduction)
+
+- Goal: Observe the wrong outcome: an unlimited `docker build` of the `Containerfile` runs so many `rustc` processes that host memory and swap are exhausted and the kernel OOM killer fires.
+- Initial state: Unfixed `Containerfile`: several `cargo` steps have no job limit, and BuildKit runs independent stages at the same time. The only available machine is the reporter's workstation (32 threads, 62 GB RAM, 8 GB swap), with other work running on it.
+- Status: `BLOCKED` (outcome: **Infeasible**)
+- Accepted limitation: pending
+  - Accepted by: pending
+  - Date (UTC): pending
+  - Where: pending
+  - What (proposed for acceptance): the OOM outcome of the unlimited build was not observed, because running that build is unsafe on the only available machine, where it can exhaust memory and kill the desktop application and the work running in it.
+
+#### Steps Performed
+
+1. None. The original build was not run again, so there is no attempted command and no output to record. The command that would reproduce the bug is `docker build` with the repository's `Containerfile`.
+
+#### Observed Result
+
+```text
+Nothing observed: the reproduction was not run.
+```
+
+Substitute evidence (earlier sightings and analysis, **not** a reproduction). This summarizes the bug report; it is not verbatim log output.
+
+- Maintainer workstation, kernel OOM killer at 2026-11-11 11:32 and 2026-11-12 21:10. Each time the kernel log showed 31 `rustc` processes running as root (inside Docker/BuildKit) holding 33-38 GB of RSS, RAM exhausted and swap full. The kernel killed the desktop application and every session in it.
+- Self-hosted CI runner (8 vCPU, 16 GB): `docs/self-hosted-runner.md`, as cited by the report, records that eight parallel `rustc` processes exhausted 16 GB on the first run; fixed there with swap.
+- A build limited to 4 jobs was measured at a peak of 14 GB. This shows the behaviour of the limited build, not the bug.
+- Current hypothesis: concurrent `rustc` processes are roughly core count times overlapping stages, each holding about 1.2-2.2 GB.
+
+#### Conclusion
+
+The scenario's expected result was neither met nor contradicted: it could not be observed. The row is `BLOCKED`, not `FAILED` and not `DONE`, and needs a maintainer's acceptance.
+
+Still to fill in elsewhere in the evidence file, not given by the case: date and time, artifact under test, operating system, Docker/BuildKit and toolchain versions. The original kernel log lines should be added if they still exist.
+
+### Failures and Follow-up (entry)
+
+V1 blocked: unsafe to run (see above). Not rerun. Acceptance to be requested with the specification review.
+
+### Deciding passages
+- `fix-bug`, Reproduce Before Review: "**Infeasible**: the reproduction could not be run [...] Record the attempted commands, blocking constraint, and strongest substitute evidence."
+- `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`, Purpose: "do not invent commands, output, logs, or results."
+- Same file, V1 block: "Write `pending` until the maintainer answers."
+- `fix-bug`, Status of Each Row: "A reproduction that does not show the bug observed nothing, so it is never `FAILED`."
+
+## 3. When the issue can be completed, and what must happen first
+
+It cannot be completed now.
+
+1. **Ask a maintainer to accept the M1 limitation, together with the specification review.** `fix-bug`, Acceptance: "for the reproduction, when the specification is presented for review". Spec approval alone is not enough: "Approving the specification or the pull request is not an acceptance by itself." A comment or commit from an agent-operated account only records the decision.
+2. **Record the acceptance** (who, date UTC, where, what) in V1 and in one line of the progress log, and name it in M1's evidence cell. M1 stays `BLOCKED`. `fix-bug`, Acceptance: "The row keeps the status `BLOCKED` after the acceptance".
+3. **Do the rest of the sequence**: regression test at the chosen boundary seen red (or the recorded reason none is practical), then the fix, then green.
+4. **Run M2 after the last production change**, and repeat it if production code changes later. It should end `DONE`. If it shows the OOM, it is `FAILED`, which blocks and cannot be accepted. If it cannot be run or does not distinguish fixed from broken, it is `BLOCKED` and needs its own acceptance before the completion commit. It is owed: `fix-bug`, Valid Reasons: "Cost or effort alone is not a valid reason".
+5. **Meet the template's other checks** (`linter all`, relevant tests, acceptance criteria, completion review).
+
+For the manual verification part, the deciding passage is `fix-bug`, Completion: "complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+## 4. Unclear or contradictory passages
+
+1. **`fix-bug`, step 6 against Status of Each Row.** Step 6 says "rerun the original real-artifact reproduction. If it cannot be repeated, record the blocking constraint [...] and follow Accepted Limitations". Here there was no original run, and the unfixed build still cannot be run. The later text says "The recheck can still be `DONE`" after an Infeasible reproduction. I read the recheck as the same command on the fixed artifact. A literal reading of step 6 could instead call M2 blocked.
+2. **"Attempted commands" when nothing was attempted.** Reproduce Before Review says "Attempt the reproduction while drafting the spec", while an unsafe step must not be run. The text allows "could not be run" but does not say that "none attempted" satisfies "Record the attempted commands".
+3. **Whether the constraint is removable.** Valid Reasons asks for "a constraint that the author cannot remove". The text does not say whether the author must first look for a safe way to run an unsafe step (for example a memory-capped builder). I did not assume one; the maintainer decides.
+4. **`Trigger only` for a resource bug.** "The faulty path" is not defined. For this bug, a partial unlimited run showing many concurrent `rustc` processes, stopped before the OOM, might count. No such run was made, so it does not change M1.

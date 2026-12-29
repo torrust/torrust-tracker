@@ -9,7 +9,7 @@ github-issue: 3171
 spec-path: docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "3171-flaky-udp-listener-release-test"
 related-pr: 3289
-last-updated-utc: "2026-12-15 19:35"
+last-updated-utc: "2026-12-28 11:11"
 semantic-links:
   skill-links:
     - create-issue
@@ -223,8 +223,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
 - [x] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification (none: no reviewer received the folder)
-- [x] Spec progress is up to date before each commit
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification (after the merge: `task-reviewer-pr3289-r1.json`)
+- [ ] Spec progress is up to date before each commit (not met: the close-out commit left M3 and the Acceptance Verification rows at `TODO`)
 - [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -246,6 +246,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-14 22:25 UTC - Claude Code (Claude Fable 5.2) - Review round 4 of PR 3289 (F8-F9 of the audit): the children are described as seen at a post-failure scan, not at the failed bind, and the verification of F4 reports its two grep matches.
 - 2026-12-15 17:33 UTC - Claude Code (Claude Fable 5.2) - PR 3289 was merged on 2026-12-15 after the maintainer's ACK of its head, which closed #3171. Close-out: `status: done`, the folder moved to `docs/issues/closed/`, the checkpoints and acceptance criteria ticked from the evidence (the maintainer validated them by the ACK and the merge), and the completion review recorded with no retrospective. The independent-reply checkpoint is left unticked because no reviewer received the folder. Not part of this issue and not filed: the flaky `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` (2 failures in 1000 all-features runs, V3).
 - 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Set M3 and the Acceptance Verification rows to DONE, which the close-out left at TODO although it ticked the acceptance criteria. M3 now names the replacement tests, as AC2 does: the 2 failures in its all-features loop were in the test now tracked by #3303.
+- 2026-12-28 11:11 UTC - Claude Code (Claude Opus 5.6) - Correction of the entry of 2026-12-15 17:33 UTC: the implementing session ticked the acceptance criteria itself, which `implement-task` leaves to a reviewer. At the maintainer's request in that session on 2026-12-28, an independent reviewer (a subagent that followed the `task-reviewer` instructions) checked them on the merged code: `REVIEW_PASSED`, no criterion unticked (`agent-replies/task-reviewer-pr3289-r1.json`). Its AC2 verdict rests on the recorded 2 x 1000 runs; its own repeat was 100 runs with the default features and no failure. From its findings: added `implementation-retrospective.md`, removed an orphaned doc comment from `src/app.rs`, and left the "up to date before each commit" checkpoint unticked. Not done here: an automated test of the AC5 log records, `start_jobs` visible in each test body, and a non-empty check in the graceful-stop test.
 
 ## Acceptance Criteria
 
@@ -310,7 +311,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not needed`
+- Retrospective: `implementation-retrospective.md`, added on 2026-12-28 after the independent review; it replaces the conclusion below that none was needed.
 - Review (2026-12-15 17:33 UTC): the five acceptance criteria are met with evidence. AC1: V4 records the
   evidence for the likely holder and what it does not exclude. AC2: V3, 0 failures of the new
   tests in 1000 runs with the default features and in 1000 runs with `--workspace --all-features`

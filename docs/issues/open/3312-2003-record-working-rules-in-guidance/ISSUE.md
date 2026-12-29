@@ -7,9 +7,9 @@ priority: p2
 epic: 2003
 github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-branch: "3312-working-rules-issue-skills"
-related-pr: 3349
-last-updated-utc: "2026-12-25 12:10"
+branch: "3312-working-rules-review-process"
+related-pr: 3373
+last-updated-utc: "2026-12-28 10:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -36,7 +36,7 @@ semantic-links:
     - .claude/skills/implement-task/SKILL.md
     - docs/templates/ISSUE.md
     - docs/templates/EPIC.md
-    - docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
+    - docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
     - docs/issues/drafts/2003-mine-ai-agent-memories/ISSUE.md
     - docs/issues/open/2362-2278-reconcile-residual-audit-contract-rules/ISSUE.md
     - docs/issues/open/2503-2278-author-self-audit-gate/ISSUE.md
@@ -71,7 +71,9 @@ The maintainer approved the list of 14 rules and their target documents on 2026-
 
 On 2026-12-25 (12:04 UTC, recorded at 12:06 UTC) he approved in the session chat, after da2ce7's review of #3349, that the label file leaves this issue for a bug specification of its own, which replaces that part of B3 and the `ci` commit, and that `implement-task` joins B1.
 
-The five times of approval come from the log of the session, which is not in the repository. The remaining changes made after review correct facts and references, and add #3263, #2969 and #2978 to Out of Scope.
+On 2026-12-28 (about 10:34 UTC, recorded at 10:39 UTC) he approved in the session chat, after da2ce7's post-merge review of #3349, two more exceptions to B1: an urgent security patch that records what is left to do, and the confidential vulnerability process, whose specification is not public before the fix.
+
+The times of approval come from the log of the session, which is not in the repository. The remaining changes made after review correct facts and references, and add #3263, #2969 and #2978 to Out of Scope.
 
 The draft `2003-mine-ai-agent-memories` does the same work for two other stores of notes (GitHub Copilot Memory and VS Code Copilot Chat) and leaves other agent products to a follow-up. This issue is that follow-up for one store. It does not change that draft.
 
@@ -93,7 +95,7 @@ The wording is a proposal. The implementation reads each passage again and may a
 
 | ID | Rule | Today | Change |
 | -- | ---- | ----- | ------ |
-| B1 | A spec-only pull request is merged before the implementation starts, except for a really simple task. The same holds for a new phase or a changed decision in a merged specification. | `create-issue` calls it "recommended" for "complex or high-impact issues" and "Optional Step 6". `docs/templates/ISSUE.md` repeats "Optional". | In `create-issue`, make it the default in the Workflow Overview, in "Decide the Spec-Only PR and Name the Branch", in Step 6 and in the template checkpoint. Name the exception and who decides it: the maintainer agrees that the task is really simple, in the step where `create-issue` already decides the spec-only pull request with the maintainer, and the progress log records it. In `implement-task`, say that the merged specification comes before the implementation. For a merged specification, say in "Plan The Work" and in the paragraph about ADRs that emerge during implementation which changes need a spec-only pull request first: a new phase, and a change to the scope, to an acceptance criterion or to a recorded decision. A clarification that changes none of these, a link to a new ADR, progress and evidence may go in the implementation pull request. |
+| B1 | A spec-only pull request is merged before the implementation starts, except for a really simple task, an urgent security patch, and a vulnerability that is not public yet. The same holds for a new phase or a changed decision in a merged specification. | `create-issue` calls it "recommended" for "complex or high-impact issues" and "Optional Step 6". `docs/templates/ISSUE.md` repeats "Optional". | In `create-issue`, make it the default in the Workflow Overview, in "Decide the Spec-Only PR and Name the Branch", in Step 6 and in the template checkpoint. Name the exception and who decides it: the maintainer agrees that the task is really simple, in the step where `create-issue` already decides the spec-only pull request with the maintainer, and the progress log records it. In `implement-task`, say that the merged specification comes before the implementation, and that a merged draft without an issue is not enough. The `orchestrator` and `implementer` agents, `docs/agents/orchestration.md` and `create-feature-branch` agree with it. For a merged specification, say in "Plan The Work" and in the paragraph about ADRs that emerge during implementation which changes need a spec-only pull request first: a new phase, and a change to the scope, to an acceptance criterion or to a recorded decision. A clarification that changes none of these, a link to a new ADR, progress and evidence may go in the implementation pull request. |
 | B2 | A merged draft specification may stay in `docs/issues/drafts/` without a GitHub issue. | `create-issue` goes from the approved draft to "Create GitHub issue". | In `create-issue`, say that the issue is created, and the specification moved to `open/`, only when the maintainer decides to schedule the work. Say how its pull request is made without an issue: the branch uses a form that `AGENTS.md` gives for work without an issue, with the `-spec` suffix: `chore/{epic-issue-number}-{short-description}-spec` when the draft has a parent EPIC, and otherwise `chore/{short-description}-spec`. A leading number stays reserved for the number of the issue itself, so the branch rules do not change; the body says that no GitHub issue exists yet, and says `Related to #N` only for the parent EPIC or another related issue. `create-feature-branch`, `open-pull-request` and `review-pr` allow such a branch and such a pull request. |
 | B3 | Classify an issue with the GitHub issue type, not with a label. | `create-issue` has a "Label" column, and its command passes `--label`. | Replace the column and the option with the issue type. Say what to do when the account cannot set it (task T2). `catalog-security-vulnerabilities` ("Open a GitHub issue with the `security` and `bug` labels") and `triage-github-security-findings` ("Apply `Security` and the appropriate issue-type and priority labels") follow the same rule: the type `Bug` or `Task` replaces the type label. The `Security` label and the priority labels stay, because no issue type replaces them. The `EPIC` label stays too, because the organization offers only the types `Task`, `Bug` and `Feature`. `.github/labels.json` does not list it, nor 20 other labels that GitHub has, and the label workflow applies that file with `delete-other-labels: true`. The file and the workflow are not changed here: a bug specification of its own covers them. |
 | B4 | The last implementation pull request of an issue carries `Closes #N`. A known gap that is recorded as a follow-up does not hold the keyword back. | `open-pull-request` says "only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue" and does not cover a gap that moved to a follow-up. | Amend that sentence, and the one that refers to it after the diff check, so that a pull request also resolves the issue when each known gap is recorded as a follow-up. Say where: in a specification that is updated, in a new draft, or in an issue created with its open specification, and not only in a GitHub comment or issue body (EPIC #2003, "The specifications in git are the source of truth", 2026-12-02). |
@@ -123,13 +125,13 @@ The implementation of each group reads its passages again on the latest `develop
 
 - **#3073** is implemented: PR #3130 was merged on 2026-12-22. It edited `create-issue`, `open-pull-request`, `process-pr-review`, both templates and `AGENTS.md`, and added no new rule. The "Today" cells of B4, B6 and C3 were corrected after that merge.
 - **#2982** holds decision D6. C5 answers it, so its specification gets a progress-log entry and an updated D6 in the pull request of group C.
-- **#2503** adds sentences to steps 5, 7 and 9 of `process-pr-review`; C4 and C5 edit step 9. It also plans that the audit record is committed, with each reply URL, before the first resolution. C5 adds the push and does not change that order. Its "Derive log events from Git and GitHub timestamps" rule agrees with B6.
+- **#2503** adds sentences to steps 5, 7 and 9 of `process-pr-review`; C4 and C5 edit step 9. It also plans that the audit record is committed, with each reply URL, before the first resolution. Today the threads are resolved before the audit commit, and C5 says so in step 9, because the record then holds the thread states that GitHub shows. #2503 changes that sentence if it keeps its order. Its "Derive log events from Git and GitHub timestamps" rule agrees with B6.
 - **#2980** edits steps 5, 7 and 9 of `process-pr-review` (W9) and the reply sentence of step 7 (W7). C4 and C5 edit step 9.
-- **#2362** rewrites passages of steps 7 and 8, the Detail-Entry Fields and the Completion Checklist of `process-pr-review`. No rule of group C edits them.
+- **#2362** rewrites passages of steps 7 and 8, the Detail-Entry Fields and the Completion Checklist of `process-pr-review`. C1 adds a paragraph to step 7 and widens another item of that checklist; it does not edit the passages that #2362 quotes.
 - **#3263** changes the description and steps 1 and 2 of `process-pr-review`. C1 extends step 2.
 - **#2969** changes `create-issue` and `docs/templates/ISSUE.md`, which B1, B2, B3, B5 and B6 also edit.
 - **#2978** adds sentences to `AGENTS.md`, which group A also edits.
-- **The draft `2003-check-acceptance-criteria-before-archiving-a-spec`** (no issue yet) changes the closing keyword rules of `open-pull-request` in its task T4: the reviewer has ticked the criteria first. B4 allows the keyword while a known gap is a follow-up, and such a gap can leave a criterion unticked, so the two rules are read together. T4 also edits `docs/templates/ISSUE.md`, as B1, B5 and B6 do.
+- **#3374** changes the closing keyword rules of `open-pull-request` in its task T4: the reviewer has ticked the criteria first. B4 allows the keyword while a known gap is a follow-up, and such a gap can leave a criterion unticked, so the two rules are read together. T4 also edits `docs/templates/ISSUE.md`, as B1, B5 and B6 do.
 
 ## Architectural Decisions
 
@@ -157,8 +159,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | DONE | Group A | A1 to A3 in `AGENTS.md`, as two policies. First pull request. |
 | T2 | DONE | Find out how an issue type is set | Which types the organization offers, the `gh` command or REST field that sets one, and whether an account without triage access can set it. Recorded in the evidence file. |
 | T3 | DONE | Group B | B1 to B6. Second pull request. B3 uses the result of T2. |
-| T4 | TODO | Group C | C1 to C5, and D6 in the specification of #2982. Third pull request. |
-| T5 | TODO | Verification and evidence | M1 and M2 recorded; the row of this issue in EPIC #2003 updated. |
+| T4 | DONE | Group C | C1 to C5, and D6 in the specification of #2982. Third pull request. |
+| T5 | DONE | Verification and evidence | M1 and M2 recorded; the row of this issue in EPIC #2003 updated. |
 
 ## Commit Points
 
@@ -179,11 +181,11 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
@@ -211,6 +213,10 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer decided in the session chat (2026-12-25 12:04 UTC, after da2ce7's review 6487577531 of #3349) to hold the merge of #3349 and to take the `EPIC` entry of `.github/labels.json` out of it. A run of the label workflow deletes every label that the file does not list, and the merge would change the file that its push trigger names. The label file and the workflow go to a bug specification of its own. He also approved one sentence in `implement-task` for B1. B2 now names `create-feature-branch`, `open-pull-request` and `review-pr`, which have to agree with it.
 - 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 2026-12-23 21:11 UTC: what the GitHub documentation says about push access, the type and the labels is about a new issue. This session did not check who can set them on an existing issue.
 - 2026-12-25 12:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the findings of da2ce7's review 6487577531 of #3349: `create-feature-branch`, `open-pull-request` and `review-pr` agree with B2, `create-issue` counts the spec-only pull request among the steps of a scheduled draft, and `implement-task` asks for the merged specification. The searches of group B ran again on the present text.
+- 2026-12-25 20:04 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3349 (group B) was merged on 2026-12-25 at 19:54 UTC. T4: implemented C1 to C5 in `process-pr-review`, and recorded D6 in the specification of #2982. T5: M1 is done for group C, and M2 is done. The label file and its workflow, which left this issue, are now issue #3358. No retrospective is needed: that was the only material discovery, and it has its own issue.
+- 2026-12-25 20:09 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3373 for group C, the last of the three implementation pull requests. The pre-push checks passed on its first push.
+- 2026-12-28 10:26 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the findings of da2ce7's review 6514332254 of #3373. `process-pr-review`: step 7 says how to answer a thread that holds several findings, step 9 puts the audit commit after the resolution of the threads, and the `ACK` command accepts an empty body. The specification of #2982 follows D6 in every passage. The acceptance criteria are unticked again, because only a reviewer ticks them; the evidence table stays. Coordination says how C1 and C5 meet #2362 and #2503.
+- 2026-12-28 10:39 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the four findings of da2ce7's post-merge review 6514393413 of #3349 in #3373, as the maintainer approved in the session chat on 2026-12-28. B1 has two more exceptions, an urgent security patch and a vulnerability that is not public yet. `implement-task` does not accept a merged draft without an issue. The `orchestrator` and `implementer` agents and `docs/agents/orchestration.md` ask for a merged specification. `create-feature-branch` does not ask a spec-only branch for a specification in `open/`. The searches of group B ran again, now also in `docs/security/`.
 
 ## Acceptance Criteria
 
@@ -236,17 +242,17 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | IN_PROGRESS | `manual-verification-evidence.md` section V1 |
-| M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | TODO | `manual-verification-evidence.md` section V2 |
+| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | DONE | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | |
-| AC2 | TODO | |
-| AC3 | TODO | |
-| AC4 | TODO | |
+| AC1 | DONE | V1 in the evidence file: the result of each group |
+| AC2 | DONE | V1 in the evidence file: the searches and the result of each group |
+| AC3 | DONE | D6 in the specification of #2982, and its progress log |
+| AC4 | DONE | The diffs of the three implementation pull requests were read for it |
 
 ## Risks and Trade-offs
 
@@ -256,9 +262,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed`. The one material discovery, that a run of the label workflow would delete labels in use, is in the progress log and has its own issue, #3358.
 
 ## References
 
-- Related issues: #2003, #2278, #2362, #2503, #2969, #2978, #2980, #2982, #3073, #3263
+- Related issues: #2003, #2278, #2362, #2503, #2969, #2978, #2980, #2982, #3073, #3263, #3358
 - Related ADRs: `docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`

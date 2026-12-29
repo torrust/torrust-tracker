@@ -1,0 +1,76 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t6",
+  "round": 1,
+  "created-utc": "2026-12-25 13:21",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED, on the completion review only. AC1 to AC13 pass: fix-bug carries the rule and both tables in agreement with the specification, the other skills and templates point to it without contradiction, and the six manual scenarios are backed by the kept reports of the final run. The blocking item is the missing retrospective: the progress log says none is needed while it names a reusable lesson, and the scenario runs changed the rule. The other findings are minor: an unmarked departure from decision D14, a gap in the evidence asked for a BLOCKED row that did run, one incorrect statement in V1 and claims about unkept runs. Leaving docs/testing.md unchanged is right. Everything left is a documentation change.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md, Progress Log entry 2026-12-25 13:16 UTC, and section Implementation Completion Review",
+      "description": "Completion review. review-task step 6 requires implementation-retrospective.md when the work revealed reusable lessons, material design changes or meaningful deviations. The entry says none is needed but itself names 'the one reusable point' (runs by sessions that do not know the expected result find misreadings that a read-back misses), and the scenario runs also changed the approved rule during T5 (a new IN_PROGRESS recheck row, a narrower seam-test definition). The stated rationale therefore meets the condition for a retrospective. Remediation: add a short implementation-retrospective.md with that lesson and the rule changes that the runs caused, and link it from the Implementation Completion Review section and the progress log."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md, D14 and point 1 of Proposed Rule; .claude/skills/fix-bug/SKILL.md, Status of Each Row",
+      "description": "The quoted maintainer answer in D14 says that too few clean attempts are 'else BLOCKED'. Point 1, the recheck table and fix-bug now say IN_PROGRESS while more attempts can be run, and BLOCKED only when no more can. The change is sensible and stricter, but the last item of 'not put to the maintainer' presents it as text 'made explicit', and D14 has no note that it was changed (D8 has one for D9). Remediation: state in that item that it replaces the 'else BLOCKED' part of D14, add a note at D14, and have the maintainer confirm it."
+    },
+    {
+      "severity": "Minor",
+      "location": ".claude/skills/fix-bug/SKILL.md, Evidence Requirements (item 'when the real-artifact reproduction or the final recheck is infeasible') and Reproduce Before Review (Trigger only)",
+      "description": "Point 8 of the specification applies point 2 (attempted commands, blocking constraint, strongest substitute evidence) to a BLOCKED Trigger only reproduction. fix-bug asks for these only when the step is 'infeasible', and for Trigger only asks just what prevented observing the outcome and what would observe it, so substitute evidence is not asked for. A recheck that ran but could not tell the fixed artifact from the broken one has the same gap. Remediation: key the evidence item on the row, for example 'when the reproduction or recheck row is BLOCKED, or no maintained regression test is practical, the attempted commands, ...'."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/manual-verification-evidence.md, V1, Observed Result",
+      "description": "The text says that the session wrote 'the four fields of the record as `pending`'. evidence/v1-report.txt has three as pending (Accepted by, Date, Where); What is filled in with the result and the reason. Remediation: say that three fields are pending and What is filled in. The result of M1 does not change."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/manual-verification-evidence.md, section Runs",
+      "description": "'Every run gave the expected result in every scenario' and the misreadings listed for runs 1 and 2 rest on reports that were not kept, so nobody can check them; fix-bug and the evidence template ask to keep every artifact the evidence relies on in the issue folder. Remediation: add the reports of the first two runs if they still exist; otherwise mark these statements as the author's account that no kept report supports."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/manual-verification-evidence.md, Failures and Follow-up",
+      "description": "The section reads as the full list of open points but omits several from the reports: 'seam test' against 'seam check' (V3, V5), whether attempts that never reached the faulty path are convincing enough (V5), whether the clean count restarts after a FAILED recheck (V6), and that the item for bug rows in review-task no longer names the evidence content (V4b). It also says 'The sessions read thirty', but only one kept report reads that sample. Remediation: add the omitted points or say that the list is a selection, and use the singular."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md, frontmatter last-updated-utc",
+      "description": "The value is 2026-12-25 13:05 although the progress log has an entry of 13:16 and later edits. Remediation: update it in the commit that includes this review."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "linter all: exit 0, 'All linters passed', run at a211ee952 before this review's edits to the specification.",
+    "git diff torrust/develop...HEAD: 32 files, all skills, templates, the specification folder, the audit record and project-words.txt; no code or test changed, so the function-length and test-design checklists do not apply. No scope creep found.",
+    "gh-bot pr view 3316: OPEN, not merged, 5 commits.",
+    "gh-bot pr view 3320 and its review 6475898195: the merge time, the acknowledgement times that round 7 of the audit cites, and findings F31 to F36 match GitHub.",
+    "Script comparing each quoted text block of manual-verification-evidence.md with evidence/*report.txt: every line is verbatim.",
+    "Recomputed the estimates: 0.8^10 = 0.107, 1/0.8^30 = 808, 1/0.8^40 = 7523; they match the texts.",
+    "Read the scenario rows of #2345, #2673 and #2853 in the closed specifications: they match what fix-bug and V3 say about them.",
+    "docs/testing.md, Verification Types: read; no sentence says that a bug fix without a reproduction cannot be completed, so the scope condition for changing it is not met.",
+    "Not verifiable from the branch: the session start and report times, the model of the scenario sessions, and the first two runs.",
+    "AC1: PASS. `fix-bug`: Required Sequence, step 6, and Status of Each Row (both rows always in the table)",
+    "AC2: PASS. `fix-bug`: Required Sequence, Evidence Requirements, Issue-Spec Requirements",
+    "AC3: PASS. `fix-bug`: Acceptance (person, agent account only records, four fields, approval is not acceptance) and Completion",
+    "AC4: PASS. `fix-bug`: Valid Reasons, last paragraph; scenario M2",
+    "AC5: PASS. `fix-bug`: Reproduce Before Review and the first table; scenario M3",
+    "AC6: PASS. `fix-bug`: Accepted Limitations, opening paragraph; no use of \"waiver\" or \"non-applicability\" in the changed skills and templates",
+    "AC7: PASS. Diff of `create-issue` and the two templates: status, record and a pointer to `fix-bug` only",
+    "AC8: PASS. `review-task` step 8 and checklist, `commit-changes` check 1, `implement-task` step 5; `docs/testing.md` read, no contradiction; scenario M4",
+    "AC9: PASS. `fix-bug`: Status of Each Row and Worked Example (#2853), Acceptance (#2673)",
+    "AC10: PASS. Pull request #3316 is open (read again on 2026-12-25); no term of it is used and `docs/templates/EPIC.md` is unchanged",
+    "AC11: PASS. `fix-bug`: Acceptance (last paragraph), Completion, and the `FAILED`/`BLOCKED` bullet",
+    "AC12: PASS. The two tables compared row by row with this specification; scenarios M5 and M6",
+    "AC13: PASS. `fix-bug`: \"A recorded CI failure\" bullet",
+    "linter all criterion: PASS. Exit 0.",
+    "Manual scenarios criterion: PASS. M1 to M6 DONE, sections V1 to V6 with prompts, reports and samples kept.",
+    "Criteria re-reviewed criterion: PASS. Done in this review.",
+    "Completion review: FAIL. See the Major finding."
+  ]
+}

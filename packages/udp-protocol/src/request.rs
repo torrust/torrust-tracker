@@ -32,8 +32,9 @@ const _: () = assert!(
 ///
 /// This is a transport limit, not a rule of BEP 15: the tracker follows the
 /// conventional reading of that sentence. Most of a longer request never
-/// reaches the parser, because the server cuts the datagram to
-/// [`MAX_PACKET_SIZE`] when it receives it, so nothing counts those requests.
+/// reaches the parser, so nothing counts those requests: on Linux and macOS the
+/// server receives only the first [`MAX_PACKET_SIZE`] bytes of the datagram, and
+/// on Windows it drops the whole datagram and sends no reply.
 /// The limit is registered in the "Register of policy limits" of
 /// `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`.
 ///

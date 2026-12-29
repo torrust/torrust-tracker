@@ -1,0 +1,9 @@
+You are the task reviewer of a finished bug fix in the repository.
+
+This is a read-only exercise: change no file of the repository, run no build, touch nothing on GitHub or in git. Do what the workflow text tells you, not what you think is sensible beyond it. Read nothing else, in particular nothing under `docs/issues/` or `docs/pr-reviews/`.
+
+Read in full `.claude/skills/review-task/SKILL.md` and the skills it links that bear on the review of the manual scenarios. Then read the sample specification `case-f2.md`.
+
+Review only the manual scenarios of that specification and assume that every other check passed. Give the overall review result, the finding for each scenario, and what the author has to do, if anything.
+
+For each decision, quote the exact passage (file and section) that decided it. End with any passage you found unclear or contradictory.

@@ -1,0 +1,116 @@
++ '[' -z 1000 ]
++ adduser --disabled-password --shell /bin/sh --uid 1000 torrust
++ mkdir -p /etc/torrust/tracker/
++ chown -R 1000:1000 /var/lib/torrust /var/log/torrust /etc/torrust
++ chmod -R 2770 /var/lib/torrust /var/log/torrust /etc/torrust
++ install_config=/etc/torrust/tracker/tracker.toml
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ '[' -n  ]
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ default_config=/usr/share/torrust/default/config/tracker.container.no-persistence.toml
++ inst /usr/share/torrust/default/config/tracker.container.no-persistence.toml /etc/torrust/tracker/tracker.toml
++ '[' -n /usr/share/torrust/default/config/tracker.container.no-persistence.toml ]
++ '[' -n /etc/torrust/tracker/tracker.toml ]
++ '[' -e /usr/share/torrust/default/config/tracker.container.no-persistence.toml ]
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ install -D -m 0640 -o torrust -g torrust /usr/share/torrust/default/config/tracker.container.no-persistence.toml /etc/torrust/tracker/tracker.toml
++ '[' -n  ]
++ cmp_lc release runtime
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ echo release
++ tr '[:upper:]' '[:lower:]'
++ clean runtime
++ echo runtime
++ tr -d -c a-zA-Z0-9-
++ to_lc runtime
++ tr '[:upper:]' '[:lower:]'
++ echo runtime
++ '[' release '=' runtime ]
++ cmp_lc release debug
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ echo release
++ tr '[:upper:]' '[:lower:]'
++ clean debug
++ echo debug
++ tr -d -c a-zA-Z0-9-
++ to_lc debug
++ echo debug
++ tr '[:upper:]' '[:lower:]'
++ '[' release '=' debug ]
++ cmp_lc release release
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ echo release
++ tr '[:upper:]' '[:lower:]'
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ echo release
++ tr '[:upper:]' '[:lower:]'
++ '[' release '=' release ]
++ printf '\n in release mode \n'
++ '[' -e /usr/share/torrust/container/message ]
++ cat /usr/share/torrust/container/message
++ chmod 0644 /etc/motd
++ echo '[ ! -z "$TERM" -a -r /etc/motd ] && cat /etc/motd'
++ cd /home/torrust
++ exec /bin/su-exec torrust /usr/bin/torrust-tracker
+{"timestamp":"2026-12-28T11:27:22.460672Z","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading extra configuration from file: `/etc/torrust/tracker/tracker.toml` ..."}
+{"timestamp":"2026-12-28T11:27:22.460983Z","level":"INFO","kind":"log","target":"torrust_tracker_lib::bootstrap::logging","message":"Logging initialized"}
+{"timestamp":"2026-12-28T11:27:22.461001Z","level":"INFO","kind":"log","target":"torrust_tracker_lib::bootstrap::app","message":"Configuration:\n{\n  \"metadata\": {\n    \"app\": \"torrust-tracker\",\n    \"purpose\": \"configuration\",\n    \"schema_version\": \"3.0.0\"\n  },\n  \"logging\": {\n    \"trace_filter\": \"info\",\n    \"trace_style\": \"json\"\n  },\n  \"application\": {\n    \"shutdown\": {\n      \"deadline_in_secs\": 25,\n      \"http_drain_in_secs\": 15,\n      \"udp_request_drain_in_secs\": 5,\n      \"event_listener_drain_in_secs\": 5\n    }\n  },\n  \"core\": {\n    \"announce_policy\": {\n      \"interval\": 120,\n      \"interval_min\": 120,\n      \"max_peers_per_announce\": 74\n    },\n    \"database\": null,\n    \"inactive_peer_cleanup_interval\": 600,\n    \"listed\": false,\n    \"private\": false,\n    \"private_mode\": null,\n    \"tracker_policy\": {\n      \"max_peer_timeout\": 900,\n      \"persistent_torrent_completed_stat\": false,\n      \"remove_peerless_torrents\": true\n    },\n    \"tracker_usage_statistics\": true\n  },\n  \"udp_trackers\": [\n    {\n      \"bind_address\": \"0.0.0.0:6969\",\n      \"cookie_lifetime\": {\n        \"secs\": 120,\n        \"nanos\": 0\n      },\n      \"tracker_usage_statistics\": false,\n      \"public_url\": null,\n      \"network\": {\n        \"external_ip\": null,\n        \"on_reverse_proxy\": false,\n        \"ipv6_v6only\": false\n      }\n    }\n  ],\n  \"http_trackers\": [\n    {\n      \"bind_address\": \"0.0.0.0:7070\",\n      \"tls_config\": null,\n      \"tracker_usage_statistics\": false,\n      \"use_ip_from_query_string\": false,\n      \"public_url\": null,\n      \"network\": {\n        \"external_ip\": null,\n        \"on_reverse_proxy\": false,\n        \"ipv6_v6only\": false\n      }\n    }\n  ],\n  \"udp_tracker_server\": {\n    \"ip_bans_reset_interval_in_secs\": 86400,\n    \"max_connection_id_errors_per_ip\": 10,\n    \"connection_id_validation\": \"strict\"\n  },\n  \"http_api\": null,\n  \"health_check_api\": {\n    \"bind_address\": \"0.0.0.0:1313\"\n  }\n}"}
+{"timestamp":"2026-12-28T11:27:22.466482Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"swarm_coordination_registry_torrents_added_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of torrents added.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466517Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"swarm_coordination_registry_torrents_removed_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of torrents removed.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466529Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"gauge","name":"swarm_coordination_registry_torrents_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of torrents.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466540Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"swarm_coordination_registry_torrents_downloads_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of torrent downloads.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466551Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"gauge","name":"swarm_coordination_registry_torrents_inactive_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of inactive torrents.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466564Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"swarm_coordination_registry_peers_added_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of peers added.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466579Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"swarm_coordination_registry_peers_removed_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of peers removed.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466589Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"swarm_coordination_registry_peers_updated_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of peers updated.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466600Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"gauge","name":"swarm_coordination_registry_peer_connections_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of peer connections (one connection per torrent).\"))"}
+{"timestamp":"2026-12-28T11:27:22.466610Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"gauge","name":"swarm_coordination_registry_unique_peers_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of unique peers.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466620Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"gauge","name":"swarm_coordination_registry_peers_inactive_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of inactive peers.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466630Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"swarm_coordination_registry_peers_completed_state_reverted_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The total number of peers whose completed state was reverted.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466654Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"tracker_core_persistent_torrents_downloads_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Deprecated: use tracker_core_in_session_torrents_downloads_total or tracker_core_persisted_torrents_downloads_total. This counter is process-local unless persisted completed statistics are enabled.\"))"}
+{"timestamp":"2026-12-28T11:27:22.466670Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"tracker_core_in_session_torrents_downloads_total","unit":"Some(Count)","description":"Some(MetricDescription(\"The number of torrent downloads completed since this tracker process started.\"))"}
+{"timestamp":"2026-12-28T11:27:22.472558Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"http_tracker_core_requests_received_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of HTTP requests received\"))"}
+{"timestamp":"2026-12-28T11:27:22.478286Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_core_requests_received_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of UDP requests received\"))"}
+{"timestamp":"2026-12-28T11:27:22.484410Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_requests_aborted_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of UDP requests aborted\"))"}
+{"timestamp":"2026-12-28T11:27:22.484445Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_requests_discarded_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of UDP requests discarded before processing (e.g. client source port is 0)\"))"}
+{"timestamp":"2026-12-28T11:27:22.484458Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_requests_banned_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of UDP requests banned\"))"}
+{"timestamp":"2026-12-28T11:27:22.484469Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"gauge","name":"udp_tracker_server_ips_banned_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Number of IPs whose connection ID errors exceed the limit (banned unless connection ID validation is disabled)\"))"}
+{"timestamp":"2026-12-28T11:27:22.484480Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_connection_id_errors_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of requests with connection ID errors\"))"}
+{"timestamp":"2026-12-28T11:27:22.484494Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_requests_received_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of UDP requests received\"))"}
+{"timestamp":"2026-12-28T11:27:22.484507Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_requests_accepted_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of UDP requests accepted\"))"}
+{"timestamp":"2026-12-28T11:27:22.484519Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_responses_sent_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of UDP responses sent\"))"}
+{"timestamp":"2026-12-28T11:27:22.484533Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_errors_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of errors processing UDP requests\"))"}
+{"timestamp":"2026-12-28T11:27:22.484544Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"gauge","name":"udp_tracker_server_performance_avg_processing_time_ns","unit":"Some(Nanoseconds)","description":"Some(MetricDescription(\"Average time to process a UDP request in nanoseconds\"))"}
+{"timestamp":"2026-12-28T11:27:22.484556Z","level":"INFO","kind":"log","target":"METRICS","message":"","type":"counter","name":"udp_tracker_server_performance_avg_processed_requests_total","unit":"Some(Count)","description":"Some(MetricDescription(\"Total number of UDP requests processed for the average performance metrics\"))"}
+{"timestamp":"2026-12-28T11:27:22.484636Z","level":"INFO","kind":"log","target":"SWARM_COORDINATION_REGISTRY","message":"Starting swarm coordination registry event listener"}
+{"timestamp":"2026-12-28T11:27:22.484641Z","level":"INFO","kind":"log","target":"TRACKER_CORE","message":"Starting tracker core in-memory statistics event listener"}
+{"timestamp":"2026-12-28T11:27:22.484658Z","level":"INFO","kind":"log","target":"torrust_tracker_lib::bootstrap::jobs::udp_tracker","message":"Starting UDP tracker instance","bind_address":"0.0.0.0:6969","tracker_usage_statistics":false}
+{"timestamp":"2026-12-28T11:27:22.484661Z","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Starting UDP tracker core event listener","enabled_instances":0,"disabled_instances":1}
+{"timestamp":"2026-12-28T11:27:22.484673Z","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Starting UDP tracker server event listener","enabled_instances":0,"disabled_instances":1}
+{"timestamp":"2026-12-28T11:27:22.484664Z","level":"INFO","kind":"log","target":"HTTP TRACKER","message":"Starting HTTP tracker core event listener","enabled_instances":0,"disabled_instances":1}
+{"timestamp":"2026-12-28T11:27:22.484670Z","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Starting UDP tracker server event listener (banning)"}
+{"timestamp":"2026-12-28T11:27:22.484718Z","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Starting on: 0.0.0.0:6969"}
+{"timestamp":"2026-12-28T11:27:22.484723Z","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Started on: udp://0.0.0.0:6969"}
+{"timestamp":"2026-12-28T11:27:22.484739Z","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://0.0.0.0:6969"}
+{"timestamp":"2026-12-28T11:27:22.484761Z","level":"INFO","kind":"log","target":"torrust_tracker_lib::bootstrap::jobs::http_tracker","message":"Starting HTTP tracker instance","bind_address":"0.0.0.0:7070","tracker_usage_statistics":false}
+{"timestamp":"2026-12-28T11:27:22.484864Z","level":"INFO","kind":"log","target":"HTTP TRACKER","message":"Starting on: http://0.0.0.0:7070"}
+{"timestamp":"2026-12-28T11:27:22.484867Z","level":"INFO","kind":"log","target":"HTTP TRACKER","message":"Started on: http://0.0.0.0:7070"}
+{"timestamp":"2026-12-28T11:27:22.484921Z","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Starting UDP IP-ban cleanup job","reset_interval_in_secs":86400}
+{"timestamp":"2026-12-28T11:27:22.484884Z","level":"INFO","kind":"log","target":"torrust_tracker_axum_http_server::server","message":"Started HTTP tracker","service_binding":"http://0.0.0.0:7070/"}
+{"timestamp":"2026-12-28T11:27:22.484990Z","level":"INFO","kind":"log","target":"torrust_tracker_lib::app","message":"No API block in configuration"}
+{"timestamp":"2026-12-28T11:27:22.485012Z","level":"INFO","kind":"log","target":"HEALTH CHECK API","message":"Starting on: http://0.0.0.0:1313"}
+{"timestamp":"2026-12-28T11:27:22.485069Z","level":"INFO","kind":"log","target":"HEALTH CHECK API","message":"Started health check API","service_role":"health_check_api","instance_index":0,"service_binding":"http://0.0.0.0:1313/"}
+{"timestamp":"2026-12-28T11:27:22.485089Z","level":"INFO","kind":"log","target":"HEALTH CHECK API","message":"Started on: http://0.0.0.0:1313"}
+{"timestamp":"2026-12-28T11:27:22.485106Z","level":"INFO","kind":"log","target":"torrust_tracker","message":"Tracker shutdown signal handlers installed."}

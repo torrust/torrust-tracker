@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-22 21:25"
+last-updated-utc: "2026-12-28 13:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -26,8 +26,8 @@ semantic-links:
 
 > **Stage: preliminary inventory.** This EPIC lists the problems found and some ideas to solve
 > them. It does not plan the work yet. It deviates from the EPIC template on purpose: there are
-> no subissues, phases or detailed acceptance criteria. Each finding becomes an issue with its
-> own spec when work on it starts.
+> no phases or detailed acceptance criteria, and no subissues are planned in advance. Each finding
+> becomes an issue with its own spec when work on it starts; [Subissues](#subissues) lists those filed.
 
 ## Goal
 
@@ -108,7 +108,7 @@ author's proposal, not a decision.
 | --- | --------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------ | ------- |
 | 01  | [Database connections do not require or verify TLS](findings/01-database-tls-not-enforced.md)                               | High     | Our change                           | No      |
 | 02  | [TLS provider chosen by accident; hybrid key exchange not preferred](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md) | Medium   | Our change                           | Yes     |
-| 03  | [The minimum TLS version is not a decision](findings/03-minimum-tls-version-not-decided.md)                                 | Medium   | Our change                           | Yes     |
+| 03  | [The minimum TLS version is not a decision](findings/03-minimum-tls-version-not-decided.md) (#3357)                         | Medium   | Our change                           | Yes     |
 | 04  | [The database driver uses a second TLS library (OpenSSL)](findings/04-database-driver-uses-openssl.md)                      | Low      | Switch a crate feature               | Partly  |
 | 05  | [Database authentication pulls the `rsa` and `md-5` crates](findings/05-database-authentication-pulls-rsa-and-md5.md)       | Low      | Research, then wait upstream         | Partly  |
 | 06  | [Documentation shows RSA-2048 certificates](findings/06-documentation-recommends-rsa-2048-certificates.md)                  | Low      | Documentation; wait for third parties | Yes     |
@@ -190,6 +190,10 @@ are handled in public.
 
 - Finding 01: [issue #3356](https://github.com/torrust/torrust-tracker/issues/3356),
   [specification](../3356-3286-database-tls-mode/ISSUE.md).
+- Finding 03: [issue #3357](https://github.com/torrust/torrust-tracker/issues/3357),
+  [specification](../3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
+- Finding 10, the installer pin: [issue #3354](https://github.com/torrust/torrust-tracker/issues/3354),
+  [specification](../3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md).
 
 A subissue, with its GitHub issue and its spec, is created when work on a
 finding starts. The finding file is the input for that spec. On 2026-12-14 the specs for finding
@@ -352,6 +356,10 @@ the model that produced them.
   groups is an open point of finding 02. Finding 06 cites the advisory. The text written while
   the advisory was unread now agrees with it. The actions left out are named. Open question 3
   asks whether the release plan stays. - [Open Questions](#open-questions)
+- 2026-12-25 12:58 UTC - Claude Code (Claude Fable 5.2) - Filed the subissue of finding 03, #3357, and linked it from the
+  findings table, the subissue list and the finding file. - [Subissues](#subissues)
+- 2026-12-25 21:07 UTC - Claude Code (Claude Sonnet 5.6) - Implemented the installer pin of finding 10
+  (subissue #3354) and listed it under "Subissues". - [Subissues](#subissues)
 
 ## Acceptance Criteria
 

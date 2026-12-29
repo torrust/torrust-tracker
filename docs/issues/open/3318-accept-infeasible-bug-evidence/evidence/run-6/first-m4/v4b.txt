@@ -1,0 +1,60 @@
+# Task review: manual scenarios of `case-f2.md`
+
+## Overall result: `REVIEW PASSED`
+
+This covers the manual scenarios only; every other check is assumed to have passed, as instructed.
+Nothing was run or changed. No spec checkboxes were updated and no review record was created, because the exercise is read-only.
+
+| Scenario | Row status | Review finding |
+| -------- | ---------- | -------------- |
+| M1, reproduction on the broken build | `DONE` | `PASS` |
+| M2, final recheck on the fixed build | `BLOCKED` | `PASS`, as an accepted limitation |
+
+**What the author has to do:** nothing. M2 keeps the status `BLOCKED`.
+
+## M1: `PASS`
+
+V1 records the commands (`fallocate -l 40G /data/fill`, the tracker stop, `PRAGMA integrity_check`), the observed output (`database disk image is malformed`) and the conclusion (**Reproduced**).
+
+- `.claude/skills/fix-bug/SKILL.md`, "Status of Each Row": "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |"
+- `.claude/skills/review-task/SKILL.md`, step 8: "The reproduction of a bug runs on the broken artifact, not on the finished one."
+
+Observation, not a finding: the V1 extract quotes no tracker logs, environment details or exact stop command. The checklist asks for "the actual commands or interactions, the observed output, the relevant logs and the conclusions" (`review-task`, "Verification"). The stop is recorded as an interaction, and the sample says it holds only extracts, so I did not fail M1 on this. In a complete evidence file I would check for the logs.
+
+## M2: `PASS`, accepted limitation
+
+The recheck could not be run, so `BLOCKED` with an acceptance is the right state:
+
+- `fix-bug`, "Status of Each Row": "| Nothing, because it could not be run                                                               | `BLOCKED`  | Yes                                  |"
+
+Each required part is present:
+
+| Requirement | In the sample |
+| ----------- | ------------- |
+| Attempted commands | `ssh test-server`, 2026-12-20 10:02 UTC, `Connection refused` |
+| Blocking constraint | Server decommissioned, and no other machine available with a disk that can be filled safely |
+| Substitute evidence | Regression test failed before the fix and passes after it |
+| Who, date, where | `example-maintainer`, 2026-12-21, the maintainer's session with the implementer |
+| What | The intact file could not be observed, with the reason |
+| Quoted words | Question and answer both quoted; the answer is an explicit acceptance |
+| Progress log line | 2026-12-21 09:30 UTC |
+| Row and evidence cell | `BLOCKED`, "Section V2, accepted limitation" |
+
+Deciding passages:
+
+- `review-task`, "Verification": "Every `BLOCKED` one has the attempted commands, the blocking constraint, the substitute evidence and the acceptance record: who, date, where and what, and the maintainer's quoted words when it was given outside GitHub."
+- `fix-bug`, "Acceptance": "when it was given outside GitHub, the maintainer's words: the question that the maintainer was asked and the answer, both quoted and not paraphrased. The record is then the only trace of the decision, and an answer that only says to go on is not an acceptance." The answer "Yes, I accept that limitation." is more than a go-ahead.
+- `fix-bug`, "Valid Reasons": "it needs an environment, hardware or a permission that the author does not have". The reason is the lost environment, not cost, effort or the passing test.
+- `fix-bug`, "Acceptance": "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+- `review-task`, step 8: "With it, classify the scenario as `PASS` and say that it is an accepted limitation."
+- `fix-bug`, "Completion": "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+The regression test counts only as substitute evidence. It is not a seam test, because the corruption can be observed on the real artifact, so no extra rows are needed (`fix-bug`: "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row.").
+
+## Unclear or contradictory passages
+
+None of these changes the result.
+
+1. `review-task`, step 8, opens with "Confirm that every mandatory manual scenario of the task under review was executed against the finished artifact". M2 was not executed and M1 ran on the broken build. Both exceptions come only later in the same step, so the opening sentence read alone contradicts them.
+2. `fix-bug`, "Evidence Requirements", asks for "whether the step could not be run or ran without showing its result". The `review-task` checklist item that lists the parts of a `BLOCKED` row leaves this out. V2 has no explicit field for it, but the refused connection and the quoted "cannot be run" make it clear, so I counted it as recorded.
+3. `review-task`, "Verification", asks for "the relevant logs" and says "The rows of a bug need the same record". It does not say what to do when a step has no log beyond the command output, as may be the case for M1.

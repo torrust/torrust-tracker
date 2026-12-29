@@ -1,0 +1,19 @@
+$ docker run -d --name uidbug-empty -e USER_ID= torrust-tracker-3125:before
+--- state
+status=exited exit_code=1
+--- stdout (first 12 lines)
+--- stderr (first 40 lines)
++ '[' -z  ]
++ '['  -lt 1000 ]
+sh: out of range
++ adduser --disabled-password --shell /bin/sh --uid  torrust
+adduser: invalid number ''
++ mkdir -p /etc/torrust/tracker/
++ chown -R : /var/lib/torrust /var/log/torrust /etc/torrust
+chown: unknown group 
++ chmod -R 2770 /var/lib/torrust /var/log/torrust /etc/torrust
++ install_config=/etc/torrust/tracker/tracker.toml
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ '[' -n  ]
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ default_config=/usr/share/torrust/default/config/tracker.container.no-persistence.toml

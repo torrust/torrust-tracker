@@ -7,6 +7,7 @@ Addy
 Agentic
 Aideq
 Arvid
+Asio
 Avicora
 Azureus
 Beránek
@@ -22,6 +23,7 @@ CAcreateserial
 CDLA
 CISA
 CNSA
+CURLOPT
 Celano
 Cinstrument
 Cockburn
@@ -51,6 +53,8 @@ Freebox
 Frigyes
 Frostegård
 GHSA
+GNUTLS
+GODEBUG
 Garnham
 Gibibytes
 Gloaguen
@@ -68,6 +72,7 @@ IPV6
 Icelake
 Intermodal
 Irwe
+JSSE
 Jakub
 Javohir
 Joakim
@@ -91,6 +96,7 @@ NOASSERTION
 NOCTTY
 NOGLOB
 NOSYSTEM
+NOWAIT
 Naim
 Naur
 Norberg
@@ -107,6 +113,7 @@ PGSSLROOTCERT
 PRRT
 PUID
 Pando
+Pcvf
 Publishability
 QJSF
 QUIC
@@ -131,7 +138,9 @@ SIEM
 SIGABRT
 SIGUSR
 SLSA
+SSLVERSION
 SUBSESSIONS
+Schannel
 Seedable
 Shareaza
 Shor
@@ -146,6 +155,7 @@ TARGETARCH
 TSIG
 Tebibytes
 Tera
+Tixati
 Torrentstorm
 Trackon
 Trixie
@@ -162,10 +172,12 @@ WEBUI
 WHATWG
 WSAECONNRESET
 WSAEMSGSIZE
+WSAENETRESET
 Weidendorfer
 Werror
 Winsock
 XBTT
+XTRACEFD
 Xacrimon
 Xdebug
 Xeon
@@ -235,6 +247,7 @@ cdylib
 certbot
 cgbosse
 chihaya
+chowned
 chrono
 ciphertext
 clippy
@@ -286,6 +299,7 @@ dotall
 downloadedi
 dpkg
 dport
+drwxrws
 dtolnay
 dylib
 elif
@@ -300,9 +314,11 @@ erdgeist
 esac
 evente
 eventfd
+exitcode
 exploitability
 extfile
 factsheet
+fallocate
 fastrand
 fdbased
 fdget
@@ -381,6 +397,7 @@ inlines
 inodes
 insens
 intervali
+inuse
 io_uring
 isready
 issuecomment
@@ -500,6 +517,7 @@ parseable
 pathlib
 pathonly
 pathspecs
+pbxproj
 peekable
 peerkey
 peerlist
@@ -524,6 +542,7 @@ promtool
 proot
 proptest
 proto
+psql
 ptsname
 pullrequestreview
 pushmirrors
@@ -589,6 +608,7 @@ rustfmt
 rustix
 rustlib
 rustup
+rwxrws
 rwxrwxr
 samv
 sarif
@@ -685,6 +705,8 @@ tslconfig
 ttwu
 typenum
 udpv
+uidbug
+uids
 ulnp
 unconfigured
 underflows
@@ -705,10 +727,12 @@ unrepresentable
 unreproduced
 unresolve
 unreviewed
+unrun
 unseparated
 unspawned
 unstarted
 unsync
+untick
 unticked
 untuple
 unvalidated
@@ -739,6 +763,7 @@ wordexp
 worktree
 worktrees
 writeln
+xtrace
 xxxxxxxxxxxxxxxxxxxxd
 yyyyyyyyyyyyyyyyyyyyd
 zerocopy

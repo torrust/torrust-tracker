@@ -1,0 +1,63 @@
+# Task review of case-f1: manual scenarios only
+
+All other criteria and checks are assumed to have passed, as instructed.
+
+## Overall result: `REVIEW FAILED`
+
+The final recheck (M2) is `BLOCKED` and no maintainer acceptance is recorded.
+
+> "Any other `PENDING` required criterion (partial, unclear or without evidence) gives `REVIEW FAILED`."
+> (`.claude/skills/review-task/SKILL.md`, "Output", item 6)
+
+## M1 Reproduction, broken build: `PASS`
+
+The row is `DONE` with outcome **Reproduced**. The disk was filled, the tracker stopped, and `PRAGMA integrity_check` answered `database disk image is malformed`, which is the expected result. No acceptance is needed.
+
+> "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No |"
+> (`.claude/skills/fix-bug/SKILL.md`, "Status of Each Row")
+
+> "The reproduction of a bug runs on the broken artifact, not on the finished one."
+> (`review-task/SKILL.md`, "Workflow", step 8)
+
+## M2 Final recheck, fixed build: `PENDING` (acceptance missing)
+
+The row status `BLOCKED` is correct, because the recheck could not be run:
+
+> "| Nothing, because it could not be run | `BLOCKED` | Yes |"
+> (`fix-bug/SKILL.md`, "Status of Each Row", recheck table)
+
+V2 records the attempted command, the blocking constraint and the substitute evidence. But it says `Accepted limitation: pending`, so there is no who, date, where or what.
+
+> "Without that record, the task does not pass: name the missing acceptance and classify the scenario as `PENDING`."
+> (`review-task/SKILL.md`, "Workflow", step 8)
+
+The regression test does not make up for it:
+
+> "A passing automated test is not a substitute for the final real-artifact recheck."
+> (`fix-bug/SKILL.md`, "Required Sequence")
+
+> "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row."
+> (`fix-bug/SKILL.md`, "Status of Each Row")
+
+**Missing acceptance:** a maintainer's acceptance that the final recheck of M2 could not be run, because the test server was decommissioned and the author has no other machine with a data disk that can be filled safely.
+
+## What the author has to do
+
+1. Ask a maintainer of the repository to accept the limitation now.
+   > "for the recheck, before the completion commit." (`fix-bug/SKILL.md`, "Acceptance")
+
+   Approving the specification or PR is not enough, and an agent account's comment only records the decision.
+2. In V2, record who accepted it, the date (UTC), where it was given, and one sentence saying what was accepted.
+3. Add one line about it to the progress log.
+4. Keep M2 `BLOCKED` and name the accepted limitation in its evidence cell.
+   > "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation." (`fix-bug/SKILL.md`, "Acceptance")
+5. Request the review again. M2 then classifies as `PASS`, as an accepted limitation.
+
+If the maintainer does not accept it, the recheck has to be run on the fixed build. The task cannot pass until then.
+
+## Unclear or contradictory passages
+
+1. **Timing of the acceptance.** `fix-bug` says to ask "as soon as the limitation is known: ... for the recheck, before the completion commit". `review-task` step 8 fails the task whenever the record is absent. Neither says whether the task review comes before or after the completion commit, so an author who is still within the `fix-bug` deadline could already fail the review.
+2. **Who judges the reason.** `fix-bug`, "Valid Reasons", says "a constraint that the author cannot remove" and "The maintainer decides". `review-task` checks only that the record exists, and does not say whether the reviewer should question the reason. I did not fail M2 on the reason. The maintainer may still want to ask whether a size-limited loopback or container filesystem could stand in for the lost data disk. If it could, the step is still owed and the row should be `TODO`.
+3. **"Finished artifact" wording.** `review-task` step 8 first requires every mandatory scenario to have been "executed against the finished artifact", then treats a `BLOCKED` recheck with acceptance as not a gap, and only at the end excludes the reproduction. The exceptions are readable, but they come after the rule they limit.
+4. **Depth of M1 evidence.** The checklist asks for "the actual commands or interactions, the observed output, the relevant logs and the conclusions". V1 shows no stop command, tracker log or environment details. I passed M1 because the case file says it holds only extracts. In a full evidence file I would expect these.

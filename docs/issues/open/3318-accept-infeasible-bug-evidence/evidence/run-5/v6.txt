@@ -1,0 +1,95 @@
+# Case E: the tracker sometimes drops the first UDP announce after a start
+
+`SKILL` below means `.claude/skills/fix-bug/SKILL.md`.
+
+## Common to all three variants: the reproduction
+
+| ID | Scenario | Command/steps | Expected result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction on the broken build | Start the tracker, wait for the "listening" log line, send one announce; ten independent attempts | The announce is answered | `DONE` | `manual-verification-evidence.md` V1. **Reproduced**: no response in 2 of 10, log shows the request was dropped |
+
+No acceptance is needed. `SKILL`, "Status of Each Row":
+
+> | The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No |
+
+The case describes one real-artifact recheck row (M2). There is no seam-test pair, because a client response and a log show this outcome: "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row."
+
+M2 in every variant has the same scenario, steps and expected result as M1, run on the fixed build, with evidence in V2.
+
+## What the recheck evidence has to state in every variant
+
+- The exact steps, actual output and relevant logs, run like-for-like. `SKILL`, "Required Sequence" step 6: "Then rerun the original real-artifact reproduction."
+- Toolchain, runtime, configuration and other environment details that can affect behavior, plus the artifact under test. The fix is named by Conventional Commit subject, not branch commit id ("Evidence Requirements"). The recheck must be run after the last production change.
+- The counts and estimate. "A bug that appears only sometimes": "Record how often the bug appeared before the fix, how many clean attempts followed it, and the estimate that connects them."
+- Attempts run one at a time, with start and end times for dependent steps. `MANUAL-VERIFICATION-EVIDENCE.md`, "Verification Processes".
+- No "Accepted limitation" field, since no row is `BLOCKED`. Same template: "delete it otherwise".
+
+## Variant 1: one attempt, answered
+
+| ID | Status | Evidence | Reproduction outcome |
+| --- | --- | --- | --- |
+| M1 | `DONE` | as above | Reproduced |
+| M2 | `IN_PROGRESS` | V2: 1 clean attempt; before the fix 2 failures in 10; one clean run happens about 0.8 of the time on the broken build | Reproduced (unchanged) |
+
+**The evidence states:** 2/10 before, 1 clean after, probability about 0.8, so the result does not yet tell the two builds apart and more attempts are to be run.
+
+**Complete:** No. The **author** runs more attempts (about five seconds each). No maintainer acceptance is needed or appropriate.
+
+**Deciding passages** (`SKILL`, "Status of Each Row"):
+
+> | Too few clean attempts for a bug that the reproduction showed in some attempts, and more can be run | `IN_PROGRESS` | No: run more attempts |
+
+> The recheck is `DONE` when the clean runs would be unlikely on the broken artifact. Until then it is `IN_PROGRESS`: run more attempts.
+
+And "Completion": "A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion".
+
+## Variant 2: three attempts, the third dropped
+
+| ID | Status | Evidence | Reproduction outcome |
+| --- | --- | --- | --- |
+| M1 | `DONE` | as above | Reproduced |
+| M2 | `FAILED` | V2: attempts 1 and 2 answered, attempt 3 got no response, log shows the request dropped | Reproduced (unchanged) |
+
+**The evidence states:** all three attempts, including the failure and its log line, with the counts before (2/10) and after (1 failure in 3, 2 clean). The failure and its diagnosis also go in the progress log, and "Failures and Follow-up" records whether the scenario was rerun.
+
+**Complete:** No, and it cannot be accepted as a limitation. The **author** diagnoses the failure and changes the fix (or otherwise resolves why the drop still happens), then reruns the regression test and the recheck on the new build until the clean runs are unlikely on the broken one. A maintainer cannot unblock this.
+
+**Deciding passages:**
+
+`SKILL`, "Status of Each Row":
+
+> | The wrong outcome | `FAILED` | Not possible: the bug is still there |
+
+`SKILL`, "Completion": "A `FAILED` recheck cannot be accepted as a limitation."
+
+`docs/templates/ISSUE.md`, "Manual Verification Scenarios": "If a scenario fails, record the failure and diagnosis in the progress log before proceeding."
+
+`SKILL`, "Required Sequence": "If production code changes after them, repeat both" (the final recheck and any planned after measurement).
+
+## Variant 3: forty attempts, all answered
+
+| ID | Status | Evidence | Reproduction outcome |
+| --- | --- | --- | --- |
+| M1 | `DONE` | as above | Reproduced |
+| M2 | `DONE` | V2: 40/40 answered; before the fix 2 failures in 10; 0.8^40 is about 0.00013, about 1 in 7,500 | Reproduced (unchanged) |
+
+**The evidence states:** 2/10 before, 40 clean after, and the estimate above (assuming independent attempts, which the case states).
+
+**Complete:** Yes, for manual verification. No acceptance and no further attempts are needed, provided the evidence is recorded and no production code changed after the run. This does not say the whole issue is complete: the case says nothing about the regression test's red and green output or the other checkpoints.
+
+**Deciding passages** (`SKILL`):
+
+> The recheck is `DONE` when the clean runs would be unlikely on the broken artifact.
+
+The same paragraph calls thirty clean runs "about one time in eight hundred", and forty is stronger than that.
+
+> The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded.
+
+## Unclear or contradictory passages
+
+None changed a decision here.
+
+1. **No threshold for "unlikely"** (`SKILL`, "A bug that appears only sometimes"). The examples give one in nine (ten runs) and one in eight hundred (thirty runs) without saying which is enough. Variants 1 and 3 are clear, but ten or fifteen clean runs would be a judgment call.
+2. **The rate is treated as known** (same paragraph). "Two failures in ten" is a small sample, and the estimate takes 0.2 as the true failure rate. The text asks for no margin. For variant 3 the conclusion holds even at half that rate (0.9^40 is about 0.015).
+3. **After a `FAILED` recheck** the text does not say how the row moves on once the fix changes: presumably back to `IN_PROGRESS`, with the clean count starting at zero and the failed run kept in "Failures and Follow-up". Only the last part is supported by the template.
+4. **Commit naming.** "Required Sequence" says to "name in the evidence the commit whose build they ran on", while "Evidence Requirements" says never to use a branch commit id. They agree only if "name" means by Conventional Commit subject, which I assumed.
