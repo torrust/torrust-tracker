@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
-last-updated-utc: "2026-12-28 10:45"
+issue-spec: docs/issues/closed/3318-accept-infeasible-bug-evidence/ISSUE.md
+last-updated-utc: "2026-12-29 09:42"
 ---
 
 # Manual Verification Evidence
