@@ -302,9 +302,9 @@ mod tests {
 
             let configuration =
                 Configuration::load(&info).unwrap_or_else(|error| panic!("template should load: {template}: {error}"));
-            configuration
-                .validate()
-                .unwrap_or_else(|error| panic!("template should be consistent: {template}: {error}"));
+            let result = configuration.validate();
+
+            assert!(result.is_ok(), "template should be consistent: {template}: {result:?}");
         }
     }
 
