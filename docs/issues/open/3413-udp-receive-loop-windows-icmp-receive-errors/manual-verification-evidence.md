@@ -1,14 +1,14 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
-last-updated-utc: "2026-12-29 09:38"
+last-updated-utc: "2026-12-29 14:05"
 ---
 
 # Manual Verification Evidence
 
 ## Purpose
 
-Record real, human-oriented verification for issue #3413 (widen the UDP receive-error drop set to recoverable Windows ICMP-derived receive errors). This file is created with the spec, before review, to record the reproduction attempt and its classified outcome, as the `fix-bug` skill's "Reproduce Before Review" requires. The classifier red/green scenarios (V1, V2) are executed during implementation and recorded here then; the reproduction-infeasibility record (V3) is complete now.
+Record real, human-oriented verification for issue #3413 (widen the UDP receive-error drop set to recoverable Windows ICMP-derived receive errors). This file is created with the spec, before review, to record the reproduction attempt and its classified outcome, as the `fix-bug` skill's "Reproduce Before Review" requires. The classifier red/green scenarios (V1, V2) are executed during implementation and recorded here then; the reproduction-infeasibility record (V3) is complete now. V1 and V2 were executed in the implementation PR and are recorded below.
 
 ## Preserving Verification Artifacts
 
@@ -16,7 +16,8 @@ Large artifacts live in this issue folder or are linked from the already-merged 
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-29 09:38 (V3 record); V1 and V2 to be stamped when executed.
+- Date and time (UTC): 2026-12-29 09:38 (V3 record); 2026-12-29 14:05 (V1 and V2 executed).
+- Rust toolchain for V1/V2: stable `rustc 1.100.1 (20ddd0171 2026-11-25)` on Linux.
 - Artifact under test: the classifier change described by the Conventional Commit subject `fix(udp-server): drop recoverable Windows ICMP receive errors` (to be created in the implementation PR). The spec itself is `docs(issues): add spec for #3413 UDP receive-error classifier Windows ICMP hardening`.
 - Operating system / environment: V1 and V2 run on Linux CI (the raw OS codes are compared on every platform). V3 reproduction was attempted on `windows-latest` by the #3366 probe.
 - Prerequisites and setup performed: none beyond a checkout of this branch; V1 and V2 need only `cargo`.
@@ -27,43 +28,52 @@ Large artifacts live in this issue folder or are linked from the already-merged 
 
 - Goal: show that, before the drop-set extension, `classify_received` classifies `WSAENETRESET` (10052), `WSAENETUNREACH` (10051) and `WSAEHOSTUNREACH` (10065) as `Stop`.
 - Initial state: `is_per_datagram_receive_error` drops only `WSAEMSGSIZE`, `ConnectionReset` and `Interrupted`.
-- Status: `TODO` (executed in the implementation PR, before the production change).
+- Status: `DONE`.
 
 #### Steps Performed
 
-1. Add the three cross-platform classifier unit tests asserting `Drop` for each raw code.
-2. `cargo test -p torrust-tracker-udp-server` with the production classifier unchanged.
+1. Added the three cross-platform classifier unit tests asserting `Drop` for each raw code (`it_should_drop_the_network_reset_...`, `..._network_unreachable_...`, `..._host_unreachable_...`), with the production classifier unchanged.
+2. `cargo test -p torrust-tracker-udp-server --lib 'server::launcher'`.
 
 #### Observed Result
 
 ```text
-To be recorded in the implementation PR.
+test server::launcher::tests::receive_loop_admission::it_should_drop_the_host_unreachable_reported_for_an_earlier_send_on_windows ... FAILED
+test server::launcher::tests::receive_loop_admission::it_should_drop_the_network_reset_reported_for_an_expired_datagram_ttl_on_windows ... FAILED
+test server::launcher::tests::receive_loop_admission::it_should_drop_the_network_unreachable_reported_for_an_earlier_send_on_windows ... FAILED
+test result: FAILED. 22 passed; 3 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.16s
 ```
 
 #### Conclusion
 
-To be recorded: the three new tests fail (each code classifies as `Stop`) before the fix.
+Confirmed: before the fix, the three new tests fail because each code classifies as `Stop` (the drop set does not yet contain them). The existing classifier tests pass unchanged.
 
 ### V2 - Green classifier tests after the fix
 
 - Goal: show the three codes classify as `Drop` after the drop-set extension, and no existing drop/stop behaviour regresses.
 - Initial state: V1 tests present and failing.
-- Status: `TODO` (executed in the implementation PR, after the production change).
+- Status: `DONE`.
 
 #### Steps Performed
 
-1. Extend `is_per_datagram_receive_error` with the three raw codes.
-2. `cargo test -p torrust-tracker-udp-server`.
+1. Extended `is_per_datagram_receive_error` with the named `WSAENETRESET`, `WSAENETUNREACH` and `WSAEHOSTUNREACH` constants matched by raw OS code; refactored the three V1 tests to use the named constants (mirroring the existing `WSAEMSGSIZE` test).
+2. `cargo test -p torrust-tracker-udp-server --lib 'server::launcher'`, then the full package lib suite `cargo test -p torrust-tracker-udp-server --lib`.
 
 #### Observed Result
 
 ```text
-To be recorded in the implementation PR.
+test server::launcher::tests::receive_loop_admission::it_should_drop_the_host_unreachable_reported_for_an_earlier_send_on_windows ... ok
+test server::launcher::tests::receive_loop_admission::it_should_drop_the_network_reset_reported_for_an_expired_datagram_ttl_on_windows ... ok
+test server::launcher::tests::receive_loop_admission::it_should_drop_the_network_unreachable_reported_for_an_earlier_send_on_windows ... ok
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.15s
+
+# full package lib suite
+test result: ok. 246 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
 ```
 
 #### Conclusion
 
-To be recorded: the three new tests pass and the existing classifier tests still pass.
+Confirmed: after the fix the three new tests pass (each code classifies as `Drop`), the existing classifier tests still pass, and the whole `torrust-tracker-udp-server` lib suite is green with no regression.
 
 ### V3 - Reproduction-infeasibility record
 
@@ -97,4 +107,4 @@ Real-artifact reproduction of the fatal `WSAENETRESET` path is **infeasible on d
 
 ## Failures and Follow-up
 
-No failed or blocked process. V1 and V2 are pending implementation and will be stamped and filled in the implementation PR; V3 is complete.
+No failed or blocked process. V1, V2 and V3 are complete.
