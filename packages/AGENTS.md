@@ -115,7 +115,8 @@ When you modify a package:
 
 - Run `cargo machete` after changing dependencies, and `linter all` before committing.
 - `deny.toml` prevents dependencies that cross layers (`cargo deny check bans`). A new dependency on
-  a restricted crate needs the package in that crate's `wrappers` list: see
+  a restricted crate needs the package in that crate's `wrappers` list, only after checking that the
+  layer rules permit the edge: see
   [layer boundary enforcement](../docs/packages.md#layer-boundary-enforcement).
 
 ## Testing Packages
