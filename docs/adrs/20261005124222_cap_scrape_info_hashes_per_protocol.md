@@ -136,3 +136,9 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   still carries the fact, and at log level `debug` the line that `ScrapeService::send_event` writes for the event shows
   it. Decision 1 stands as amended on 2026-12-11: no metric records the truncation on either protocol, and no log
   record is written for it apart from that debug line on HTTP.
+- 2026-12-28, [issue #3366](https://github.com/torrust/torrust-tracker/issues/3366): the note in Consequences describes
+  the receive buffer without naming a platform, and the entry of 2026-12-11 says that platforms other than Linux are not
+  verified. They now are: macOS cuts a longer datagram to the buffer as Linux does, and Windows refuses to read it, so the server drops the whole
+  datagram and sends no reply. A UDP scrape with more than 74 info hashes is therefore answered with its first 74 only on
+  Linux and macOS. The decision is unchanged. See the
+  [ADR on per-datagram receive errors](../../packages/udp-server/docs/adrs/20261215114822_treat_per_datagram_udp_receive_errors_as_dropped_datagrams.md).

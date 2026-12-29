@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
-last-updated-utc: "2026-12-15 16:10"
+issue-spec: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
+last-updated-utc: "2026-12-28 17:35"
 ---
 
 # Manual Verification Evidence
@@ -95,6 +95,59 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; fin
 The listener keeps answering after the oversized datagram, before and after the rebase. The
 rebased run is on the last production change, on the head of the branch that was pushed to the
 advisory's private fork (the later commits only touch the specification and this file).
+
+### V3 - Which Windows receive errors reach recv_from, and the loop's verdict
+
+- Goal: on real Windows, find which Winsock receive errors reach `recv_from` on a server-style
+  (unconnected) socket like the tracker's, and the verdict the classifier
+  (`is_per_datagram_receive_error`, commit 536ec0337) reaches for each — drop and keep serving, or
+  stop the loop. This covers what the Linux unit tests cannot (that Windows really delivers these
+  errors) and answers the review's open question of whether the loop meets receive errors beyond
+  the oversized datagram.
+- Initial state: the fixed code (the classifier merged in #3294).
+- Status: `DONE`
+
+#### Steps Performed
+
+1. The probe in [`evidence/receive-error-probe/`](evidence/receive-error-probe/) was run on
+   `windows-latest` with the stable toolchain (`cargo run`). On a server-style (unconnected) UDP
+   socket it provokes each error and prints the raw OS error and the verdict of a hand-kept copy of
+   the classifier (it does not run the tracker's listener). The
+   recorded run is in the private repository `josecelano-bot/windows-udp-probe`:
+   `https://github.com/josecelano-bot/windows-udp-probe/actions/runs/52269594046/job/161642984144`
+   (the URL needs access to that repository). The probe source is committed here, so the check can
+   be repeated from this repository alone.
+
+#### Observed Result
+
+Full output, kept in [`evidence/windows-run-receive-errors-probe.txt`](evidence/windows-run-receive-errors-probe.txt):
+
+```text
+WSAEMSGSIZE  (oversized datagram)      => Err(kind=Uncategorized, os_error=Some(10040))  => DROP (loop keeps serving)
+WSAECONNRESET (reply to closed port)   => Err(kind=ConnectionReset, os_error=Some(10054))  => DROP (loop keeps serving)
+WSAENETRESET (unconnected, ttl=1)      => timed out (no error was delivered to recv)
+WSAENETRESET (connected, ttl=1)        => timed out (no error was delivered to recv)
+Observed OS errors: [10040, 10054]
+```
+
+#### Conclusion
+
+`WSAEMSGSIZE` (10040) and `WSAECONNRESET` (10054) reach `recv_from` on real Windows, and the
+probe's hand-kept copy of `is_per_datagram_receive_error` maps both to a dropped datagram. This is
+two separate checks — a socket-level check, that Windows delivers these errors to `recv_from`, and
+a check of the copied classifier's verdict — not a run of the tracker's listener. That the listener
+itself keeps answering after such an error is shown end-to-end only by the `platform_windows`
+integration test (V1 and V2), and only for the oversized datagram; what this probe adds is that
+Windows really delivers `WSAECONNRESET` to `recv_from`, the first time that is checked on Windows
+rather than asserted by the Linux unit tests (`WSAEMSGSIZE` by its raw code, `WSAECONNRESET` by its
+`ConnectionReset` kind).
+
+`WSAENETRESET` (10052), which is **not** in the drop set, could not be provoked in this
+environment: neither the unconnected nor the connected probe delivered it to `recv_from`. This is
+inconclusive, not proof that it cannot occur — CI may drop the ICMP time-exceeded, or Windows may
+not associate it with an unconnected socket. Extending the classifier to also drop `WSAENETRESET`
+and other recoverable receive errors is a separate hardening follow-up; it does not change this
+issue's fix or evidence.
 
 ## Regression-Test Boundary
 
