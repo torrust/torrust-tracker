@@ -453,18 +453,42 @@ enum ReceiveOutcome {
 /// The code is compared on every platform, which keeps the classification testable everywhere.
 const WSAEMSGSIZE: i32 = 10040;
 
+/// Winsock `WSAENETRESET`: ICMP feedback tied to one earlier outbound datagram.
+///
+/// On an unconnected datagram socket Windows surfaces this on a receive when an ICMP "time
+/// exceeded" arrives for an earlier reply whose time-to-live expired in transit. It belongs to
+/// that one datagram, not to the listening socket; the receive call that reports it clears it, and
+/// the next receive blocks for a genuine datagram. Matched by raw OS code for the same reasons as
+/// [`WSAEMSGSIZE`].
+const WSAENETRESET: i32 = 10052;
+
+/// Winsock `WSAENETUNREACH`: ICMP "network unreachable" for one earlier outbound datagram.
+///
+/// Same per-datagram, self-clearing behaviour as [`WSAENETRESET`]; matched by raw OS code.
+const WSAENETUNREACH: i32 = 10051;
+
+/// Winsock `WSAEHOSTUNREACH`: ICMP "host unreachable" for one earlier outbound datagram.
+///
+/// Same per-datagram, self-clearing behaviour as [`WSAENETRESET`]; matched by raw OS code.
+const WSAEHOSTUNREACH: i32 = 10065;
+
 /// Whether a receive error belongs to one datagram, so that the next receive waits for the next
 /// datagram instead of failing again at once.
 ///
 /// Only errors with that property may be listed here. An error that can repeat without a new
 /// datagram would turn the loop into a busy spin, so every other error stays fatal.
 fn is_per_datagram_receive_error(error: &std::io::Error) -> bool {
-    error.raw_os_error() == Some(WSAEMSGSIZE)
-        || matches!(
-            error.kind(),
-            // Windows reports an ICMP "port unreachable" for an earlier send as a receive error.
-            std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::Interrupted
-        )
+    // Windows ICMP-derived receive errors, each tied to one earlier outbound datagram and cleared
+    // by the receive that reports it. The standard library gives them no `ErrorKind`, so they are
+    // matched by raw OS code, which is compared on every platform and so stays testable everywhere.
+    matches!(
+        error.raw_os_error(),
+        Some(WSAEMSGSIZE | WSAENETRESET | WSAENETUNREACH | WSAEHOSTUNREACH)
+    ) || matches!(
+        error.kind(),
+        // Windows reports an ICMP "port unreachable" for an earlier send as a receive error.
+        std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::Interrupted
+    )
 }
 
 /// Decides whether the receive loop admits the next item, drops it, or stops with an error.
@@ -767,7 +791,9 @@ mod tests {
 
         use super::TEST_LOG_TARGET;
         use crate::RawRequest;
-        use crate::server::launcher::{ReceiveOutcome, WSAEMSGSIZE, classify_received};
+        use crate::server::launcher::{
+            ReceiveOutcome, WSAEHOSTUNREACH, WSAEMSGSIZE, WSAENETRESET, WSAENETUNREACH, classify_received,
+        };
 
         fn datagram() -> RawRequest {
             RawRequest {
@@ -810,7 +836,7 @@ mod tests {
         fn it_should_drop_the_network_reset_reported_for_an_expired_datagram_ttl_on_windows() {
             // WSAENETRESET (10052): Windows reports this on a datagram socket when an ICMP
             // "time exceeded" arrives for an earlier outbound reply whose TTL expired in transit.
-            let outcome = classify_received(Some(Err(Error::from_raw_os_error(10052))), TEST_LOG_TARGET);
+            let outcome = classify_received(Some(Err(Error::from_raw_os_error(WSAENETRESET))), TEST_LOG_TARGET);
 
             assert!(matches!(outcome, ReceiveOutcome::Drop));
         }
@@ -819,7 +845,7 @@ mod tests {
         fn it_should_drop_the_network_unreachable_reported_for_an_earlier_send_on_windows() {
             // WSAENETUNREACH (10051): ICMP "network unreachable" for an earlier send, surfaced on
             // the next receive and tied to that one datagram.
-            let outcome = classify_received(Some(Err(Error::from_raw_os_error(10051))), TEST_LOG_TARGET);
+            let outcome = classify_received(Some(Err(Error::from_raw_os_error(WSAENETUNREACH))), TEST_LOG_TARGET);
 
             assert!(matches!(outcome, ReceiveOutcome::Drop));
         }
@@ -828,7 +854,7 @@ mod tests {
         fn it_should_drop_the_host_unreachable_reported_for_an_earlier_send_on_windows() {
             // WSAEHOSTUNREACH (10065): ICMP "host unreachable" for an earlier send, surfaced on
             // the next receive and tied to that one datagram.
-            let outcome = classify_received(Some(Err(Error::from_raw_os_error(10065))), TEST_LOG_TARGET);
+            let outcome = classify_received(Some(Err(Error::from_raw_os_error(WSAEHOSTUNREACH))), TEST_LOG_TARGET);
 
             assert!(matches!(outcome, ReceiveOutcome::Drop));
         }
