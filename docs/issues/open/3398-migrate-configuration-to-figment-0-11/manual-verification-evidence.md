@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
-last-updated-utc: "2026-12-29 12:15"
+last-updated-utc: "2026-12-29 12:32"
 ---
 
 # Manual Verification Evidence
@@ -24,16 +24,17 @@ V0 ran on the code before the change:
 - Prerequisites and setup performed: `cargo build -q --bin torrust-tracker` from the repository
   root. The password in the configuration below is a test value made up for this run.
 
-V1 to V4 ran on the finished code:
+V1 to V6 ran on the finished code:
 
-- Date and time (UTC): 2026-12-29 12:14
+- Date and time (UTC): 2026-12-29 12:31
 - Artifact under test: the `torrust-tracker` binary (debug profile) built from the implementation
-  branch, with the commit "test(configuration): pin how the loader reads values with figment 0.11"
-  as its last one. `Cargo.lock` has `figment` 0.11.0. The commit after it changes only the module
-  documentation of `secret_options.rs` and this issue folder.
+  branch, rebased on `develop` at `51cbcb139071f721811b0c1ec02a6142a320aff2`, with the commit
+  "fix(configuration): hide a secret in a table written as another type" as its last one.
+  `Cargo.lock` has `figment` 0.11.0. The later commits change only this issue folder. An earlier run
+  of V1 to V4, before that commit and the rebase, had the same results and is not recorded here.
 - Operating system / environment: the same machine and toolchain as V0.
 - Prerequisites and setup performed: `cargo build -q --bin torrust-tracker`. The secrets are test
-  values made up for these runs. V1 to V4 ran one after another. V1 to V3 use this base
+  values made up for these runs. They ran one after another. All of them but V4 use this base
   configuration in `TORRUST_TRACKER_CONFIG_TOML`, followed by the lines each one shows:
 
   ```toml
@@ -117,7 +118,7 @@ not a secret path. This is the defect that task T3 fixes.
    password = 987654321
    ```
 
-2. Ran `./target/debug/torrust-tracker > .tmp/M1.out 2>&1`, from 12:14:20.662 to 12:14:20.670 UTC.
+2. Ran `./target/debug/torrust-tracker > .tmp/M1.out 2>&1`, from 12:31:55.824 to 12:31:55.838 UTC.
    Exit code 2.
 3. Ran `grep -c -- 987654321 .tmp/M1.out`: `0`.
 
@@ -126,7 +127,7 @@ not a secret path. This is the defect that task T3 fixes.
 The last line of the output:
 
 ```text
-{"timestamp":"2026-12-29T12:14:20.668077Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration could not be loaded. Correct the configuration source and restart: Could not load the tracker configuration. Fix the configured TOML source and try again: Failed processing the configuration: invalid type: found a value of another type (not shown: the option is a secret), expected a string for key \"core\" > \"database\" > \"password\"\n  from TOML source string (profile \"default\", key \"default.core.database.password\")","exit_code":2}
+{"timestamp":"2026-12-29T12:31:55.835777Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration could not be loaded. Correct the configuration source and restart: Could not load the tracker configuration. Fix the configured TOML source and try again: Failed processing the configuration: invalid type: found a value that is not shown because the option is a secret, expected a string for key \"core\" > \"database\" > \"password\"\n  from TOML source string (profile \"default\", key \"default.core.database.password\")","exit_code":2}
 ```
 
 #### Conclusion
@@ -143,7 +144,7 @@ The error names `core.database.password`, the expected type and the source. The 
 
 1. Used the base configuration alone, with
    `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__ACCESS_TOKENS__ADMIN=424242`.
-2. Ran `./target/debug/torrust-tracker > .tmp/M2.out 2>&1`, from 12:14:20.677 to 12:14:20.685 UTC.
+2. Ran `./target/debug/torrust-tracker > .tmp/M2.out 2>&1`, from 12:31:55.849 to 12:31:55.858 UTC.
    Exit code 2.
 3. Ran `grep -c -- 424242 .tmp/M2.out`: `0`.
 
@@ -152,7 +153,7 @@ The error names `core.database.password`, the expected type and the source. The 
 The last line of the output:
 
 ```text
-{"timestamp":"2026-12-29T12:14:20.682641Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration could not be loaded. Correct the configuration source and restart: Could not load the tracker configuration. Fix the configured TOML source and try again: Failed processing the configuration: invalid type: found a value of another type (not shown: the option is a secret), expected a string for key \"http_api\" > \"access_tokens\" > \"admin\"\n  from `TORRUST_TRACKER_CONFIG_OVERRIDE_` environment variable(s) (profile \"default\", key \"HTTP_API.ACCESS_TOKENS.ADMIN\")","exit_code":2}
+{"timestamp":"2026-12-29T12:31:55.855145Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration could not be loaded. Correct the configuration source and restart: Could not load the tracker configuration. Fix the configured TOML source and try again: Failed processing the configuration: invalid type: found a value that is not shown because the option is a secret, expected a string for key \"http_api\" > \"access_tokens\" > \"admin\"\n  from `TORRUST_TRACKER_CONFIG_OVERRIDE_` environment variable(s) (profile \"default\", key \"HTTP_API.ACCESS_TOKENS.ADMIN\")","exit_code":2}
 ```
 
 #### Conclusion
@@ -169,7 +170,7 @@ The error names the option and the environment source. The value is absent.
 
 1. Used the same configuration as V0, with
    `database = ["mysql://db_user:TestPasswordInTheDsn01@127.0.0.1:3306/torrust"]`.
-2. Ran `./target/debug/torrust-tracker > .tmp/M3.out 2>&1`, from 12:14:20.692 to 12:14:20.700 UTC.
+2. Ran `./target/debug/torrust-tracker > .tmp/M3.out 2>&1`, from 12:31:55.868 to 12:31:55.876 UTC.
    Exit code 2.
 3. Ran `grep -c -- TestPasswordInTheDsn01 .tmp/M3.out`: `0`.
 
@@ -178,7 +179,7 @@ The error names the option and the environment source. The value is absent.
 The last line of the output:
 
 ```text
-{"timestamp":"2026-12-29T12:14:20.697676Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration could not be loaded. Correct the configuration source and restart: Could not load the tracker configuration. Fix the configured TOML source and try again: Failed processing the configuration: unknown variant: found `a value of another type (not shown: the option is a secret)`, expected `one of `sqlite3`, `mysql`, `postgresql`` for key \"core\" > \"database\" > \"0\"\n  from TOML source string (profile \"default\", key \"default.core.database.0\")","exit_code":2}
+{"timestamp":"2026-12-29T12:31:55.873358Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration could not be loaded. Correct the configuration source and restart: Could not load the tracker configuration. Fix the configured TOML source and try again: Failed processing the configuration: unknown variant: found `a value that is not shown because the option is a secret`, expected `one of `sqlite3`, `mysql`, `postgresql`` for key \"core\" > \"database\" > \"0\"\n  from TOML source string (profile \"default\", key \"default.core.database.0\")","exit_code":2}
 ```
 
 #### Conclusion
@@ -199,16 +200,16 @@ absent, and the error still names the path and the drivers it expected.
    and `touch ./storage/tracker/lib/database/sqlite3.db`.
 2. With no `TORRUST_TRACKER_*` variable set, ran
    `TORRUST_TRACKER_CONFIG_OVERRIDE_HEALTH_CHECK_API__BIND_ADDRESS=127.0.0.1:1399 ./target/debug/torrust-tracker > .tmp/M4.out 2>&1`
-   in the background at 12:14:32.385 UTC. It loads the default development configuration.
-3. Ran `curl -si --max-time 10 http://127.0.0.1:1399/health_check` at 12:14:36.390 UTC.
-4. Stopped the tracker with `kill -INT`. It had ended at 12:14:36.414 UTC, with exit code 0.
+   in the background at 12:31:55.923 UTC. It loads the default development configuration.
+3. Ran `curl -si --max-time 10 http://127.0.0.1:1399/health_check` at 12:31:58.928 UTC.
+4. Stopped the tracker with `kill -INT`. It had ended at 12:31:58.970 UTC, with exit code 0.
 
 #### Observed Result
 
 The log line of the health check API:
 
 ```text
-{"timestamp":"2026-12-29T12:14:32.425838Z","level":"INFO","kind":"log","target":"HEALTH CHECK API","message":"Started on: http://127.0.0.1:1399"}
+{"timestamp":"2026-12-29T12:31:55.949689Z","level":"INFO","kind":"log","target":"HEALTH CHECK API","message":"Started on: http://127.0.0.1:1399"}
 ```
 
 The status line of the response, and the start of its body:
@@ -225,6 +226,65 @@ The body lists the two UDP trackers, the two HTTP trackers and the REST API, eac
 #### Conclusion
 
 The default configuration loads with `figment` 0.11 and the override is applied.
+
+### V5 - The REST API table written as a token
+
+- Scenario: M5
+- Goal: the error does not show the value.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Used the base configuration alone, with
+   `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API=TestTokenAsTheWholeTable01`.
+2. Ran `./target/debug/torrust-tracker > .tmp/M5.out 2>&1`, from 12:31:55.886 to 12:31:55.894 UTC.
+   Exit code 2.
+3. Ran `grep -c -- TestTokenAsTheWholeTable01 .tmp/M5.out`: `0`.
+
+#### Observed Result
+
+The last line of the output:
+
+```text
+{"timestamp":"2026-12-29T12:31:55.891645Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration could not be loaded. Correct the configuration source and restart: Could not load the tracker configuration. Fix the configured TOML source and try again: Failed processing the configuration: invalid type: found a value that is not shown because the option is a secret, expected struct HttpApi for key \"http_api\"\n  from `TORRUST_TRACKER_CONFIG_OVERRIDE_` environment variable(s) (profile \"default\", key \"HTTP_API\")","exit_code":2}
+```
+
+#### Conclusion
+
+The error names `http_api` and the environment source. The value is absent. Before the fix, the unit
+test of this case failed because the error showed the value.
+
+### V6 - A table in a database option that is not a secret
+
+- Scenario: M6
+- Goal: the error does not show the value.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Added these lines to the base configuration:
+
+   ```toml
+   [core.database]
+   driver = { mysql = "TestPasswordInTheDriver01" }
+   ```
+
+2. Ran `./target/debug/torrust-tracker > .tmp/M6.out 2>&1`, from 12:31:55.903 to 12:31:55.911 UTC.
+   Exit code 2.
+3. Ran `grep -c -- TestPasswordInTheDriver01 .tmp/M6.out`: `0`.
+
+#### Observed Result
+
+The last line of the output:
+
+```text
+{"timestamp":"2026-12-29T12:31:55.908750Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. Correct the reported configuration or dependency problem and restart: Tracker configuration could not be loaded. Correct the configuration source and restart: Could not load the tracker configuration. Fix the configured TOML source and try again: Failed processing the configuration: invalid type: found a value that is not shown because the option is a secret, expected unit for key \"core\" > \"database\" > \"driver\" > \"mysql\"\n  from TOML source string (profile \"default\", key \"default.core.database.driver.mysql\")","exit_code":2}
+```
+
+#### Conclusion
+
+The error names `core.database.driver.mysql`. The value is absent. Before the fix, the unit test of
+this case failed because the error showed the value.
 
 ## Failures and Follow-up
 
