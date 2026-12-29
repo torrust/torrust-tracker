@@ -43,10 +43,13 @@ fn install_crypto_provider() {
     });
 }
 
+/// The path of a fixture, relative to the package directory.
+///
+/// The test runner starts each test in the package directory, also when the tests run from
+/// another location than the one they were built in, as the container build does. An absolute
+/// path taken from `CARGO_MANIFEST_DIR` at compile time would name the build location.
 fn fixture(file_name: &str) -> Utf8PathBuf {
-    Utf8PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures")
-        .join(file_name)
+    Utf8PathBuf::from("tests/fixtures").join(file_name)
 }
 
 /// The TLS configuration of a listener that uses the test certificate and leaves

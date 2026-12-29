@@ -467,6 +467,10 @@ the model that produced them.
   another session filed after the maintainer decided on 2026-12-28, in this session, that it is filed. The
   evidence file names it. On pull request #3396 so far: a review by `greptile-apps[bot]` with no finding, and
   a notice by `coderabbitai[bot]` that its review limit was reached. - #3403
+- 2026-12-29 12:56 UTC - Claude Code (Claude Sonnet 5.6) - The `Test (Docker) (release)` check of #3396 failed on two tests of
+  `tls_minimum_version`: they built the certificate path from `CARGO_MANIFEST_DIR` at compile time, and the container
+  runs the tests from another directory than the one it builds them in. The test now uses a path relative to the package
+  directory. `docker build --target release` then passed locally with 2743 tests passed, 0 skipped.
 
 ## Acceptance Criteria
 
