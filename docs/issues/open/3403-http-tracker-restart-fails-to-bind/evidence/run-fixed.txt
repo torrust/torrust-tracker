@@ -1,0 +1,116 @@
+===== server-closes: the tracker closes one connection, restart after 3 s
+[13:24:08.388] start the tracker with the HTTP tracker on port 27081, log server-closes-run1.log
+[13:24:08.496] pid 1205586 is ready
+[13:24:08.499] curl -H Connection: close http://127.0.0.1:27081/health_check
+HTTP 200
+[13:24:08.509] ss -tan, ports 27081
+LISTEN     0      1024       127.0.0.1:27081         0.0.0.0:*
+TIME-WAIT  0      0          127.0.0.1:27081       127.0.0.1:44804
+[13:24:08.528] send SIGINT to pid 1205586
+[13:24:08.540] pid 1205586 exited with exit code 0
+[13:24:08.543] ss -tan, ports 27081
+TIME-WAIT  0      0          127.0.0.1:27081       127.0.0.1:44804
+[13:24:11.565] start the tracker with the HTTP tracker on port 27081, log server-closes-run2.log
+[13:24:11.673] pid 1206032 is ready
+RESULT server-closes: the restart worked
+[13:24:11.675] send SIGINT to pid 1206032
+[13:24:11.686] pid 1206032 exited with exit code 0
+{"level":"INFO","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://127.0.0.1:26969"}
+{"level":"INFO","target":"torrust_tracker_axum_http_server::server","message":"Started HTTP tracker","service_binding":"http://127.0.0.1:27081/"}
+{"level":"INFO","target":"API","message":"Started tracker API","service_binding":"http://127.0.0.1:21280/"}
+{"level":"INFO","target":"HEALTH CHECK API","message":"Started health check API","service_role":"health_check_api","instance_index":0,"service_binding":"http://127.0.0.1:21380/"}
+===== open-at-shutdown: a keep-alive connection is open when the tracker stops, restart after 3 s
+[13:24:11.693] start the tracker with the HTTP tracker on port 27082, log open-at-shutdown-run1.log
+[13:24:11.801] pid 1206077 is ready
+[13:24:11.813] client: got HTTP/1.1 200 OK
+[13:24:12.807] ss -tan, ports 27082
+LISTEN     0      1024       127.0.0.1:27082         0.0.0.0:*
+ESTAB      0      0          127.0.0.1:45720       127.0.0.1:27082
+ESTAB      0      0          127.0.0.1:27082       127.0.0.1:45720
+[13:24:12.825] send SIGINT to pid 1206077
+[13:24:12.826] client: the tracker closed the connection, closing it too
+[13:24:13.838] pid 1206077 exited with exit code 0
+[13:24:13.841] ss -tan, ports 27082
+TIME-WAIT  0      0          127.0.0.1:27082       127.0.0.1:45720
+[13:24:16.863] start the tracker with the HTTP tracker on port 27082, log open-at-shutdown-run2.log
+[13:24:16.972] pid 1206973 is ready
+RESULT open-at-shutdown: the restart worked
+[13:24:16.974] send SIGINT to pid 1206973
+[13:24:16.985] pid 1206973 exited with exit code 0
+{"level":"INFO","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://127.0.0.1:26969"}
+{"level":"INFO","target":"torrust_tracker_axum_http_server::server","message":"Started HTTP tracker","service_binding":"http://127.0.0.1:27082/"}
+{"level":"INFO","target":"API","message":"Started tracker API","service_binding":"http://127.0.0.1:21280/"}
+{"level":"INFO","target":"HEALTH CHECK API","message":"Started health check API","service_role":"health_check_api","instance_index":0,"service_binding":"http://127.0.0.1:21380/"}
+===== client-closes: only the client closes its connection, restart after 3 s
+[13:24:16.992] start the tracker with the HTTP tracker on port 27083, log client-closes-run1.log
+[13:24:17.101] pid 1207018 is ready
+[13:24:17.103] curl http://127.0.0.1:27083/health_check
+HTTP 200
+[13:24:17.110] ss -tan, ports 27083
+LISTEN     0      1024       127.0.0.1:27083         0.0.0.0:*
+TIME-WAIT  0      0          127.0.0.1:56390       127.0.0.1:27083
+[13:24:17.128] send SIGINT to pid 1207018
+[13:24:17.138] pid 1207018 exited with exit code 0
+[13:24:17.140] ss -tan, ports 27083
+TIME-WAIT  0      0          127.0.0.1:56390       127.0.0.1:27083
+[13:24:20.163] start the tracker with the HTTP tracker on port 27083, log client-closes-run2.log
+[13:24:20.272] pid 1207873 is ready
+RESULT client-closes: the restart worked
+[13:24:20.274] send SIGINT to pid 1207873
+[13:24:20.283] pid 1207873 exited with exit code 0
+{"level":"INFO","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://127.0.0.1:26969"}
+{"level":"INFO","target":"torrust_tracker_axum_http_server::server","message":"Started HTTP tracker","service_binding":"http://127.0.0.1:27083/"}
+{"level":"INFO","target":"API","message":"Started tracker API","service_binding":"http://127.0.0.1:21280/"}
+{"level":"INFO","target":"HEALTH CHECK API","message":"Started health check API","service_role":"health_check_api","instance_index":0,"service_binding":"http://127.0.0.1:21380/"}
+===== other-listeners: the REST API and the health check API close one connection each,
+===== and the UDP tracker answers one request, restart after 3 s
+[13:24:20.289] start the tracker with the HTTP tracker on port 27084, log other-listeners-run1.log
+[13:24:20.398] pid 1207918 is ready
+[13:24:20.400] curl -H Connection: close http://127.0.0.1:21280/api/health_check
+HTTP 200
+[13:24:20.408] curl -H Connection: close http://127.0.0.1:21380/health_check
+HTTP 200
+[13:24:20.420] send one UDP connect request to 127.0.0.1:26969
+UDP connect response: action 0 transaction id 12345
+[13:24:20.433] ss -tan, ports 27084 21280 21380
+LISTEN     0      1024       127.0.0.1:27084         0.0.0.0:*
+LISTEN     0      128        127.0.0.1:21380         0.0.0.0:*
+LISTEN     0      128        127.0.0.1:21280         0.0.0.0:*
+TIME-WAIT  0      0          127.0.0.1:51208       127.0.0.1:27084
+TIME-WAIT  0      0          127.0.0.1:21380       127.0.0.1:46476
+TIME-WAIT  0      0          127.0.0.1:21280       127.0.0.1:52508
+TIME-WAIT  0      0          127.0.0.1:52514       127.0.0.1:21280
+[13:24:20.451] send SIGINT to pid 1207918
+[13:24:20.462] pid 1207918 exited with exit code 0
+[13:24:20.465] ss -tan, ports 27084 21280 21380
+TIME-WAIT  0      0          127.0.0.1:51208       127.0.0.1:27084
+TIME-WAIT  0      0          127.0.0.1:21380       127.0.0.1:46476
+TIME-WAIT  0      0          127.0.0.1:21280       127.0.0.1:52508
+TIME-WAIT  0      0          127.0.0.1:52514       127.0.0.1:21280
+[13:24:23.487] start the tracker with the HTTP tracker on port 27084, log other-listeners-run2.log
+[13:24:23.598] pid 1208626 is ready
+RESULT other-listeners: the restart worked
+[13:24:23.601] send SIGINT to pid 1208626
+[13:24:23.612] pid 1208626 exited with exit code 0
+{"level":"INFO","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://127.0.0.1:26969"}
+{"level":"INFO","target":"torrust_tracker_axum_http_server::server","message":"Started HTTP tracker","service_binding":"http://127.0.0.1:27084/"}
+{"level":"INFO","target":"API","message":"Started tracker API","service_binding":"http://127.0.0.1:21280/"}
+{"level":"INFO","target":"HEALTH CHECK API","message":"Started health check API","service_role":"health_check_api","instance_index":0,"service_binding":"http://127.0.0.1:21380/"}
+===== how-long: the tracker closes one connection, then a start every 5 s until one works
+[13:24:23.618] start the tracker with the HTTP tracker on port 27085, log how-long-run1.log
+[13:24:23.728] pid 1208671 is ready
+[13:24:23.730] curl -H Connection: close http://127.0.0.1:27085/health_check
+HTTP 200
+[13:24:23.737] ss -tan, ports 27085
+LISTEN     0      1024       127.0.0.1:27085         0.0.0.0:*
+TIME-WAIT  0      0          127.0.0.1:27085       127.0.0.1:54386
+[13:24:23.755] send SIGINT to pid 1208671
+[13:24:23.766] pid 1208671 exited with exit code 0
+[13:24:28.775] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-1.log
+[13:24:28.884] pid 1209079 is ready
+RESULT how-long: start 1 worked, 5 s after the tracker stopped
+[13:24:28.887] ss -tan, ports 27085
+LISTEN     0      1024       127.0.0.1:27085         0.0.0.0:*
+TIME-WAIT  0      0          127.0.0.1:27085       127.0.0.1:54386
+[13:24:28.904] send SIGINT to pid 1209079
+[13:24:28.915] pid 1209079 exited with exit code 0

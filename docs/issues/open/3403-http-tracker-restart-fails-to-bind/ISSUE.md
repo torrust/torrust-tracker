@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3403
 spec-path: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
-branch: "3403-http-tracker-restart-fails-to-bind-spec"
+branch: "3403-http-tracker-restart-fails-to-bind"
 related-pr: 3404
-last-updated-utc: "2026-12-28 18:28"
+last-updated-utc: "2026-12-29 13:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -192,9 +192,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO | Regression test, seen red | R1 added with the `write-unit-test` skill and run against the code without the fix. The failing command and its output are in the evidence file. |
-| T2  | TODO | Set the option in `create_tcp_listener` | R1 and the existing tests of the package pass. The documentation comment says why the option is set and on which platforms (Q1). |
-| T3  | TODO | Recheck and close | M1 to M5 repeated with the same script on the final code; acceptance criteria and completion review. |
+| T1  | DONE | Regression test, seen red | R1 added with the `write-unit-test` skill and run against the code without the fix. The failing command and its output are in the evidence file (V8). |
+| T2  | DONE | Set the option in `create_tcp_listener` | R1 and the existing tests of the package pass. The documentation comment says why the option is set and on which platforms (Q1). |
+| T3  | IN_PROGRESS | Recheck and close | M1 to M5 repeated with the same script on the final code; acceptance criteria and completion review. |
 
 ## Commit Points
 
@@ -212,12 +212,12 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - [x] Folder-style spec drafted in `docs/issues/drafts/http-tracker-restart-fails-to-bind/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
-- [ ] Implementation completed
+- [x] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification (the independent reviewers are
@@ -232,6 +232,9 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - 2026-12-28 18:16 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3403 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3403>
 - 2026-12-28 18:22 UTC - Claude Code (Claude Opus 5.6) - Opened the pull request of this specification, #3404. - <https://github.com/torrust/torrust-tracker/pull/3404>
 - 2026-12-28 18:28 UTC - Claude Code (Claude Opus 5.6) - The reproduction script now reports a failed setup instead of a restart result, from the review of #3404. The five scenarios were run again and gave the same results. - `manual-verification-evidence.md`
+- 2026-12-29 13:15 UTC - josecelano - Merged the pull request of this specification, #3404. - <https://github.com/torrust/torrust-tracker/pull/3404>
+- 2026-12-29 13:25 UTC - Claude Code (Claude Opus 5.6) - The maintainer asked in the same session to implement the fix there ("Implement it here"). T1 and T2: the regression test failed without the fix and passes with it, and all the tests of the package pass. T3: the five scenarios were run again with the fixed tracker and every restart worked. - `manual-verification-evidence.md` (V8 and V9)
+- 2026-12-29 13:25 UTC - Claude Code (Claude Opus 5.6) - Completion review: the fix is the one that this specification planned, with the same test and boundary, and nothing new was learned, so there is no retrospective.
 
 ## Acceptance Criteria
 
@@ -264,11 +267,11 @@ Each scenario is one run of the script with the tracker binary, a run directory 
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | The HTTP tracker closes a connection, restart after 3 s | Scenario `server-closes` | Before the fix: the restart fails. After it: it works | IN_PROGRESS | V1 (before the fix, done) |
-| M2  | A connection is open when the tracker stops, restart after 3 s | Scenario `open-at-shutdown` | As M1 | IN_PROGRESS | V2 (before the fix, done) |
-| M3  | Only the client closes, restart after 3 s | Scenario `client-closes` | The restart works, before and after the fix | IN_PROGRESS | V3 (before the fix, done) |
-| M4  | The other listeners close connections, restart after 3 s | Scenario `other-listeners` | The restart works, before and after the fix | IN_PROGRESS | V4 (before the fix, done) |
-| M5  | A start every 5 s after the HTTP tracker closed a connection | Scenario `how-long` | Before the fix: the starts fail for about 60 s. After it: the first start works | IN_PROGRESS | V5 (before the fix, done) |
+| M1  | The HTTP tracker closes a connection, restart after 3 s | Scenario `server-closes` | Before the fix: the restart fails. After it: it works | DONE | V1 (before the fix), V9 (after it) |
+| M2  | A connection is open when the tracker stops, restart after 3 s | Scenario `open-at-shutdown` | As M1 | DONE | V2 (before the fix), V9 (after it) |
+| M3  | Only the client closes, restart after 3 s | Scenario `client-closes` | The restart works, before and after the fix | DONE | V3 (before the fix), V9 (after it) |
+| M4  | The other listeners close connections, restart after 3 s | Scenario `other-listeners` | The restart works, before and after the fix | DONE | V4 (before the fix), V9 (after it) |
+| M5  | A start every 5 s after the HTTP tracker closed a connection | Scenario `how-long` | Before the fix: the starts fail for about 60 s. After it: the first start works | DONE | V5 (before the fix), V9 (after it) |
 
 V6 and V7 of the evidence file are checks of the cause. They are not repeated after the fix.
 
@@ -301,8 +304,7 @@ for a few lines.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
-- If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
+- Retrospective: not needed; the progress log says why.
 
 ## References
 

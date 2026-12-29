@@ -1,16 +1,20 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
-last-updated-utc: "2026-12-28 18:28"
+last-updated-utc: "2026-12-29 13:25"
 ---
 
 # Manual Verification Evidence
 
 ## Purpose
 
-Reproduction of the bug before any fix, against a real tracker, and the checks of its cause.
+Reproduction of the bug before any fix, against a real tracker, the checks of its cause (V1 to V7), and the recheck
+with the fix (V8 and V9).
 
 ## Environment and Prerequisites
+
+The list describes V1 to V7. V8 and V9 name their own date and artifact; the machine, the toolchain, the
+configuration and the script are the same.
 
 - Date and time (UTC): 2026-12-28, 18:01 to 18:11.
 - Artifact under test: `target/debug/torrust-tracker`, built with `cargo build --bin torrust-tracker` from
@@ -435,6 +439,116 @@ RESULT open-at-shutdown: the restart worked
 With `SO_REUSEADDR` set, the tracker starts while the `TIME-WAIT` entry is still on its port, in both scenarios that
 fail without it. The option does not let a second listener take a port that another listener uses. The temporary
 test fails without the option and passes with it, in less than a second, so it can become the regression test.
+
+### V8 - The regression test, before and after the fix
+
+- Goal: see the maintained test (R1) fail without the fix and pass with it.
+- Initial state: `torrust/develop` at `65fe185444023cfe76a9bdd78765b0d37ccf511d`, with only the test added.
+- Status: `DONE`
+
+The boundary is `Launcher::create_tcp_listener`: it decides the socket options, and it is the smallest unit that can
+show the bug without a tracker, HTTP or waiting.
+
+#### Steps Performed
+
+1. On 2026-12-29 at 13:22:37, with the test and without the fix:
+   `cargo test -p torrust-tracker-axum-http-server --lib still_closing`.
+2. The fix was added: `#[cfg(unix)] socket.set_reuse_address(true)?;` before the bind.
+3. At 13:23:15: `cargo test -p torrust-tracker-axum-http-server`, all the tests of the package.
+
+After step 3 `cargo +nightly fmt --all` split one line of the test in three. Nothing else changed in the source.
+
+#### Observed Result
+
+Step 1:
+
+```text
+running 1 test
+test server::tests::it_should_bind_its_address_again_when_a_connection_that_the_previous_listener_closed_first_is_still_closing ... FAILED
+
+thread 'server::tests::it_should_bind_its_address_again_when_a_connection_that_the_previous_listener_closed_first_is_still_closing' (1174087) panicked at packages/axum-http-server/src/server.rs:434:9:
+no socket listens on 127.0.0.1:37049, only a connection that the previous listener closed uses it, but the bind failed: Err(Os { code: 98, kind: AddrInUse, message: "Address already in use" })
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.00s
+```
+
+Step 3, the lines about the listener and the result of each test binary:
+
+```text
+test server::tests::it_should_bind_its_address_again_when_a_connection_that_the_previous_listener_closed_first_is_still_closing ... ok
+test server::tests::it_should_return_a_typed_bind_error_when_the_listener_address_is_already_in_use ... ok
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+test server::v1::contract::using_ipv6_v6only::should_accept_ipv6_connections_with_ipv6_v6only_enabled ... ok
+test result: ok. 88 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.12s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+```
+
+#### Conclusion
+
+The test fails with the error of the bug and passes with the fix. A port on which another socket listens is still
+refused, and the existing tests, the one of `ipv6_v6only` included, pass unchanged.
+
+#### Test Design Review
+
+- **Arrange:** a listener closes a connection before its client does, and then it is dropped. The causal difference
+  is that order, so the test closes the accepted side first and checks that the client reads the end of the stream.
+- **Act:** `create_tcp_listener` with the same address.
+- **Assert:** it returns a listener. The message says what holds the port, so that the failure can be read without
+  opening the test.
+- The code was compared with these sentences. One comment stays, because the code cannot say why the order matters.
+- The setup is not in a helper: it is the cause under test, and only this test uses it.
+- The test has no sleep. The connect, the accept and the read end at once, because both ends are in the test.
+- The CI runs the tests of this package on Linux only. On Windows, where the fix does not apply, the test was not run.
+
+### V9 - The recheck: the scenarios of V1 to V5 with the fix
+
+- Goal: see that the restarts that failed work now, and that the others still work.
+- Artifact under test: `target/debug/torrust-tracker`, built with `cargo build --bin torrust-tracker` from the code of
+  the commit `fix(axum-http-server): [#3403] bind the port again after a restart`.
+- Initial state: no tracker of the script running.
+- Status: `DONE`
+
+#### Steps Performed
+
+On 2026-12-29, from 13:24:08 to 13:24:28, while the linters ran on the same machine:
+
+```bash
+bash evidence/restart-reproduction.sh <run directory>/tracker-fixed <run directory> \
+  server-closes open-at-shutdown client-closes other-listeners how-long
+```
+
+#### Observed Result
+
+The lines that show the state and the result; the complete output is `evidence/run-fixed.txt`:
+
+```text
+===== server-closes: the tracker closes one connection, restart after 3 s
+[13:24:08.543] ss -tan, ports 27081
+TIME-WAIT  0      0          127.0.0.1:27081       127.0.0.1:44804
+[13:24:11.673] pid 1206032 is ready
+RESULT server-closes: the restart worked
+===== open-at-shutdown: a keep-alive connection is open when the tracker stops, restart after 3 s
+[13:24:13.841] ss -tan, ports 27082
+TIME-WAIT  0      0          127.0.0.1:27082       127.0.0.1:45720
+[13:24:16.972] pid 1206973 is ready
+RESULT open-at-shutdown: the restart worked
+RESULT client-closes: the restart worked
+RESULT other-listeners: the restart worked
+===== how-long: the tracker closes one connection, then a start every 5 s until one works
+[13:24:28.884] pid 1209079 is ready
+RESULT how-long: start 1 worked, 5 s after the tracker stopped
+[13:24:28.887] ss -tan, ports 27085
+LISTEN     0      1024       127.0.0.1:27085         0.0.0.0:*
+TIME-WAIT  0      0          127.0.0.1:27085       127.0.0.1:54386
+```
+
+#### Conclusion
+
+The two restarts that failed in V1 and V2 work, and so does the first start of V5, which had failed for 62 seconds. In
+all three the `TIME-WAIT` entry is still on the port of the HTTP tracker, so the tracker starts because of the option
+and not because the entry is gone. The scenarios of V3 and V4 still work.
 
 ## What Was Not Verified
 
