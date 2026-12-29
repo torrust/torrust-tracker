@@ -106,3 +106,18 @@ cargo +stable package --workspace --no-verify --allow-dirty
 dependencies that are on crates.io, which can be missing or older than the local ones.
 
 `cargo test --doc` fails with `no library targets found` for a binary-only crate.
+
+## Skill Links
+
+Review this skill when one of these artifacts changes:
+
+- `Cargo.toml`
+- `deny.toml`
+- `packages/AGENTS.md`
+- `docs/packages.md`
+- `docs/templates/PACKAGE-README.md`
+- `docs/release-process/workspace-packages.md`
+- `.claude/skills/add-workspace-member/SKILL.md`
+- `.claude/skills/add-rust-dependency/SKILL.md`
+- `.claude/skills/create-adr/SKILL.md`
+- `.claude/skills/release-new-version/SKILL.md`
