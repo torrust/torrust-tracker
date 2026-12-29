@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
-last-updated-utc: "2026-12-29 11:02"
+last-updated-utc: "2026-12-29 11:23"
 ---
 
 # Manual Verification Evidence
@@ -210,6 +210,50 @@ Full [standard error](evidence/v3-stderr.txt): the trace first, then the tracker
 
 The documented command gives the same trace that the image wrote before the fix.
 
+### T5 - A restarted container (found by the task review)
+
+- Goal: a container that starts again must also write only JSON on standard error.
+- Finding (task review round 1): `adduser` runs again on the file system of the first start and
+  writes `adduser: user 'torrust' in use`.
+- Date (UTC): 2026-12-29. Status: `DONE`
+
+Red: the e2e tests runner, extended to restart the container, against the image with only the
+`set -x` fix (`sha256:96805307949e…`). It exited `101`
+([message](evidence/t5-e2e-restart-red.txt)):
+
+```text
+The container wrote 1 lines on stderr that are not JSON objects:
+adduser: user 'torrust' in use
+```
+
+Green: the same command against the image built with
+`fix(container): [#3125] do not add the torrust user again when the container restarts`
+(`sha256:efff4f226d5c…`) exited `0`.
+
+### V4 - Restart on the fixed image (M4)
+
+- Date (UTC): 2026-12-29 11:21. Status: `DONE`
+
+#### Steps Performed
+
+1. `docker run -d --name tracker-3125-v4 -e USER_ID=$(id -u) torrust-tracker-3125:after`
+2. Waited until healthy, `docker restart tracker-3125-v4`, waited until healthy.
+3. `docker logs tracker-3125-v4` with the streams split, then `docker rm -f`.
+
+#### Observed Result
+
+```text
+stdout_lines=0 stderr_lines=164 json=164
+```
+
+Full [standard error](evidence/v4-stderr.txt), both starts.
+
+#### Conclusion
+
+A restarted container writes only JSON records.
+
 ## Failures and Follow-up
 
-None yet.
+Task review round 1 failed AC1 and AC4 on the restart line; T5 fixes it. The review also noted plain
+`chown:` and `chmod:` lines with a read-only mounted `tracker.toml`. That is not the default
+configuration and belongs to the separate work on the entry script's own output.

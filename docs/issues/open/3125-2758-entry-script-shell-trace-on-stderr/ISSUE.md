@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p1
 epic: 2758
 github-issue: 3125
 spec-path: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
 branch: "3125-entry-script-xtrace"
 related-pr: 3383
-last-updated-utc: "2026-12-29 11:02"
+last-updated-utc: "2026-12-29 11:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -193,6 +193,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | DONE   | Remove `set -x` from the entry script | The image built after the fix writes no trace. |
 | T3  | DONE   | Green and like-for-like recheck | The e2e runner passes against the new image; V2 repeats V1: every standard error line parses as JSON, standard output is empty. |
 | T4  | DONE   | Docs | `docs/logging.md`, `docs/containers.md` (the `sh -x` command), EPIC row 15 updated. |
+| T5  | DONE   | Restarted container (added after task review r1) | The e2e runner restarts the container and checks the stream again (red first); the entry script adds the user only when it does not exist. |
 
 ## Commit Points
 
@@ -237,20 +238,24 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-29 11:02 UTC - Claude Code (Claude Sonnet 5.6) - T2 to T4: `set -x` removed; e2e runner
   green against the fixed image; V2 and V3 done; docs updated. No retrospective: the change matched
   the plan, with no design change and no reusable lesson.
+- 2026-12-29 11:23 UTC - Claude Code (Claude Sonnet 5.6) - Task review round 1 failed AC1 and AC4:
+  a restarted container wrote an `adduser` line that is not JSON. T5 added a restart to the e2e
+  runner (red), fixed the entry script, and rechecked (V4). This replaces the earlier statement that
+  no retrospective was needed.
 
 ## Acceptance Criteria
 
 - [ ] AC1: With the default configuration, every non-empty line of the release container's standard
   error is a JSON object, and standard output is empty (from `docker logs`, streams split).
-- [ ] AC2: The e2e tests runner fails when the tracker container's standard error has a line that is
+- [x] AC2: The e2e tests runner fails when the tracker container's standard error has a line that is
   not a JSON object, and names the line; proven red against the image built before the fix.
-- [ ] AC3: `docs/containers.md` gives the command that runs the entry script under `sh -x`, and that
+- [x] AC3: `docs/containers.md` gives the command that runs the entry script under `sh -x`, and that
   command writes the trace followed by the tracker's records on the image built after the fix.
 - [ ] AC4: `docs/logging.md` no longer describes a container trace or lists #3125 as an open
   follow-up; the `fromjson?` advice stays only where other lines can still appear (`cargo run`).
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass (unit tests of the new function; the e2e runner against the new image)
-- [ ] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass (unit tests of the new function; the e2e runner against the new image)
+- [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
@@ -271,15 +276,16 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | M1  | Reproduce on the release image | `docker build --target release`, `docker run -d -e USER_ID=$(id -u)`, `docker logs` with the streams split, count lines that parse as JSON | Trace lines on standard error (bug present) | DONE | V1 |
 | M2  | Recheck after the fix | The same steps on the image built after the fix | Every standard error line is JSON; standard output empty | DONE | V2 |
 | M3  | Trace on demand | `docker run --entrypoint /bin/sh <image> -x /usr/local/bin/entry.sh /usr/bin/torrust-tracker` on the image built after the fix | Trace lines appear, then the JSON records | DONE | V3 |
+| M4  | Restarted container | `docker run`, `docker restart`, then `docker logs` with the streams split, on the image built after the fix | Every standard error line is JSON | DONE | V4 |
 
 ### Acceptance Verification
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   | V2 |
-| AC2   | TODO   | red/green runs in the evidence file |
-| AC3   | TODO   | V3 |
-| AC4   | TODO   | PR diff |
+| AC1   | TODO   | V2 (first start), V4 (restart, after T5); to be re-reviewed |
+| AC2   | DONE   | Unit tests of `console::ci::e2e` (41 passed); e2e runner exits 101 on the `before` image naming the lines, 0 on the `after` image (T1, T3, repeated in task review r1) |
+| AC3   | DONE   | V3; task review r1 ran the documented command on the `after` image: 66 trace lines, then 54 JSON records |
+| AC4   | TODO   | PR diff and V4; to be re-reviewed |
 
 ## Risks and Trade-offs
 
@@ -301,7 +307,7 @@ After implementation and before the issue is closed:
   names what was run and seen.
 - Compare the result with this specification and record invalidated assumptions, material design
   changes, unexpected validation findings and reusable lessons.
-- Retrospective: not needed (see the progress log, 2026-12-29 11:02). Create `implementation-retrospective.md` in this folder from
+- Retrospective: [implementation-retrospective.md](implementation-retrospective.md). Create `implementation-retrospective.md` in this folder from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` when there is a reusable lesson, a material
   design change or a meaningful deviation from this plan. Otherwise add a progress-log entry that
   says why none was needed.
