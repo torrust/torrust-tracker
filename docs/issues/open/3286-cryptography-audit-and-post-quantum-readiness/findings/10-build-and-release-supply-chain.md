@@ -5,7 +5,7 @@
 | Priority        | Medium (author's proposal)                  |
 | Type of fix     | Our change: `Containerfile` and workflows   |
 | Quantum-related | No. Nothing to migrate, because nothing is signed |
-| Status          | Not started. The installer pin goes before the release |
+| Status          | Installer pin done in #3354. The other points are not started |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
@@ -41,6 +41,8 @@ end in the published image. Users of the image have no way to check where it cam
 
 - **Pinning the `cargo-binstall` installer goes before the next tracker release** (maintainer,
   2026-12-10). The other points of this finding wait.
+  The pin is [#3354](../../3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md): the first
+  point under "Problem" describes the build before it.
 
 ## Ideas for the fix
 

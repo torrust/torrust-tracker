@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: 3286
 github-issue: 3354
 spec-path: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
-branch: "3354-pin-cargo-binstall-in-container-build-spec"
-related-pr: null
-last-updated-utc: "2026-12-25 13:10"
+branch: "3354-pin-cargo-binstall-in-container-build"
+related-pr: 3391
+last-updated-utc: "2026-12-28 17:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -230,10 +230,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                   | Notes / Expected Output                                                                                                   |
 | --- | ------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Pin and verify in the `Containerfile`  | Both stages install `cargo-binstall` from the pinned archive after a checksum check. `.hadolint.yaml` rationale updated.  |
-| T2  | TODO   | Document the update procedure          | Subsection in `docs/containers.md`; step in the `update-dependencies` skill that links to it.                             |
-| T3  | TODO   | Verify                                 | Manual scenarios M1-M4 executed and recorded in `manual-verification-evidence.md`. Depends on T1.                         |
-| T4  | TODO   | Link the audit draft                   | Finding 10 status and the EPIC progress log name this issue. Depends on the issue number.                                 |
+| T1  | DONE   | Pin and verify in the `Containerfile`  | Both stages install `cargo-binstall` from the pinned archive after a checksum check. `.hadolint.yaml` rationale updated.  |
+| T2  | DONE   | Document the update procedure          | Subsection in `docs/containers.md`; step in the `update-dependencies` skill that links to it.                             |
+| T3  | DONE   | Verify                                 | Manual scenarios M1-M4 executed and recorded in `manual-verification-evidence.md`. Depends on T1.                         |
+| T4  | DONE   | Link the audit draft                   | Finding 10 status and the EPIC progress log name this issue. Depends on the issue number.                                 |
 
 ## Commit Points
 
@@ -251,10 +251,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Folder-style spec drafted in `docs/issues/drafts/3286-pin-cargo-binstall-in-container-build/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -296,6 +296,25 @@ the model that produced them.
   stages without cache and the notes say how M4 is recorded when CI reuses the layer. The audit
   record is `docs/pr-reviews/pr-3361-review/PR-REVIEW.md`. -
   [Manual Verification Scenarios](#manual-verification-scenarios)
+- 2026-12-28 12:13 UTC - Claude Code (Claude Sonnet 5.6, then Claude Opus 5.6) - The spec merged in pull
+  request #3361. Implemented T1, T2 and T4, and ran M1, M2 and M3. The pin is `cargo-binstall`
+  `v1.31.0`, still the latest release, with the two checksums written in "Decision". M4 needs the
+  pull request. No retrospective: the implementation follows the spec, and the one failed build was
+  a Docker daemon stopped in the middle of it. -
+  [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-28 12:20 UTC - Claude Code (Claude Opus 5.6) - Opened the implementation pull request. - #3391
+- 2026-12-28 13:48 UTC - Claude Code (Claude Opus 5.6) - All workflow checks passed on the pull request.
+  Recorded M4: the `Container` workflow built the image and checked the archive in both stages. -
+  [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-28 16:57 UTC - Claude Code (Claude Opus 5.6) - Rebased on `develop` to resolve a conflict in the EPIC,
+  where #3356 was listed at the same place. Applied the finding of the Greptile review of pull request
+  #3391: a pass of the `update-dependencies` skill that updates only a pinned tool now reaches a
+  pull request. The maintainer approved this skill change on 2026-12-28 in the working session. The
+  audit record is `docs/pr-reviews/pr-3391-review/PR-REVIEW.md`. - #3391
+- 2026-12-28 17:55 UTC - Claude Code (Claude Opus 5.6) - Rebased on `develop` again, for the same kind of conflict
+  with #3357. Moved the `semantic-links` block of the `update-dependencies` skill under `metadata`,
+  as Greptile and CodeRabbit asked. The maintainer approved it on 2026-12-28 in the working session.
+  Seven other skills have the same misplaced block; they are not part of this issue. - #3391
 
 ## Acceptance Criteria
 
@@ -330,10 +349,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                              | Human-oriented command/steps                                                                                                                                       | Expected Result                                                                                           | Status | Evidence                                     |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | The image builds with the pin         | `docker build --no-cache-filter chef,tester --progress=plain --target release --tag torrust-tracker:release --file Containerfile .` on x86_64, then run the image and query the health check                       | Build succeeds; the install step runs in `chef` and `tester` (not `CACHED`) and the log shows `/tmp/cargo-binstall.tgz: OK` in both; the tracker starts    | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | A changed archive stops the build     | `docker build --target tester --build-arg CARGO_BINSTALL_SHA256_X86_64=<64 zeros> --file Containerfile .`, and the same for `--target chef`                         | Build fails at the `sha256sum -c` step with `FAILED`; nothing is unpacked                                 | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | The aarch64 checksum is the right one | Download the `aarch64` archive of the pinned release, run `sha256sum`, compare with the `ARG` value and with the asset digest GitHub reports                        | The three values are equal                                                                                | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | CI builds the image                   | Read the `Container` workflow run of the pull request                                                                                                              | `Test (Docker)` passes; the checksum line is shown as the cache note below says                                           | TODO   | `manual-verification-evidence.md` section V4 |
+| M1  | The image builds with the pin         | `docker build --no-cache-filter chef,tester --progress=plain --target release --tag torrust-tracker:release --file Containerfile .` on x86_64, then run the image and query the health check                       | Build succeeds; the install step runs in `chef` and `tester` (not `CACHED`) and the log shows `/tmp/cargo-binstall.tgz: OK` in both; the tracker starts    | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | A changed archive stops the build     | `docker build --target tester --build-arg CARGO_BINSTALL_SHA256_X86_64=<64 zeros> --file Containerfile .`, and the same for `--target chef`                         | Build fails at the `sha256sum -c` step with `FAILED`; nothing is unpacked                                 | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | The aarch64 checksum is the right one | Download the `aarch64` archive of the pinned release, run `sha256sum`, compare with the `ARG` value and with the asset digest GitHub reports                        | The three values are equal                                                                                | DONE   | `manual-verification-evidence.md` section V3 |
+| M4  | CI builds the image                   | Read the `Container` workflow run of the pull request                                                                                                              | `Test (Docker)` passes; the checksum line is shown as the cache note below says                                           | DONE   | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
@@ -388,11 +407,12 @@ Notes:
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed`. The implementation follows the spec without a design change; the
+  progress log gives the reason.
 
 ## References
 
 - Finding 10: [build and release supply chain](../3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md)
 - EPIC: [cryptography audit and post-quantum readiness](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)
-- Related PRs: #3217 (the audit draft)
+- Related PRs: #3217 (the audit draft), #3361 (this spec), #3391 (the implementation)
 - Related issues: #2853 (the last change to the same `Containerfile` stages)

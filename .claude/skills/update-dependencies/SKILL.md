@@ -3,16 +3,18 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.11"
-semantic-links:
-  skill-links:
-    - update-github-workflow-actions
-  related-artifacts:
-    - .github/dependabot.yaml
-    - .claude/skills/update-github-workflow-actions/SKILL.md
-    - docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md
-    - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
-    - Cargo.toml
+  version: "1.12"
+  semantic-links:
+    skill-links:
+      - update-github-workflow-actions
+    related-artifacts:
+      - .github/dependabot.yaml
+      - .claude/skills/update-github-workflow-actions/SKILL.md
+      - docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md
+      - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
+      - Cargo.toml
+      - Containerfile
+      - docs/containers.md
 ---
 
 # Updating Dependencies
@@ -61,6 +63,9 @@ mkdir -p .tmp
 # Recompute the MSRV floor first (Step 1b of the complete workflow). If it is
 # higher than the pin, raise `rust-version` in its own commit before the update.
 
+# Check the tools pinned in the Containerfile (Step 1c). If one is behind, update it in its
+# own commit before the update.
+
 # Update dependencies and list what the MSRV floor still holds back (Step 2).
 # The subshell keeps `-e` from closing an interactive shell; `pipefail` makes a
 # Cargo failure visible through `tee`, and `-e` stops the subshell at it. A failed
@@ -73,10 +78,10 @@ mkdir -p .tmp
   cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
 )
 
-# If Cargo.lock has no changes and the floor was not raised, there is no PR: report the
-# held list in the result of the pass and stop here.
-# If Cargo.lock has no changes but the floor was raised (Step 2): skip the dependency
-# commit below, push the raise, and title the PR `chore: raise the MSRV from <old> to <new>`.
+# If Cargo.lock has no changes, the floor was not raised and no pinned tool was updated, there
+# is no PR: report the held list in the result of the pass and stop here.
+# If Cargo.lock has no changes but Step 1b or Step 1c made a commit (Step 2): skip the
+# dependency commit below, push those commits, and take the PR title from Step 6.
 
 # Verify
 ./contrib/dev-tools/git/hooks/pre-commit.sh --format=json
@@ -156,6 +161,16 @@ exception is a published security advisory with no fixed release compatible with
 raise the pin to the lowest release that admits the fix, and put the advisory identifier in the
 commit message and the PR description.
 
+### Step 1c: Check the Tools Pinned in the `Containerfile`
+
+`cargo update` does not see the build tools the `Containerfile` pins. Compare each of them with its
+latest release: `cargo-binstall`, `cargo-nextest` and `torrust-cargo-chef`. When one is behind,
+update it in its own commit, following
+[Pinned Build Tools](../../../docs/containers.md#pinned-build-tools). Name the tool, the old version
+and the new one in the commit message, for example
+`build(container): update cargo-binstall from 1.30.0 to 1.31.0`, and say in the PR description that
+the tool was updated.
+
 ### Step 2: Run Cargo Update
 
 ```bash
@@ -194,11 +209,11 @@ unreachable), stop: its output is an error, not a held list.
 Report that output in the PR description, also when it lists nothing: the list is the evidence
 for judging the length of the window.
 
-If `Cargo.lock` has no changes and Step 1b did not raise the floor, there is nothing to update —
-exit early, and report the held list in the result of the pass, because no PR will carry it. If
-Step 1b raised the floor, do not stop here: the commit of the raise must still reach `develop`.
-Skip the dependency commit of Step 5, and run Step 4, the push of Step 5 and
-Step 6 for the raise alone, with the PR title `chore: raise the MSRV from <old> to <new>`.
+If `Cargo.lock` has no changes, Step 1b did not raise the floor and Step 1c updated no tool, there is
+nothing to update — exit early, and report the held list in the result of the pass, because no PR
+will carry it. If Step 1b or Step 1c made a commit, do not stop here: that commit must still reach
+`develop`. Skip the dependency commit of Step 5, and run Step 4, the push of Step 5 and Step 6 for
+those commits alone.
 
 Review `"$UPDATE_OUTPUT"` to identify any major version bumps that may be breaking.
 
@@ -279,13 +294,22 @@ as well as the commit body, replacing the template's placeholder verbatim. Do no
 a manually abbreviated package list unless the output contains information that must not be
 published.
 
-For a raise alone (Step 2, an unchanged lockfile), the template does not fit as written. Use the
-title `chore: raise the MSRV from <old> to <new>`, and correct the template: the summary says that
-the floor was raised from `<old>` to `<new>` and that `Cargo.lock` did not change; the touched files
-are `Cargo.toml`, the documents that repeat the number and any source files changed by the Clippy
-fixes of Step 1b, not `Cargo.lock`; and the `cargo update`
-section holds the output of the update that found nothing to change. The section on dependencies held
-back by the floor stays, as for every pass.
+With an unchanged lockfile (Step 2), the PR carries only the commits of Step 1b and Step 1c, and the
+template does not fit as written. Choose the title by what the PR carries:
+
+- A raise, with or without tool updates: `chore: raise the MSRV from <old> to <new>`.
+- Tool updates only: `build(container): update <tool> from <old> to <new>`, or
+  `build(container): update the pinned build tools` for more than one tool.
+
+Then correct the template:
+
+- The summary says that `Cargo.lock` did not change, and names the raise and each tool update with
+  its old and new version.
+- The touched files are those of the commits, not `Cargo.lock`. For a raise: `Cargo.toml`, the
+  documents that repeat the number and any source files changed by the Clippy fixes of Step 1b. For a
+  tool update: the `Containerfile`.
+- The `cargo update` section holds the output of the update that found nothing to change.
+- The section on dependencies held back by the floor stays, as for every pass.
 
 ## Optional: One Commit per Dependency
 
