@@ -9,7 +9,7 @@ github-issue: 3353
 spec-path: docs/issues/closed/3353-3286-security-guide-for-operators/ISSUE.md
 branch: "3353-3286-security-guide-for-operators"
 related-pr: 3381
-last-updated-utc: "2026-12-29 14:29"
+last-updated-utc: "2026-12-29 16:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -232,6 +232,8 @@ the model that produced them.
 - 2026-12-29 14:29 UTC - Claude Code (Claude Sonnet 5.6) - Pull request #3381 merged on 2026-12-29 and the issue
   closed. AC7 holds: the progress log of the audit EPIC has the entry of 2026-12-25 21:12. Moved
   the specification to `docs/issues/closed/`. - #3353
+- 2026-12-29 16:39 UTC - Claude Code (Claude Sonnet 5.6) - Filled the acceptance verification table, which still
+  said `TODO`. Found by CodeRabbit on pull request #3434. - `review-finding:pr-3434-f1`
 
 ## Acceptance Criteria
 
@@ -273,15 +275,15 @@ None planned.
 
 ### Acceptance Verification
 
-| AC ID | Status (`TODO`/`DONE`) | Evidence |
-| ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
+| AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                                                    |
+| ----- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| AC1   | DONE                   | The page has six sections: what is protected, what is not, secure setup, planned changes, known gaps, post-quantum position |
+| AC2   | DONE                   | `manual-verification-evidence.md` section V1, with the limit stated there for external sources                              |
+| AC3   | DONE                   | Section "Failures and Follow-up" of the evidence file; task review `agent-replies/task-reviewer-t1-r2.json`                 |
+| AC4   | DONE                   | The page links the eleven finding files, `01` to `11` (checked on 2026-12-29)                                               |
+| AC5   | DONE                   | `manual-verification-evidence.md` section V3, repeated at `51cbcb139`                                                       |
+| AC6   | DONE                   | `docs/index.md` and `docs/security/README.md` both link `operator-guide.md` (checked on 2026-12-29)                         |
+| AC7   | DONE                   | The progress log of the audit EPIC, entry of 2026-12-25 21:12                                                               |
 
 ## Risks and Trade-offs
 
