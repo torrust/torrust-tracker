@@ -8,8 +8,8 @@ epic: 2003
 github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-clippy-allow-reasons-fixture"
-related-pr: 3372
-last-updated-utc: "2026-12-29 13:30"
+related-pr: 3428
+last-updated-utc: "2026-12-29 13:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -545,6 +545,7 @@ GPG.
 - 2026-12-28 11:43 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer said on 2026-12-28 in the session to fix the new findings of `coderabbitai[bot]` on PR #3372. The poller tests no longer have a `PATH` with a real `gh` in it, and the poller loops ran again on the final fixture: 5,865 rounds, no failure (section R13).
 - 2026-12-28 19:07 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - PR #3372 was merged on 2026-12-28, and the maintainer said to start the second pull request in the session ("Start PR 2"). A failed fixture of `clippy-allow-reasons` now says what failed (T13), the design review is recorded (T14), and each fixture has its own folder from `tempfile` (T15). The loop after the fix had no failure in 24,725 rounds. T13 and T15 stay open until the maintainer has reviewed the test changes.
 - 2026-12-29 13:30 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test changes of F4 and approved them and the opening of the second pull request on 2026-12-29 in the session ("Approve, open PR 2"). T13 and T15 are done. The branch was rebased on `develop`, and `linter all`, `cargo machete --with-metadata` and the pre-push hook pass on it, so M6 is done (section V6). T17 stays open for the review of the acceptance criteria.
+- 2026-12-29 13:36 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Opened PR #3428, the second and last implementation pull request (F4).
 
 ## Acceptance Criteria
 
