@@ -132,9 +132,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3422#discussion_r5085459050
 - Concern: The M1 observed result listed commands and exit codes, not what the commands printed.
-- Solution: Added the last lines of the output of the M1 and M2 commands, taken from the logs of those runs.
+- Solution: Added the last lines of the output of the M1 and M2 commands, taken from the logs of those runs. The reviewer then asked which run the M1 `cargo machete --with-metadata` result came from and for the `cargo metadata` output; the record now says it is the run shown under V2 and gives an excerpt of the V1 JSON.
 - Current-tree verification: Compared the added block with the logs of the runs.
-- Resolution reference: docs(issues): [#3386] record the program output of the M1 and M2 runs
+- Resolution reference: docs(issues): [#3386] record the program output of the M1 and M2 runs; docs(issues): [#3386] say which run gave each M1 result and add the metadata excerpt
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3422#discussion_r5085569593
 
@@ -181,6 +181,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 - 2026-12-29 12:09 UTC - Started and filled the audit, after the fixes were pushed (head `d318627e3`, 12:08 UTC) and the replies were posted; creating the record only now is a late start. Reviews processed: 6544375072 (`greptile-apps[bot]`) and 6544422365 (`coderabbitai[bot]`, five inline comments and three findings in its body). Review 6544313774 (`claude[bot]`) is not processed: that account is not one of the reviewers the author processes, and the maintainer was told.
 - 2026-12-29 12:09 UTC - `coderabbitai[bot]` had resolved its five threads; the author resolved the thread of F1. A GraphQL fetch before that resolution showed five threads resolved and the thread of F1 open.
+- 2026-12-29 12:16 UTC - `coderabbitai[bot]` answered on the thread of F6 (review 6544579308) that the evidence still lacked two outputs. Fixed, pushed and replied: https://github.com/torrust/torrust-tracker/pull/3422#discussion_r5085642929
 
 ## Completion Rules
 
