@@ -31,10 +31,8 @@ docker logs <container>
 ```
 
 Run the built binary to keep the stream clean: `cargo run` writes its own status lines (`Compiling`,
-`Finished`, `Running`) on standard error before the first record. In a container, the entry script
-writes a shell trace (lines that start with a plus sign) on the same stream before the tracker starts
-(issue #3125). To read such a stream, let `jq` skip the lines that are not JSON:
-`jq -cR 'fromjson?' <file>`.
+`Finished`, `Running`) on standard error before the first record. To read such a stream, let `jq`
+skip the lines that are not JSON: `jq -cR 'fromjson?' <file>`.
 
 journald, the logging drivers of a container runtime and `docker logs` capture both streams, so most deployments see no difference.
 
@@ -274,11 +272,11 @@ disabled listener is silent, and an unknown one is an `ERROR`.
   from the normative scope of this contract", and the scope ADR says the contract "does not apply to
   developer-only diagnostics: `profiling`, benchmarks, examples and tests". Moving its shutdown line
   to tracing is a related consistency task (PR 3225), not an exception to a rule.
-- Open follow-ups that touch the log output and are not part of this convention: the container entry
-  script writes a `set -x` trace on stderr (#3125), the record shape of `tracker_client` (#3122) and a
-  crate shared by every program that writes the output contract (#3124).
-- The end-to-end run fails when the tracker container logs a `panic` record
-  (`logs_hold_a_panic` in `src/console/ci/e2e/tracker_container.rs`).
+- Open follow-ups that touch the log output and are not part of this convention: the record shape of
+  `tracker_client` (#3122) and a crate shared by every program that writes the output contract
+  (#3124).
+- The end-to-end run fails when the tracker container logs a `panic` record, or writes a line on
+  stderr that is not a JSON object (`src/console/ci/e2e/tracker_container.rs`).
 
 ## Catalogue of lifecycle lines
 

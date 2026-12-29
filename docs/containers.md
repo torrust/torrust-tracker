@@ -261,6 +261,21 @@ The following environmental variables can be set:
 - `API_PORT` - The port for the tracker API. This should match the port used in the configuration, (default `1212`).
 - `HEALTH_CHECK_API_PORT` - The port for the Health Check API. This should match the port used in the configuration, (default `1313`).
 
+#### Debugging the Entry Script
+
+The [entry script](../share/container/entry_script_sh) does not trace its commands, so the
+container's standard error holds only the tracker's JSON log records on a normal start. To see each
+command the script runs (user creation, permissions, the configuration it installs), run it under
+`sh -x`:
+
+```sh
+docker run -it --entrypoint /bin/sh torrust/tracker:latest \
+  -x /usr/local/bin/entry.sh /usr/bin/torrust-tracker
+```
+
+Add the same `--env` and `--volume` arguments as the run you are debugging. The trace lines, which
+start with a plus sign, appear before the tracker's records.
+
 #### Persistence-Free Default
 
 With no mounted `tracker.toml` and no database-driver override, the image
