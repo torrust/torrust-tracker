@@ -7,9 +7,9 @@ priority: p2
 epic: null
 github-issue: 3386
 spec-path: docs/issues/open/3386-package-creation-guide/ISSUE.md
-branch: "3386-package-creation-guide-spec"
+branch: "3386-package-creation-guide"
 related-pr: 3389
-last-updated-utc: "2026-12-28 12:29"
+last-updated-utc: "2026-12-29 11:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -421,11 +421,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                    | Notes / Expected Output                                                                                                                                                                             |
 | --- | ------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T0  | TODO   | Compare this specification with the code | The tables of Background are checked against `develop` at the start of implementation and corrected here first. Also checks the state of the specifications that name `add-workspace-member` or `docs/packages.md` (#2981, #2982, #2594, #2763, #3124). |
-| T1  | TODO   | Write the skill                         | `SKILL.md` with the 14 steps and the two `references/` files; row in `.claude/skills/README.md`; skill validators pass. Verified by AC1 to AC4. Depends on T0.                                      |
-| T2  | TODO   | Add the design rule to `docs/packages.md` | A short section and the link to the skill. Verified by AC5. Depends on T1.                                                                                                                        |
-| T3  | TODO   | Replace duplicated procedure with links | `packages/AGENTS.md`, `add-workspace-member`, the header of `PACKAGE-README.md`, `semantic-links`. Verified by AC6. Depends on T1.                                                                  |
-| T4  | TODO   | Dry run of the skill                    | Scenarios M1 to M3; evidence in `manual-verification-evidence.md`; the skill is corrected where a step failed or was unclear. Depends on T1 to T3.                                                  |
+| T0  | DONE   | Compare this specification with the code | The tables of Background are checked against `develop` at the start of implementation and corrected here first. Also checks the state of the specifications that name `add-workspace-member` or `docs/packages.md` (#2981, #2982, #2594, #2763, #3124). |
+| T1  | DONE   | Write the skill                         | `SKILL.md` with the 14 steps and the two `references/` files; row in `.claude/skills/README.md`; skill validators pass. Verified by AC1 to AC4. Depends on T0.                                      |
+| T2  | DONE   | Add the design rule to `docs/packages.md` | A short section and the link to the skill. Verified by AC5. Depends on T1.                                                                                                                        |
+| T3  | DONE   | Replace duplicated procedure with links | `packages/AGENTS.md`, `add-workspace-member`, the header of `PACKAGE-README.md`, `semantic-links`. Verified by AC6. Depends on T1.                                                                  |
+| T4  | BLOCKED | Dry run of the skill                    | Scenarios M1 to M3; evidence in `manual-verification-evidence.md`; the skill is corrected where a step failed or was unclear. Depends on T1 to T3.                                                  |
 
 ## Commit Points
 
@@ -447,9 +447,9 @@ with GPG.
 - [x] Folder-style spec drafted in `docs/issues/drafts/package-creation-guide/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
@@ -465,6 +465,7 @@ with GPG.
 - 2026-12-28 12:07 UTC - Claude Code (Claude Fable 5.2) - Maintainer approved the draft; GitHub issue #3386 created; spec moved to `docs/issues/open/`. A spec-only pull request comes first.
 - 2026-12-28 12:15 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3389.
 - 2026-12-28 12:29 UTC - Claude Code (Claude Fable 5.2) - Addressed the first reviews of pull request #3389 (Greptile and CodeRabbit, five findings): steps 4, 9, 10 and 13 of the checklist corrected. Audit record: `docs/pr-reviews/pr-3389-review/PR-REVIEW.md`.
+- 2026-12-29 11:42 UTC - Claude Code (Claude Sonnet 5.6) - Implemented the skill, the design rule and the links. T0: `git diff` from `bd4d189bf` to `c794303fd` changes none of the artifacts the tables name except `tests/AGENTS.md`, and #2981, #2982, #2594, #2763 and #3124 are still open, so no correction was needed. Running M1 corrected two verification commands: `cargo machete --with-metadata` and the workspace packaging check replace `cargo machete` and `cargo publish --dry-run` for a single crate. M1 and M2 passed; M3 is blocked. AC7 waits for the follow-up issues, which do not exist yet. No retrospective: nothing else differed from the plan.
 
 ## Acceptance Criteria
 
@@ -497,9 +498,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                                                                                                                                 | Expected Result                                                                                           | Status | Evidence                                     |
 | --- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Follow the skill for a publishable library | On a throwaway branch that is never pushed, create `packages/example-skill-check` reading only the skill and what it links; run every verification command of step 13 (stable Rust toolchain of the workspace).              | Every step can be done without another source; every command exits `0`; the branch is deleted afterwards. | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Follow the skill for an unpublished tool   | Same branch: create a `publish = false` binary crate under `packages/` and one under `contrib/dev-tools/`; run the `recipe` container build.                                                                                 | The skill says which steps are skipped; `cargo metadata` and the `recipe` build pass.                     | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | The request leads to the skill             | Start a fresh agent session with the request "create a new package for X" and no other hint; read which skill it loads first.                                                                                                | It loads `create-workspace-package`.                                                                      | TODO   | `manual-verification-evidence.md` section V3 |
+| M1  | Follow the skill for a publishable library | On a throwaway branch that is never pushed, create `packages/example-skill-check` reading only the skill and what it links; run every verification command of step 13 (stable Rust toolchain of the workspace).              | Every step can be done without another source; every command exits `0`; the branch is deleted afterwards. | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | Follow the skill for an unpublished tool   | Same branch: create a `publish = false` binary crate under `packages/` and one under `contrib/dev-tools/`; run the `recipe` container build.                                                                                 | The skill says which steps are skipped; `cargo metadata` and the `recipe` build pass.                     | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | The request leads to the skill             | Start a fresh agent session with the request "create a new package for X" and no other hint; read which skill it loads first.                                                                                                | It loads `create-workspace-package`.                                                                      | BLOCKED | `manual-verification-evidence.md` section V3 |
 
 Notes:
 
@@ -543,7 +544,8 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed; the corrections found by the scenarios are in the skill and the progress
+  log.
 - If no retrospective is needed, add a progress-log entry explaining why.
 
 ## References
