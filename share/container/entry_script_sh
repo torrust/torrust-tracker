@@ -19,7 +19,8 @@ if [ -z "$USER_ID" ] && [ "$USER_ID" -lt 1000 ]; then
     exit 1
 fi
 
-adduser --disabled-password --shell "/bin/sh" --uid "$USER_ID" "torrust"
+# The user already exists when the same container starts again.
+id torrust >/dev/null 2>&1 || adduser --disabled-password --shell "/bin/sh" --uid "$USER_ID" "torrust"
 
 # Configure permissions for non-persistence paths.
 mkdir -p /etc/torrust/tracker/
