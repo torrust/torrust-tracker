@@ -4,7 +4,12 @@
 //! as `987654321` makes TOML read an integer, and the error says
 //! ``invalid type: found signed int `987654321`, expected a string``. The error reaches stderr and
 //! the log. [`redact_secret_values`] replaces the value in such an error by a fixed text and keeps
-//! the option path and the expected type, so the user still learns what to fix.
+//! the option path, the expected type and the source of the value, so the user still learns what to
+//! fix.
+//!
+//! It fails closed: the kinds of error that hold no value are named, and any other kind on a secret
+//! option is replaced, also one that `figment` adds later. The rest of a `figment` error holds the
+//! option path and metadata of the source (its name, its profile and where it was added), not values.
 //!
 //! A TOML syntax error is different: it has no option path and quotes the whole source line, which
 //! can be the line of a secret. Its location is kept and the line is dropped. The loaders report
