@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: 2993
 github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
-branch: "3388-si-d-rest-api-token-only-in-header-spec"
+branch: "3388-si-d-rest-api-token-only-in-header"
 related-pr: 3392
-last-updated-utc: "2026-12-28 12:30"
+last-updated-utc: "2026-12-29 13:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -235,8 +235,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T0  | TODO | Baseline on a running tracker | Before any change, run scenario M1 on `develop` and record that `?token=` is served today (`manual-verification-evidence.md`, section V0) |
-| T1  | TODO | Re-run the inventory | `git grep -n "token="` and a search for the phrases "GET param", "query parameter" and "accepts" near "token", outside `docs/issues/` and `docs/pr-reviews/`. Record every line with its decision (move, rewrite, keep and why) in the evidence file. The table in Background is the starting point, not the result |
+| T0  | DONE | Baseline on a running tracker | Before any change, run scenario M1 on `develop` and record that `?token=` is served today (`manual-verification-evidence.md`, section V0) |
+| T1  | DONE | Re-run the inventory | `git grep -n "token="` and a search for the phrases "GET param", "query parameter" and "accepts" near "token", outside `docs/issues/` and `docs/pr-reviews/`. Record every line with its decision (move, rewrite, keep and why) in the evidence file. The table in Background is the starting point, not the result |
 | T2  | TODO | The middleware refuses the query form | Unit tests of `auth.rs` first (red), then the change. Cases: only `?token=` with a configured token, with a wrong token, with an empty value, at any position, duplicated: all refused with the D1 text and the handler does not run; a valid header with `?token=` (any value): served (D2); a wrong or malformed header with a valid `?token=`: refused as today. `QueryParams` is removed |
 | T3  | TODO | The tests that used the query form as a credential send the header | `packages/axum-rest-api-server/src/routes.rs`: the four requests with `?token=test-token` and the `a_wrong_token` case |
 | T4  | TODO | The server-boundary test | `tests/server/v1/contract/authentication.rs`: `it_should_allow_the_token_query_param_to_be_at_any_position_in_the_url_query` becomes a test that a started server refuses a request whose only credential is `?token=<configured token>`, with the status and the D1 text |
@@ -272,7 +272,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - [x] Folder-style spec drafted in `docs/issues/drafts/2993-si-d-rest-api-token-only-in-header/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer (2026-12-28)
 - [x] GitHub issue created and issue number added to this spec (#3388, 2026-12-28)
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation (3392, 2026-12-29)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -291,6 +291,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-28 12:13 UTC - Claude Code (Claude Fable 5.2), SI-D session - Created the GitHub issue #3388 as `josecelano-bot` and moved this specification to `docs/issues/open/`. GitHub did not store the issue type `Task` and refused the sub-issue link under #2993, because the contributor account has no push access; both wait for the maintainer. A spec-only pull request comes first (branch `3388-si-d-rest-api-token-only-in-header-spec`).
 - 2026-12-28 12:25 UTC - Claude Code (Claude Fable 5.2), SI-D session - Opened the spec-only pull request 3392. It also carries task T8b (the exit-code line of the EPIC specification) in a commit of its own.
 - 2026-12-28 12:30 UTC - Claude Code (Claude Fable 5.2), SI-D session - Review of pull request 3392 (review-finding:pr-3392-f1): AC6 allowed a remaining `token=` only in tests, so the documentation sentence that D4 requires ("the server does not accept `?token=`") would have failed it. AC6 now also allows text that says the server refuses the query form.
+- 2026-12-29 13:26 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Pull request 3392 was merged at 11:42 UTC and the implementation branch was cut from `develop` `1ba5743bb`. Recorded the baseline (V0: `?token=` is served) and the inventory of T1 in `manual-verification-evidence.md`.
 
 ## Acceptance Criteria
 
