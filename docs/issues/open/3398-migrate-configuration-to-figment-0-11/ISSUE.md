@@ -8,7 +8,7 @@ epic: null
 github-issue: 3398
 spec-path: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
 branch: "3398-migrate-configuration-to-figment-0-11"
-related-pr: 3400
+related-pr: 3425
 last-updated-utc: "2026-12-29 12:32"
 semantic-links:
   skill-links:
@@ -229,7 +229,7 @@ increment recorded in the progress log.
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
@@ -251,6 +251,7 @@ increment recorded in the progress log.
 - 2026-12-29 12:32 UTC - Claude Code (Claude Opus 5.6) - The first task review (`agent-replies/task-reviewer-t6-r1.json`) failed the work with two major findings: a table written in a database option that is not a secret, and `http_api` written as a string or as an array, still showed the secret. Both are fixed as T7, with AC9, M5 and M6. Three new cases, two of `http_api` and one of `driver`, failed before the fix. The two cases of `core` use an error built by hand, because loading checks the mandatory options of `core` first and does not report these errors. Breaking each new clause on purpose failed the tests: the array index not followed (2), the table above not a secret (5), what is below a non-secret database option shown (1). The package has 216 tests, all passing. The suggestion about a DSN in the wrong option and the note about key names are recorded as accepted limitations; the misleading text for an unknown variant is changed.
 - 2026-12-29 12:32 UTC - Claude Code (Claude Opus 5.6) - PR #3395 was merged on 2026-12-29 at 12:09 UTC, so `develop` requires `"0.10"`. Rebased on it; this issue lifts the pin, and `Cargo.lock` starts from the one of that PR. All manual scenarios were run again on the rebased binary. For PR #3393: an error about `core.database.tls`, or about an option below it, hides the value until `secret_options.rs` names them.
 - 2026-12-29 12:38 UTC - Claude Code (Claude Opus 5.6) - The second task review (`agent-replies/task-reviewer-t6-r2.json`) passed, with AC1 to AC9 verified. Its two small findings are done: a comment on the empty path in `secret_options.rs`, and the retrospective, because T7 changed the design. This replaces the 12:15 entry that said none was needed.
+- 2026-12-29 12:44 UTC - Claude Code (Claude Opus 5.6) - The pre-push checks passed. Opened the implementation PR #3425. The spec-only PR was #3400.
 
 ## Acceptance Criteria
 
