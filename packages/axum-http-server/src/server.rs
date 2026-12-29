@@ -80,9 +80,9 @@ impl Launcher {
     ///
     /// On Unix, `SO_REUSEADDR` is set before the bind, as [`std::net::TcpListener::bind`] does.
     /// Without it, the connections that a previous listener closed first keep the port in use for a
-    /// while (`TIME-WAIT`, 60 seconds on Linux), and a restarted tracker cannot bind it. A port on
-    /// which another socket listens is still refused. The option is not set on Windows, where it
-    /// would let a second process bind a port that is in use.
+    /// while (`TIME-WAIT`, 60 seconds on Linux), and a restarted tracker cannot bind it. The
+    /// address of another listening socket is still refused. The option is not set on Windows, where
+    /// it would let a second process bind a port that is in use.
     ///
     /// # Errors
     ///
