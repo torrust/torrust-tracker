@@ -87,13 +87,14 @@ fn redact_one(mut error: figment::Error) -> figment::Error {
         return error;
     }
 
-    error.kind = match error.kind {
-        Kind::InvalidType(_, expected) => Kind::InvalidType(Actual::Other(NOT_SHOWN.to_string()), expected),
-        Kind::InvalidValue(_, expected) => Kind::InvalidValue(Actual::Other(NOT_SHOWN.to_string()), expected),
+    let redacted_kind = match &error.kind {
+        Kind::InvalidType(_, expected) => Kind::InvalidType(Actual::Other(NOT_SHOWN.to_string()), expected.clone()),
+        Kind::InvalidValue(_, expected) => Kind::InvalidValue(Actual::Other(NOT_SHOWN.to_string()), expected.clone()),
         Kind::Unsupported(_) => Kind::Unsupported(Actual::Other(NOT_SHOWN.to_string())),
-        Kind::UnsupportedKey(_, expected) => Kind::UnsupportedKey(Actual::Other(NOT_SHOWN.to_string()), expected),
-        other => other,
+        Kind::UnsupportedKey(_, expected) => Kind::UnsupportedKey(Actual::Other(NOT_SHOWN.to_string()), expected.clone()),
+        _ => return error,
     };
+    error.kind = redacted_kind;
 
     error
 }
@@ -105,8 +106,8 @@ mod tests {
     use rstest::rstest;
 
     use super::redact_secret_values;
-    use crate::Info;
     use crate::v3_0_0::Configuration;
+    use crate::{Error, Info};
 
     const BASE: &str = r#"
         [metadata]
@@ -121,9 +122,9 @@ mod tests {
         clippy::result_large_err,
         reason = "figment::Jail::expect_with requires the framework Result callback type"
     )]
-    fn load_error_for(options_toml: &str) -> (String, String) {
+    fn load_error_for(options_toml: &str) -> Error {
         let config_toml = format!("{BASE}\n{options_toml}");
-        let mut shown = (String::new(), String::new());
+        let mut load_error = None;
 
         figment::Jail::expect_with(|jail| {
             jail.clear_env();
@@ -132,12 +133,19 @@ mod tests {
                 config_toml_path: String::new(),
                 explicit_config_toml_path: None,
             };
-            let error = Configuration::load(&info).expect_err("the invalid option should be rejected");
-            shown = (error.to_string(), format!("{error:?}"));
+            load_error = Some(Configuration::load(&info).expect_err("the invalid option should be rejected"));
             Ok(())
         });
 
-        shown
+        load_error.expect("the jail should have run the load")
+    }
+
+    /// The `figment` error inside a loading error.
+    fn figment_error_in(error: &Error) -> &figment::Error {
+        let Error::ConfigError { source } = error else {
+            panic!("the error should come from figment: {error}");
+        };
+        source.downcast_ref().expect("the source should be a figment error")
     }
 
     #[rstest]
@@ -149,11 +157,6 @@ mod tests {
     #[case::a_numeric_access_token(
         "[core]\nlisted = false\nprivate = false\n[http_api.access_tokens]\nadmin = 424242\n",
         "424242",
-        "http_api.access_tokens.admin"
-    )]
-    #[case::a_boolean_access_token(
-        "[core]\nlisted = false\nprivate = false\n[http_api.access_tokens]\nadmin = true\n",
-        "true",
         "http_api.access_tokens.admin"
     )]
     #[case::the_access_tokens_written_as_a_string(
@@ -171,8 +174,10 @@ mod tests {
         #[case] secret_value: &str,
         #[case] option_path: &str,
     ) {
-        let (displayed, debugged) = load_error_for(options_toml);
+        let error = load_error_for(options_toml);
 
+        let displayed = error.to_string();
+        let debugged = format!("{error:?}");
         assert!(!displayed.contains(secret_value), "the error text holds the secret value");
         assert!(!debugged.contains(secret_value), "the error Debug holds the secret value");
         assert!(
@@ -182,6 +187,28 @@ mod tests {
         assert!(
             displayed.contains("expected"),
             "the error should say what was expected: {displayed}"
+        );
+    }
+
+    #[test]
+    fn it_should_not_print_the_value_of_a_boolean_access_token() {
+        let secret_value = "true";
+
+        let error = load_error_for(&format!(
+            "[core]\nlisted = false\nprivate = false\n[http_api.access_tokens]\nadmin = {secret_value}\n"
+        ));
+
+        let displayed = error.to_string();
+        assert!(!displayed.contains(secret_value), "the error text holds the secret value");
+        assert!(
+            displayed.contains("http_api.access_tokens.admin"),
+            "the error should name the option: {displayed}"
+        );
+        // The full Debug also prints metadata of the provider, such as `emitted: Some(true)`, which a
+        // boolean cannot be told apart from. Only the kind can hold the value.
+        assert!(
+            !format!("{:?}", figment_error_in(&error).kind).contains(secret_value),
+            "the kind of the error holds the secret value"
         );
     }
 
@@ -248,19 +275,22 @@ mod tests {
     fn it_should_not_print_a_password_on_a_line_with_a_syntax_error_when_loading() {
         let secret_value = "TestDbPasswordOnABrokenLine02";
 
-        let (displayed, debugged) = load_error_for(&format!(
+        let error = load_error_for(&format!(
             "[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = \"mysql\"\npassword = \"{secret_value}\" extra\n"
         ));
 
+        let displayed = error.to_string();
+        let debugged = format!("{error:?}");
         assert!(!displayed.contains(secret_value), "the error text holds the secret value");
         assert!(!debugged.contains(secret_value), "the error Debug holds the secret value");
     }
 
     #[test]
     fn it_should_still_print_the_value_of_an_option_that_is_not_a_secret() {
-        let (displayed, _debugged) = load_error_for(
+        let displayed = load_error_for(
             "[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = \"mysql\"\nport = \"not-a-port\"\n",
-        );
+        )
+        .to_string();
 
         assert!(
             displayed.contains("not-a-port"),
