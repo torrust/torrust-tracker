@@ -4,7 +4,7 @@ use rand::RngExt;
 use rand::distr::Alphanumeric;
 
 use super::docker::{RunOptions, RunningContainer};
-use super::logs_parser::RunningServices;
+use super::logs_parser::{RunningServices, non_json_lines};
 use crate::console::ci::e2e::docker::Docker;
 
 #[derive(Debug)]
@@ -61,7 +61,7 @@ impl TrackerContainer {
 
         self.running = Some(container);
 
-        self.assert_there_are_no_panics_in_logs();
+        self.assert_logs_are_clean();
     }
 
     /// # Panics
@@ -86,7 +86,7 @@ impl TrackerContainer {
 
                 Docker::stop(container).expect("Container should be stopped");
 
-                self.assert_there_are_no_panics_in_logs();
+                self.assert_logs_are_clean();
             }
             None => {
                 if Docker::is_container_running(&self.name) {
@@ -118,10 +118,20 @@ impl TrackerContainer {
         format!("{prefix}{rand_string}")
     }
 
-    fn assert_there_are_no_panics_in_logs(&self) {
+    /// No panic record, and nothing but JSON lines on the container's stderr.
+    fn assert_logs_are_clean(&self) {
         let logs = Docker::logs(&self.name).expect("Logs should be captured from running container");
 
-        assert!(!logs_hold_a_panic(&logs), "{}", format!("Panics found is logs:\n{logs}"));
+        assert!(!logs_hold_a_panic(&logs), "Panics found is logs:\n{logs}");
+
+        let lines = non_json_lines(&logs);
+
+        assert!(
+            lines.is_empty(),
+            "The container wrote {} lines on stderr that are not JSON objects:\n{}",
+            lines.len(),
+            lines.join("\n")
+        );
     }
 }
 

@@ -684,6 +684,7 @@ torrust
 torrustracker
 tostring
 trackerid
+trecho
 triaging
 trivy
 trivy-action

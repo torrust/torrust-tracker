@@ -7,9 +7,9 @@ priority: p1
 epic: 2758
 github-issue: 3125
 spec-path: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
-branch: "3125-entry-script-xtrace-spec"
+branch: "3125-entry-script-xtrace"
 related-pr: 3383
-last-updated-utc: "2026-12-28 11:55"
+last-updated-utc: "2026-12-29 10:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -189,7 +189,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
 | T0  | DONE   | Reproduce on the release image | V1 in the evidence file: standard error has trace lines before the JSON records. |
-| T1  | TODO   | Strict NDJSON check: function, unit tests, assertion in `TrackerContainer` | Unit tests pass; the e2e runner against the image built before the fix **fails** and prints the trace lines (red run recorded). |
+| T1  | DONE   | Strict NDJSON check: function, unit tests, assertion in `TrackerContainer` | Unit tests pass; the e2e runner against the image built before the fix **fails** and prints the trace lines (red run recorded). |
 | T2  | TODO   | Remove `set -x` from the entry script | The image built after the fix writes no trace. |
 | T3  | TODO   | Green and like-for-like recheck | The e2e runner passes against the new image; V2 repeats V1: every standard error line parses as JSON, standard output is empty. |
 | T4  | TODO   | Docs | `docs/logging.md`, `docs/containers.md` (the `sh -x` command), EPIC row 15 updated. |
@@ -209,8 +209,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - [x] GitHub issue exists (#3125, filed during #2766)
 - [x] Option chosen by the maintainer (A, 2026-12-28)
-- [ ] Spec reviewed
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec reviewed
+- [x] Spec-only PR merged into `develop` before implementation (#3383, 2026-12-29)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
@@ -232,6 +232,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-28 11:46 UTC - Claude Code (Claude Fable 5.2) - Spec-only pull request opened: #3383.
 - 2026-12-28 11:55 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of PR 3383: the completion review
   section now states its requirements.
+- 2026-12-29 10:47 UTC - Claude Code (Claude Sonnet 5.6) - T1: the strict check is in the e2e
+  runner; red against the image built before the fix (80 lines that are not JSON).
 
 ## Acceptance Criteria
 
