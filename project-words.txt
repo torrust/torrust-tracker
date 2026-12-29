@@ -175,6 +175,7 @@ Weidendorfer
 Werror
 Winsock
 XBTT
+XTRACEFD
 Xacrimon
 Xdebug
 Xeon
@@ -749,6 +750,7 @@ wordexp
 worktree
 worktrees
 writeln
+xtrace
 xxxxxxxxxxxxxxxxxxxxd
 yyyyyyyyyyyyyyyyyyyyd
 zerocopy
