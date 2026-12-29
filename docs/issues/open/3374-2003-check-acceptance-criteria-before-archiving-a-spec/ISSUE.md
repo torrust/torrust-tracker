@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p1
 epic: 2003
-github-issue: null
-spec-path: docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
-branch: "2003-acceptance-criteria-guard-spec"
-related-pr: null
-last-updated-utc: "2026-12-22 19:03"
+github-issue: 3374
+spec-path: docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
+branch: "3374-check-acceptance-criteria-before-archiving-a-spec-spec"
+related-pr: 3379
+last-updated-utc: "2026-12-28 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -35,7 +35,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Check the Acceptance Criteria Before a Specification Is Archived
+# Issue #3374 - Check the Acceptance Criteria Before a Specification Is Archived
 
 **Parent EPIC:** #2003 - Overhaul: Automation Tools and AI Agent Guardrails. The maintainer asked
 on 2026-12-14 for a guard for this gap and approved drafting this specification as a subissue
@@ -99,8 +99,8 @@ agent remembering it. The EPIC's first design principle is to maximize determini
   or workflow checkpoints are not settled (see the decisions below for the exact rule).
 - The check wired into the pre-commit gate and into CI.
 - A documented way to mark a criterion or checkpoint that does not apply.
-- Skill text that names the step which ticks the boxes, who does it, and what the archiver does
-  when it finds them unticked: `open-pull-request`, `cleanup-completed-issues`, `review-task`,
+- Skill text that names the step which ticks the boxes, who does it, who starts the task review
+  when no `orchestrator` agent runs, and what the archiver does when it finds them unticked: `open-pull-request`, `cleanup-completed-issues`, `review-task`,
   `implement-task`, and the issue template if the marker of D3 needs it.
 
 ### Out of Scope
@@ -111,11 +111,34 @@ agent remembering it. The EPIC's first design principle is to maximize determini
   judgement; the check only refuses the unreviewed state.
 - Automating the archive itself: #1774 owns that and is blocked.
 - Refactor plans and their lifecycle folders.
+- Finding out why the `task-reviewer` agent type is not offered in some sessions. T4 only says what
+  a session does when it is missing.
 
 ## Decisions for the Maintainer
 
-The first task waits for these decisions. Each has a recommendation. D8 asks whether the work may
-start at all before the EPIC's architecture decision.
+**Answered.** On 2026-12-25 the maintainer accepted the recommended option (a) of all eight
+decisions, D1 to D8, in a working session with the AI assistant that wrote this specification, not
+in a GitHub comment. The options below are kept as they were presented to him:
+
+| Decision | Answer                                                                                                   |
+| -------- | -------------------------------------------------------------------------------------------------------- |
+| D1       | (a) The check applies at the archive only; skill text covers the closing pull request.                   |
+| D2       | (a) `Acceptance Criteria` and `Workflow Checkpoints`, plus the `Acceptance Verification` table.          |
+| D3       | (a) The box stays unticked and its list item ends with `(not applicable: <reason>)`.                     |
+| D4       | (a) A new mode of `frontmatter-validator`; T1 confirms it after reading the tool.                        |
+| D5       | (a) The specifications already archived stay as they are.                                                |
+| D6       | (a) The check reads the boxes only and does not require a recorded task review.                          |
+| D7       | (a) Every archived specification is checked; the unmet criteria of one closed without being done are marked. The rule for legacy copies, in the paragraph after the options, is not part of option (a). The maintainer accepted it separately on 2026-12-28, in a working session with the AI assistant that wrote this specification, not in a GitHub comment: each box of a legacy copy stays unticked and ends with `(not verified: <reason>)`. |
+| D8       | (a) The work goes ahead of the EPIC's architecture decision as an approved exception, for the pre-commit step and for the CI step. |
+
+**Added on 2026-12-28.** The maintainer approved one more rule for T4, in a working session with
+the AI assistant that wrote this specification, not in a GitHub comment: a session that implements
+a task without the `orchestrator` agent starts the task review itself, as a subagent of the same
+session, and no new session is needed for it. The rule and its fallback, for a session where the
+`task-reviewer` agent type is not available, are in the T4 row of the Implementation Plan.
+
+Each decision had a recommendation. D8 asked whether the work may start at all before the EPIC's
+architecture decision.
 
 ### D1: Where the Hard Check Applies
 
@@ -151,7 +174,8 @@ the same thing in two places.
 
 ### D3: How a Criterion That Does Not Apply Is Marked
 
-A box can be left open on purpose: the optional spec-only PR checkpoint, a manual scenario when the
+A box can be left open on purpose: the spec-only PR checkpoint when the maintainer agreed that the
+task is really simple, a manual scenario when the
 specification says manual verification does not apply, or a criterion the maintainer dropped.
 
 - **(a) The box stays unticked and its list item ends with `(not applicable: <reason>)`
@@ -210,7 +234,7 @@ rule cannot rest on `status`.
 
 A legacy issue that is already done is a second case (`create-issue`, "Legacy Issues"): its
 specification is added to `docs/issues/closed/` with `status: done` in a spec-only pull request
-that says `Closes #N`, and no task review exists for it. The recommendation to start from: the
+that says `Closes #N`, and no task review exists for it. The rule the maintainer accepted on 2026-12-28: the
 check reads it like any other archived specification, because whoever writes it states that the
 work is done. But the copy is not reviewed against the code, so its author ticks nothing: a tick
 keeps the meaning "verified" (D3 (a)). Each box stays unticked and its list item ends with a second
@@ -225,7 +249,7 @@ task review is required for it (D6 (a), and the exemption of D6 (b)).
 
 The EPIC keeps new checks out of scope until its design decision is approved, and its
 `Gates (2026-10-03)` entry gives that decision the questions of where a check runs and how one is
-added. D1 and D4 ask those same questions for this check. This draft is not a Scope exception: it
+added. D1 and D4 ask those same questions for this check. This work is not a Scope exception: it
 implements a new check and changes hook and CI invocations.
 
 - **(a) Go ahead as an approved exception (recommended).** The gap repeats on every closed issue,
@@ -283,10 +307,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                             | Notes / Expected Output                                                                                                                                                                                                                                                          |
 | --- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Record the decisions and fix the rule            | D1 to D8 answered by the maintainer and recorded here; with D8 (b), T2 and T3 become `BLOCKED`. The exact rule written as a table of cases (ticked, unticked, marked not applicable, a marker at the end of a list item that wraps over several lines, a criterion with a nested list, where the item ends after the list, `Acceptance Verification` row, an `Acceptance Verification` section without a table, closed without being done, how a legacy copy is recognized and its marker, the headings the check accepts, a specification with no `Acceptance Criteria` section, an archived `EPIC.md`). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
+| T1  | TODO   | Record the decisions and fix the rule            | D1 to D8 and the rule for legacy copies of D7 answered by the maintainer and recorded here; with D8 (b), T2 and T3 become `BLOCKED`. The exact rule written as a table of cases (ticked, unticked, marked not applicable, a marker at the end of a list item that wraps over several lines, a criterion with a nested list, where the item ends after the list, `Acceptance Verification` row, an `Acceptance Verification` section without a table, closed without being done, how a legacy copy is recognized and its marker, the headings the check accepts, a specification with no `Acceptance Criteria` section, an archived `EPIC.md`). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
 | T2  | TODO   | Implement the check with unit tests              | The check as a library function plus its command-line mode. It reports every unsettled line with file, line number and the fix. Unit tests cover each case of the T1 table. Uses the `write-unit-test` skill. Depends on T1.                                                    |
 | T3  | TODO   | Wire the check into the pre-commit gate and CI   | A step in `contrib/dev-tools/git/hooks/pre-commit.sh` (staged changes) and a step in `.github/workflows/docs-lint.yaml`. The CI step runs on `pull_request` only and compares the head with the merge base, which needs history (the job's checkout fetches a single commit today). It is skipped on `push`: a first push has no previous commit, a forced push after a rebase would compare against a commit that is not an ancestor and include specifications others archived, and `develop` changes only through pull requests, so nothing is missed. It does not fall back to `develop` as the base, which the EPIC records as breaking on fork pushes. Both select only specifications added to or renamed into `docs/issues/closed/`. Depends on T2.                          |
-| T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones it stops and runs the task review. A specification closed without being done follows the rule of D7 instead: the archiver settles its boxes as D7 says, and no task review is needed. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task`: the task reviewer writes `DONE`, and no other word, in the status cell of a verified row of the `Acceptance Verification` table. `review-task` and `implement-task`: name where the review sits in the sequence, in step with what `create-issue` and the `orchestrator` agent already say about the final pre-PR review. `docs/templates/ISSUE.md`: the marker of D3. Who ticks the criteria of an EPIC before it is archived, and what the archiver does on unsettled ones there: the task review covers one task and not an EPIC, so the rule for an issue does not fit. Depends on T1. |
+| T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones it stops and runs the task review. A specification closed without being done follows the rule of D7 instead: the archiver settles its boxes as D7 says, and no task review is needed. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task`: the task reviewer writes `DONE`, and no other word, in the status cell of a verified row of the `Acceptance Verification` table. `review-task` and `implement-task`: name where the review sits in the sequence, in step with what `create-issue` and the `orchestrator` agent already say about the final pre-PR review. `implement-task` also says who starts it: a session that implements without the `orchestrator` agent starts the `task-reviewer` agent itself, as a subagent of the same session, before the pull request that closes the issue; it handles the findings and commits the reply file, and it neither ticks the criteria itself nor leaves the step to the contributor. When the `task-reviewer` agent type is not available in the session, it starts a general-purpose subagent that follows `.claude/agents/task-reviewer.md` and the `review-task` skill, and then validates the reply file with `agent-reply-validator`, because that subagent runs without the agent's stop hook. The `orchestrator` agent and `docs/agents/orchestration.md` already describe the review step: `implement-task` links to them and does not copy it. `create-issue` ("Legacy Issues"): the author of a legacy copy ends each open box with the legacy marker of D7 and puts the same marker in the Evidence cell of each row of the `Acceptance Verification` table, which keeps `TODO`. `docs/templates/ISSUE.md`: the marker of D3. Who ticks the criteria of an EPIC before it is archived, and what the archiver does on unsettled ones there: the task review covers one task and not an EPIC, so the rule for an issue does not fit. Depends on T1. |
 | T5  | TODO   | Manual verification                              | M1 to M3 executed against the finished check and recorded in `manual-verification-evidence.md`. Depends on T3.                                                                                                                                                                 |
 | T6  | TODO   | Completion review                                | Result compared with this specification; retrospective or progress-log entry.                                                                                                                                                                                                    |
 
@@ -310,9 +334,9 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -327,6 +351,14 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 
 - 2026-12-14 18:48 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Drafted this specification at the maintainer's request, after the #3175 session reported that its specification was archived with unticked acceptance criteria. The numbers in Background were measured on `develop` at `3cdbe509a`.
 - 2026-12-22 19:03 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Changed the draft after two reviews by da2ce7 on PR #3277 (reviews 6388631927 and 6466380341): added D8 (may the work go ahead of the EPIC's architecture decision, hook and CI step); D7 no longer rests on `status` and recommends checking every archived specification; a table row passes only as `DONE` or with a marker; the marker ends the list item; the CI step runs on pull requests only; M1 uses a copy of the #3175 folder; T1 lists more cases and T4 covers who ticks an EPIC's criteria. No decision is answered yet.
+- 2026-12-25 20:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer accepted the recommended option (a) of D1 to D8 on 2026-12-25, in a working session, not in a GitHub comment. Recorded the answers, created issue #3374 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. T1 stays `TODO`: its rule table and the confirmation of D4 are still to be written. No implementation is scheduled yet.
+- 2026-12-28 10:41 UTC - AI assistant (Claude Code, Claude Fable 5.2) - The table of answers no longer says that the rule for legacy copies of D7 was accepted. The maintainer accepted option (a) of each decision on 2026-12-25; that rule stands outside the options and was not asked separately, so T1 confirms it with him. Changed after da2ce7's review 6514330034 of PR #3379.
+- 2026-12-28 10:49 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Round 1 of PR #3379 (da2ce7's review 6514330034): added manual scenario M4 for the CI step, gave the legacy marker a place in T4 and AC7, removed the condition on D5, and the spec-only pull request is no longer called optional. `last-updated-utc` was not updated on 2026-12-25 when the pull request number was added; it is current again.
+- 2026-12-28 11:00 UTC - AI assistant (Claude Code, Claude Fable 5.2) - M4 now says how its failing commit is made: the pre-commit gate refuses it, so the maintainer approves the way beforehand and the evidence records it. Changed after Greptile's review 6529353637 of PR #3379.
+- 2026-12-28 11:05 UTC - AI assistant (Claude Code, Claude Fable 5.2) - The pull request of M4 now targets a disposable base branch that holds the M1 baseline, so the CI step is tested on a rename into `docs/issues/closed/` and not on an added file. Changed after CodeRabbit's review 6529437090 of PR #3379.
+- 2026-12-28 12:07 UTC - AI assistant (Claude Code, Claude Fable 5.2) - The maintainer accepted the rule for legacy copies of D7 on 2026-12-28, in a working session, not in a GitHub comment. The table of answers, T1, T4 and AC7 no longer leave it to be confirmed. How the check recognizes a legacy copy is still for T1.
+- 2026-12-28 12:17 UTC - AI assistant (Claude Code, Claude Fable 5.2) - T4 and AC7 now say that the author of a legacy copy also marks the rows of the `Acceptance Verification` table, as D7 requires. Changed after CodeRabbit's review 6530204421 of PR #3379.
+- 2026-12-28 17:50 UTC - AI assistant (Claude Code, Claude Fable 5.2) - The maintainer approved on 2026-12-28, in a working session, not in a GitHub comment, that T4 also says who starts the task review: the implementing session, as a subagent, with a fallback when the `task-reviewer` agent type is not available. Scope, T4, AC6 and Out of Scope changed; why the agent type is missing in some sessions is out of scope.
 
 ## Acceptance Criteria
 
@@ -341,16 +373,20 @@ Conventional Commit message with the narrow affected scope, and sign every commi
       every row of the `Acceptance Verification` table is exactly `DONE` or carries a valid marker in its
       Evidence cell.
 - [ ] AC4: A change that only modifies a specification already under `docs/issues/closed/` is not
-      checked (if D5 is answered (a)).
+      checked (D5 (a)).
 - [ ] AC5: The check runs in the pre-commit gate and, on pull requests, in the `Docs Lint` job, which runs on every
       pull request, and a failure there fails the gate or the job. No ruleset change is part of
       this issue: by the decision of #2525 recorded in `docs/github-rulesets.md` no status check is
       required, and a failing job is seen by the maintainer before the ACK.
 - [ ] AC6: `open-pull-request` and `cleanup-completed-issues` say who ticks the acceptance
       criteria, at which step, and what to do when they are found unticked; `implement-task` and
-      `review-task` agree with them.
-- [ ] AC7: The not-applicable marker is documented where a specification author finds it (the issue
-      template or the `create-issue` skill).
+      `review-task` agree with them. `implement-task` says who starts the task review when no
+      `orchestrator` agent runs, and what to do when the `task-reviewer` agent type is not
+      available.
+- [ ] AC7: Each marker is documented where its author finds it: the not-applicable marker in the
+      issue template or the `create-issue` skill, and the legacy marker, for
+      boxes and for rows of the `Acceptance Verification` table, under "Legacy Issues" in the
+      `create-issue` skill.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -374,9 +410,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | The #3175 case is refused                   | On a scratch branch cut from the implementation branch, add a copy of the #3175 folder as it was at `6fc66f364` (the parent of the archive commit `acfbd7d72`, where the specification is still open) under another name, `docs/issues/open/3175-copy-for-the-archive-check/`, with `spec-path` and the `related-artifacts` entry for its own `manual-verification-evidence.md` pointed at the copy (the frontmatter validator refuses a missing artifact of an open specification), and commit it as the baseline. The real closed folder stays, so every link to it still resolves. Then move the copy to `docs/issues/closed/` with `git mv`, confirm that `git status` shows renames into `docs/issues/closed/3175-copy-for-the-archive-check/` and no nested folder, make the frontmatter changes the archive commit made (`status`, `spec-path`), stage the result and run the pre-commit gate. | The gate fails and lists the unticked criteria with their line numbers. | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | A settled specification is accepted         | In the same scratch branch, tick the verified boxes, mark one as not applicable with a reason, and settle every row of the `Acceptance Verification` table (`DONE` with its evidence, or the marker in the Evidence cell of the marked criterion); stage the changes with `git add` and run the gate again.                                                                     | The gate passes.                                                      | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | An old closed specification is left alone   | On a second scratch branch cut from the implementation branch, without the changes of M1 and M2, change one link in a specification already under `docs/issues/closed/` that has unticked boxes, stage the change with `git add`, and run the gate.                                                                             | The gate passes (if D5 is answered (a)).                              | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | An old closed specification is left alone   | On a second scratch branch cut from the implementation branch, without the changes of M1 and M2, change one link in a specification already under `docs/issues/closed/` that has unticked boxes, stage the change with `git add`, and run the gate.                                                                             | The gate passes (D5 (a)).                                             | TODO   | `manual-verification-evidence.md` section V3 |
+| M4  | The CI step refuses and accepts             | Commit the M1 change on the scratch branch. The pre-commit gate refuses that commit, as M1 expects, and this repository requires the gate before every commit, so the maintainer approves beforehand how this one commit is made (for example with the hook skipped, on the scratch branch only), and the evidence records his approval and the command. Push two branches to a fork that runs the workflows: a disposable base branch that holds only the M1 baseline (the open copy), and the scratch branch. Open a draft pull request in the fork from the scratch branch against that base branch, so that the comparison with the merge base sees the move as a rename into `docs/issues/closed/`; against `develop` it would see an added file. When no fork can run the workflows, the maintainer decides where the scenario runs. Wait for the `Docs Lint` job. Then commit the M2 change, which the gate accepts, push it as a second commit and wait again. Close the pull request without merging it and delete both branches. | The job fails at the step of the check and its log names the unsettled lines; after the second push the job passes. | TODO   | `manual-verification-evidence.md` section V4, with the URLs of both runs |
 
-The scratch branch is not pushed. Record the commands, the output and the toolchain in
+The scratch branches of M1 to M3 are not pushed; M4 pushes one, because only the provider can show the workflow step and its comparison with the merge base. Record the commands, the output and the toolchain in
 `manual-verification-evidence.md`, created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
 
 ### Disposable Verification Scripts
