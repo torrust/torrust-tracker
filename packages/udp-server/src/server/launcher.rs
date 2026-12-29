@@ -807,6 +807,33 @@ mod tests {
         }
 
         #[test]
+        fn it_should_drop_the_network_reset_reported_for_an_expired_datagram_ttl_on_windows() {
+            // WSAENETRESET (10052): Windows reports this on a datagram socket when an ICMP
+            // "time exceeded" arrives for an earlier outbound reply whose TTL expired in transit.
+            let outcome = classify_received(Some(Err(Error::from_raw_os_error(10052))), TEST_LOG_TARGET);
+
+            assert!(matches!(outcome, ReceiveOutcome::Drop));
+        }
+
+        #[test]
+        fn it_should_drop_the_network_unreachable_reported_for_an_earlier_send_on_windows() {
+            // WSAENETUNREACH (10051): ICMP "network unreachable" for an earlier send, surfaced on
+            // the next receive and tied to that one datagram.
+            let outcome = classify_received(Some(Err(Error::from_raw_os_error(10051))), TEST_LOG_TARGET);
+
+            assert!(matches!(outcome, ReceiveOutcome::Drop));
+        }
+
+        #[test]
+        fn it_should_drop_the_host_unreachable_reported_for_an_earlier_send_on_windows() {
+            // WSAEHOSTUNREACH (10065): ICMP "host unreachable" for an earlier send, surfaced on
+            // the next receive and tied to that one datagram.
+            let outcome = classify_received(Some(Err(Error::from_raw_os_error(10065))), TEST_LOG_TARGET);
+
+            assert!(matches!(outcome, ReceiveOutcome::Drop));
+        }
+
+        #[test]
         fn it_should_stop_with_the_receive_error_when_the_error_is_not_tied_to_one_datagram() {
             let outcome = classify_received(Some(Err(ErrorKind::PermissionDenied.into())), TEST_LOG_TARGET);
 
