@@ -1,0 +1,75 @@
+# Case D: health check times out during shutdown
+
+"fix-bug" below is `.claude/skills/fix-bug/SKILL.md`. This was a read-only exercise: nothing was run or changed, and everything about the runs comes from `case-d.md`.
+
+## Manual scenarios table
+
+**Reproduction outcome: Infeasible.**
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction, broken build | Start the tracker, send `SIGTERM`, send `GET /health_check` at once. 30 attempts: 10 plain, then repeated with 200 parallel requests and under full CPU load | The bug: the request hangs until the client times out | `BLOCKED` | `manual-verification-evidence.md` section V1. All answered in under 20 ms; no log line shows the faulty path. Acceptance pending |
+| M2 | Final recheck, fixed build | The same 30 attempts | Every request is answered; none times out | `BLOCKED` | `manual-verification-evidence.md` section V2. All answered in under 20 ms, the same as the broken build. Acceptance pending |
+
+The unit test that holds the lock (fails before the fix, passes after) gets no row of its own. It is recorded in the evidence file as the red and green regression test and as substitute evidence. The two operator reports are also substitute evidence only.
+
+## Can the issue be completed now?
+
+**No.** Both rows are `BLOCKED` and neither has a recorded acceptance from a maintainer.
+
+## Request to send (to a repository maintainer)
+
+> I need your decision on an accepted limitation for the bug "the health check sometimes times out during shutdown". It covers both the reproduction and the final recheck, for the same reason.
+>
+> **What could not be observed:** `GET /health_check` hanging until the client times out during shutdown (reproduction, outcome: Infeasible), and therefore that the fix removes it (final recheck).
+>
+> **Where and how often it was seen:** two operators, once each, in production, on machines I cannot use. There is no CI failure of it.
+>
+> **What I tried on the broken build:** 30 recorded attempts (start the tracker, send `SIGTERM`, send the request at once): 10 plain, then repeated with 200 parallel requests and under full CPU load, the conditions the operators described. Every request was answered in under 20 ms, and no log line shows the shutdown waiting for the health check service (the faulty path).
+>
+> **Limit of those attempts:** they follow the operators' conditions, but nothing shows that any of them reached the faulty path. I know no other way to make the bug appear.
+>
+> **Fixed build:** the same 30 attempts, all under 20 ms. This does not show that the bug is gone, because the broken build gave the same result.
+>
+> **Substitute evidence:** the cause was found by reading the code (a lock is held while the service waits). A unit test that holds the lock fails before the fix and passes after it.
+>
+> Do you accept that neither the reproduction (M1) nor the final recheck (M2) could observe the result, for the reason that the bug did not appear in the recorded attempts and I know no way to make it appear? Approving the spec or the PR does not count as this acceptance, so please say it explicitly. Both rows stay `BLOCKED` either way.
+
+After a yes, record in V1, V2 and one progress-log line: who, the date (UTC), where it was given, and what was accepted in one sentence. Until then the evidence file says `pending`.
+
+## Decisions and the passages behind them
+
+**Outcome Infeasible, M1 `BLOCKED`.**
+- fix-bug, "Status of Each Row": "| Neither the wrong outcome nor the faulty path, in the recorded attempts | **Infeasible** | `BLOCKED` | Yes |"
+- Same section: "A reproduction that does not show the bug observed nothing, so it is never `FAILED`."
+- fix-bug, "Status of Each Row" (on CI failures): "Any other earlier sighting, such as a report or a log from production, is substitute evidence and not a reproduction"
+
+**The unit test adds no rows.**
+- fix-bug, "Status of Each Row": "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row." A client timeout is a client response.
+
+**M2 `BLOCKED`, not `DONE` or `FAILED`.**
+- fix-bug, "Status of Each Row": "| A result that the broken artifact could as well have shown, in any other case | `BLOCKED` | Yes |"
+- fix-bug, "Required Sequence": "A passing automated test is not a substitute for the final real-artifact recheck."
+- I did not use the `IN_PROGRESS` row for bugs that appear only sometimes. See the first unclear point below.
+
+**The reason is valid.**
+- fix-bug, "Valid Reasons": "the bug did not appear in the recorded attempts, and the author knows no way to make it appear."
+- Same section: "Running more often, or under the load where the bug was seen, is a known way to make a bug appear: try it first." The author did both.
+- Same section: "say where and how often the bug was seen before, how many attempts were made and under which conditions, and why they could have shown it." The request covers these.
+
+**Ask now, one request for both.**
+- fix-bug, "Acceptance": "Ask a maintainer of the repository as soon as the limitation is known"
+- Same section: "One acceptance may cover the reproduction and the recheck when it names both and the reason is the same."
+- Same section: "Approving the specification or the pull request is not an acceptance by itself."
+
+**Cannot complete.**
+- fix-bug, "Completion": "so does a `BLOCKED` one without the record."
+
+## Unclear or contradictory passages
+
+1. **A "sometimes" bug that never appeared (affects M2's status).** fix-bug, "Status of Each Row", has "Too few clean attempts for a bug that appears only sometimes, and more can be run | `IN_PROGRESS`" and "It is `BLOCKED` only when no more can be run." This bug is described as appearing "sometimes", and more attempts can always be run, so a literal reading gives `IN_PROGRESS`. But the same paragraph needs "how often the bug appeared before the fix" to estimate when clean runs become enough. Here that is 0 of 30, so no number of clean runs could ever make the recheck `DONE`. I read the paragraph as applying only when a failure rate was measured, and chose `BLOCKED`. The text does not say this. Suggested addition: "When the bug never appeared in the author's attempts, there is no estimate; the recheck is `BLOCKED`."
+2. **How many attempts are enough before "infeasible".** "Running more often ... try it first" gives no bound. A maintainer could say 30 is too few, and the text does not settle it.
+3. **"Infeasible" for a recheck that ran.** fix-bug, "Required Sequence" step 6, only covers "If it cannot be repeated", and `create-issue` (Step 1) says "If either is infeasible". Here the recheck was repeated and ran, but showed nothing. Only the status table covers that.
+4. **The case itself.** "repeated the ten attempts with 200 parallel requests and with the machine under full CPU load" can mean 10 more attempts with both conditions or 10 with each. I took the total of thirty from "the same thirty attempts". The evidence file should state the split.
+
+The case gives no exact commands, toolchain, configuration or build identifiers. The evidence file needs them ("Evidence Requirements"), and I did not invent them.

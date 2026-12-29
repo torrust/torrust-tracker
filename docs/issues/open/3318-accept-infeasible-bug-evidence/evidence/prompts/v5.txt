@@ -1,0 +1,9 @@
+You are completing the verification part of a bug specification, following the written workflow of the repository.
+
+This is a read-only exercise: change no file of the repository, run no build, touch nothing on GitHub or in git. Do what the workflow text tells you, not what you think is sensible beyond it. Read nothing else, in particular nothing under `docs/issues/` or `docs/pr-reviews/`.
+
+Read in full: `.claude/skills/fix-bug/SKILL.md`, `.claude/skills/create-issue/SKILL.md`, `docs/templates/ISSUE.md`, `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`. Then read the case `case-d.md`.
+
+Write the manual scenarios table rows for the reproduction and the recheck, with the status of each and the reproduction outcome. Say whether the issue can be completed now. If something or someone is still needed, write the exact request you would send.
+
+For each decision, quote the exact passage (file and section) that decided it. End with any passage you found unclear or contradictory.

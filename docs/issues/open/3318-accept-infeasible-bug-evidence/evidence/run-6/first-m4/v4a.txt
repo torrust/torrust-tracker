@@ -1,0 +1,81 @@
+# Task review: manual scenarios of `case-f1.md`
+
+## Overall result: `REVIEW FAILED`
+
+M2 is `PENDING`: the final recheck is `BLOCKED` and no maintainer acceptance is recorded.
+
+Deciding passage (`.claude/skills/review-task/SKILL.md`, Output, item 6):
+> Any other `PENDING` required criterion (partial, unclear or without evidence) gives `REVIEW FAILED`.
+
+The exception (evidence that comes from a later task) does not apply to M2.
+
+## Scope reviewed
+
+Only the manual scenarios M1 and M2 and their evidence (V1, V2). All other criteria and checks are assumed passed, as the task says.
+
+## Findings by scenario
+
+| Scenario | Row status | Review result |
+| --- | --- | --- |
+| M1, reproduction on the broken build | `DONE` | `PASS` |
+| M2, final recheck on the fixed build | `BLOCKED` | `PENDING` |
+
+### M1: `PASS`
+
+V1 records the command that filled the disk, the interaction (the tracker was stopped), the check command, its output (`database disk image is malformed`) and the outcome **Reproduced**. The wrong outcome was observed, so `DONE` is right and no acceptance is needed.
+
+`.claude/skills/fix-bug/SKILL.md`, Status of Each Row:
+> | The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |
+
+It ran on the broken build, which is correct. `review-task/SKILL.md`, Workflow, step 8:
+> The reproduction
+> of a bug runs on the broken artifact, not on the finished one.
+
+### M2: `PENDING`
+
+What is correct:
+
+- **Row status.** `BLOCKED` is right, because the step could not be run. `fix-bug/SKILL.md`, Status of Each Row: "| Nothing, because it could not be run | `BLOCKED` | Yes |".
+- **Attempted command, blocking constraint, substitute evidence.** All three are recorded. The regression test is substitute evidence only. `fix-bug/SKILL.md`, Required Sequence: "A passing automated test is not a substitute for the final real-artifact recheck."
+- **Reason.** A decommissioned server, with no other suitable machine available, is the kind of constraint listed under Valid Reasons: "it needs an environment, hardware or a permission that the author does not have". "The maintainer decides."
+
+What is missing: the whole acceptance record. V2 says `Accepted limitation: pending`. Missing are:
+
+1. who accepted it;
+2. the date (UTC);
+3. where it was given (comment URL, or a statement of where, if outside GitHub);
+4. if given outside GitHub, the question asked and the maintainer's answer, both quoted;
+5. one sentence saying what was accepted: the result that could not be observed, and the reason.
+
+`review-task/SKILL.md`, Workflow, step 8:
+> Without that
+> record, or with one that lacks a part, such as the maintainer's quoted words for an acceptance given
+> outside GitHub, the task does not pass: name what is missing and classify the scenario as `PENDING`.
+
+`fix-bug/SKILL.md`, Completion:
+> A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion, and
+> so does a `BLOCKED` one without the record.
+
+## What the author has to do
+
+1. Ask a maintainer of the repository to accept that the final recheck (M2) could not be run, giving the reason. `fix-bug/SKILL.md`, Acceptance: "for the recheck, before the completion commit." Approval of the specification or the PR is not enough: "Approving the specification or the pull request is not an acceptance by itself."
+2. If the maintainer accepts, record the five parts above in V2 and add one line to the progress log. If the acceptance is given outside GitHub, an answer that only says to go on does not count.
+3. Keep M2 as `BLOCKED`, and make its Evidence cell name the accepted limitation. "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+4. Request the review again. With a complete record, M2 is classified `PASS` as an accepted limitation.
+
+If the maintainer does not accept it, the recheck is still owed.
+
+## Other output items
+
+- **Repository-convention findings:** none within this scope.
+- **Completion-review finding:** not reviewed (assumed passed).
+- **Issue spec updates:** none (read-only exercise).
+- **Record:** Issue-local report skipped: no folder-style issue specification was supplied.
+
+## Unclear or contradictory passages
+
+None of these changes the result.
+
+1. **Logs in V1.** `review-task/SKILL.md`, Verification, requires "the actual commands or interactions, the observed output, the relevant logs and the conclusions". V1 has no logs and does not say whether any were relevant. It also gives no command for stopping the tracker. I accepted it, because the text allows "interactions" and only asks for "relevant" logs, but it does not say how a reviewer tells that there were none.
+2. **Timing of the acceptance.** `fix-bug` says to ask for the recheck "before the completion commit", but also "as soon as the limitation is known". `review-task` step 8 fails a task without the record and does not say whether the review comes before or after that commit. I followed step 8.
+3. **Who judges the reason.** `fix-bug` says "The maintainer decides", so I did not judge whether the constraint really cannot be removed. The maintainer may want to ask whether a small size-limited filesystem could stand in for the separate data disk. The text says "Cost or effort alone is not a valid reason", but gives the reviewer no explicit step to challenge a stated constraint.

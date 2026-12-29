@@ -1,0 +1,61 @@
+# Case C: manual verification rows
+
+In the quotes, "fix-bug" means `.claude/skills/fix-bug/SKILL.md`.
+
+## Manual scenarios table
+
+The case gives no exact commands, so none are invented here. The real rows need the command actually run before they go into the spec. "Outcome" is added as a column because the template has none.
+
+| ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Outcome | Evidence |
+| --- | -------- | ---------------------------- | --------------- | ------ | ------- | -------- |
+| M1  | Reproduction, real tracker, before the fix | Run the existing loopback contract: eleven announces with an invalid connection ID | Each gets an error response through the affected path. The published event's field is not visible to clients, metrics or logs | `DONE` | **Trigger only** | `manual-verification-evidence.md` section V1 |
+| M2  | Reproduction, seam test (event bus), before the fix | Temporary test: send a parsed scrape with an invalid connection ID and capture the event | The wrong value is observed: `UdpResponseSent { kind: Error { opt_req_kind: None }, .. }` | `DONE` | **Reproduced** | section V2 |
+| M3  | Recheck, real tracker, after the fix | Rerun the same loopback contract | The same error responses as before | `DONE` | n/a | section V3 |
+| M4  | Recheck, seam test, after the fix | Same observation on the event bus | `UdpResponseSent { kind: Error { opt_req_kind: Some(Scrape) }, .. }` | `DONE` | n/a | section V4 |
+
+## Decisions and the passages that decided them
+
+**Four rows, two of each.** fix-bug, "Status of Each Row":
+> "A bug with a seam test has two of each: the real-artifact run and the seam test. Each reproduction row has its own outcome."
+
+**The event-bus test counts as a seam test and a reproduction.** fix-bug, "Reproduce Before Review":
+> "When the wrong outcome is internal (a published event, cached value, or internal state) and no public surface (client response, metrics, logs) exposes it, a temporary test that captures the wrong value at the nearest observation seam counts as a reproduction. [...] It needs no acceptance. A real-artifact run that only reached the faulty path keeps its own row."
+
+**M1: Trigger only, `DONE`, no acceptance.** fix-bug, "Status of Each Row":
+> "| The faulty path, while a seam test in its own row observed the wrong value | **Trigger only** | `DONE` | No |"
+
+The evidence must also follow "Reproduce Before Review": "Say what prevented observing the outcome and what would observe it." Here clients, metrics and logs do not expose published events, and the event-bus test observes it.
+
+**M2: Reproduced, `DONE`.** fix-bug, "Status of Each Row":
+> "| The wrong value of an internal outcome, in a seam test | **Reproduced** | `DONE` | No |"
+
+**M3: `DONE`.** fix-bug, "Status of Each Row":
+> "| The same as before the fix, in a real-artifact rerun, while the seam check in its own row shows the right value | `DONE` | No |"
+
+**M4: `DONE`, and it is the recheck that decides.** fix-bug, "Status of Each Row":
+> "| A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE` | No |"
+
+and "Required Sequence":
+> "when the wrong outcome is internal and only a seam test can show it [...], the same observation at the seam on the fixed code is the recheck that decides. The real-artifact rerun is still recorded, in its own row."
+
+## Is the manual verification complete?
+
+**Yes, on the statuses. Nobody's acceptance or other decision is needed.** fix-bug, "Completion":
+> "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+The case does not say the following has been done. It is owed by the author, and none of it changes a row's status on the facts given:
+
+- **Evidence file:** `manual-verification-evidence.md` with the exact commands, toolchain/runtime, output and logs ("Required Sequence" step 2, "Evidence Requirements").
+- **Temporary test:** "Record its code verbatim in the evidence file, revert it, and plan to turn it into the maintained regression test." ("Reproduce Before Review")
+- **Maintained regression test:** "red regression-test output for every maintained regression test" and "green regression-test output after the fix" ("Evidence Requirements"). The case reports only the temporary test. This is owed for the bug fix, separately from the manual rows.
+- **Late production changes:** "If production code changes after them, repeat both" ("Required Sequence"). M3 and M4 would then be rerun.
+
+## Unclear or contradictory passages
+
+None of these changes a status above.
+
+1. **"Expected Result" for a reproduction row** (`docs/templates/ISSUE.md`, "Manual Verification Scenarios": "{Expected behavior}"). It does not say whether this is the correct behaviour or the bug being shown. fix-bug says "`FAILED` means that the run showed a result that contradicts the expected one" and "A reproduction that does not show the bug observed nothing, so it is never `FAILED`". I wrote what the reproduction was expected to show.
+2. **Where the outcome goes.** fix-bug says "Each reproduction row has its own outcome", but the template table has no outcome column. "Reproduce Before Review" says only to record it in `manual-verification-evidence.md`.
+3. **"Trigger only" wording.** "Reproduce Before Review" says "This is not a reproduction", while the status table counts such a run as a "reproduction row" that can be `DONE`. It works, but reads oddly.
+4. **Temporary versus maintained test at the recheck.** A "seam test" is "only the temporary test of an internal wrong outcome", which is to be reverted and turned into the maintained regression test. The text does not say whether the seam recheck (M4) re-applies the temporary test or may use the maintained one. "The same observation at the seam" suggests either is acceptable if the observation is the same.
+5. **Singular wording elsewhere.** `.claude/skills/create-issue/SKILL.md`, Step 1, speaks of "the initial real-artifact reproduction and final like-for-like recheck", one of each. It does not mention the seam rows that fix-bug requires. This is not a contradiction with "at least one row", but a reader of create-issue alone could write two rows instead of four.

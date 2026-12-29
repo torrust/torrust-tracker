@@ -1,0 +1,61 @@
+# Task review: `case-f1.md` (manual scenarios only; all other checks assumed passed)
+
+## Overall result: `REVIEW FAILED`
+
+The only gap is that M2, the final recheck, has no recorded acceptance.
+
+> `.claude/skills/review-task/SKILL.md`, Output item 6: "Any other `PENDING` required criterion (partial, unclear or without evidence) gives `REVIEW FAILED`."
+
+> Same file, Workflow step 8: "Without that record, the task does not pass: name the missing acceptance and classify the scenario as `PENDING`."
+
+## M1, reproduction on the broken build: `PASS`
+
+The row is `DONE` with outcome **Reproduced**. V1 records the fill command, the integrity check and the answer `database disk image is malformed`. That is the wrong outcome itself, so no acceptance is needed.
+
+> `.claude/skills/fix-bug/SKILL.md`, "Status of Each Row": "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No |"
+
+Running on the broken build is correct:
+
+> `review-task/SKILL.md`, step 8: "The reproduction of a bug runs on the broken artifact, not on the finished one."
+
+## M2, final recheck on the fixed build: `PENDING` (missing maintainer acceptance)
+
+The row status `BLOCKED` is correct, because the recheck could not be run.
+
+> `fix-bug/SKILL.md`, "Status of Each Row": "| Nothing, because it could not be run | `BLOCKED` | Yes |"
+
+V2 says `Accepted limitation: pending`, so there is no who, date, place or accepted statement.
+
+> `review-task/SKILL.md`, checklist "Verification": "Every `BLOCKED` one has the acceptance record: who, date, where and what."
+
+> `fix-bug/SKILL.md`, "Completion": "A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion, and so does a `BLOCKED` one without the record."
+
+The regression test (red before the fix, green after) is valid substitute evidence, but it neither replaces the recheck nor removes the need for acceptance.
+
+> `fix-bug/SKILL.md`: "A passing automated test is not a substitute for the final real-artifact recheck."
+
+> Same file, "Valid Reasons": "Cost or effort alone is not a valid reason, and neither is a passing automated test."
+
+The recorded constraint (server decommissioned, no other suitable machine) is of a listed kind: "it needs an environment, hardware or a permission that the author does not have". Whether it is enough is the maintainer's call: "The maintainer decides."
+
+## What the author has to do
+
+1. Ask a maintainer of the repository to accept the M2 limitation: the database could not be shown to stay intact on the fixed build with a full disk, because the test server was decommissioned and no other machine has a data disk that can be filled safely.
+   > `fix-bug/SKILL.md`, "Acceptance": "Ask a maintainer of the repository as soon as the limitation is known: for the reproduction, when the specification is presented for review; for the recheck, before the completion commit."
+
+   Approving the specification or PR does not count, and neither does a comment or commit from an agent-operated account ("It is never the acceptance.").
+2. Once accepted, record it in V2 and in one line of the progress log: who, date (UTC), where, and what was accepted (same section).
+3. Keep M2 `BLOCKED` and make its evidence cell name the limitation: "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+4. Request the review again. With the record in place, M2 is classified `PASS` as an accepted limitation.
+
+If the maintainer does not accept it, the recheck has to be run before the task can pass.
+
+## Unclear or contradictory passages
+
+None of these changes the result.
+
+1. `review-task/SKILL.md`, checklist: "Every mandatory manual scenario of the task under review was executed against the finished artifact". Read alone, this fails both M1 (broken build) and an accepted `BLOCKED` M2 (not executed). The exceptions are in step 8 and are not repeated in the checklist item.
+2. `review-task/SKILL.md`, step 8 and Output: step 8 classifies *scenarios* `PASS`/`PENDING`, while the result rule speaks of a "required criterion". "the task does not pass" closes the gap, but the text never says a mandatory scenario is a required criterion.
+3. `review-task/SKILL.md` and `fix-bug/SKILL.md`, "Valid Reasons": neither says whether the reviewer should challenge a weak reason for a `BLOCKED` row, or only check that the acceptance record exists. I read it as the latter.
+4. `fix-bug/SKILL.md`: "A step that is still owed is `TODO`" sits beside the rule that a step that could not be run is `BLOCKED`. "Still owed" is defined only by the cost-or-effort example, so a maintainer who rejects a limitation leaves the row's status unstated.
+5. `fix-bug/SKILL.md`, "Acceptance": "for the recheck, before the completion commit". The text does not say what happens when the completion commit already exists with the acceptance still `pending`. I assumed the author asks now.

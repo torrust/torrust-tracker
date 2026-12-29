@@ -311,6 +311,7 @@ eventfd
 exitcode
 exploitability
 factsheet
+fallocate
 fastrand
 fdbased
 fdget
@@ -712,6 +713,7 @@ unrepresentable
 unreproduced
 unresolve
 unreviewed
+unrun
 unseparated
 unspawned
 unstarted

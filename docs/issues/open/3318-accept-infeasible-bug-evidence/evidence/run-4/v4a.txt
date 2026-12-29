@@ -1,0 +1,68 @@
+# Task review of manual scenarios: `case-f1.md` (disk-full database corruption)
+
+## Overall result: `REVIEW FAILED`
+
+One required scenario (M2, the final recheck) is `PENDING` because the maintainer's acceptance is not recorded. All other checks are assumed to pass, as instructed.
+
+> `review-task/SKILL.md`, Output: "Only one kind of `PENDING` criterion does not fail the review: one whose evidence comes from a later task, which is listed with that reason. Any other `PENDING` required criterion (partial, unclear or without evidence) gives `REVIEW FAILED`."
+
+M2 is not waiting on a later task.
+
+Issue-local report skipped: no folder-style issue specification was supplied.
+
+## Findings per scenario
+
+### M1, reproduction on the broken build: `PASS`
+
+`DONE` with outcome **Reproduced** is the right status, and no acceptance is needed. The wrong outcome itself was observed (`database disk image is malformed`), with the commands that led to it.
+
+> `fix-bug/SKILL.md`, Status of Each Row: "The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No"
+
+Running it on the broken build is correct:
+
+> `review-task/SKILL.md`, Workflow step 8: "The reproduction of a bug runs on the broken artifact, not on the finished one."
+
+### M2, final recheck on the fixed build: `PENDING`
+
+The status `BLOCKED` is correct, because the recheck could not be run:
+
+> `fix-bug/SKILL.md`, Status of Each Row: "Nothing, because it could not be run | `BLOCKED` | Yes"
+
+The evidence gives the attempted command (`ssh test-server`, 2026-12-20 10:02 UTC, `Connection refused`), the blocking constraint and substitute evidence. The acceptance record reads "Accepted limitation: pending", so there is no acceptance.
+
+> `review-task/SKILL.md`, Workflow step 8: "Without that record, the task does not pass: name the missing acceptance and classify the scenario as `PENDING`."
+
+> `fix-bug/SKILL.md`, Completion: "A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion, and so does a `BLOCKED` one without the record."
+
+**Missing acceptance:** a maintainer's acceptance of M2, the final like-for-like recheck. The fixed build could not be shown to keep the database intact when the disk is full, because the test server was decommissioned and the author has no other machine with a data disk that can be filled safely.
+
+The regression test does not replace the acceptance:
+
+> `fix-bug/SKILL.md`, Required Sequence: "A passing automated test is not a substitute for the final real-artifact recheck."
+
+The stated constraint is of a listed kind ("it needs an environment, hardware or a permission that the author does not have", Valid Reasons). Whether it is enough is not the reviewer's call: "The maintainer decides." (same section).
+
+## What the author has to do
+
+1. Ask a maintainer to accept the M2 limitation, giving the constraint, the attempted command and the substitute evidence. Do this before the completion commit.
+   > `fix-bug/SKILL.md`, Acceptance: "Ask a maintainer of the repository as soon as the limitation is known: ... for the recheck, before the completion commit."
+
+   Approving the specification or PR is not enough by itself, and a comment or commit from an agent-operated account is never the acceptance (same section).
+2. If it is accepted, replace "pending" in section V2 and add one line to the progress log. Record:
+   - who accepted it
+   - the date (UTC)
+   - where it was given (comment URL, or a statement of where)
+   - in one sentence, what was accepted: the unobserved result and the reason
+3. Keep the M2 row `BLOCKED` and make its evidence cell name the accepted limitation.
+   > `fix-bug/SKILL.md`, Acceptance: "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+4. Ask for the review again. With the record in place, M2 is `PASS` as an accepted limitation.
+
+Nothing is needed for M1.
+
+## Unclear or contradictory passages
+
+None changed the result.
+
+1. **A refused acceptance is not covered.** `fix-bug/SKILL.md` says "The maintainer decides", but not what status the row takes or what the author does after a refusal. The nearest rule is "Such a step is still owed: its row stays `TODO`", which is stated only for cost or effort.
+2. **"Executed" versus `BLOCKED`.** `review-task/SKILL.md` step 8 opens with "Confirm that every mandatory manual scenario of the task under review was executed against the finished artifact", which M2 cannot meet even after acceptance. The later sentence "A `BLOCKED` reproduction or final recheck of a bug is not a gap when the acceptance ... is recorded" resolves it, but reads as an exception added afterwards.
+3. **M1 does not name the build.** The V1 extract identifies no commit or environment details, which `fix-bug/SKILL.md`, Evidence Requirements, asks for ("environment details that can affect behavior"). I treated this as covered by the instruction that every other check passed, since the sample holds extracts only.

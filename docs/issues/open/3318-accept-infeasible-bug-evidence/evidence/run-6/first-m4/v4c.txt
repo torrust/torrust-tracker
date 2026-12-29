@@ -1,0 +1,77 @@
+# Task review of the manual scenarios: `case-f3.md`
+
+## Overall result: `REVIEW FAILED`
+
+M2 has an acceptance record that lacks one part: the maintainer's quoted words. All other checks were assumed to pass, as instructed.
+
+| Scenario | Row status | Review result |
+| --- | --- | --- |
+| M1 Reproduction, broken build | `DONE` | `PASS` |
+| M2 Final recheck, fixed build | `BLOCKED` | `PENDING` |
+
+Passage that decides the overall result (`review-task/SKILL.md`, "Output", item 6):
+
+> Any other `PENDING` required criterion (partial, unclear or without evidence) gives `REVIEW FAILED`.
+
+M2's evidence does not come from a later task, so the one exception to that rule does not apply.
+
+## M1: `PASS`
+
+V1 records the command that filled the disk, that the tracker was stopped, the integrity check with its output (`database disk image is malformed`) and the outcome **Reproduced**.
+
+`fix-bug/SKILL.md`, "Status of Each Row":
+
+> | The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |
+
+It correctly ran on the broken build. `review-task/SKILL.md`, "Workflow", step 8:
+
+> The reproduction of a bug runs on the broken artifact, not on the finished one.
+
+V1 quotes no logs and not the command that stopped the tracker. I did not count this against M1, because the sample says it holds extracts (see the last section).
+
+## M2: `PENDING`
+
+**The row status is right.** The recheck could not be run. `fix-bug/SKILL.md`, "Status of Each Row":
+
+> | Nothing, because it could not be run                                                               | `BLOCKED`  | Yes                                  |
+
+**These parts are present:**
+
+- The attempted command (`ssh test-server`, `Connection refused`), the blocking constraint and the substitute evidence.
+- A valid reason: no machine available to the author can do the step safely. "Valid Reasons": "it needs an environment, hardware or a permission that the author does not have".
+- Who (`example-maintainer`), date (2026-12-21), where (the maintainer's session with the implementer) and what (the result not observed and the reason).
+- One line in the progress log, and a row whose evidence cell names the accepted limitation.
+
+**This part is missing:** the question the maintainer was asked and the answer, quoted. The acceptance was given in a session, so outside GitHub. The "What" bullet and the progress-log line are the implementer's wording, not quotes.
+
+`fix-bug/SKILL.md`, "Acceptance":
+
+> when it was given outside GitHub, the maintainer's words: the question that the maintainer was asked
+> and the answer, both quoted and not paraphrased. The record is then the only trace of the decision,
+> and an answer that only says to go on is not an acceptance. The quotes go in the evidence section; the
+> line of the progress log need not repeat them
+
+`review-task/SKILL.md`, "Workflow", step 8:
+
+> Without that
+> record, or with one that lacks a part, such as the maintainer's quoted words for an acceptance given
+> outside GitHub, the task does not pass: name what is missing and classify the scenario as `PENDING`.
+
+So M2 is not yet an accepted limitation, and it blocks completion. `fix-bug/SKILL.md`, "Completion":
+
+> A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion, and
+> so does a `BLOCKED` one without the record.
+
+## What the author has to do
+
+1. In section V2, under "Accepted limitation", add the question `example-maintainer` was asked and their answer, both word for word.
+2. Do not rebuild either quote from the summary or from memory. If the exact words are not available, or the answer only said to go on, ask the maintainer again and record that question, answer, date and place. The skill states the "go on" case; asking again when the words are lost is my inference from "both quoted and not paraphrased".
+3. Keep M2 `BLOCKED`. The progress-log line needs no quotes. Then request the review again.
+
+No new test run or recheck is needed for this finding.
+
+## Unclear or contradictory passages
+
+- **Question and answer.** `review-task/SKILL.md` (step 8 and the checklist) asks only for "the maintainer's quoted words". `fix-bug/SKILL.md` asks for "the question that the maintainer was asked and the answer". A reviewer who relied on the first could pass a record that quotes only the answer. It makes no difference here, where neither is quoted.
+- **Lost words.** Neither skill says what to do when an acceptance was given outside GitHub and the exact words were not kept.
+- **Logs in M1.** The `review-task` checklist requires "the actual commands or interactions, the observed output, the relevant logs and the conclusions". V1 has no logs and does not say that there were none to record. With the full evidence file this would need checking. I treated it as omitted from the extract.

@@ -1,0 +1,44 @@
+## 1. Manual scenarios table
+
+| ID | Scenario | Command/steps | Expected result | Status | Evidence |
+|---|---|---|---|---|---|
+| M1 | Reproduction, real tracker, before the fix | Existing loopback contract: eleven announces with an invalid connection ID | The `UdpResponseSent` event for a parsed request lacks its kind | `DONE`. Outcome: **Trigger only** (faulty path reached; wrong value observed in M2) | Each announce got an error response through the affected path. Clients, metrics and logs do not expose the field |
+| M2 | Reproduction, seam test, before the fix | Temporary test on the processor's event bus: parsed scrape with an invalid connection ID | Shows the wrong value | `DONE`. Outcome: **Reproduced** | `UdpResponseSent { kind: Error { opt_req_kind: None }, .. }` |
+| M3 | Recheck, real tracker, after the fix | Same loopback contract | Same error responses as before; the field is not visible there | `DONE` (the seam check M4 shows the right value) | Same error responses as before |
+| M4 | Recheck, seam, after the fix (the deciding recheck) | Same event-bus observation | `opt_req_kind: Some(Scrape)` | `DONE` | `UdpResponseSent { kind: Error { opt_req_kind: Some(Scrape) }, .. }` |
+
+## 2. Can the issue be completed now?
+
+- **Manual verification:** complete. No row is `BLOCKED`, so no maintainer acceptance or other person's decision is needed for it.
+- **The issue as a whole:** not shown to be complete by what the author reports running. Still owed or not reported:
+  - A maintained regression test, seen red on the broken code and green after the fix. Only a temporary test is reported.
+  - `manual-verification-evidence.md` with exact commands, environment and toolchain, relevant output, the temporary test's code verbatim, and a note that it was reverted.
+  - The commit (by Conventional Commit subject) whose build the rechecks ran on, confirming no production change came after them.
+  - The spec's usual completion items: `linter all`, relevant tests, acceptance criteria review and completion review.
+
+## 3. Deciding passages
+
+All references are to `.claude/skills/fix-bug/SKILL.md` unless named otherwise.
+
+- **M1** (Status of Each Row): "The faulty path, while a seam test in its own row observed the wrong value | **Trigger only** | `DONE` | No". Also Reproduce Before Review: "A real-artifact run that only reached the faulty path keeps its own row."
+- **M2** (Status of Each Row): "The wrong value, in a seam test | **Reproduced** | `DONE` | No". Also Reproduce Before Review: "a temporary test that captures the wrong value at the nearest observation seam counts as a reproduction [...] It needs no acceptance."
+- **M3** (Status of Each Row): "The same as before the fix, in a real-artifact rerun, while the seam check in its own row shows the right value | `DONE` | No".
+- **M4** (Status of Each Row): "A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE`". Also Required Sequence: "the same observation at the seam on the fixed code is the recheck that decides. The real-artifact rerun is still recorded, in its own row."
+- **Manual verification complete** (Completion): "complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+- **Regression test owed:**
+  - Required Sequence, step 4: "Add the maintained automatic test before changing production behavior when practical, run it against the broken implementation, and record the failing command and output."
+  - Reproduce Before Review: "revert it, and plan to turn it into the maintained regression test."
+- **Evidence contents** (Evidence Requirements and Reproduce Before Review): "the toolchain, runtime, configuration [...]" and "Record its code verbatim in the evidence file, revert it".
+- **Commit under test** (Required Sequence): "name in the evidence the commit whose build they ran on."
+- **Other completion items:** `docs/templates/ISSUE.md`, Workflow Checkpoints and Acceptance Criteria. `.claude/skills/create-issue/SKILL.md`, Verification Requirements: "Do not treat an issue as complete only because automated tests pass".
+
+## 4. Unclear or contradictory passages
+
+None changed the answer.
+
+1. **Two rows or four.** `docs/templates/ISSUE.md` says "For a bug, keep one row for the initial reproduction and one for the final recheck", and fix-bug's Pre-Review Self-Check says "a row for the reproduction and one for the final recheck". Other passages require separate seam and real-artifact rows. "At least one" would remove the doubt.
+2. **A temporary test as a manual scenario.** The template says manual verification is real human-oriented use, "not merely running automated tests". fix-bug counts a temporary seam test as a reproduction and recheck with its own table row. The exception is not stated in the template.
+3. **"Infeasible" versus "Trigger only".** `create-issue` says "If either is infeasible [...] its scenario is `BLOCKED`, never `DONE`". A reader could think the real-artifact reproduction was infeasible because the value cannot be seen there. Only fix-bug's status table settles that M1 is `DONE`.
+4. **One outcome or one per row.** Reproduce Before Review says "State the outcome as exactly one of", but here M1 is Trigger only and M2 is Reproduced. The status table implies the outcome is per row, without saying so there.
+
+I read only the four named files and the case, and changed nothing.

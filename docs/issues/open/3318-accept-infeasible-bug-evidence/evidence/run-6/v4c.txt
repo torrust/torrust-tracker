@@ -1,0 +1,82 @@
+# Task review of the manual scenarios: `case-f3.md`
+
+## Overall result: `REVIEW FAILED`
+
+M2 has an acceptance given outside GitHub whose record does not quote the question and the answer. All other checks are assumed to have passed, as instructed.
+
+Deciding passages:
+
+> Any other `PENDING` required criterion (partial, unclear or without evidence) gives `REVIEW FAILED`.
+
+(`.claude/skills/review-task/SKILL.md`, "Output", item 6)
+
+> Without that record, or with one that lacks a part, such as the quoted question and answer of an acceptance given outside GitHub, the task does not pass: name what is missing and classify the scenario as `PENDING`.
+
+(`.claude/skills/review-task/SKILL.md`, "Workflow", step 8)
+
+## Findings per scenario
+
+### M1, reproduction on the broken build: `PASS`
+
+V1 records the status `DONE`, the outcome **Reproduced**, the commands (`fallocate -l 40G /data/fill`, `sqlite3 tracker.db 'PRAGMA integrity_check;'`), the observed output (`database disk image is malformed`), and that the tracker was stopped. The wrong outcome itself was observed, so no acceptance is needed.
+
+> | The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |
+
+(`.claude/skills/fix-bug/SKILL.md`, "Status of Each Row")
+
+It runs on the broken build, which is correct:
+
+> The reproduction of a bug runs on the broken artifact, not on the finished one.
+
+(`.claude/skills/review-task/SKILL.md`, "Workflow", step 8)
+
+Note, not blocking: the extract does not give the command that stopped the tracker, and shows no logs.
+
+### M2, final recheck on the fixed build: `PENDING`
+
+The row status `BLOCKED` is correct. The recheck could not be run.
+
+> | Nothing, because it could not be run                                                               | `BLOCKED`  | Yes                                  |
+
+(`.claude/skills/fix-bug/SKILL.md`, "Status of Each Row")
+
+What is present:
+
+- **Attempted command:** `ssh test-server`, 2026-12-20 10:02 UTC, `Connection refused`.
+- **Blocking constraint:** the server was decommissioned and no other suitable machine is available. This fits a valid reason: "it needs an environment, hardware or a permission that the author does not have" (`fix-bug`, "Valid Reasons").
+- **Substitute evidence:** the regression test failed before the fix and passes after it. It is substitute evidence only and does not by itself justify the block.
+- **Acceptance:** who (`example-maintainer`), date (2026-12-21), where (the maintainer's session with the implementer) and what (the result not observed, and the reason).
+- **Progress log line:** present.
+
+What is missing: the acceptance was given in a session, so outside GitHub, and the record quotes neither the question the maintainer was asked nor the answer. The "What" line and the progress log entry are both paraphrases.
+
+> when it was given outside GitHub, the maintainer's words: the question that the maintainer was asked and the answer, both quoted and not paraphrased. The record is then the only trace of the decision, and an answer that only says to go on is not an acceptance. The quotes go in the evidence section; the line of the progress log need not repeat them
+
+(`.claude/skills/fix-bug/SKILL.md`, "Acceptance")
+
+> who, date, where and what, and the quoted question and answer when it was given outside GitHub.
+
+(`.claude/skills/review-task/SKILL.md`, "Task Review Checklist", "Verification")
+
+Without the answer, I also cannot check that it accepted the limitation rather than only telling the implementer to go on.
+
+## What the author has to do
+
+1. Add to the acceptance record in section V2 the question the maintainer was asked and the answer, both word for word. Do not rebuild them from the "What" line or the progress log.
+2. If the exact words are no longer available, ask the maintainer again and record the new question, answer, date and place. This is my inference: the skills do not say what to do in this case.
+3. Check that the answer accepts the limitation. An answer that only says to go on is not enough.
+4. Keep M2 as `BLOCKED` with the evidence cell naming the accepted limitation, then ask for the review again. Once the record is complete, M2 is classified `PASS` as an accepted limitation.
+
+The progress log line does not need the quotes. M1 needs no change.
+
+## Unclear or contradictory passages
+
+I found no contradiction that affects this result. These points are unclear:
+
+- **Lost wording.** `fix-bug`, "Acceptance", requires the words "quoted and not paraphrased" but gives no route when an acceptance was recorded without them.
+- **"Finished artifact".** `review-task`, step 8, first asks to confirm that every mandatory scenario "was executed against the finished artifact", then exempts an accepted `BLOCKED` row and the reproduction in later sentences. The first sentence read alone would fail both M1 and M2.
+- **"An answer that only says to go on".** `fix-bug`, "Acceptance", does not say whether a short answer such as "yes" counts when the quoted question itself asks for acceptance of the limitation. I would expect it to, but the text does not say so.
+
+## Not done
+
+This was a read-only exercise: no checkbox was updated, no check or build was run, and no review record or reply file was written in the repository.

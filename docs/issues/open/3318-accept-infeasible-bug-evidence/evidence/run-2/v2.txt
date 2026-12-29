@@ -1,0 +1,58 @@
+# Case B: wrong peer count logged after a MySQL restart
+
+`fix` = `.claude/skills/fix-bug/SKILL.md`; `create` = `.claude/skills/create-issue/SKILL.md`; `ISSUE` = `docs/templates/ISSUE.md`.
+
+## 1. Manual verification scenarios (status today)
+
+The steps are planned, not performed. No commands have been run.
+
+| ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1  | Reproduce the wrong peer count on the unfixed tracker | In containers: run MySQL and a tracker configured to use it, keep a few hundred peers announcing with a script, restart MySQL, read the next periodic statistics log line | The defect shows: the line reports a peer count of zero while the peers are still in memory | `TODO` | `manual-verification-evidence.md` section V1 |
+| M2  | Like-for-like recheck on the fixed tracker | The same setup and steps as M1, on the build with the last production change | The next statistics log line reports the peers still in memory, not zero | `TODO` | `manual-verification-evidence.md` section V2 |
+
+There are no seam-test rows, and no accepted-limitation field.
+
+**Why `TODO`, not `BLOCKED` or `DONE`**
+
+- fix, "Valid Reasons": "Cost or effort alone is not a valid reason, and neither is a passing automated test. Such a step is still owed: its row stays `TODO`." The day of setup is effort, and the author says everything is available and nothing is dangerous.
+- fix, "Status of Each Row": "A step that is still owed is `TODO`, or `IN_PROGRESS` once it has started." No attempt has been made.
+
+**Why two rows, and why the unit test adds none and replaces none**
+
+- fix, "Status of Each Row": "The manual scenarios table of the specification always has at least one row for the reproduction and one for the recheck, also when the step cannot be run."
+- Same section: "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row." This bug shows in a log.
+
+## 2. Reproduction outcome to record today
+
+**None.** The outcome is not Reproduced, Trigger only or Infeasible.
+
+- fix, "Reproduce Before Review": "**Infeasible**: the reproduction could not be run, or it ran in a bounded number of recorded attempts and showed neither the wrong outcome nor the faulty path." Neither applies: it has not been tried, and the author can run it.
+- Reading the code and the unit test do not make it "Reproduced". fix, "Status of Each Row", defines that outcome as the wrong outcome observed, a seam-test value, or a recorded CI failure.
+- The operator's log line is substitute evidence only. fix, "Status of Each Row": "Any other earlier sighting, such as a report or a log from production, is substitute evidence and not a reproduction".
+
+No acceptance is requested. fix, "Acceptance": "Ask a maintainer of the repository as soon as the limitation is known". No limitation is known.
+
+## 3. What the author does next
+
+1. **Run the reproduction now, before the spec goes to review.** create, "Step 1": "Attempt the reproduction while drafting, before the draft goes to review, and record its classified outcome in that file". fix, "Pre-Review Self-Check": "the reproduction outcome is classified and recorded in `manual-verification-evidence.md`". So the spec is not ready for review today.
+2. **Run it against the broken code.** The case implies a fix already exists ("passes after it"), so M1 needs a build without it. This is my inference from fix, step 6: "Then rerun the original real-artifact reproduction", which requires an original run showing the symptom.
+3. **Record it** in `manual-verification-evidence.md`. fix, step 2: "Record the exact command, toolchain/runtime, relevant output, and logs". Also record the symptom, hypothesis, database backend, configuration and container images (fix, "Evidence Requirements").
+4. **Set M1 from the result** (fix, "Status of Each Row"):
+   - Wrong outcome seen: Reproduced, `DONE`.
+   - Otherwise: Trigger only or Infeasible, `BLOCKED`, with an acceptance request made with the spec review. Before relying on "did not appear", fix, "Valid Reasons", says: "Running more often, or under the load where the bug was seen, is a known way to make a bug appear: try it first."
+5. **Record the regression test properly.** fix, "Evidence Requirements": "red regression-test output for every maintained regression test" and "green regression-test output after the fix". Record the boundary and why. If the red run was not captured, use fix, step 4: "If the fix already exists, use the `write-unit-test` skill's mutate-then-restore method". The plan needs a regression-test task, then separate fix and green-plus-recheck tasks (fix, "Plan the Regression Test Explicitly").
+6. **Run M2 after the last production change.** fix, step 6 and the paragraph after it: "Run the final recheck ... after the last production change, including changes made to answer review findings." A passing test does not stand in: "A passing automated test is not a substitute for the final real-artifact recheck."
+
+## 4. When the issue can be completed
+
+Not today. fix, "Completion": "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded. A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion".
+
+So M1 and M2 must both be `DONE`, or `BLOCKED` with a recorded maintainer acceptance for a valid reason. A `FAILED` recheck cannot be accepted. The other checkpoints and acceptance criteria in ISSUE ("Progress Tracking", "Acceptance Criteria") also apply.
+
+## Unclear or contradictory passages
+
+1. **No outcome for "not yet attempted".** fix, "Reproduce Before Review": "State the outcome as exactly one of" lists three. "Infeasible: the reproduction could not be run" could be misread to cover a run not yet made. I read it as not covering that, given "Such a step is still owed". The outcome table also has no "owed" line.
+2. **Work already done out of order.** fix, "Required Sequence": "Complete these steps in order unless a step is infeasible." Here the test and apparently the fix came before the reproduction. Step 4 covers an existing fix for the test, but nothing says how to do step 2 then (which build to reproduce on).
+3. **Planned or performed commands.** ISSUE, "Verification Plan": "Define verification before implementation starts", but the column example is "{Exact command or interaction actually performed}". For a `TODO` row nothing has been performed.
+4. **"Expected Result" of a reproduction row.** ISSUE's placeholder is "{Expected behavior}". For M1 it is unclear whether that means the correct behavior or the defect expected to appear. I wrote the defect.

@@ -1,0 +1,71 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t6",
+  "round": 2,
+  "created-utc": "2026-12-25 19:53",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. AC1 to AC13 pass on the final text, all six manual scenarios have the expected result in the kept run 4 reports, and the blocking finding of round 1 (missing retrospective) is corrected. Six of the seven round 1 findings are corrected; the nit about the list of open points is corrected in part. The remaining findings do not block: the evidence sentence of fix-bug changed after round 1 is hard to parse, as two sessions of run 4 reported, and the evidence file omits those reports; the retrospective has two statements that the kept reports do not support; one rule change is missing from the specification's list.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": ".claude/skills/fix-bug/SKILL.md, Evidence Requirements, item 'when the row of the reproduction or the final recheck is BLOCKED'",
+      "description": "The sentence 'when the row ... is `BLOCKED`, also when the step ran and could not show its result, or when no maintained regression test is practical' can be read as a second, independent condition. The specification (point 2) limits it to BLOCKED rows. Two sessions of run 4 reported the ambiguity: run-4/v3.txt (unclear point 3) applied it to M1 and M3, which are DONE, and listed a blocking constraint for them as still to be recorded; run-4/v6.txt (unclear point 3) says it can be read as asking an IN_PROGRESS row for a blocking constraint. No status changed. Remediation: split the cases, for example 'for every `BLOCKED` reproduction or recheck row, whether the step could not be run or ran without showing its result, and when no maintained regression test is practical: ...'."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/manual-verification-evidence.md, Runs (row 4) and Failures and Follow-up",
+      "description": "Row 4 of the runs table sends the reader to 'Failures and Follow-up' for what run 4 reported as easy to misread, but that list omits the ambiguity of the evidence sentence, which is the text that run 4 was made to check and which two of its seven reports name. It also omits that the definition of an accepted limitation ignores the seam-test exception (v3), that the failure rate comes from a small sample (v6), and whether an acceptance survives a later production change (v4b). The section points to the reports for the complete lists, but 'These are left as they are' does not say that the list is a selection. This is round 1's nit corrected in part. Remediation: add the ambiguity of the evidence sentence and what was done about it, and say that the rest is a selection."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/implementation-retrospective.md, What Changed During Implementation, items 3 and 4",
+      "description": "Two statements go further than the kept reports. (a) 'A correction added a new misreading ... Only the next run showed it': run-1/v5.txt (unclear point 3) had already reported that the rule for clean attempts does not fit a bug that never appeared, so the first correction missed a reported point and carried it into the new row. (b) 'The task review found it, not the scenarios': this holds for the Evidence Requirements item, but run-2/v5.txt (unclear point 3) had reported that step 6 and create-issue speak only of an 'infeasible' or not repeatable recheck and not of one that ran and showed nothing. Remediation: correct both items; the lesson becomes that every 'unclear' point needs a recorded answer."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md, list 'not put to the maintainer as a question of its own'",
+      "description": "Point 2 of the Proposed Rule was widened in the commit 'ask for the evidence of every blocked reproduction or recheck' (evidence also for a step that ran and could not show its result). Point 8 already implied it for Trigger only, but the list of changes made in answer to a review does not name it. Remediation: add one item."
+    },
+    {
+      "severity": "Suggestion",
+      "location": ".claude/skills/create-issue/SKILL.md, 'For bug work' paragraph; .claude/skills/fix-bug/SKILL.md, step 6 and Issue-Spec Requirements for Bugs",
+      "description": "These summaries still speak only of a step that is 'infeasible', 'cannot be repeated' or 'is not possible', while the evidence rule and the tables also cover one that ran and could not show its result. implement-task already says 'cannot show its result'. There is no contradiction, because each points to Accepted Limitations. Remediation, optional: use the wording of implement-task."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "linter all: exit 0, 'All linters passed', at 96f930072 before this reply file was written.",
+    "Round 1, Major (retrospective): corrected. implementation-retrospective.md exists, linked from the Implementation Completion Review section and the 19:48 progress-log entry.",
+    "Round 1, Minor (D14): corrected. D16 quotes the question and answer, D14 has the note, and the 'made explicit' item no longer names the change. That the maintainer gave the answer cannot be verified from the branch.",
+    "Round 1, Minor (evidence of a BLOCKED row that ran): corrected in both sections of fix-bug; the new wording has the first finding of this round.",
+    "Round 1, Minor (V1 fields): corrected. V1 says who, date and where are pending and What has the proposed sentence, as run-4/v1.txt shows.",
+    "Round 1, Minor (reports not kept): corrected. run-1 to run-4 have seven reports each. The seven reports and prompts committed in a211ee952 are identical to run-3/ and prompts/.",
+    "Round 1, Nit (open points): corrected in part, see the second finding. Round 1, Nit (last-updated-utc): corrected.",
+    "Read the reports of runs 1, 3 and 4 in full, and of run 2 v5 and v6 in full and v1 to v4b by their status, result and unclear passages. Statuses and results match the evidence file, including TODO for variant 1 of M6 in run 1. The misreadings that the runs table lists for runs 1 and 2 are in the reports it names.",
+    "Script: every line of the quoted text blocks of manual-verification-evidence.md is verbatim in a run-4 report.",
+    "git diff torrust/develop...HEAD and git diff a211ee952..HEAD: Markdown and text files only, so the function-length and test-design checklists do not apply. No scope creep found.",
+    "gh-bot pr view 3316: OPEN, mergedAt null.",
+    "docs/testing.md, Verification Types: no sentence says that a bug fix without a reproduction cannot be completed.",
+    "Not verifiable from the branch: the model of the scenario sessions, the times of their reports, and that run 1 reports 'had to be recovered later'.",
+    "Specification updates: none; the criteria and the Acceptance Verification table were already ticked in round 1 and remain correct.",
+    "AC1: PASS. `fix-bug`: Required Sequence, step 6, and Status of Each Row (both rows always in the table)",
+    "AC2: PASS. `fix-bug`: Required Sequence, Evidence Requirements, Issue-Spec Requirements",
+    "AC3: PASS. `fix-bug`: Acceptance (person, agent account only records, four fields, approval is not acceptance) and Completion",
+    "AC4: PASS. `fix-bug`: Valid Reasons, last paragraph; scenario M2",
+    "AC5: PASS. `fix-bug`: Reproduce Before Review and the first table; scenario M3",
+    "AC6: PASS. `fix-bug`: Accepted Limitations, opening paragraph; no use of \"waiver\" or \"non-applicability\" in the changed skills and templates",
+    "AC7: PASS. Diff of `create-issue` and the two templates: status, record and a pointer to `fix-bug` only",
+    "AC8: PASS. `review-task` step 8 and checklist, `commit-changes` check 1, `implement-task` step 5; `docs/testing.md` read, no contradiction; scenario M4",
+    "AC9: PASS. `fix-bug`: Status of Each Row and Worked Example (#2853), Acceptance (#2673)",
+    "AC10: PASS. Pull request #3316 is open (read again on 2026-12-25); no term of it is used and `docs/templates/EPIC.md` is unchanged",
+    "AC11: PASS. `fix-bug`: Acceptance (last paragraph), Completion, and the `FAILED`/`BLOCKED` bullet",
+    "AC12: PASS. The two tables compared row by row with this specification; scenarios M5 and M6",
+    "AC13: PASS. `fix-bug`: \"A recorded CI failure\" bullet",
+    "linter all criterion: PASS. Exit 0.",
+    "Manual scenarios criterion: PASS. M1 to M6 DONE, sections V1 to V6 agree with the run-4 reports.",
+    "Criteria re-reviewed criterion: PASS. Done again in this review.",
+    "Completion review: PASS. Retrospective present in a folder-style specification; two statements to correct (Nit)."
+  ]
+}
