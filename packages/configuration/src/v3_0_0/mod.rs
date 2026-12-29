@@ -530,11 +530,26 @@ impl Configuration {
 
         self
     }
+
+    /// UDP trackers do not check authentication keys, so a private tracker cannot have them.
+    fn validate_udp_trackers_run_only_in_public_mode(&self) -> Result<(), SemanticValidationError> {
+        let has_udp_trackers = self
+            .udp_trackers
+            .as_ref()
+            .is_some_and(|udp_trackers| !udp_trackers.is_empty());
+
+        if self.core.private && has_udp_trackers {
+            return Err(SemanticValidationError::UdpTrackersInPrivateMode);
+        }
+
+        Ok(())
+    }
 }
 
 impl Validator for Configuration {
     fn validate(&self) -> Result<(), SemanticValidationError> {
         self.core.validate()?;
+        self.validate_udp_trackers_run_only_in_public_mode()?;
         self.application.validate()
     }
 }
@@ -546,6 +561,7 @@ mod tests {
     use std::fs;
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
+    use rstest::rstest;
     use secrecy::SecretString;
 
     use crate::Info;
@@ -997,6 +1013,48 @@ mod tests {
             ),
             "20 + 5 is not below the default deadline of 25: {result:?}"
         );
+    }
+
+    #[rstest]
+    #[case::one_udp_tracker(vec![UdpTracker::default()])]
+    #[case::several_udp_trackers(vec![UdpTracker::default(), UdpTracker::default()])]
+    fn it_should_reject_a_private_tracker_with_udp_trackers(#[case] udp_trackers: Vec<UdpTracker>) {
+        // Arrange
+        let configuration = configuration_with(true, Some(udp_trackers));
+
+        // Act
+        let result = configuration.validate();
+
+        // Assert
+        assert!(
+            matches!(result, Err(SemanticValidationError::UdpTrackersInPrivateMode)),
+            "UDP trackers check no authentication key, so a private tracker cannot have them: {result:?}"
+        );
+    }
+
+    #[rstest]
+    #[case::private_without_the_udp_trackers_key(true, None)]
+    #[case::private_with_an_empty_udp_trackers_list(true, Some(vec![]))]
+    #[case::public_with_a_udp_tracker(false, Some(vec![UdpTracker::default()]))]
+    fn it_should_accept_udp_trackers_only_in_a_public_tracker(
+        #[case] private: bool,
+        #[case] udp_trackers: Option<Vec<UdpTracker>>,
+    ) {
+        // Arrange
+        let configuration = configuration_with(private, udp_trackers);
+
+        // Act
+        let result = configuration.validate();
+
+        // Assert
+        assert!(result.is_ok(), "{result:?}");
+    }
+
+    fn configuration_with(private: bool, udp_trackers: Option<Vec<UdpTracker>>) -> Configuration {
+        let mut configuration = Configuration::default();
+        configuration.core.private = private;
+        configuration.udp_trackers = udp_trackers;
+        configuration
     }
 
     #[test]

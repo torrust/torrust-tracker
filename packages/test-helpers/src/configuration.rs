@@ -185,12 +185,13 @@ pub fn ephemeral_public() -> Configuration {
     cfg
 }
 
-/// Ephemeral configuration with `private` mode.
+/// Ephemeral configuration with `private` mode and no UDP tracker, which private mode rejects.
 #[must_use]
 pub fn ephemeral_private() -> Configuration {
     let mut cfg = ephemeral();
 
     cfg.core.private = true;
+    cfg.udp_trackers = None;
 
     cfg
 }
@@ -205,12 +206,13 @@ pub fn ephemeral_listed() -> Configuration {
     cfg
 }
 
-/// Ephemeral configuration with `private_listed` mode.
+/// Ephemeral configuration with `private_listed` mode and no UDP tracker, which private mode rejects.
 #[must_use]
 pub fn ephemeral_private_and_listed() -> Configuration {
     let mut cfg = ephemeral();
 
     cfg.core.private = true;
+    cfg.udp_trackers = None;
     cfg.core.listed = true;
 
     cfg

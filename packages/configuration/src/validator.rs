@@ -14,6 +14,12 @@ pub enum SemanticValidationError {
     #[error("Private mode section in configuration can only be included when the tracker is running in private mode.")]
     UselessPrivateModeSection,
 
+    // adr: docs/adrs/20261229133322_reject_private_mode_with_udp_trackers_configured.md
+    #[error(
+        "UDP trackers cannot run in private mode because they do not check authentication keys, but `core.private` is `true` and `[[udp_trackers]]` are configured. Remove every `[[udp_trackers]]` section, or set `core.private = false` and remove `[core.private_mode]` if it is present."
+    )]
+    UdpTrackersInPrivateMode,
+
     #[error(
         "application.shutdown.{slowest_drain_key} ({slowest_drain_in_secs} s) plus application.shutdown.event_listener_drain_in_secs ({event_listener_drain_in_secs} s) must be less than application.shutdown.deadline_in_secs ({deadline_in_secs} s): event listeners are stopped only after the HTTP and UDP servers finish draining, so both stages must fit in the deadline. Lower the drain budgets or raise the deadline (and the external stop timeout of your container runtime or service manager with it)."
     )]

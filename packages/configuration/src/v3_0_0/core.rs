@@ -37,6 +37,9 @@ pub struct Core {
     pub listed: bool,
 
     /// When `true` clients require a key to connect and use the tracker.
+    ///
+    /// UDP trackers do not check keys, so a configuration that is private and has UDP trackers is
+    /// rejected.
     #[serde(default = "Core::default_private")]
     pub private: bool,
 
