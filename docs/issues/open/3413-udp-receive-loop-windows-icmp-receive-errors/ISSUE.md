@@ -9,13 +9,14 @@ github-issue: 3413
 spec-path: docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
 branch: "3413-udp-receive-loop-windows-icmp-receive-errors-spec"
 related-pr: null
-last-updated-utc: "2026-12-29 09:22"
+last-updated-utc: "2026-12-29 09:38"
 semantic-links:
   skill-links:
     - create-issue
   related-artifacts:
     - .claude/skills/fix-bug/SKILL.md
     - .claude/skills/create-issue/SKILL.md
+    - docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/manual-verification-evidence.md
     - packages/udp-server/src/server/launcher.rs
     - packages/udp-server/docs/adrs/20261215114822_treat_per_datagram_udp_receive_errors_as_dropped_datagrams.md
 ---
@@ -133,6 +134,7 @@ The log is append-only: never change or delete an entry.
 
 - 2026-12-29 09:11 UTC - Contributor (Claude Opus 4.8) - Drafted the folder-style bug specification for the recoverable-Windows-ICMP-receive-errors hardening follow-up to PR #3294 / issue #3366. Classified as a bug with reproduction documented as infeasible (the #3366 probe could not provoke `WSAENETRESET`). Awaiting maintainer review of the draft and the GitHub issue text. - this spec
 - 2026-12-29 09:22 UTC - Contributor (Claude Opus 4.8) - Maintainer approved the draft as-is (Bug, p2, all three codes). Created public GitHub issue #3413, moved the spec from `drafts/` to `open/3413-udp-receive-loop-windows-icmp-receive-errors/`, and set frontmatter `github-issue`, `spec-path`, `status: planned` and the `-spec` branch. GitHub stored the issue type as `none` (the contributor account has no triage access); the maintainer sets the `Bug` type by hand. - https://github.com/torrust/torrust-tracker/issues/3413
+- 2026-12-29 09:38 UTC - Contributor (Claude Opus 4.8) - Opened spec-only PR #3414 against `develop`. Addressed a CodeRabbit minor finding by creating the issue-local `manual-verification-evidence.md` that the Bug-Fix Process referenced: it records the reproduction attempt as infeasible (the #3366 Windows probe could not provoke `WSAENETRESET` on either socket mode) with the probe output as substitute evidence (V3 `DONE`; V1/V2 pending implementation). Greptile reviewed 5/5 with no findings. - https://github.com/torrust/torrust-tracker/pull/3414
 
 ## Acceptance Criteria
 
@@ -165,7 +167,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | Red classifier test before the fix                   | Add the 10052/10051/10065 `Drop` unit tests, run `cargo test -p torrust-tracker-udp-server` before T2       | The three new tests fail (today the codes classify as `Stop`)                   | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | Green classifier tests after the fix                 | Run `cargo test -p torrust-tracker-udp-server` after T2                                                      | All classifier tests pass; no existing test regresses                           | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Reproduction-infeasibility record                    | Summarize the #3366 probe outcome for 10052 and why on-demand provocation is infeasible                      | Documented infeasibility with the strongest substitute evidence                 | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | Reproduction-infeasibility record                    | Summarize the #3366 probe outcome for 10052 and why on-demand provocation is infeasible                      | Documented infeasibility with the strongest substitute evidence                 | DONE   | `manual-verification-evidence.md` section V3 |
 
 Notes:
 
