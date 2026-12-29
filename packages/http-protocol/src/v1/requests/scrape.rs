@@ -141,11 +141,11 @@ mod tests {
         use torrust_info_hash::InfoHash;
 
         use crate::v1::query::Query;
-        use crate::v1::requests::scrape::{INFO_HASH, Scrape};
+        use crate::v1::requests::scrape::Scrape;
 
         #[test]
-        fn should_be_instantiated_from_the_url_query_with_only_one_infohash() {
-            let raw_query = Query::from(vec![(INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0")]).to_string();
+        fn it_should_be_instantiated_from_the_url_query_with_only_one_infohash() {
+            let raw_query = "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0";
 
             let query = raw_query.parse::<Query>().unwrap();
 
@@ -163,13 +163,18 @@ mod tests {
         mod when_it_is_instantiated_from_the_url_query_params {
 
             use crate::v1::query::Query;
-            use crate::v1::requests::scrape::{INFO_HASH, Scrape};
+            use crate::v1::requests::scrape::{ParseScrapeQueryError, Scrape};
 
             #[test]
             fn it_should_fail_if_the_query_does_not_include_the_info_hash_param() {
-                let raw_query_without_info_hash = "another_param=NOT_RELEVANT";
+                let query = "another_param=NOT_RELEVANT".parse::<Query>().unwrap();
 
-                assert!(Scrape::try_from(raw_query_without_info_hash.parse::<Query>().unwrap()).is_err());
+                let error = Scrape::try_from(query).unwrap_err();
+
+                assert!(
+                    matches!(&error, ParseScrapeQueryError::MissingParam { param_name } if param_name == "info_hash"),
+                    "expected a missing info_hash error, got {error:?}"
+                );
             }
 
             /// A scrape asks for several swarms by repeating `info_hash`
@@ -206,23 +211,40 @@ mod tests {
                 fn it_should_keep_identical_info_hashes_as_they_are_asked() {
                     let info_hashes = info_hashes_of(&format!("info_hash={HASH_1}&info_hash={HASH_1}"));
 
-                    assert_eq!(info_hashes.len(), 2);
-                    assert_eq!(info_hashes[0], info_hashes[1]);
+                    assert_eq!(
+                        info_hashes,
+                        vec![
+                            "3b245504cf5f11bbdbe1201cea6a6bf45aee1bc0".parse::<InfoHash>().unwrap(),
+                            "3b245504cf5f11bbdbe1201cea6a6bf45aee1bc0".parse::<InfoHash>().unwrap(),
+                        ]
+                    );
                 }
 
                 #[test]
                 fn it_should_ignore_an_unknown_param_that_is_repeated() {
                     let info_hashes = info_hashes_of(&format!("info_hash={HASH_1}&foo=1&foo=2"));
 
-                    assert_eq!(info_hashes.len(), 1);
+                    assert_eq!(
+                        info_hashes,
+                        vec!["3b245504cf5f11bbdbe1201cea6a6bf45aee1bc0".parse::<InfoHash>().unwrap()]
+                    );
                 }
             }
 
             #[test]
-            fn it_should_fail_if_the_info_hash_param_is_invalid() {
-                let raw_query = Query::from(vec![(INFO_HASH, "INVALID_INFO_HASH_VALUE")]).to_string();
+            fn it_should_fail_if_the_info_hash_param_does_not_decode_to_20_bytes() {
+                let query = "info_hash=INVALID_INFO_HASH_VALUE".parse::<Query>().unwrap();
 
-                assert!(Scrape::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                let error = Scrape::try_from(query).unwrap_err();
+
+                assert!(
+                    matches!(
+                        &error,
+                        ParseScrapeQueryError::InvalidInfoHashParam { param_name, param_value, .. }
+                            if param_name == "info_hash" && param_value == "INVALID_INFO_HASH_VALUE"
+                    ),
+                    "expected an invalid info_hash error with the raw value, got {error:?}"
+                );
             }
         }
 
@@ -231,12 +253,43 @@ mod tests {
         /// hold no source path (see
         /// `docs/adrs/20261118045443_errors_do_not_record_source_locations.md`).
         mod describing_a_rejected_query {
+            use rstest::rstest;
+
             use crate::test_helpers::assert_names_no_source_path;
             use crate::v1::query::Query;
-            use crate::v1::requests::scrape::Scrape;
+            use crate::v1::requests::scrape::{ParseScrapeQueryError, Scrape};
+            use crate::v1::responses;
 
             fn rejection_message(raw_query: &str) -> String {
                 Scrape::try_from(raw_query.parse::<Query>().unwrap()).unwrap_err().to_string()
+            }
+
+            #[test]
+            fn it_should_give_a_rejected_scrape_the_failure_reason_of_an_invalid_scrape_request() {
+                let error = ParseScrapeQueryError::MissingParams;
+
+                let response = responses::error::Error::from(error);
+
+                assert_eq!(
+                    response.failure_reason,
+                    "Invalid scrape request: missing query params for scrape request: the URL has no query string"
+                );
+            }
+
+            /// Each value has a line break and is longer than the 64 characters a reply may repeat.
+            #[rstest]
+            #[case::a_wrong_length(
+                format!("\n{}", "v".repeat(100)),
+                format!("invalid param value \\n{}... for info_hash: it must percent-decode to exactly 20 bytes", "v".repeat(63))
+            )]
+            #[case::a_malformed_percent_escape(
+                format!("%zz\n{}", "v".repeat(100)),
+                format!("invalid param value %zz\\n{}... for info_hash: a '%' must be followed by two hexadecimal digits", "v".repeat(60))
+            )]
+            fn it_should_cut_and_escape_the_info_hash_that_a_message_repeats(#[case] value: String, #[case] expected: String) {
+                let message = rejection_message(&format!("info_hash={value}"));
+
+                assert_eq!(message, expected);
             }
 
             #[test]

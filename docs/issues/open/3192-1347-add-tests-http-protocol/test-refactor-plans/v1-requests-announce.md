@@ -4,14 +4,14 @@ issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/v1/requests/announce.rs
 status: done
-last-updated-utc: "2026-12-22 18:42"
+last-updated-utc: "2026-12-25 21:07"
 ---
 
 # `v1/requests/announce.rs` File Test Plan
 
 Follow the shared [guidance](README.md). Ledger row 1. This record covers the parse side (slice S1); the
-client side (`AnnounceBuilder`, `Display for Announce`, `Display` of `Event` and `Compact`) is listed
-below and gets its own decision section when S2 starts. Status: **parse side done**: the maintainer approved this record on 2026-12-14
+client side (`AnnounceBuilder`, `Display for Announce`, `Display` of `Event` and `Compact`) is decided
+in [Client Side (Slice S2)](#client-side-slice-s2), which is done too. Status: **done**: the maintainer approved this record on 2026-12-14
 (gate 1), with the renames, and the completed parse side on 2026-12-14 (gate 2); the sections up to the questions are the
 approved plan, and the deviations found after the rebase are in [Amendments](#amendments-after-the-rebase-2026-12-14).
 
@@ -159,3 +159,108 @@ conversion owns; `query.rs` tests the text itself.
 `cargo +nightly fmt --all -- --check`; `cargo clippy -p torrust-tracker-http-protocol --all-targets` (no
 warnings); `git diff --check`; the pre-commit gate at commit; unit-only coverage before and after in the table
 above.
+
+## Client Side (Slice S2)
+
+Status: **applied**: the maintainer approved this section (gate 1) on 2026-12-25 and the completed file (gate 2)
+on 2026-12-25. The parts up to the question are the approved plan.
+
+### Current State Of The Client Side
+
+- **Unit-only coverage:** 575 / 636 lines, measured 2026-12-25 on the S2 branch after `scrape_builder.rs` (234 unit tests).
+  Stable Rust 1.100.1, `cargo-llvm-cov` 0.9.1.
+- **Users:** the console client builds the announce from the options the user typed; the tracker checker sends the
+  default values with an info-hash; `axum-http-server` contract tests use the builder throughout.
+- **Owners re-checked on 2026-12-25:** no commit on `torrust/develop` touches this package since the S2 branch point.
+  Empty query segments and the rejection counter are still drafts.
+- **Existing test:** `it_should_serialize_an_empty_peer_ip_parameter` is the only one that writes an announce. Clean, no
+  change.
+
+### Mutants Tried On The Client Side (2026-12-25)
+
+23 mutants, each applied alone, the file restored and checked with `cmp`. The existing 234 unit tests kill one (A4).
+A throwaway draft of the tests below, not kept in the tree, kills all 23.
+
+| Mutant | Existing tests | Draft tests |
+| --- | --- | --- |
+| A1 `downloaded` is written as `uploaded`; A2 `left` is not written; A3 `numwant` is misnamed; A5 the `ip` is not written; A6 the peer id is written as the info-hash | **survived** | killed: the every-param test and the property |
+| A4 the separator is `;` | killed | killed |
+| A7 `stopped` is written as `completed`; A8 `empty` is written as `none`; A9 `compact` accepted is written as `0` | **survived** | killed: the word tests and the property |
+| A10 `with_uploaded` sets `downloaded`; A11, A13 to A16, A18: `with_event`, `with_port`, `with_numwant`, `with_peer_id`, `with_ip`, `with_info_hash` ignore their value | **survived** | killed: only the every-param test |
+| A12 `without_compact` leaves a `compact` param | **survived** | killed: only its own test |
+| A17 `left` is cut to 32 bits; A19 an IPv4-mapped IPv6 address is written as IPv4 | **survived** | killed: only the property |
+| E1 to E4 a message repeats the value whole and unescaped (`InvalidParam`, `InvalidInfoHashParam`, `InvalidPeerIdParam`, `MalformedPercentEncoding`) | **survived** | killed: each only by its own case |
+
+### Coverage And Decision Analysis Of The Client Side
+
+| Behavior group | Classification | Decision |
+| --- | --- | --- |
+| The text of an announce with every param | Unit | One test through all the setters, with the whole literal text. Every value differs from the default and from the others, so an ignored or crossed setter fails it. |
+| The text with no optional param | Unit | One test: only `info_hash`, `peer_id` and `port` are written. |
+| `without_compact` | Unit | One test, starting from a builder that holds `compact`. |
+| `Display` of `Event` and `Compact` | Unit | Two `rstest`s with the literal words (4 and 2 cases). |
+| `NumberOfBytes::get` | Unit | Reached by the every-param test; no test of its own. |
+| A message cuts and escapes the value it repeats | Unit | The four-case `rstest` approved at gate 1 of [`scrape.rs`](v1-requests-scrape.md). Each case checks only the cut and escaped value, not the text around it. |
+| `AnnounceBuilder::with_default_values` | Unselected (question 1) | Not pinned. |
+| `Display` drops `PeerIp::DnsName` and `PeerIp::Invalid` | Finding F6, noted | Not pinned; it limits the property's domain. |
+
+### Property-Test Decision For The Client Side
+
+One property, `quickcheck`: **an announce written by `Display` is read back by the parser as the same announce**, over
+every state that can be written: any info-hash, peer id, port, byte count and `numwant`, an absent, empty, IPv4, IPv6
+or IPv4-mapped IPv6 `ip`, and every `event` and `compact` value. It is kept because it protects states that the examples
+miss: A17 and A19 survive the other draft tests, and the property killed both in each of three runs. It does not replace
+the literal texts: a name misspelled in both the builder and the parser would still pass it.
+
+### Question For The Maintainer (Client Side)
+
+1. **The default values of the builder.** `with_default_values` sends a made-up peer id, port 17548, `event=started` and
+   `compact=0`. Its documentation calls them "default test values", but the console client and the tracker checker send
+   them too. Unlike F8 they surprise nobody: each setter replaces its own value. Recommendation: do not pin them, since a
+   test would only repeat the constants.
+
+### Maintainer Decision (Client Side, Gate 1, 2026-12-25)
+
+Given in this issue's implementation session on 2026-12-25 ("Approve plan"), to the question "Approve the announce.rs
+client-side test plan, leaving the defaults untested?": approved as proposed. The default values are not pinned.
+
+### Maintainer Decision (Client Side, Gate 2, 2026-12-25)
+
+Given in this issue's implementation session on 2026-12-25 ("Approve announce.rs"): the completed client side is approved
+as applied, and committed as its per-file commit.
+
+### Results Of The Client Side (2026-12-25)
+
+Toolchains: stable Rust 1.100.1 for tests and coverage, `cargo-llvm-cov` 0.9.1, nightly rustfmt for formatting.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Unit tests of the package (`--lib`) | 234 | 248 |
+| `announce.rs` lines | 575 / 636 | 712 / 714 |
+| Package unit-only lines | 1,863 / 2,048 (90.97%) | 2,000 / 2,126 (94.07%) |
+| Package unit-only regions | 2,140 / 2,345 (91.26%) | 2,280 / 2,410 (94.61%) |
+| Package unit-only functions | 283 / 317 (89.27%) | 302 / 324 (93.21%) |
+
+Fourteen test cases were added and none was removed; no production code changed. The two lines still uncovered are the
+unreachable `panic!` arms of two test helpers.
+
+The 23 mutants were applied again to the finished file, each alone, and the file restored and checked with `cmp`. All
+are killed, by the tests that the plan names. The property was also run five times with 20,000 announces each
+(`QUICKCHECK_TESTS=20000`) and passed.
+
+### Prose-First AAA Review Of The Client Side (every added test)
+
+| Test | Arrange (the one causal state) | Act | Assert (literal, independent) | Outcome |
+| --- | --- | --- | --- | --- |
+| `it_should_write_every_param_the_builder_was_given` | an announce built with every value setter, each value different from the default | `to_string` | the whole literal text | clean |
+| `it_should_write_only_the_mandatory_params_when_the_optional_ones_are_absent` | an announce with no optional value | `to_string` | the whole literal text | clean |
+| `it_should_remove_the_compact_param_that_the_builder_already_holds` | a builder that holds `compact` | `without_compact` | `None` | clean |
+| `it_should_write_each_event_as_its_word` (4 cases), `it_should_write_the_compact_preference_as_one_or_zero` (2 cases) | one value | `to_string` | the literal word | clean |
+| `it_should_cut_and_escape_the_value_that_a_message_repeats` (4 cases) | one value with a line break and over 64 characters | `rejection_message` (existing helper) | the message contains the cut and escaped value; the kept length (63 and 60) is counted by hand | clean |
+| `it_should_be_read_back_by_the_parser_as_the_same_announce` | any announce that can be written | write it and parse it | equal to the original | clean; a property, so its expected value is its input |
+
+### Validation Of The Client Side
+
+`cargo test -p torrust-tracker-http-protocol` (248 unit tests and the 12 + 2 doctests passed);
+`cargo clippy -p torrust-tracker-http-protocol --all-targets` (no warnings); `cargo +nightly fmt --all -- --check`;
+`git diff --check`; the pre-commit gate at commit.
