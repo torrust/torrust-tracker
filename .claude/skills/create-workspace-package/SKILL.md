@@ -4,18 +4,18 @@ description: Create a new package or crate in the Cargo workspace. Use when addi
 metadata:
   author: torrust
   version: "1.0"
-semantic-links:
-  related-artifacts:
-    - Cargo.toml
-    - deny.toml
-    - packages/AGENTS.md
-    - docs/packages.md
-    - docs/templates/PACKAGE-README.md
-    - docs/release-process/workspace-packages.md
-    - .claude/skills/add-workspace-member/SKILL.md
-    - .claude/skills/add-rust-dependency/SKILL.md
-    - .claude/skills/create-adr/SKILL.md
-    - .claude/skills/release-new-version/SKILL.md
+  semantic-links:
+    related-artifacts:
+      - Cargo.toml
+      - deny.toml
+      - packages/AGENTS.md
+      - docs/packages.md
+      - docs/templates/PACKAGE-README.md
+      - docs/release-process/workspace-packages.md
+      - .claude/skills/add-workspace-member/SKILL.md
+      - .claude/skills/add-rust-dependency/SKILL.md
+      - .claude/skills/create-adr/SKILL.md
+      - .claude/skills/release-new-version/SKILL.md
 ---
 
 # Create a Workspace Package

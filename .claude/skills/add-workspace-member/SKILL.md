@@ -4,14 +4,14 @@ description: Add or remove a Cargo workspace member in the root members list. Us
 metadata:
   author: torrust
   version: "2.1"
-semantic-links:
-  related-artifacts:
-    - Cargo.toml
-    - Containerfile
-    - .dockerignore
-    - .claude/skills/add-rust-dependency/SKILL.md
-    - .claude/skills/create-workspace-package/SKILL.md
-    - docs/adrs/20260929183441_build_container_from_positive_lists_with_external_only_dependency_cache.md
+  semantic-links:
+    related-artifacts:
+      - Cargo.toml
+      - Containerfile
+      - .dockerignore
+      - .claude/skills/add-rust-dependency/SKILL.md
+      - .claude/skills/create-workspace-package/SKILL.md
+      - docs/adrs/20260929183441_build_container_from_positive_lists_with_external_only_dependency_cache.md
 ---
 
 # Add a Cargo Workspace Member
