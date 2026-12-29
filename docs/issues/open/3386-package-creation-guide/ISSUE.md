@@ -8,8 +8,8 @@ epic: null
 github-issue: 3386
 spec-path: docs/issues/open/3386-package-creation-guide/ISSUE.md
 branch: "3386-package-creation-guide"
-related-pr: 3389
-last-updated-utc: "2026-12-29 11:42"
+related-pr: 3422
+last-updated-utc: "2026-12-29 11:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -466,6 +466,7 @@ with GPG.
 - 2026-12-28 12:15 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3389.
 - 2026-12-28 12:29 UTC - Claude Code (Claude Fable 5.2) - Addressed the first reviews of pull request #3389 (Greptile and CodeRabbit, five findings): steps 4, 9, 10 and 13 of the checklist corrected. Audit record: `docs/pr-reviews/pr-3389-review/PR-REVIEW.md`.
 - 2026-12-29 11:42 UTC - Claude Code (Claude Sonnet 5.6) - Implemented the skill, the design rule and the links. T0: `git diff` from `bd4d189bf` to `c794303fd` changes none of the artifacts the tables name except `tests/AGENTS.md`, and #2981, #2982, #2594, #2763 and #3124 are still open, so no correction was needed. Running M1 corrected two verification commands: `cargo machete --with-metadata` and the workspace packaging check replace `cargo machete` and `cargo publish --dry-run` for a single crate. M1 and M2 passed; M3 is blocked. AC7 waits for the follow-up issues, which do not exist yet. No retrospective: nothing else differed from the plan.
+- 2026-12-29 11:47 UTC - Claude Code (Claude Sonnet 5.6) - Opened the implementation pull request #3422.
 
 ## Acceptance Criteria
 
@@ -554,5 +555,5 @@ None planned.
   draft), #2583 (first publish of workspace crates), #2576 (package READMEs, closed), #2766 (where
   the request came up)
 - Follow-ups: F1, F2, F4 (issue numbers to be added)
-- Related PRs: #3389 (specification)
+- Related PRs: #3389 (specification), #3422 (implementation)
 - Related ADRs: see [Architectural Decisions](#architectural-decisions)
