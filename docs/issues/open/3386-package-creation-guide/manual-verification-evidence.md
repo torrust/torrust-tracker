@@ -56,6 +56,54 @@ not yet use its dependency. `cargo package -p` built against the published
 `torrust-tracker-primitives-3.0.0` and failed with `error[E0599]` in that crate. The first runs of
 `linter all` failed on clippy's `missing_const_for_fn` in the throwaway code itself.
 
+Last lines of the program output (`cargo metadata` printed only its JSON document; the `linter all`,
+pre-commit and `recipe` runs are the ones with all three throwaway crates present):
+
+```text
+$ cargo machete (first run)
+cargo-machete found the following unused dependencies in this directory:
+torrust-tracker-example-skill-check -- ./packages/example-skill-check/Cargo.toml:
+torrust-tracker-primitives
+If you believe cargo-machete has detected an unused dependency incorrectly,
+
+$ cargo deny check bans
+bans ok
+
+$ cargo test -p torrust-tracker-example-skill-check
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test --doc -p torrust-tracker-example-skill-check
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo package --allow-dirty -p torrust-tracker-example-skill-check
+error[E0599]: no associated function or constant named `read_from` found for struct `aquatic_udp_protocol::InfoHash` in the current scope
+error[E0599]: no associated function or constant named `read_from` found for struct `aquatic_udp_protocol::PeerId` in the current scope
+error: could not compile `torrust-tracker-primitives` (lib) due to 2 previous errors
+error: failed to verify package tarball
+
+$ cargo +stable package --workspace --no-verify --allow-dirty
+Packaged 34 files, 189.2KiB (31.2KiB compressed)
+Packaged 14 files, 145.1KiB (33.3KiB compressed)
+Packaged 9 files, 57.9KiB (14.4KiB compressed)
+
+$ linter all
+2026-12-29T11:39:38.598672Z  INFO torrust_linting::cli: All linters passed
+
+$ pre-commit.sh
+[Step 8/13] Checking for unused dependencies (cargo machete --with-metadata) ... PASS (5s)
+[Step 9/13] Checking workspace layer boundary bans (cargo deny check bans) ... PASS (1s)
+SUCCESS: All pre-commit checks passed! (46s)
+
+$ docker build --target recipe
+#15 DONE 0.2s
+#16 DONE 0.2s
+#17 DONE 0.5s
+```
+
 #### Conclusion
 
 Passed after the skill was corrected: it now gives `cargo machete --with-metadata` and the
@@ -84,6 +132,29 @@ cargo test -p torrust-tracker-example-skill-tool -p example-skill-devtool   exit
 docker build --target recipe --file Containerfile .          exit 0
 linter all (after the throwaway `main` functions were made const)   exit 0
 ./contrib/dev-tools/git/hooks/pre-commit.sh                  exit 0
+```
+
+Last lines of the program output (`cargo metadata` printed only its JSON document; the `linter all`,
+pre-commit and `recipe` runs are the ones with all three throwaway crates present):
+
+```text
+$ cargo machete --with-metadata
+cargo-machete didn't find any unused dependencies in this directory. Good job!
+Done!
+
+$ cargo deny check bans
+bans ok
+
+$ cargo test -p torrust-tracker-example-skill-tool -p example-skill-devtool
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ docker build --target recipe
+#15 DONE 0.2s
+#16 DONE 0.2s
+#17 DONE 0.5s
 ```
 
 #### Conclusion
