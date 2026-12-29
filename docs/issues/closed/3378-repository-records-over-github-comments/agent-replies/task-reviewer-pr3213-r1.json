@@ -1,0 +1,54 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "pr3213",
+  "round": 1,
+  "created-utc": "2026-12-28 10:42",
+  "verdict": "REVIEW_PASSED",
+  "summary": "Reviewed the whole specification (T1 to T4, delivered by PR 3213, merge 5438ae628) at HEAD (commit \"docs(issues): [#3378] review and close out the repository-records spec\"). AC1 to AC7 pass, `linter all` exits 0, and M1 to M3 were executed again. No blocking finding. Two Minor findings: one instruction in `wait-for-pr-review` stores a decision in the pull request conversation without naming a repository record, which the spec's duplication check missed; and the V2 evidence claims a provenance citation the spec does not contain and used a substitute for the EPIC comment the scenario asks for, although one exists. Two Nits. The review ran in a general agent session that followed the task-reviewer instructions, because that agent type was not registered; the model is not the one pinned in the agent file, and the agent's stop hook did not run.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": ".claude/skills/wait-for-pr-review/SKILL.md, section Round Limit (last paragraph); docs/issues/closed/3378-repository-records-over-github-comments/ISSUE.md, section Duplication check",
+      "description": "The skill says the contributor can raise the round limit and to 'record the new limit in the pull request conversation'. It names no repository record. A raised limit is a decision and is not in policy 9's live-state list, so an agent that follows only the skill leaves the decision only on GitHub. The same instruction was in the skill at merge 5438ae628, so the spec's statements that `wait-for-pr-review` is consistent with the rule and that no other skill does this are too broad. It is not a direct contradiction (AC2 and M1 still pass): the skill does not say 'only', and recording the limit in the audit record first satisfies both. Remediation: change the skill to record the new limit in the pull request's `PR-REVIEW.md`, with an optional comment as a mirror; skill edits are out of this spec's scope, so do it as its own commit or a follow-up, and note the correction in a new progress-log entry."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/closed/3378-repository-records-over-github-comments/manual-verification-evidence.md, section V2",
+      "description": "(a) V2 says the spec's Architectural Decisions section cites the review comment as provenance. That section only says 'after the spec review raised it'; ISSUE.md has no comment URL. The URL is in the audit record of PR 3166, finding F15. (b) M2 asks for a past EPIC comment with a decision, and V2 used a review comment because its search covered EPIC #1347 and comments since 2026-12-01 only. An older one exists: josecelano on EPIC #1978, 2026-10-28, issuecomment-6474684603. The rerun on it meets the expected result (see evidence). Remediation: append a dated correction and the rerun to the evidence file; do not rewrite the earlier text."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/closed/3378-repository-records-over-github-comments/ISSUE.md, Workflow Checkpoints and Progress Log",
+      "description": "The checkpoint 'Issue closed and spec moved' is ticked while issue #3378 is still open; its parenthesis says the issue closes when the close-out PR merges, so it is disclosed but only the move is verified today. The first two log entries are out of order (2026-12-03 16:45 before 16:42). Remediation: none needed for the log, which is append-only; confirm after the merge that the issue closed."
+    },
+    {
+      "severity": "Nit",
+      "location": ".claude/skills/process-pr-review/SKILL.md, section Required Audit Fields",
+      "description": "It says to record 'a post-merge approval URL' in the Ownership section, while the post-merge section of the same skill accepts a session approval with no URL, in line with policy 9. This is outside the work of PR 3213. Remediation: reword to 'the post-merge approval record' when the skill is next edited."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "AC1 PASS: `AGENTS.md` policy 9 at HEAD states repository first and authoritative, decisions found only on GitHub recorded in the repository first, the live-state exception, and the query order (repository first, GitHub second).",
+    "AC2 PASS: policy 9 lists assignment, labels, CI results, review-thread state, `ACK` comments, recorded `ACK` waivers and merge state. M1 found no direct contradiction in the three skills; see the first finding for the round-limit gap.",
+    "AC3 PASS: policy 9 links ADR 20260821172000 and contains no table.",
+    "AC4 PASS: `docs/agents/orchestration.md` says GitHub interfaces are authoritative for live state only and points to policy 9.",
+    "AC5 PASS: a case-insensitive search, with whitespace collapsed, of every `git ls-files '*.md'` file for 'Git-tracked documents (issue and EPIC', 'only organize the work and summarize it' and 'Live state exists only on GitHub' found only AGENTS.md and this ISSUE.md. 'becomes a decision only when' also matched docs/pr-reviews/pr-3166-review/PR-REVIEW.md, the audit of the spec PR. `process-pr-review` cites policy 9 by number. This finds copied text, not every possible paraphrase.",
+    "AC6 PASS within what git can show: `git diff 5438ae628^1 5438ae628 --name-only` lists 5 files: AGENTS.md, the ADR, docs/agents/orchestration.md, and the spec's ISSUE.md and manual-verification-evidence.md (then under docs/issues/drafts/). A diff cannot prove that nothing outside the repository was edited; other repositories were not inspected.",
+    "AC7 PASS: the merge diff of the ADR adds the banner, the 'Standard interfaces' text with the policy 9 link in tier 1, and an Amendments entry before References; it changes no line of the date or alternatives. `git diff 5438ae628 HEAD` on the ADR and orchestration.md is empty.",
+    "Generic criterion `linter all` PASS: `linter all` at HEAD, before this file was created, ended with 'All linters passed', exit code 0.",
+    "Generic criterion 'criteria re-reviewed after implementation' PASS: this review. All ticked acceptance criteria are justified.",
+    "T1 'policies 1 to 8 unchanged' confirmed for PR 3213: its AGENTS.md diff has 11 added and 0 removed lines. Since then policy 9 gained one sentence on decisions given in a session, and policies 10 and 11 were added; neither affects the criteria.",
+    "M1 executed: read policy 9 and the whole SKILL.md of merge-pull-request, process-pr-review and wait-for-pr-review. ACK, waiver and thread-state instructions match the live-state list. `git show 5438ae628:.claude/skills/wait-for-pr-review/SKILL.md | grep -n -A1 'raise the limit'` printed lines 276-277, 'record the new limit in the pull request conversation'.",
+    "M2 executed on a real EPIC comment: `gh-bot api repos/torrust/torrust-tracker/issues/comments/6474684603` (josecelano, 2026-10-28T16:31:16Z, EPIC #1978) decides that the EPIC may be reopened while configuration schema v3.0.0 is unpublished, and that later changes become standalone issues. Walk-through: read the repository first; the owning record is docs/issues/closed/1978-configuration-overhaul-epic/EPIC.md; it already holds the decision (Progress Log 2026-10-28 16:31 UTC and Risk 3), so there is no discrepancy; had it been missing, it would be recorded there with the comment URL as provenance. No other action. Limit: this decision is in the repository too, so the 'missing' branch was reasoned, not performed.",
+    "M2 search: listed comments of EPICs 1347, 2003, 1978, 2264, 3194, 1488 and 1669 with `gh-bot api repos/torrust/torrust-tracker/issues/<n>/comments --paginate`, output cut to 5000 characters per EPIC, so the #2003 list was not seen whole. #1347 has one comment, an automated Copilot error.",
+    "M3 executed at HEAD: `grep -r -l -z -i -E -e 'source[[:space:]]+of[[:space:]]+truth' -e 'secondary[[:space:]]+source' --include=\"*.md\" --exclude-dir='*repository-records-over-github-comments' --exclude-dir=.git --exclude-dir=target .` listed 89 files: 43 under docs/issues/closed/, 4 under docs/pr-reviews/, 42 elsewhere. All 126 occurrences were read in context (about 170 characters before and 130 after, whitespace collapsed) with a throwaway python3 script. The rule text occurs only in policy 9; the rest are other uses of the phrase, live state, archived records, statements of the same principle in other words (for example EPICs 2003 and 3194), or references to the policy.",
+    "M3 count check: the same command on `git archive` exports of 5438ae628 and of the PR head bf45c7565 listed 79 files each; the evidence file records 78 (37 closed, 1 pr-reviews, 40 elsewhere) and says it ran before the rebase. The pre-rebase commit was not checked, so the difference of one is not explained here.",
+    "`gh-bot api` (read only): PR 3166 merged 2026-12-09T16:56:48Z, before PR 3213 merged 2026-12-10T07:44:40Z; PR 3380 open; issue 3378 open, issue type not set.",
+    "`grep -c 'discussion_r\\|issuecomment' ISSUE.md` printed 0. PR 3166 audit, F15, holds the source URL discussion_r4788844897.",
+    "Completion review PASS: 'Not needed' points to the progress-log entry of 2026-12-09 20:16 UTC, which gives the reason (the one design change was decided in the spec review and is in the spec; two deviations are logged). The specification is folder-style.",
+    "Not applicable: function length, nesting and test design, because PR 3213 changed only Markdown. No specification checkbox was changed by this review."
+  ]
+}
