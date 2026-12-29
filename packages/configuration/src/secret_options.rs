@@ -150,17 +150,37 @@ mod tests {
         trace_filter = "info"
     "#;
 
-    /// The error of loading `BASE` followed by `options_toml`, with environment overrides cleared.
+    const MYSQL_WITHOUT_PASSWORD: &str = r#"
+        [core]
+        listed = false
+        private = false
+
+        [core.database]
+        driver = "mysql"
+        host = "127.0.0.1"
+        user = "db_user"
+        database = "torrust"
+    "#;
+
+    /// The error of loading `BASE` followed by `options_toml`, without environment overrides.
+    fn load_error_for(options_toml: &str) -> Error {
+        load_error_with_overrides(options_toml, &[])
+    }
+
+    /// The error of loading `BASE` followed by `options_toml`, with only these environment overrides.
     #[allow(
         clippy::result_large_err,
         reason = "figment::Jail::expect_with requires the framework Result callback type"
     )]
-    fn load_error_for(options_toml: &str) -> Error {
+    fn load_error_with_overrides(options_toml: &str, overrides: &[(&str, &str)]) -> Error {
         let config_toml = format!("{BASE}\n{options_toml}");
         let mut load_error = None;
 
         figment::Jail::expect_with(|jail| {
             jail.clear_env();
+            for (option, value) in overrides {
+                jail.set_env(format!("TORRUST_TRACKER_CONFIG_OVERRIDE_{option}"), value);
+            }
             let info = Info {
                 config_toml: Some(config_toml),
                 config_toml_path: String::new(),
@@ -250,37 +270,115 @@ mod tests {
         );
     }
 
-    #[test]
-    #[allow(
-        clippy::result_large_err,
-        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    #[rstest]
+    #[case::a_numeric_database_password("CORE__DATABASE__PASSWORD", "987654329", "987654329", "core.database.password")]
+    #[case::a_numeric_access_token("HTTP_API__ACCESS_TOKENS__ADMIN", "424249", "424249", "http_api.access_tokens.admin")]
+    #[case::the_access_tokens_written_as_a_string(
+        "HTTP_API__ACCESS_TOKENS",
+        "TestTokenInAnOverride01",
+        "TestTokenInAnOverride01",
+        "http_api.access_tokens"
     )]
-    fn it_should_not_print_a_numeric_database_password_that_comes_from_an_environment_override() {
-        let secret_value = "987654329";
-        let config_toml = format!(
-            "{BASE}\n[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = \"mysql\"\nhost = \"127.0.0.1\"\nport = 3306\nuser = \"db_user\"\ndatabase = \"torrust\"\npassword = \"x\"\n"
+    #[case::the_database_written_as_a_dsn(
+        "CORE__DATABASE",
+        "mysql://db_user:TestPasswordInTheDsn03@127.0.0.1:3306/torrust",
+        "TestPasswordInTheDsn03",
+        "core.database"
+    )]
+    #[case::the_database_written_as_an_array(
+        "CORE__DATABASE",
+        "[\"mysql://db_user:TestPasswordInTheDsn04@127.0.0.1:3306/torrust\"]",
+        "TestPasswordInTheDsn04",
+        "core.database"
+    )]
+    fn it_should_name_the_option_and_not_print_the_value_of_a_secret_option_that_comes_from_an_environment_override(
+        #[case] overridden_option: &str,
+        #[case] override_value: &str,
+        #[case] secret_value: &str,
+        #[case] option_path: &str,
+    ) {
+        let error = load_error_with_overrides(
+            "[core]\nlisted = false\nprivate = false\n",
+            &[(overridden_option, override_value)],
         );
-        let mut displayed = String::new();
 
-        figment::Jail::expect_with(|jail| {
-            jail.clear_env();
-            jail.set_env("TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__PASSWORD", secret_value);
-            let info = Info {
-                config_toml: Some(config_toml),
-                config_toml_path: String::new(),
-                explicit_config_toml_path: None,
-            };
-            displayed = Configuration::load(&info)
-                .expect_err("a numeric password should be rejected")
-                .to_string();
-            Ok(())
-        });
-
+        let displayed = error.to_string();
         assert!(!displayed.contains(secret_value), "the error text holds the secret value");
+        assert!(
+            !format!("{error:?}").contains(secret_value),
+            "the error Debug holds the secret value"
+        );
         // The environment source names the key in upper case.
         assert!(
-            displayed.to_lowercase().contains("core.database.password"),
-            "the error should name the option: {displayed}"
+            displayed.to_lowercase().contains(option_path),
+            "the error should name the option {option_path}: {displayed}"
+        );
+    }
+
+    #[test]
+    fn it_should_not_print_the_values_of_a_secret_option_when_two_sources_set_it() {
+        let toml_value = "987654321";
+        let override_value = "987654329";
+
+        let error = load_error_with_overrides(
+            &format!("{MYSQL_WITHOUT_PASSWORD}\npassword = {toml_value}\n"),
+            &[("CORE__DATABASE__PASSWORD", override_value)],
+        );
+
+        let shown = format!("{error}\n{error:?}");
+        assert!(!shown.contains(toml_value), "the error holds the value of the TOML source");
+        assert!(!shown.contains(override_value), "the error holds the value of the override");
+    }
+
+    #[rstest]
+    #[case::the_toml_source("password = 987654321", &[], "TOML source string")]
+    #[case::an_environment_override("", &[("CORE__DATABASE__PASSWORD", "987654329")], "environment variable")]
+    fn it_should_say_which_source_the_invalid_value_of_a_secret_option_comes_from(
+        #[case] password_toml: &str,
+        #[case] overrides: &[(&str, &str)],
+        #[case] source_name: &str,
+    ) {
+        let error = load_error_with_overrides(&format!("{MYSQL_WITHOUT_PASSWORD}\n{password_toml}\n"), overrides);
+
+        let displayed = error.to_string();
+        assert!(
+            displayed.contains(source_name),
+            "the error should name its source, {source_name}: {displayed}"
+        );
+    }
+
+    #[test]
+    fn it_should_redact_each_chained_error_and_keep_all_of_them_in_order() {
+        let error_at = |option_path: &str, value: &str| {
+            figment::Error::from(Kind::UnknownVariant(value.to_string(), &[])).with_path(option_path)
+        };
+        let chained = error_at("core.database.password", "TestSecret01")
+            .chain(error_at("core.database.port", "not-a-port"))
+            .chain(error_at("http_api.access_tokens.admin", "TestSecret02"));
+
+        let redacted = redact_secret_values(chained);
+
+        // Iterating yields the newest error first.
+        let shown: Vec<(String, String)> = redacted
+            .into_iter()
+            .map(|error| (error.path.join("."), format!("{error} {error:?}")))
+            .collect();
+        let paths: Vec<&str> = shown.iter().map(|(path, _)| path.as_str()).collect();
+        assert_eq!(
+            paths,
+            ["http_api.access_tokens.admin", "core.database.port", "core.database.password"]
+        );
+        assert!(
+            !shown[0].1.contains("TestSecret02"),
+            "the newest error holds the secret value"
+        );
+        assert!(
+            shown[1].1.contains("not-a-port"),
+            "a non-secret value should stay in the chain"
+        );
+        assert!(
+            !shown[2].1.contains("TestSecret01"),
+            "the oldest error holds the secret value"
         );
     }
 
@@ -332,10 +430,7 @@ mod tests {
 
     #[test]
     fn it_should_keep_the_messages_that_this_package_writes_about_the_database_table() {
-        let displayed = load_error_for(
-            "[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = \"mysql\"\nhost = \"127.0.0.1\"\nuser = \"db_user\"\ndatabase = \"torrust\"\n",
-        )
-        .to_string();
+        let displayed = load_error_for(MYSQL_WITHOUT_PASSWORD).to_string();
 
         assert!(
             displayed.contains("network database configuration requires a `password` field"),
