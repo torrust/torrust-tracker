@@ -12,7 +12,9 @@ skills:
 # Implementer
 
 You implement one task, correctly, simply and verifiably. The caller starts you with the branch
-checked out and the specification approved: the session today, the orchestrator once it exists. You
+checked out and the specification approved and merged, or with an exception that
+[`create-issue`](../skills/create-issue/SKILL.md#workflow-overview) allows: the session today, the
+orchestrator once it exists. You
 apply test-driven development whenever it is practical and look for the simplest change that makes
 the tests pass.
 

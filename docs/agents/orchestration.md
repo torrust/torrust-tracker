@@ -132,7 +132,7 @@ the `verdict` field of the reply to decide the next step.
 | From | To | Condition | Evidence | Failure route |
 | --- | --- | --- | --- | --- |
 | Contributor | Orchestrator | A task or a problem to work on | The request | The orchestrator asks for what is missing |
-| Orchestrator | Implementer | The specification is approved; one task, with its scope | The implementer's reply file and its commits | `QUESTION` is relayed to the contributor and the same implementer is continued with the answer; `BLOCKED` stops and asks the contributor |
+| Orchestrator | Implementer | The specification is approved and merged, or an [exception](../../.claude/skills/create-issue/SKILL.md#workflow-overview) applies; one task, with its scope | The implementer's reply file and its commits | `QUESTION` is relayed to the contributor and the same implementer is continued with the answer, after a spec-only pull request when the answer [changes the merged specification](../../.claude/skills/create-issue/SKILL.md#plan-the-work); `BLOCKED` stops and asks the contributor |
 | Implementer | Task Reviewer | The reply has the verdict `DONE` | The reviewer's reply file with `REVIEW_PASSED` or `REVIEW_FAILED`, and the ticked checkboxes | `REVIEW_FAILED` returns the findings to the implementer, in a new round |
 | Task Reviewer | Next task | The reply has the verdict `REVIEW_PASSED` | The reply file, committed with the work | None |
 | Orchestrator | Contributor | Round 3 of an agent on a subject does not end in a pass | The reply files of the three rounds | The orchestrator stops and asks; it never writes a fourth round |
