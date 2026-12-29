@@ -77,6 +77,13 @@ impl Launcher {
     ///
     /// We intentionally do **not** call `set_only_v6(false)` because on OpenBSD
     /// that syscall would return `EINVAL` and cause a runtime panic.
+    ///
+    /// On Unix, `SO_REUSEADDR` is set before the bind, as [`std::net::TcpListener::bind`] does.
+    /// Without it, the connections that a previous listener closed first keep the port in use for a
+    /// while (`TIME-WAIT`, 60 seconds on Linux), and a restarted tracker cannot bind it. A port on
+    /// which another socket listens is still refused. The option is not set on Windows, where it
+    /// would let a second process bind a port that is in use.
+    ///
     /// # Errors
     ///
     /// Will return an error if the socket cannot be created, configured, or bound.
@@ -87,6 +94,9 @@ impl Launcher {
         if addr.is_ipv6() && ipv6_v6only {
             socket.set_only_v6(true)?;
         }
+
+        #[cfg(unix)]
+        socket.set_reuse_address(true)?;
 
         socket.set_nonblocking(true)?;
         socket.bind(&addr.into())?;
@@ -350,7 +360,8 @@ fn health_check_url(service_binding: &ServiceBinding) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::net::{Ipv4Addr, SocketAddr, TcpListener};
+    use std::io::Read;
+    use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
     use std::sync::Arc;
     use std::time::Duration;
 
@@ -405,6 +416,37 @@ mod tests {
 
         // Assert
         assert!(matches!(result, Err(Error::Bind { .. })));
+    }
+
+    #[test]
+    fn it_should_bind_its_address_again_when_a_connection_that_the_previous_listener_closed_first_is_still_closing() {
+        // Arrange
+        let previous_listener =
+            Launcher::create_tcp_listener(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)), false).expect("bind the previous listener");
+        let address = previous_listener.local_addr().expect("read the listener address");
+        previous_listener
+            .set_nonblocking(false)
+            .expect("make accept wait for the client");
+
+        let mut client = TcpStream::connect(address).expect("connect to the previous listener");
+        let (server_side, _) = previous_listener.accept().expect("accept the connection");
+
+        // The side that closes first keeps the entry of the closed connection (`TIME-WAIT`), so the
+        // server side must close before the client does.
+        drop(server_side);
+        let bytes_read = client.read(&mut [0; 1]).expect("read the end of the stream");
+        assert_eq!(bytes_read, 0, "the server side should have closed the connection first");
+        drop(client);
+        drop(previous_listener);
+
+        // Act
+        let result = Launcher::create_tcp_listener(address, false);
+
+        // Assert
+        assert!(
+            result.is_ok(),
+            "no socket listens on {address}, only a connection that the previous listener closed uses it, but the bind failed: {result:?}"
+        );
     }
 
     pub async fn initialize_container(configuration: &Configuration) -> HttpTrackerCoreContainer {
