@@ -104,6 +104,16 @@ $ docker build --target recipe
 #17 DONE 0.5s
 ```
 
+The `cargo machete --with-metadata` result listed for this scenario is not a separate M1 run: it is the
+one run shown under V2, made while the crate of V1 was present.
+
+Excerpt of the JSON document that `cargo metadata --no-deps` printed in the V1 run, filtered with
+`jq` to the new crate:
+
+```json
+{"name":"torrust-tracker-example-skill-check","version":"0.1.0","publish":null,"deps":["torrust-tracker-primitives"]}
+```
+
 #### Conclusion
 
 Passed after the skill was corrected: it now gives `cargo machete --with-metadata` and the
