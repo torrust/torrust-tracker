@@ -61,6 +61,9 @@ fn toml_syntax_error_location(message: &str) -> Option<&str> {
 }
 
 /// Whether the value at `path` is a secret or can contain one.
+///
+/// An empty path is not one: the error is not about an option, and hiding it would hide every message
+/// that has no path.
 fn can_hold_a_secret(path: &[String]) -> bool {
     !path.is_empty() && (SECRET_OPTIONS.iter().any(|secret_path| can_reach(path, secret_path)) || is_other_database_option(path))
 }
