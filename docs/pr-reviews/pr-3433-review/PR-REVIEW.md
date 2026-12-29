@@ -92,7 +92,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: diffed each restored section against the template; `## Completion Rules` matched with no difference, and `## Status Values` matched except the template's `<!-- Guidance omitted from an audit record ... -->` comment and blank line, which the template directs records to omit.
 - Resolution reference: docs(pr-reviews): restore verbatim audit template sections and correct F1 verification
 - Follow-up PR URL: N/A
-- Reply URL: <REPLY_URL_F3>
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087047813>
 
 ### F4 - F1's recorded verification command did not show the cited line
 
@@ -105,13 +105,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: ran the corrected `grep` in F1; it printed ADR lines 52-53, which carry the `WSAEMSGSIZE`-only Windows claim and the statement that the three added codes have classifier unit tests only.
 - Resolution reference: docs(pr-reviews): restore verbatim audit template sections and correct F1 verification
 - Follow-up PR URL: N/A
-- Reply URL: <REPLY_URL_F4>
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087048083>
 
 ## Processing Log
 
 - 2026-12-29 14:12 UTC - Started audit for PR #3433. Greptile reviewed 4/5 with one P2 documentation finding (F1) on the ADR's Windows-coverage claim; no other reviewer has posted. Accepted F1 and fixed the ADR wording.
 - 2026-12-29 14:18 UTC - Pushed the F1 fix as `docs(adrs): limit the Windows integration-coverage claim to WSAEMSGSIZE` (head `314f2588`). Replied to the thread (<https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5086841242>) with the FIXED disposition and resolution reference, then resolved it (GraphQL `resolveReviewThread` returned `isResolved: true`). No unresolved actionable thread remains.
 - 2026-12-29 14:22 UTC - CodeRabbit review `6546147944` (on the pre-fix commit `bfcd9cc5`) re-raised the F1 ADR-coverage point in its review body (no inline thread). Recorded it as F2 (`RE_RAISE_OF:F1`, `NON_RESOLVABLE`), already fixed on the current head by the F1 commit. Posted a consolidated reply (<https://github.com/torrust/torrust-tracker/pull/3433#issuecomment-8188599548>) naming the review ID and both finding IDs. No code change needed.
+- 2026-12-29 14:28 UTC - Two new findings about this audit record: F3 (greptile-apps[bot], the record had shortened the Status Values and Completion Rules sections that the template marks copied verbatim) and F4 (coderabbitai[bot], F1's recorded `grep` did not print the ADR line it was cited for). Restored both template sections from `PR-REVIEW-TEMPLATE.md` and corrected F1's verification command, committed as `docs(pr-reviews): restore verbatim audit template sections and correct F1 verification` (head `f57f4a5c`). Replied to both threads (F3 <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087047813>, F4 <https://github.com/torrust/torrust-tracker/pull/3433#discussion_r5087048083>) and resolved them (GraphQL `resolveReviewThread` returned `isResolved: true` for both). No unresolved actionable thread remains.
 
 ## Completion Rules
 
