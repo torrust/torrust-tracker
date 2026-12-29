@@ -112,6 +112,7 @@ PGSSLROOTCERT
 PRRT
 PUID
 Pando
+Pcvf
 Publishability
 QJSF
 QUIC
@@ -245,6 +246,7 @@ cdylib
 certbot
 cgbosse
 chihaya
+chowned
 chrono
 ciphertext
 clippy
@@ -295,6 +297,7 @@ dotall
 downloadedi
 dpkg
 dport
+drwxrws
 dtolnay
 dylib
 elif
@@ -389,6 +392,7 @@ inlines
 inodes
 insens
 intervali
+inuse
 io_uring
 isready
 issuecomment
@@ -599,6 +603,7 @@ rustfmt
 rustix
 rustlib
 rustup
+rwxrws
 rwxrwxr
 samv
 sarif
@@ -694,6 +699,8 @@ tslconfig
 ttwu
 typenum
 udpv
+uidbug
+uids
 ulnp
 unconfigured
 underflows
