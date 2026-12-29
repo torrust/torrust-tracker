@@ -8,8 +8,8 @@ epic: 2387
 github-issue: 3405
 spec-path: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
 branch: "3405-2387-si-3-reject-private-mode-with-udp-trackers"
-related-pr: 3406
-last-updated-utc: "2026-12-29 13:48"
+related-pr: 3432
+last-updated-utc: "2026-12-29 13:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -182,13 +182,13 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
-- [ ] Committer verified spec progress is up to date before commit
+- [x] Committer verified spec progress is up to date before commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -206,6 +206,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-28 18:40 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3406 (finding F1): the message and the "Changes in 4.0.0" text also tell the operator to remove `[core.private_mode]` when switching to public mode, because `Core::validate` rejects that section in a public tracker.
 - 2026-12-29 13:40 UTC - Claude Code (Opus 5.6), SI-3 session - PR 3406 merged; implemented T1 to T6 on `develop` `b9ee521a6`. One addition to the file list: the unit test of the shipped templates only loaded them, so it could not detect a template that the validation rejects; it now validates them too. Manual scenarios M1 to M3 are in `manual-verification-evidence.md`. No retrospective: the code matched the specification, and nothing material was found.
 - 2026-12-29 13:48 UTC - Claude Code (Opus 5.6), SI-3 session - Independent review before the pull request passed (`agent-replies/task-reviewer-t6-r1.json`); its findings are fixed: these timestamps, the name of one unit test, the comments that point from the code to the ADR, and this note: `log_udp_tracker_services_not_started` is removed, not reduced, because only its `INFO` line was left; the caller logs it. The reply file cites the old name of the test, `it_should_accept_udp_trackers_only_in_a_public_tracker`, now `it_should_accept_a_tracker_that_is_public_or_has_no_udp_trackers`.
+- 2026-12-29 13:52 UTC - Claude Code (Opus 5.6), SI-3 session - The pre-commit gate (with `linter all`) passed on every commit and the pre-push gate on the push. Opened the implementation pull request, PR 3432.
 
 ## Acceptance Criteria
 
@@ -214,7 +215,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - [x] AC3: Every configuration file shipped in the repository starts.
 - [ ] AC4: The ADR is accepted.
 - [x] AC5: The change is listed in "Changes in 4.0.0".
-- [ ] `linter all` exits with code `0`
+- [x] `linter all` exits with code `0`
 - [x] Relevant tests pass
 - [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
