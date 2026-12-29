@@ -49,6 +49,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3434-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F2 | review-finding:pr-3434-f2 | coderabbitai[bot] | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,9 +66,23 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3434#issuecomment-8192686636
 
+### F2 - The reference of F1 had no audit record at the reviewed revision
+
+- PR number: 3434
+- Source review ID: 6548171066
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3434#discussion_r5088484076
+- Concern: The spec cites `review-finding:pr-3434-f1`, and the audit record that the reference resolves to was absent at the reviewed revision.
+- Solution: The record was pushed after that revision, as the workflow orders it: fix, reply, then the record, which cites the reply.
+- Current-tree verification: `grep -n pr-3434-f1` on this record finds the row of F1.
+- Resolution reference: docs(pr-reviews): [#3353] record the review finding of pull request #3434
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3434#discussion_r5088515058
+
 ## Processing Log
 
 - 2026-12-29 16:44 UTC - Started audit, after the fix was pushed and the reply posted: the finding is in a review body and was found late, when the poller ended.
+- 2026-12-29 16:49 UTC - Replied to the thread of F2 and resolved it.
 
 ## Completion Rules
 
