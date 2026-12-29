@@ -9,7 +9,7 @@ github-issue: 3419
 spec-path: docs/issues/open/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
 branch: "3419-ignore-udp-receive-error-probe-lock-file"
 related-pr: 3423
-last-updated-utc: "2026-12-29 12:02"
+last-updated-utc: "2026-12-29 12:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -103,6 +103,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-29 10:49 UTC - Agent (Claude Sonnet 5.6) - Opened the spec-only pull request #3420
 - 2026-12-29 11:55 UTC - Agent (Claude Sonnet 5.6) - Added the ignore rule and rechecked (V2); no retrospective: nothing deviated from the plan
 - 2026-12-29 12:02 UTC - Agent (Claude Sonnet 5.6) - Pre-push checks passed and the fix pull request #3423 was opened
+- 2026-12-29 12:21 UTC - Agent (Claude Opus 5.6) - Repeated the AC1 check with the `.gitignore` committed, after a review finding on #3423: `git status --short` prints nothing - `manual-verification-evidence.md` V3
 
 ## Acceptance Criteria
 
@@ -123,13 +124,13 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps                                                                                 | Expected Result                        | Status | Evidence                                 |
 | --- | -------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ------ | ---------------------------------------- |
-| M1  | Recheck  | Delete the probe's `Cargo.lock`, run `cargo machete --with-metadata`, then `git status --short` | The lock file exists and is not listed | DONE   | `manual-verification-evidence.md` section V2 |
+| M1  | Recheck  | Delete the probe's `Cargo.lock`, run `cargo machete --with-metadata`, then `git status --short` | The lock file exists and is not listed | DONE   | `manual-verification-evidence.md` sections V2 and V3 |
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | DONE                   | Reviewer recheck 2026-12-29 11:56 UTC: lock file written by `cargo machete --with-metadata`, not listed by `git status --short`; `git check-ignore -v` names the new rule |
+| AC1   | DONE                   | Reviewer recheck 2026-12-29 11:56 UTC: lock file written by `cargo machete --with-metadata`, not listed by `git status --short`; `git check-ignore -v` names the new rule. Repeated 2026-12-29 12:21 UTC with the `.gitignore` committed: `git status --short` prints nothing (`manual-verification-evidence.md` V3) |
 
 ## Risks and Trade-offs
 

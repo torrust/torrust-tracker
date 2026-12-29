@@ -42,3 +42,10 @@ semantic-links:
 - Verdict: REVIEW PASSED
 - Follow-up actions:
   - Caller: commit the change set, run the pre-push checks and then update the remaining checkpoints.
+
+### 2026-12-29 12:21 UTC - Pull-request review handler (Claude Opus 5.6, `claude-opus-5-6`), correction of the AC1 evidence
+
+- Invocation scope: one review finding on pull request #3423 about the AC1 row of the 2026-12-29 11:57 UTC entry. This is not a new independent review.
+- Corrected conclusion: that entry passed AC1 on a `git status --short` output that still listed the probe folder's new, uncommitted `.gitignore`. AC1 asks for no file of the probe folder, so that output did not show it.
+- Evidence: with the `.gitignore` committed and a clean working tree, deleted the probe's `Cargo.lock` and ran `cargo machete --with-metadata` (exit 0). The lock file was written again and `git status --short` printed nothing (`manual-verification-evidence.md` V3).
+- Result: AC1 PASS on this evidence. The other conclusions of the earlier entry are unchanged.

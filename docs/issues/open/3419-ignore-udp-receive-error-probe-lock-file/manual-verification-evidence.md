@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
-last-updated-utc: "2026-12-29 11:55"
+last-updated-utc: "2026-12-29 12:21"
 ---
 
 # Manual Verification Evidence
@@ -62,6 +62,43 @@ docs/issues/closed/3366-udp-receive-loop-windows-recv-error/evidence/receive-err
 #### Conclusion
 
 The lock file was written and `git status --short` did not list it; the only entry was the new `.gitignore`, not yet committed.
+
+### V3 - Recheck with the fix committed
+
+- Goal: repeat V2 with the ignore file committed, because the `git status --short` output of V2 still listed the new `.gitignore`, a file of the probe folder.
+- Initial state: clean working tree at the commit "docs(issues): [#3419] record the fix pull request number", which contains the committed `.gitignore`; `git status --short` printed nothing; the probe's `Cargo.lock` deleted.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. `cargo machete --with-metadata` at the repository root (12:21:28 to 12:21:39 UTC, exit 0; cargo 1.100.1, cargo-machete 0.9.1).
+2. `ls` of the probe folder.
+3. `git status --short` (exit 0).
+4. `git status --short --ignored` on the probe folder, then `git check-ignore -v` on the probe's `Cargo.lock`.
+
+#### Observed Result
+
+`ls`:
+
+```text
+Cargo.lock
+Cargo.toml
+README.md
+src
+```
+
+`git status --short` printed nothing.
+
+`git status --short --ignored` and `git check-ignore -v`:
+
+```text
+!! docs/issues/closed/3366-udp-receive-loop-windows-recv-error/evidence/receive-error-probe/Cargo.lock
+docs/issues/closed/3366-udp-receive-loop-windows-recv-error/evidence/receive-error-probe/.gitignore:2:Cargo.lock    docs/issues/closed/3366-udp-receive-loop-windows-recv-error/evidence/receive-error-probe/Cargo.lock
+```
+
+#### Conclusion
+
+The lock file was written and `git status --short` listed no file at all, so none of the probe folder.
 
 ## Failures and Follow-up
 
