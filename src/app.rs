@@ -547,6 +547,8 @@ async fn start_udp_tracker_services(
     start_the_udp_instances(config, app_container, job_manager, flows).await
 }
 
+// adr: docs/adrs/20261229133322_reject_private_mode_with_udp_trackers_configured.md
+/// A private tracker has no UDP trackers here: the configuration validation rejects them.
 fn should_start_udp_tracker_services(config: &Configuration) -> bool {
     config
         .udp_trackers

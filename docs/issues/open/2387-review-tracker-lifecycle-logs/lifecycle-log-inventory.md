@@ -1,7 +1,7 @@
 ---
 doc-type: log-inventory
 issue-spec: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
-last-updated-utc: "2026-12-29 13:45"
+last-updated-utc: "2026-12-29 13:41"
 ---
 
 # Lifecycle Log Inventory

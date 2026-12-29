@@ -531,6 +531,7 @@ impl Configuration {
         self
     }
 
+    // adr: docs/adrs/20261229133322_reject_private_mode_with_udp_trackers_configured.md
     /// UDP trackers do not check authentication keys, so a private tracker cannot have them.
     fn validate_udp_trackers_run_only_in_public_mode(&self) -> Result<(), SemanticValidationError> {
         let has_udp_trackers = self
@@ -1036,7 +1037,7 @@ mod tests {
     #[case::private_without_the_udp_trackers_key(true, None)]
     #[case::private_with_an_empty_udp_trackers_list(true, Some(vec![]))]
     #[case::public_with_a_udp_tracker(false, Some(vec![UdpTracker::default()]))]
-    fn it_should_accept_udp_trackers_only_in_a_public_tracker(
+    fn it_should_accept_a_tracker_that_is_public_or_has_no_udp_trackers(
         #[case] private: bool,
         #[case] udp_trackers: Option<Vec<UdpTracker>>,
     ) {
