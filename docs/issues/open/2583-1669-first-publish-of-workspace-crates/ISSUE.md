@@ -9,7 +9,7 @@ github-issue: 2583
 spec-path: docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md
 branch: "2583-1669-first-publish-of-workspace-crates-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 22:58"
+last-updated-utc: "2026-12-30 23:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -530,6 +530,7 @@ release branch and a signed tag.
 - 2026-12-30 18:54 UTC - Claude Code (Claude Fable 5.2) - Added prerequisite 7 (per crate): #3457 is merged before `swarm-coordination-registry`, `client-lib` and `rest-api-client` are published, because those three packages do not carry the text of their declared license yet. Maintainer decision of 2026-12-30, recorded as Q2 of the #3457 specification, whose spec-only pull request makes this edit. Rows 7, 8 and 10, T3 and AC7 name it. No crate's status changed.
 - 2026-12-30 19:08 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of PR torrust/torrust-tracker#3459 (audit: `docs/pr-reviews/pr-3459-review/PR-REVIEW.md`, F1). Prerequisite 7 now says that #3457 is closed by its implementation pull request, not only that its specification is merged, and that the published commit holds the license files. This corrects the wording "#3457 is merged" of the entry of 2026-12-30 18:54 UTC. Rows 7, 8 and 10, T3 and AC7 use the same condition.
 - 2026-12-30 22:58 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of PR torrust/torrust-tracker#3459 (audit finding F3): T3 and AC7 now also say that the commit each of the three crates is published from holds its license files, as prerequisite 7 does. The entry of 2026-12-30 19:08 UTC said that T3 and AC7 used the same condition as prerequisite 7; until this change they named only the merge of the implementation.
+- 2026-12-30 23:06 UTC - Claude Code (Claude Fable 5.2) - Review round 3 of PR torrust/torrust-tracker#3459 (audit finding F5): the license-file part of AC7 applies to each of the three crates that was published, so a crate that AC1 allows to be `DEFERRED` does not fail AC7.
 
 ## Acceptance Criteria
 
@@ -546,8 +547,8 @@ release branch and a signed tag.
 - [ ] AC6: Each newly published crate is owned on crates.io by `josecelano` and `da2ce7`.
 - [ ] AC7: No crate was published before #2482 and #1488 closed and #2576 merged, nor before its
       own #1347 testing gate was `MET`, nor, for the three crates of prerequisite 7, before the
-      implementation of #3457 merged; each of the three was published from a commit that holds its
-      license files. (The first part holds: all three are done, #1488 since
+      implementation of #3457 merged; each of the three that was published (a `DEFERRED` crate is
+      not counted) was published from a commit that holds its license files. (The first part holds: all three are done, #1488 since
       2026-11-19, and this issue has published no crate yet. The testing-gate part is checked per
       crate.)
 - [ ] AC8: The package publish procedure in `docs/release-process/workspace-packages.md` and the
