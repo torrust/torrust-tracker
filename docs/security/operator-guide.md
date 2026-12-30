@@ -22,9 +22,10 @@ code, to a finding of that audit, or to one of the audit's [sources][sources] (c
 and so on).
 
 > **State of this page:** it describes the `develop` branch at commit `494ee26ed` (2026-12-30),
-> and the TLS version of the listeners at commit `ecf0d677d` (2026-12-30).
-> One change is decided for the next major release (4.0.0) and is **not merged yet**. It
-> is marked "Planned before 4.0.0" and listed in [Planned before 4.0.0](#planned-before-400).
+> the TLS version of the listeners at commit `ecf0d677d` (2026-12-30), and the form of the REST
+> API token after issue #3388.
+> The four changes decided for the next major release (4.0.0) are merged. They are listed in
+> [Changes Decided for 4.0.0](#changes-decided-for-400).
 
 To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not open a public issue.
 
@@ -57,9 +58,8 @@ To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not ope
 - **The keys of a private tracker are stored as they are** in the database, and they travel in
   the path of the announce URL ([finding 08][f08]). Anyone who can read the database or a backup
   can use every key.
-- **All REST API tokens have the same permissions** ([`auth.rs`][code-auth]). The token is also
-  accepted in the URL (`?token=`), where it can end up in the logs of proxies and browsers
-  ([finding 07][f07]).
+- **All REST API tokens have the same permissions** ([`auth.rs`][code-auth],
+  [finding 07][f07]).
 - **Release images and crates are not signed** ([finding 10][f10]).
 
 ## How to Set It Up Securely
@@ -113,7 +113,7 @@ anyone on the network path can read it.
   `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__ACCESS_TOKENS__ADMIN`, as the
   [README](../../README.md) shows.
 - **Send the token in the `Authorization` header, never in the URL** ([`auth.rs`][code-auth],
-  [finding 07][f07]):
+  [finding 07][f07]). The server does not accept the token in a `?token=` query parameter:
 
   ```sh
   curl -H "Authorization: Bearer <token>" https://<host>:1212/api/v1/stats
@@ -155,16 +155,10 @@ Leave `connection_id_validation = "strict"`, which is the default
 spoofed address cannot use the tracker (S14). It has no integrity check, so it is not a
 guarantee ([finding 09][f09]). The `disabled` value removes the check.
 
-## Planned Before 4.0.0
+## Changes Decided for 4.0.0
 
-Decided by the maintainer on 2026-12-10 ([release plan][release-plan]). **Not merged at the
-commit this page describes.** The details can change until it is merged.
-
-| Change                                                                                             | What it means for you                                                                                    | Finding           |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------- |
-| The REST API stops accepting the token in the `token` query parameter                              | Only the `Authorization` header works                                                                    | [finding 07][f07] |
-
-Three other changes of the release plan are already merged:
+The maintainer decided four changes for the next major release on 2026-12-10
+([release plan][release-plan]). All four are merged at the state this page describes:
 
 - The database TLS `mode` is mandatory for MySQL and PostgreSQL
   ([Protect the Database](#4-protect-the-database)). An installation that uses one of those drivers
@@ -174,6 +168,8 @@ Three other changes of the release plan are already merged:
   ([Serve the HTTP Tracker and the REST API over HTTPS](#1-serve-the-http-tracker-and-the-rest-api-over-https)).
   Before you upgrade, decide for each listener whether it must still accept TLS 1.2
   ([migration guide](../../packages/configuration/docs/migrate-v2-to-v3.md)).
+- The REST API accepts the token only in the `Authorization` header ([`auth.rs`][code-auth]). A
+  client that sends it in the URL is refused.
 - The container build installs a fixed version of the `cargo-binstall` installer and checks its
   SHA-256 checksum ([`Containerfile`][code-containerfile], [finding 10][f10]). It protects the build
   of the release image, and you have nothing to do.

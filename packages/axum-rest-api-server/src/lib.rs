@@ -86,9 +86,9 @@
 //! curl -H "Authorization: Bearer MyAccessToken" "http://0.0.0.0:1212/api/v1/stats"
 //! ```
 //!
-//! The server also accepts a `token` GET parameter (`?token=<token>`), but a URL, with its query,
-//! is written to proxy and browser logs; the header keeps the token out of the URL (a proxy or
-//! server set to log request headers still records it). Neither form protects the token in
+//! The server does not accept the token in a `token` query parameter (`?token=<token>`): send the
+//! header. A URL, with its query, is written to proxy and browser logs. A proxy or server set to
+//! log request headers still records the header, and the header does not protect the token in
 //! transit: use HTTPS when the request crosses a network.
 //!
 //! You can set as many tokens as you want in the configuration file:

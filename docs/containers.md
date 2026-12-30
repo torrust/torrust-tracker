@@ -628,7 +628,23 @@ And you should be able to use the application, for example making a request to t
 curl -H "Authorization: Bearer MySecretToken" https://127.0.0.1:1212/api/v1/stats
 ```
 
-Send the token in the `Authorization` header. The API also accepts a `?token=` query parameter, but a URL ends up in proxy, browser and server logs; the header keeps the token out of the URL. A proxy or server that is set to log request headers still records it, and the header does not protect the token in transit: use `https://` for any request that crosses a network.
+Send the token in the `Authorization` header. The server does not accept it in the URL (`?token=`): a URL ends up in proxy, browser and server logs. A proxy or server that is set to log request headers still records the header, and the header does not protect the token in transit: use `https://` for any request that crosses a network.
+
+A Prometheus scrape configuration sends the header with an `authorization` block, not with `params`:
+
+```yaml
+scrape_configs:
+  - job_name: torrust_tracker
+    scheme: https
+    metrics_path: /api/v1/metrics
+    params:
+      format: [prometheus]
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/torrust_tracker_api_token
+    static_configs:
+      - targets: ["tracker.example.com:1212"]
+```
 
 You can stop the containers with:
 
