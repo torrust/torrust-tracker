@@ -50,6 +50,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3459-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3459-f2 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F3 | review-finding:pr-3459-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3459-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -60,8 +62,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Reviewer finding ID: N/A
 - Source URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5101962382>
 - Concern: Prerequisite 7 of `docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md` said "#3457 is merged". Issue #3457 has a spec-only pull request and a later implementation pull request, so a reader could take the gate as met when only the specification is merged, and the three crates would be published without their license files. The reviewer asked to name the implementation pull request, to require the license files in the published commit, and to use the same condition in T3 and AC7.
-- Solution: Prerequisite 7 now says that #3457 is closed, that is, its implementation pull request is merged and not only its specification, and that the commit a crate is published from holds the license files (`LICENSE`, and `LICENSE-GPL` for the two LGPL crates). T3, AC7 and the notes of checklist rows 7, 8 and 10 use the same condition. The #3457 specification had the same ambiguity in three sentences ("this issue should be merged", "this issue is merged", "before this issue merges"); they now name the implementation. The implementation pull request has no number yet, so the text names it by its role and by the closing of the issue.
-- Current-tree verification: `grep -n '#3457' docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md` on the branch head shows prerequisite 7, rows 7, 8 and 10, T3 and AC7 with the new wording; the only line that still says "#3457 is merged" is the progress-log entry of 2026-12-30 18:54 UTC, which is append-only.
+- Solution: Prerequisite 7 now says that #3457 is closed, that is, its implementation pull request is merged and not only its specification, and that the commit a crate is published from holds the license files (`LICENSE`, and `LICENSE-GPL` for the two LGPL crates). T3, AC7 and the notes of checklist rows 7, 8 and 10 name the implementation too; the license-file condition reached T3 and AC7 only with finding F3. The #3457 specification had the same ambiguity in three sentences ("this issue should be merged", "this issue is merged", "before this issue merges"); they now name the implementation. The implementation pull request has no number yet, so the text names it by its role and by the closing of the issue.
+- Current-tree verification: On the branch head, `grep -n '#3457 is merged' docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md` prints two lines, both progress-log entries: the entry of 2026-12-30 18:54 UTC and the entry of 19:08 UTC that quotes it. Prerequisite 7, T3 and AC7 were read whole with `sed -n` line ranges of the same file (a `grep` prints only single lines of the wrapped AC7); each names the implementation of #3457. The license-file condition was in prerequisite 7 only until finding F3 added it to T3 and AC7.
 - Resolution reference: `docs(issues): require the implementation of issue 3457 in prerequisite 7`
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5102005712>
@@ -79,11 +81,38 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5103896673>
 
+### F3 - The audit says T3 and AC7 carry the license-file condition, and they did not
+
+- PR number: 3459
+- Source review ID: 6567571687
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5103941949>
+- Concern: The Solution of F1 said that T3 and AC7 of the #2583 specification use the same condition as prerequisite 7. They required the merge of the implementation, but did not say that the published commit must contain the license files, so the audit overstated them. The reviewer asked to update the record or the conditions.
+- Solution: The conditions were updated. T3 now says "#3457 closed by its implementation pull request, and the license files in the commit each crate is published from", and AC7 says "each of the three was published from a commit that holds its license files". The Solution of F1 was corrected to say when the condition reached T3 and AC7, and the #2583 progress log has an entry that corrects its entry of 19:08 UTC.
+- Current-tree verification: On the branch head, `grep -n 'license files' docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md` prints lines 289 (prerequisite 7), 433 (T3), 550 (AC7) and the progress-log entries of 19:08 UTC and 22:58 UTC.
+- Resolution reference: `docs(issues): state the license-file condition in T3 and AC7 of the first-publish specification`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5103982716>
+
+### F4 - The verification recorded for F1 does not match what its command prints
+
+- PR number: 3459
+- Source review ID: 6567571687
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5103941957>
+- Concern: The `Current-tree verification` of F1 named a `grep` and said that only the 18:54 UTC progress-log entry still says "#3457 is merged". The 19:08 UTC entry quotes those words too, and the `grep` prints only one continuation line of AC7, not the criterion. The reviewer asked to record those results and the check used to read AC7.
+- Solution: The `Current-tree verification` of F1 was rewritten: it names the `grep` for "#3457 is merged" with its two results, and says that prerequisite 7, T3 and AC7 were read with `sed -n` line ranges.
+- Current-tree verification: The F1 entry of this record on the branch head holds the rewritten text; `grep -n '#3457 is merged'` on the #2583 specification was run again and prints lines 530 and 531.
+- Resolution reference: `docs(pr-reviews): record review round 2 in the audit of pull request 3459`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5103982907>
+
 ## Processing Log
 
 - 2026-12-30 19:03 UTC - Started audit. The CodeRabbit review 6565052228 of the first commit brought one inline finding (F1). The Greptile summary comment of 19:02 UTC reports no finding. A review by `claude[bot]` (6565024154) is not processed in this round: that account is not among the reviewers whose reviews this contributor processes, and it is reported to the maintainer with the hand-over of this pull request.
 - 2026-12-30 19:08 UTC - F1 fixed in the commit `docs(issues): require the implementation of issue 3457 in prerequisite 7` (committed 19:05 UTC, pushed before the reply), replied at 19:08 UTC and the thread resolved. A GraphQL refresh after the resolution shows one review thread on the pull request, resolved.
 - 2026-12-30 22:50 UTC - The Greptile review 6565179274 of the audit commit (19:14 UTC) brought one inline finding (F2). The contributor asked the maintainer whether to process review 6565024154; he answered on 2026-12-30 in the session chat: "Do not process it". F2 is `NO_ACTION`: replied at 22:50 UTC and the thread resolved. A GraphQL refresh after the resolution shows two review threads on the pull request, both resolved. The workflow check `Docs Lint` of the audit commit had passed before this entry.
+- 2026-12-30 23:03 UTC - Round 2. The CodeRabbit review 6567571687 of the F2 audit commit (22:56 UTC) brought two inline findings about this record (F3, F4). Greptile answered the F2 reply at 22:50 UTC in review 6567524167: it withdrew the finding and stated nothing new to act on. F3 fixed in the commit `docs(issues): state the license-file condition in T3 and AC7 of the first-publish specification` (pushed before the replies); F4 fixed in this record. Both replies were posted at 23:02 UTC (the F3 reply was edited once to correct a line number) and both threads resolved. A GraphQL refresh after the resolution shows four review threads, all resolved.
 
 ## Completion Rules
 
