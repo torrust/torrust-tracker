@@ -55,6 +55,8 @@ other accounts on this pull request are listed in the Processing Log.
 | F2 | `review-finding:pr-3444-f2` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | `review-finding:pr-3444-f3` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | `review-finding:pr-3444-f4` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | `review-finding:pr-3444-f5` | `coderabbitai[bot]` | Minor (inferred) | correctness | RE_RAISE_OF:F2 | FIXED | RESOLVED |
+| F6 | `review-finding:pr-3444-f6` | `coderabbitai[bot]` | Minor (inferred) | documentation | RE_RAISE_OF:F4 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -110,9 +112,36 @@ other accounts on this pull request are listed in the Processing Log.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099376316>
 
+### F5 - The counter is updated before or after the reply, not only after it
+
+- PR number: 3444
+- Source review ID: 6561947930
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099388418>
+- Concern: A reply on the thread of F2. The fix of F2 corrected the cutoff claim, but its new sentence said that the counter grew after the reply was already sent. `handle_error` publishes the `UdpError` event before `Processor::send_response` sends the reply, and the listener runs on its own, so the counter can be updated before or after the reply. The reviewer asked to base the explanation on the asynchronous listener.
+- Solution: Valid. The sentence now says that the request path published the error event and then sent the reply, and that a listener updated the counter on its own, before or after that reply and with no order against the next request. The specification never had the wrong sentence.
+- Current-tree verification: `handle_error` in `packages/udp-server/src/handlers/error.rs` calls `trigger_udp_error_event` before it returns the response, and `process_request` in `packages/udp-server/src/server/processor.rs` calls `send_response` afterwards. `grep -n "already sent" docs/adrs/20261230142741_remove_the_udp_ip_ban_and_ignore_requests_with_an_invalid_connection_id.md` finds nothing.
+- Resolution reference: `docs(adrs): [#3295] say that the ban counter was updated independently of the error reply`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099569318>
+
+### F6 - Name the label change as a breaking change of API v1
+
+- PR number: 3444
+- Source review ID: 6561950752
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099390684>
+- Concern: A reply on the thread of F4. The ADR and the specification describe the label change, but row D5 of the specification still said that API v1 has no breaking change. The reviewer asked to name the label removal as an API break and to update that statement.
+- Solution: Valid. Row D5 keeps the maintainer's decision as he gave it and now adds that the review found one change a client of API v1 can still see, with a pointer to "Decisions of 2026-12-30". That section and rule 5 of the ADR name the change as a breaking change of API v1 for a client that selects the counter by a label, the only one that D5 leaves, proposed as accepted for 4.0.0; the consequences of the ADR list the effect on dashboards. The maintainer confirms it in this pull request.
+- Current-tree verification: Read row D5 and the label paragraph of "Decisions of 2026-12-30" in `docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md`, and rule 5 and the "Dashboards change" consequence of the ADR: each names the breaking change.
+- Resolution reference: `docs(issues): [#3295] name the label change of the banned-requests counter as a breaking change of API v1`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099569794>
+
 ## Processing Log
 
 - 2026-12-30 14:48 UTC - Started audit. Review 6561793239 by `coderabbitai[bot]`, on the commit that added the ADR, holds four inline findings, F1 to F4; its body lists the same four and has no other request. The comment 8224303089 by `greptile-apps[bot]` is a summary with no finding, and the comment 8224251237 by `coderabbitai[bot]` is a review-limit notice with no finding. Review 6561754005 by `claude[bot]`, on the same commit, has no inline comment and is not processed in this record; it is left for the maintainer to decide. The four fixes, one commit each, were pushed before this entry. Replied to F1 to F4 on their threads and resolved the four threads.
+- 2026-12-30 15:08 UTC - Two replies of `coderabbitai[bot]` on resolved threads arrived after the entry above, as reviews 6561947930 (on the thread of F2) and 6561950752 (on the thread of F4). Each accepts the fix and asks for one more correction: F5 and F6. Both fixes, one commit each, were pushed before this entry. Replied to F5 and F6 on their threads, which stay resolved. The updated summary of `greptile-apps[bot]` (comment 8224303089) reports no new finding.
 
 ## Completion Rules
 
