@@ -37,6 +37,9 @@ after the fixes, and the tests now say why they fail. The [evidence](manual-veri
   used a temporary patch, and AC4 says what the tests report instead.
 - **The fake `gh` had side effects.** Reviews of PR #3372 found that it could leave a `sleep` behind, and that the
   `PATH` of the tests could reach the real `gh`. Both were fixed, and the poller loops ran again (R13).
+- **AC4 was met only in part when PR #3428 was merged.** The fixture's `git` commands reported their failure, but a failed
+  run of the validator did not. The author checked the messages that the plan named (T13) and not the criterion itself.
+  The independent review found it after the merge.
 
 ## Root Cause
 
