@@ -23,7 +23,6 @@ semantic-links:
     - docs/issues/closed/2083-1978-move-max-connection-id-errors-per-ip-to-udp-tracker-server/ISSUE.md
     - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
     - docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md
-    - packages/configuration/src/v3_0_0/udp_tracker_server.rs
     - packages/configuration/src/v3_0_0/udp_tracker.rs
     - packages/configuration/docs/migrate-v2-to-v3.md
 ---
