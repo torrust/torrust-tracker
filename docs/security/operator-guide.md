@@ -169,7 +169,9 @@ The maintainer decided four changes for the next major release on 2026-12-10
   Before you upgrade, decide for each listener whether it must still accept TLS 1.2
   ([migration guide](../../packages/configuration/docs/migrate-v2-to-v3.md)).
 - The REST API accepts the token only in the `Authorization` header ([`auth.rs`][code-auth]). A
-  client that sends it in the URL is refused.
+  request that sends it only in the URL is refused. A request with a valid header is served and a
+  `token` in its URL is ignored, not reported, so check that no client still adds it: it can still
+  end up in the logs of proxies.
 - The container build installs a fixed version of the `cargo-binstall` installer and checks its
   SHA-256 checksum ([`Containerfile`][code-containerfile], [finding 10][f10]). It protects the build
   of the release image, and you have nothing to do.
