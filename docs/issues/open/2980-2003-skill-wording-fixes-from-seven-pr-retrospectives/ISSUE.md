@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-30 17:59"
+last-updated-utc: "2026-12-30 18:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -339,6 +339,7 @@ Each commit body names the items it closes and, for each, the retrospective sent
 - 2026-12-30 16:58 UTC - Claude Code (Claude Opus 5.6) - Added item W10, the conflict between append-only logs and the commit-id rule, with decision D6, task T12, AC7 and scenario M6. The maintainer decided on 2026-12-30, in a working session and not in a GitHub comment, that this issue handles the conflict; the choice between the options of D6 is open, and so are D1 to D5. The passages and the behaviour of the check were verified on `develop` at `7b94e011a` and in a scratch clone.
 - 2026-12-30 16:58 UTC - Claude Code (Claude Opus 5.6) - Updated two stale parts, with the maintainer's agreement in the session of 2026-12-30: #3073 is closed, so T2 no longer waits for it, and the W9b quote of the audit template follows its new wording. The full re-read of W1 to W7 stays in T2.
 - 2026-12-30 17:46 UTC - Claude Code (Claude Opus 5.6) - The maintainer decided part 1 of D6 on 2026-12-30, in the session chat ("Swap id for subject"): Option B, the id in a pushed log entry is replaced in place by the commit subject and an appended entry says so. This updates the first entry of 2026-12-30, which says that the choice is open. Parts 2 to 5 of D6 and D1 to D5 are still open. The implementation has not started.
+- 2026-12-30 18:00 UTC - Claude Code (Claude Opus 5.6) - Corrected this specification after the first review of pull request #3448: the audit of #3127 belongs to the ones that replaced the id, the maintainer's decision of 2026-12-04 on the audit of #3148 is named, and T12 also limits the three sentences that ask to restore a rewritten entry. The related open specifications are named by issue number in the frontmatter.
 
 ## Acceptance Criteria
 
