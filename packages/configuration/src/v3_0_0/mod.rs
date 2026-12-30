@@ -159,6 +159,25 @@
 //! </IfModule>
 //! ```
 //!
+//! ## Database connections
+//!
+//! A `mysql` or `postgresql` database needs a
+//! [`[core.database.tls]`](crate::v3_0_0::database::tls) table with a mandatory `mode`: `disabled`,
+//! `preferred`, `required`, `verify_ca` or `verify_full` (recommended), and an optional
+//! `ca_cert_path` for the last two. SQLite does not accept the table.
+//!
+//! ```toml
+//! [core.database]
+//! driver = "mysql"
+//! host = "mysql"
+//! user = "db_user"
+//! password = "db_password"
+//! database = "torrust_tracker"
+//!
+//! [core.database.tls]
+//! mode = "verify_full"
+//! ```
+//!
 //! ## Generating self-signed certificates
 //!
 //! For testing purposes, you can use self-signed certificates.
@@ -193,6 +212,54 @@
 //! ssl_cert_path = "./storage/tracker/lib/tls/localhost.crt"
 //! ssl_key_path = "./storage/tracker/lib/tls/localhost.key"
 //! ```
+//!
+//! ### Minimum TLS version
+//!
+//! A listener with a `tls_config` accepts **TLS 1.3 only** by default. A client that offers only
+//! TLS 1.2 is refused during the handshake with the `protocol_version` alert, before any HTTP
+//! request is read.
+//!
+//! To accept TLS 1.2 clients as well, set `min_tls_version` in the `tls_config` of that listener.
+//! The option is per listener, so the HTTP tracker can allow TLS 1.2 while the API keeps the
+//! default:
+//!
+//! ```toml
+//! [[http_trackers]]
+//! bind_address = "0.0.0.0:7070"
+//!
+//! [http_trackers.tls_config]
+//! ssl_cert_path = "./storage/tracker/lib/tls/localhost.crt"
+//! ssl_key_path = "./storage/tracker/lib/tls/localhost.key"
+//! min_tls_version = "1.2" # optional; the default is "1.3"
+//! ```
+//!
+//! The valid values are the strings `"1.3"` and `"1.2"`. Any other value, the number `1.2`
+//! included, is a configuration error. `"1.2"` means TLS 1.2 **and** TLS 1.3: a client that offers
+//! both still gets TLS 1.3. A TLS 1.2 connection cannot use post-quantum key exchange, so the
+//! tracker logs a warning at startup for each listener that allows it.
+//!
+//! Clients known to need `"1.2"` (the sources are in the client evidence of issue #3357):
+//!
+//! - the official Windows builds of aria2;
+//! - clients that use the Windows system TLS on Windows 10 or Windows Server 2016 and 2019;
+//! - clients linked against OpenSSL older than 1.1.1, which is the system OpenSSL of Ubuntu 16.04,
+//!   Debian 8 and 9, and `CentOS` 7;
+//! - libtorrent 1.2 built with Boost older than 1.64.
+//!
+//! Several clients are unknown, and nobody measured how much tracker traffic still uses TLS 1.2.
+//!
+//! **Behind a reverse proxy** the option concerns only the connection from the proxy to the
+//! tracker, and only when that connection uses TLS (the listener has a `tls_config`). The proxy
+//! decides what it accepts from clients. If the proxy talks TLS to the tracker, make the proxy
+//! offer TLS 1.3 before you allow TLS 1.2: nginx older than 1.23.4 does not offer it to an upstream
+//! by default and needs `proxy_ssl_protocols TLSv1.2 TLSv1.3;`.
+//!
+//! **Environment override.** For the API the option can be set with
+//! `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION`. The value must keep its
+//! double quotes (`'"1.2"'` in a shell), because a bare `1.2` is read as a number and refused. An
+//! HTTP tracker cannot be reached by an override, because an override cannot address an item of
+//! the `http_trackers` list: set the option in the configuration file or in
+//! `TORRUST_TRACKER_CONFIG_TOML`.
 //!
 //! ## Type conventions for configuration fields
 //!
@@ -551,11 +618,13 @@ mod tests {
     use crate::Info;
     use crate::v3_0_0::Configuration;
     use crate::v3_0_0::application::Application;
+    use crate::v3_0_0::database::tls::{DatabaseTls, TlsMode};
     use crate::v3_0_0::database::{ConnectionInfo, Database};
     use crate::v3_0_0::http_tracker::HttpTracker;
     use crate::v3_0_0::logging::TraceStyle;
     use crate::v3_0_0::network::ExternalIp;
     use crate::v3_0_0::shutdown::{Shutdown, ShutdownBudgetInSecs};
+    use crate::v3_0_0::tls::MinTlsVersion;
     use crate::v3_0_0::tracker_api::HttpApi;
     use crate::v3_0_0::udp_tracker::UdpTracker;
     use crate::validator::{SemanticValidationError, Validator};
@@ -914,6 +983,99 @@ mod tests {
         });
     }
 
+    const REST_API_WITH_TLS: &str =
+        "[http_api]\n\n[http_api.tls_config]\nssl_cert_path = \"certificate.pem\"\nssl_key_path = \"private-key.pem\"";
+
+    const HTTP_TRACKER_WITH_TLS: &str = "[[http_trackers]]\n\n[http_trackers.tls_config]\nssl_cert_path = \"certificate.pem\"\nssl_key_path = \"private-key.pem\"";
+
+    #[test]
+    #[allow(
+        clippy::result_large_err,
+        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    )]
+    fn configuration_should_allow_to_override_the_minimum_tls_version_of_the_rest_api_with_a_quoted_env_var() {
+        figment::Jail::expect_with(|jail| {
+            // Arrange
+            jail.set_env(
+                "TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION",
+                "\"1.2\"",
+            );
+            let info = mandatory_options_toml_with(REST_API_WITH_TLS);
+
+            // Act
+            let configuration = Configuration::load(&info).expect("configuration should load");
+
+            // Assert
+            let tls_config = configuration
+                .http_api
+                .expect("the REST API should be configured")
+                .tls_config
+                .expect("the REST API should have a TLS configuration");
+            assert_eq!(tls_config.min_tls_version, MinTlsVersion::V1_2);
+
+            Ok(())
+        });
+    }
+
+    #[test]
+    #[allow(
+        clippy::result_large_err,
+        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    )]
+    fn configuration_should_reject_an_unquoted_minimum_tls_version_from_an_env_var_and_name_the_valid_values() {
+        figment::Jail::expect_with(|jail| {
+            // Arrange: without quotes the environment provider reads `1.2` as a number.
+            jail.set_env("TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION", "1.2");
+            let info = mandatory_options_toml_with(REST_API_WITH_TLS);
+
+            // Act
+            let error = Configuration::load(&info)
+                .expect_err("a number should not be a minimum TLS version")
+                .to_string();
+
+            // Assert
+            assert!(
+                error.contains("\"1.2\"") && error.contains("\"1.3\"") && error.contains("MIN_TLS_VERSION"),
+                "the error should name the key and both valid values: {error}"
+            );
+
+            Ok(())
+        });
+    }
+
+    /// An environment override cannot address an item of the `http_trackers` list by its index:
+    /// the provider merges the path as a table, and a table is not a list. This holds for every
+    /// field of a listener, so an HTTP tracker gets `min_tls_version` from the complete
+    /// configuration only (the file or `TORRUST_TRACKER_CONFIG_TOML`).
+    #[test]
+    #[allow(
+        clippy::result_large_err,
+        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    )]
+    fn configuration_should_fail_to_load_when_an_env_var_overrides_the_minimum_tls_version_of_an_http_tracker_by_index() {
+        figment::Jail::expect_with(|jail| {
+            // Arrange
+            jail.set_env(
+                "TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_TRACKERS__0__TLS_CONFIG__MIN_TLS_VERSION",
+                "\"1.2\"",
+            );
+            let info = mandatory_options_toml_with(HTTP_TRACKER_WITH_TLS);
+
+            // Act
+            let error = Configuration::load(&info)
+                .expect_err("an indexed override of a list item should not load")
+                .to_string();
+
+            // Assert
+            assert!(
+                error.contains("expected a sequence") && error.contains("HTTP_TRACKERS"),
+                "the error should say that the list was given as a table: {error}"
+            );
+
+            Ok(())
+        });
+    }
+
     #[test]
     #[allow(
         clippy::result_large_err,
@@ -1217,6 +1379,9 @@ mod tests {
                     user = "db_user"
                     password = "db_password"
                     database = "torrust_tracker"
+
+                    [core.database.tls]
+                    mode = "disabled"
                     "#
                     )),
                     config_toml_path: String::new(),
@@ -1231,6 +1396,7 @@ mod tests {
                     user: "db_user".to_string(),
                     password: SecretString::from("db_password"),
                     database: "torrust_tracker".to_string(),
+                    tls: TlsMode::Disabled.into(),
                 };
                 let expected_database = if driver == "mysql" {
                     Database::MySQL(expected_connection)
@@ -1240,6 +1406,62 @@ mod tests {
 
                 assert_eq!(configuration.core.database, Some(expected_database));
             }
+
+            Ok(())
+        });
+    }
+
+    #[allow(
+        clippy::result_large_err,
+        reason = "figment::Jail::expect_with requires the framework Result callback type"
+    )]
+    #[test]
+    fn environment_variables_should_supply_the_tls_table_of_a_network_database() {
+        figment::Jail::expect_with(|jail| {
+            // Arrange
+            jail.clear_env();
+            jail.set_env("TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE", "verify_ca");
+            jail.set_env(
+                "TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__CA_CERT_PATH",
+                "/etc/db-ca.pem",
+            );
+            let info = Info {
+                config_toml: Some(
+                    r#"
+                    [metadata]
+                    schema_version = "3.0.0"
+
+                    [logging]
+                    trace_filter = "info"
+
+                    [core]
+                    listed = false
+                    private = false
+
+                    [core.database]
+                    driver = "mysql"
+                    host = "mysql"
+                    user = "db_user"
+                    password = "db_password"
+                    database = "torrust_tracker"
+                    "#
+                    .to_string(),
+                ),
+                config_toml_path: String::new(),
+                explicit_config_toml_path: None,
+            };
+
+            // Act
+            let configuration = Configuration::load(&info).expect("the override should supply the mode");
+
+            // Assert
+            let Some(Database::MySQL(connection)) = configuration.core.database else {
+                panic!("MySQL was configured");
+            };
+            assert_eq!(
+                connection.tls,
+                DatabaseTls::new(TlsMode::VerifyCa, Some("/etc/db-ca.pem".into())).expect("valid TLS settings")
+            );
 
             Ok(())
         });
@@ -1310,6 +1532,7 @@ mod tests {
             user: "db_user".to_string(),
             password: SecretString::from(password),
             database: "torrust_tracker".to_string(),
+            tls: TlsMode::Disabled.into(),
         }));
 
         // Act
@@ -1333,6 +1556,7 @@ mod tests {
                 user: "mysql_user".to_string(),
                 password: SecretString::from(password),
                 database: "mysql_database".to_string(),
+                tls: TlsMode::Required.into(),
             }),
             Database::PostgreSQL(ConnectionInfo {
                 host: "postgres".to_string(),
@@ -1340,6 +1564,7 @@ mod tests {
                 user: "postgres_user".to_string(),
                 password: SecretString::from(password),
                 database: "postgres_database".to_string(),
+                tls: DatabaseTls::new(TlsMode::VerifyFull, Some("/etc/db-ca.pem".into())).expect("valid TLS settings"),
             }),
         ] {
             let mut configuration = Configuration::default();

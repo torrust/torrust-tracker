@@ -123,6 +123,12 @@
 //! admin = "MyAccessToken"
 //! ```
 //!
+//! The API accepts **TLS 1.3 only** by default: a client that offers only TLS 1.2 is refused
+//! during the handshake. To accept TLS 1.2 clients as well, add `min_tls_version = "1.2"` to
+//! `[http_api.tls_config]`. See the section "Minimum TLS version" of the
+//! [configuration documentation](torrust_tracker_configuration::v3_0_0) for the clients that need
+//! it and for the reverse-proxy case.
+//!
 //! > **NOTICE**: If you are using a reverse proxy like NGINX, you can skip this
 //! > step and use NGINX for the SSL instead. See
 //! > [other alternatives to Nginx/certbot](https://github.com/torrust/torrust-tracker/discussions/131)

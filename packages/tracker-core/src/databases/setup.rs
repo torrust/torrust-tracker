@@ -10,6 +10,7 @@ use torrust_tracker_configuration::v3_0_0::database::Database;
 use super::driver::mysql::Mysql;
 use super::driver::postgres::Postgres;
 use super::driver::sqlite::Sqlite;
+use super::tls::check_before_connecting;
 use super::traits::{AuthKeyStore, SchemaMigrator, TorrentMetricsStore, WhitelistStore};
 
 /// A bundle of narrow-trait store references, one per persistence context.
@@ -107,8 +108,13 @@ pub async fn initialize_database(config: &Core) -> DatabaseStores {
 /// # Errors
 ///
 /// Returns the typed driver or migration error when persistence cannot be
-/// initialized.
+/// initialized, and before connecting, when the TLS settings cannot be applied
+/// as written: see `docs/database-tls.md`.
 pub async fn initialize_database_from_configuration(database: &Database) -> Result<DatabaseStores, super::error::Error> {
+    for warning in check_before_connecting(database, |name| std::env::var_os(name).is_some())? {
+        tracing::warn!("{warning}");
+    }
+
     match database {
         Database::Sqlite3 { path } => {
             let db = Arc::new(Sqlite::new(path)?);
@@ -244,5 +250,138 @@ mod tests {
         };
 
         let _stores = initialize_database(&config).await;
+    }
+}
+
+#[cfg(test)]
+mod tls_url_tests {
+    //! The connection URL, read by the parser of the driver that receives it.
+    use std::str::FromStr;
+
+    use ::sqlx::mysql::{MySqlConnectOptions, MySqlSslMode};
+    use ::sqlx::postgres::{PgConnectOptions, PgSslMode};
+    use rstest::rstest;
+    use secrecy::SecretString;
+    use torrust_tracker_configuration::v3_0_0::database::tls::{DatabaseTls, TlsMode};
+    use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database};
+
+    fn connection(database: &str, tls: DatabaseTls) -> ConnectionInfo {
+        ConnectionInfo {
+            host: "database.example".to_string(),
+            port: 1234,
+            user: "db_user".to_string(),
+            password: SecretString::from("db_password"),
+            database: database.to_string(),
+            tls,
+        }
+    }
+
+    fn mysql_options(connection: ConnectionInfo) -> MySqlConnectOptions {
+        MySqlConnectOptions::from_str(&Database::MySQL(connection).connection_url()).expect("the MySQL driver parses the URL")
+    }
+
+    fn postgres_options(connection: ConnectionInfo) -> PgConnectOptions {
+        PgConnectOptions::from_str(&Database::PostgreSQL(connection).connection_url())
+            .expect("the PostgreSQL driver parses the URL")
+    }
+
+    #[rstest]
+    #[case(TlsMode::Disabled, MySqlSslMode::Disabled)]
+    #[case(TlsMode::Preferred, MySqlSslMode::Preferred)]
+    #[case(TlsMode::Required, MySqlSslMode::Required)]
+    #[case(TlsMode::VerifyCa, MySqlSslMode::VerifyCa)]
+    #[case(TlsMode::VerifyFull, MySqlSslMode::VerifyIdentity)]
+    fn it_should_give_the_mysql_driver_the_configured_mode(#[case] mode: TlsMode, #[case] expected: MySqlSslMode) {
+        let options = mysql_options(connection("tracker", mode.into()));
+
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), format!("{expected:?}"));
+    }
+
+    #[rstest]
+    #[case(TlsMode::Disabled, PgSslMode::Disable)]
+    #[case(TlsMode::Preferred, PgSslMode::Prefer)]
+    #[case(TlsMode::Required, PgSslMode::Require)]
+    #[case(TlsMode::VerifyCa, PgSslMode::VerifyCa)]
+    #[case(TlsMode::VerifyFull, PgSslMode::VerifyFull)]
+    fn it_should_give_the_postgres_driver_the_configured_mode(#[case] mode: TlsMode, #[case] expected: PgSslMode) {
+        let options = postgres_options(connection("tracker", mode.into()));
+
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), format!("{expected:?}"));
+    }
+
+    /// A CA path with characters that must be encoded in a URL.
+    const CA_PATH: &str = "/etc/torrust/a b+c&d#e/db-ca.pem";
+
+    fn with_ca_file() -> DatabaseTls {
+        DatabaseTls::new(TlsMode::VerifyFull, Some(CA_PATH.into())).expect("valid TLS settings")
+    }
+
+    #[test]
+    fn it_should_give_the_mysql_driver_the_ca_file_as_root_certificate() {
+        let options = mysql_options(connection("tracker", with_ca_file()));
+
+        assert!(format!("{options:?}").contains(&format!("ssl_ca: Some(File({CA_PATH:?}))")));
+    }
+
+    #[test]
+    fn it_should_give_the_postgres_driver_the_ca_file_as_root_certificate() {
+        let options = postgres_options(connection("tracker", with_ca_file()));
+
+        assert!(format!("{options:?}").contains(&format!("ssl_root_cert: Some(File({CA_PATH:?}))")));
+    }
+
+    #[test]
+    fn it_should_keep_query_text_in_the_mysql_database_name_out_of_the_parameters() {
+        let database = "tracker?ssl-mode=disabled";
+
+        let options = mysql_options(connection(database, TlsMode::VerifyFull.into()));
+
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyIdentity");
+    }
+
+    #[test]
+    fn it_should_keep_query_text_in_the_postgres_database_name_out_of_the_parameters() {
+        let database = "tracker?sslmode=disable";
+
+        let options = postgres_options(connection(database, TlsMode::VerifyFull.into()));
+
+        assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyFull");
+    }
+
+    /// `PGSSLMODE` is read from the process environment, so the test runs itself again in a child
+    /// process that has it, and no other test sees the variable.
+    #[test]
+    fn it_should_prefer_the_configured_mode_to_the_pgsslmode_variable() {
+        const IN_CHILD: &str = "TORRUST_TRACKER_CORE_PGSSLMODE_TEST_CHILD";
+
+        if std::env::var_os(IN_CHILD).is_some() {
+            let without_a_mode = PgConnectOptions::from_str("postgresql://database.example/tracker").expect("a URL");
+            assert_eq!(
+                format!("{:?}", without_a_mode.get_ssl_mode()),
+                "Disable",
+                "the variable is read"
+            );
+
+            let options = postgres_options(connection("tracker", TlsMode::VerifyFull.into()));
+            assert_eq!(format!("{:?}", options.get_ssl_mode()), "VerifyFull");
+
+            return;
+        }
+
+        let output = std::process::Command::new(std::env::current_exe().expect("the path of the test binary"))
+            .args([
+                "--exact",
+                "databases::setup::tls_url_tests::it_should_prefer_the_configured_mode_to_the_pgsslmode_variable",
+            ])
+            .env("PGSSLMODE", "disable")
+            .env(IN_CHILD, "1")
+            .output()
+            .expect("run the test in a child process");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+
+        assert!(
+            output.status.success() && stdout.contains("1 passed"),
+            "the child test should pass: {stdout}"
+        );
     }
 }

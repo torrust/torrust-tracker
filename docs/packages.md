@@ -3,6 +3,7 @@ semantic-links:
   skill-links:
     - write-markdown-docs
   related-artifacts:
+    - .claude/skills/create-workspace-package/SKILL.md
     - AGENTS.md
     - deny.toml
     - docs/index.md
@@ -107,6 +108,18 @@ extraction into a standalone, tracker-agnostic REST API standard. This would
 allow different tracker implementations to adopt the same protocol surface
 and interoperate with existing clients. Extraction is deferred until the API
 stabilizes.
+
+## Package Design Rule
+
+A package must be highly cohesive, loosely coupled and usable on its own by a third-party project:
+
+- It has one responsibility.
+- It depends on the smallest set of workspace packages that it needs.
+- It does not depend on the root crate `torrust-tracker`. Tools are the exception.
+- Its name and its README make sense outside the tracker.
+
+To add a package, follow the
+[`create-workspace-package`](../.claude/skills/create-workspace-package/SKILL.md) skill.
 
 ## Package Conventions
 

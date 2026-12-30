@@ -19,8 +19,10 @@ BuildKit
 Buildah
 Buildx
 CALLSITE
+CAcreateserial
 CDLA
 CISA
+CLOEXEC
 CNSA
 CURLOPT
 Celano
@@ -43,6 +45,7 @@ ECDH
 EINTR
 EINVAL
 ESRCH
+ESTAB
 ETIMEDOUT
 Eray
 Errno
@@ -91,6 +94,7 @@ MSRV
 Mbps
 Mebibytes
 Multiscrape
+NETLINK
 NOASSERTION
 NOCTTY
 NOGLOB
@@ -117,10 +121,12 @@ Publishability
 QJSF
 QUIC
 Quickstart
+Qwen
 RAII
 RDWR
 REUSEPORT
 RPIT
+RSASSA
 RUSTDOCFLAGS
 RUSTFLAGS
 RUSTSEC
@@ -170,8 +176,10 @@ Vuze
 WEBUI
 WHATWG
 WSAECONNRESET
+WSAEHOSTUNREACH
 WSAEMSGSIZE
 WSAENETRESET
+WSAENETUNREACH
 Weidendorfer
 Werror
 Winsock
@@ -250,6 +258,7 @@ chowned
 chrono
 ciphertext
 clippy
+clnt
 cloneable
 cmdline
 codecov
@@ -314,11 +323,13 @@ evente
 eventfd
 exitcode
 exploitability
+extfile
 factsheet
 fallocate
 fastrand
 fdbased
 fdget
+feff
 fgetwc
 filesd
 finalises
@@ -367,6 +378,7 @@ hkdf
 hlocalhost
 hmac
 hostnames
+hostssl
 hotfixes
 hotspot
 hotspots
@@ -422,6 +434,7 @@ libgomp
 libheif
 libhwloc
 libraw
+libsecret
 libsqlite
 libstdc
 libtorrent
@@ -645,6 +658,7 @@ sslrootcert
 stabilised
 stackoverflow
 startswith
+statem
 staticlib
 strconv
 strfmon
@@ -689,6 +703,7 @@ torrust
 torrustracker
 tostring
 trackerid
+trecho
 triaging
 trivy
 trivy-action
@@ -726,6 +741,7 @@ unseparated
 unspawned
 unstarted
 unsync
+untampered
 untick
 unticked
 untuple

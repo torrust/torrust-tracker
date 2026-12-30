@@ -1,0 +1,50 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t5",
+  "round": 2,
+  "created-utc": "2026-12-29 11:28",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED, on recorded evidence only. The code and docs are correct: both Major findings of round 1 are fixed and AC1 to AC4 pass on the final image, as do the linters, the pre-push checks and the e2e runner (red on before, green on after). What is missing is the record of manual scenario M3 on the finished artifact: V3 was run on the superseded image, before the restart fix changed the entry script. No code change is needed.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/manual-verification-evidence.md, V3 (M3)",
+      "description": "PENDING. The review-task skill requires each mandatory manual scenario to be executed against the finished artifact and recorded in this file. V3 ran at 11:00 on image sha256:96805307949e, before the commit `fix(container): [#3125] do not add the torrust user again when the container restarts` changed the entry script; the final image is sha256:efff4f226d5c. The recorded 66 trace lines no longer match: this review got 67 on the final image, because the `id torrust` command is traced too. Remediation: run V3 again on the final image, and record the image id, the counts and the stderr file. V2 has the same image, but V4 covers its first start on the final image; name the image id in V4."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md, In Scope and Progress Log",
+      "description": "Round 1 asked whether this issue should fix the restart line or narrow AC1. T5 took the fix, but no entry says who decided, and In Scope still lists only the removal of `set -x`; the Regression Test Strategy and Commit Points do not mention the restart. Remediation: add the user check and the e2e restart to those sections, and record the decision with its date and source if the maintainer made it, or say that it was the implementer's choice."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md, Implementation Completion Review",
+      "description": "The Retrospective bullet links the finished file and then still tells the reader to create it from the template. Keep only the link."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git diff torrust/develop...HEAD: 7 commits, 20 files. The entry script in the after image (efff4f226d5c) is identical to share/container/entry_script_sh.",
+    "linter all: exit 0. No untracked Cargo.lock was left behind.",
+    "contrib/dev-tools/git/hooks/pre-push.sh: exit 0, all 6 steps PASS, full workspace tests included.",
+    "cargo test -p torrust-tracker --lib console::ci::e2e: 41 passed, 0 failed.",
+    "e2e_tests_runner --skip-build: before image exit 101, '82 lines on stderr that are not JSON objects'; after image exit 0, and its log shows the restart.",
+    "Container of the after image, cumulative stderr lines, all JSON, stdout empty: first start 54; docker restart 164; docker stop and start 274; docker kill and start 328. Without USER_ID, after a restart: 164, all JSON.",
+    "USER_ID=abc on the after image: `adduser: invalid number 'abc'` is still written, so the new `id torrust` guard does not hide real adduser errors.",
+    "Entry script under sh -x on the after image, detached: 67 trace lines, 54 JSON records, 121 in total.",
+    "git grep for set -x, xtrace, #3125 and entry_script outside issue specs and PR reviews: no stale reference.",
+    "AC1: PASS (container runs above).",
+    "AC2: PASS (red on before, green on after, unit tests; the restart red run is in evidence/t5-e2e-restart-red.txt).",
+    "AC3: PASS (docs/containers.md has the command; the same script and arguments under sh -x gave trace, then records, on the final image. Run detached, without -it).",
+    "AC4: PASS (docs/logging.md diff read; the restart behaviour now matches the docs).",
+    "linter all exits 0: PASS.",
+    "Relevant tests pass: PASS.",
+    "Manual scenarios executed and documented: PENDING. M1 (V1) and M4 (V4) are fine, M2 is covered by V4; M3 is recorded only on the superseded image.",
+    "Acceptance criteria re-reviewed: PASS (AC1 to AC4 re-reviewed in this round).",
+    "Function length and nesting: no violation. Test design: round 2 adds no test function; the unit tests are those reviewed in round 1.",
+    "Completion review: implementation-retrospective.md exists in the folder-style specification and records the restart lesson: PASS.",
+    "The round 1 nit on `trecho` is kept on purpose, as the caller states; not raised again."
+  ]
+}

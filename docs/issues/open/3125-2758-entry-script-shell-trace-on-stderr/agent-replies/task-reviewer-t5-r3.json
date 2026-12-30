@@ -1,0 +1,33 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t5",
+  "round": 3,
+  "created-utc": "2026-12-29 11:29",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. The three findings of round 2 are resolved. This round verified only those changes, which touch no code; the container, e2e, unit test and pre-push results are those of round 2. One nit remains, not blocking.",
+  "findings": [
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/manual-verification-evidence.md, V4",
+      "description": "V4 does not name the image id it ran on; the reader must take it from the T5 section just above (sha256:efff4f226d5c). Remediation: add the id to the V4 date line, as V3 now does."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git status and git diff --cached: the staged changes are in the specification folder only (ISSUE.md, the round 2 reply, evidence/v3-stderr.txt, manual-verification-evidence.md); no code changed since round 2.",
+    "Round 2 Major (V3 on a superseded image): RESOLVED. V3 names sha256:efff4f226d5c, which docker images shows as the current after image. evidence/v3-stderr.txt has 121 lines: 67 trace lines, `+ id torrust` among them, and 54 JSON records, the first at 2026-12-29T11:28:49Z. The counts equal the ones round 2 got from its own run.",
+    "Round 2 Minor (T5 missing from the specification): RESOLVED. In Scope, Regression Test Strategy and Commit Points cover T5, and the progress log records the fix as the implementer's choice, with the reason.",
+    "Round 2 Nit (Retrospective bullet): RESOLVED. Only the link remains.",
+    "AC1: PASS (container runs of round 2, V4).",
+    "AC2: PASS (red and green e2e runs of round 2).",
+    "AC3: PASS (V3 on the final image; its Acceptance Verification row is updated from 66 to 67 trace lines).",
+    "AC4: PASS (docs read in round 2, unchanged).",
+    "linter all exits 0: PASS (run in this round after the edits).",
+    "Relevant tests pass: PASS (round 2; no code change since).",
+    "Manual scenarios executed and documented: PASS. M1 is V1 on the broken image, M2 is V2 with its first start covered by V4 on the final image, M3 is V3, M4 is V4.",
+    "Acceptance criteria re-reviewed: PASS.",
+    "Completion review: PASS (implementation-retrospective.md)."
+  ]
+}

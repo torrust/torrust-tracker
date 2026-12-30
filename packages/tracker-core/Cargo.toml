@@ -24,6 +24,7 @@ db-compatibility-tests = [  ]
 testing = [ "dep:mockall" ]
 
 [dependencies]
+camino = "1"
 async-trait = "0"
 torrust-info-hash = "=0.3.0"
 chrono = { version = "0", default-features = false, features = [ "clock" ] }
@@ -48,6 +49,7 @@ tracing = "0"
 mockall = "0"
 quickcheck = { version = "1", default-features = false }
 quickcheck_macros = "1"
+rcgen = "0.14.12"
 rstest = { version = "0.29.0", default-features = false }
 secrecy = "0.10.3"
 testcontainers = "0"

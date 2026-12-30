@@ -1,0 +1,143 @@
+===== server-closes: the tracker closes one connection, restart after 3 s
+[18:08:48.240] start the tracker with the HTTP tracker on port 27081, log server-closes-run1.log
+[18:08:48.347] pid 1677295 is ready
+[18:08:48.350] curl -H Connection: close http://127.0.0.1:27081/health_check
+HTTP 200
+[18:08:48.358] ss -tan, ports 27081
+LISTEN    0      1024       127.0.0.1:27081         0.0.0.0:*
+TIME-WAIT 0      0          127.0.0.1:27081       127.0.0.1:49442
+[18:08:48.376] send SIGINT to pid 1677295
+[18:08:48.385] pid 1677295 exited with exit code 0
+[18:08:48.388] ss -tan, ports 27081
+TIME-WAIT 0      0          127.0.0.1:27081       127.0.0.1:49442
+[18:08:51.409] start the tracker with the HTTP tracker on port 27081, log server-closes-run2.log
+[18:08:51.518] pid 1678072 exited during startup with exit code 1
+RESULT server-closes: the restart FAILED
+{"level":"INFO","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://127.0.0.1:26969"}
+{"level":"ERROR","target":"torrust_tracker","message":"Tracker startup failed","error":"Configured HTTP tracker startup failed. Correct its configuration or make its listener address available: Could not start the HTTP tracker listener. Check that its bind address is available: could not bind HTTP tracker listener: Address already in use (os error 98)","exit_code":1}
+===== open-at-shutdown: a keep-alive connection is open when the tracker stops, restart after 3 s
+[18:08:51.523] start the tracker with the HTTP tracker on port 27082, log open-at-shutdown-run1.log
+[18:08:51.631] pid 1678131 is ready
+[18:08:51.653] client: got HTTP/1.1 200 OK
+[18:08:52.636] ss -tan, ports 27082
+LISTEN    0      1024       127.0.0.1:27082         0.0.0.0:*
+ESTAB     0      0          127.0.0.1:36030       127.0.0.1:27082
+ESTAB     0      0          127.0.0.1:27082       127.0.0.1:36030
+[18:08:52.654] send SIGINT to pid 1678131
+[18:08:52.654] client: the tracker closed the connection, closing it too
+[18:08:53.667] pid 1678131 exited with exit code 0
+[18:08:53.670] ss -tan, ports 27082
+TIME-WAIT 0      0          127.0.0.1:27082       127.0.0.1:36030
+[18:08:56.692] start the tracker with the HTTP tracker on port 27082, log open-at-shutdown-run2.log
+[18:08:56.803] pid 1679361 exited during startup with exit code 1
+RESULT open-at-shutdown: the restart FAILED
+{"level":"INFO","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://127.0.0.1:26969"}
+{"level":"ERROR","target":"torrust_tracker","message":"Tracker startup failed","error":"Configured HTTP tracker startup failed. Correct its configuration or make its listener address available: Could not start the HTTP tracker listener. Check that its bind address is available: could not bind HTTP tracker listener: Address already in use (os error 98)","exit_code":1}
+===== client-closes: only the client closes its connection, restart after 3 s
+[18:08:56.808] start the tracker with the HTTP tracker on port 27083, log client-closes-run1.log
+[18:08:56.917] pid 1679420 is ready
+[18:08:56.919] curl http://127.0.0.1:27083/health_check
+HTTP 200
+[18:08:56.926] ss -tan, ports 27083
+LISTEN    0      1024       127.0.0.1:27083         0.0.0.0:*
+TIME-WAIT 0      0          127.0.0.1:39628       127.0.0.1:27083
+[18:08:56.944] send SIGINT to pid 1679420
+[18:08:56.954] pid 1679420 exited with exit code 0
+[18:08:56.956] ss -tan, ports 27083
+TIME-WAIT 0      0          127.0.0.1:39628       127.0.0.1:27083
+[18:08:59.981] start the tracker with the HTTP tracker on port 27083, log client-closes-run2.log
+[18:09:00.901] pid 1680090 is ready
+RESULT client-closes: the restart worked
+[18:09:00.922] send SIGINT to pid 1680090
+[18:09:00.102] pid 1680090 exited with exit code 0
+{"level":"INFO","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://127.0.0.1:26969"}
+{"level":"INFO","target":"torrust_tracker_axum_http_server::server","message":"Started HTTP tracker","service_binding":"http://127.0.0.1:27083/"}
+{"level":"INFO","target":"API","message":"Started tracker API","service_binding":"http://127.0.0.1:21280/"}
+{"level":"INFO","target":"HEALTH CHECK API","message":"Started health check API","service_role":"health_check_api","instance_index":0,"service_binding":"http://127.0.0.1:21380/"}
+===== other-listeners: the REST API and the health check API close one connection each,
+===== and the UDP tracker answers one request, restart after 3 s
+[18:09:00.107] start the tracker with the HTTP tracker on port 27084, log other-listeners-run1.log
+[18:09:00.216] pid 1680151 is ready
+[18:09:00.218] curl -H Connection: close http://127.0.0.1:21280/api/health_check
+HTTP 200
+[18:09:00.226] curl -H Connection: close http://127.0.0.1:21380/health_check
+HTTP 200
+[18:09:00.247] send one UDP connect request to 127.0.0.1:26969
+UDP connect response: action 0 transaction id 12345
+[18:09:00.261] ss -tan, ports 27084 21280 21380
+LISTEN    0      1024       127.0.0.1:27084         0.0.0.0:*
+LISTEN    0      128        127.0.0.1:21380         0.0.0.0:*
+LISTEN    0      128        127.0.0.1:21280         0.0.0.0:*
+TIME-WAIT 0      0          127.0.0.1:55462       127.0.0.1:27084
+TIME-WAIT 0      0          127.0.0.1:56576       127.0.0.1:21280
+TIME-WAIT 0      0          127.0.0.1:21380       127.0.0.1:57844
+TIME-WAIT 0      0          127.0.0.1:21280       127.0.0.1:56570
+[18:09:00.280] send SIGINT to pid 1680151
+[18:09:00.290] pid 1680151 exited with exit code 0
+[18:09:00.292] ss -tan, ports 27084 21280 21380
+TIME-WAIT 0      0          127.0.0.1:55462       127.0.0.1:27084
+TIME-WAIT 0      0          127.0.0.1:56576       127.0.0.1:21280
+TIME-WAIT 0      0          127.0.0.1:21380       127.0.0.1:57844
+TIME-WAIT 0      0          127.0.0.1:21280       127.0.0.1:56570
+[18:09:03.313] start the tracker with the HTTP tracker on port 27084, log other-listeners-run2.log
+[18:09:03.421] pid 1680904 is ready
+RESULT other-listeners: the restart worked
+[18:09:03.423] send SIGINT to pid 1680904
+[18:09:03.432] pid 1680904 exited with exit code 0
+{"level":"INFO","target":"UDP TRACKER","message":"Started UDP tracker","service_binding":"udp://127.0.0.1:26969"}
+{"level":"INFO","target":"torrust_tracker_axum_http_server::server","message":"Started HTTP tracker","service_binding":"http://127.0.0.1:27084/"}
+{"level":"INFO","target":"API","message":"Started tracker API","service_binding":"http://127.0.0.1:21280/"}
+{"level":"INFO","target":"HEALTH CHECK API","message":"Started health check API","service_role":"health_check_api","instance_index":0,"service_binding":"http://127.0.0.1:21380/"}
+===== how-long: the tracker closes one connection, then a start every 5 s until one works
+[18:09:03.437] start the tracker with the HTTP tracker on port 27085, log how-long-run1.log
+[18:09:03.544] pid 1681007 is ready
+[18:09:03.547] curl -H Connection: close http://127.0.0.1:27085/health_check
+HTTP 200
+[18:09:03.554] ss -tan, ports 27085
+LISTEN     0      1024       127.0.0.1:27085         0.0.0.0:*
+TIME-WAIT  0      0          127.0.0.1:27085       127.0.0.1:45822
+[18:09:03.571] send SIGINT to pid 1681007
+[18:09:03.584] pid 1681007 exited with exit code 0
+[18:09:08.609] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-1.log
+[18:09:08.742] pid 1685788 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:13.792] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-2.log
+[18:09:13.938] pid 1691285 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:18.984] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-3.log
+[18:09:19.110] pid 1695210 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:24.149] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-4.log
+[18:09:24.281] pid 1698481 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:29.351] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-5.log
+[18:09:29.488] pid 1700778 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:34.540] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-6.log
+[18:09:34.811] pid 1704164 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:39.851] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-7.log
+[18:09:40.113] pid 1707503 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:45.133] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-8.log
+[18:09:45.241] pid 1710617 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:50.249] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-9.log
+[18:09:50.358] pid 1711495 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:09:55.367] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-10.log
+[18:09:55.477] pid 1713884 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:10:00.485] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-11.log
+[18:10:00.594] pid 1714968 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:10:05.602] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-12.log
+[18:10:05.710] pid 1716095 exited during startup with exit code 1
+could not bind HTTP tracker listener: Address already in use (os error 98)
+[18:10:10.718] start the tracker with the HTTP tracker on port 27085, log how-long-attempt-13.log
+[18:10:10.826] pid 1717025 is ready
+RESULT how-long: start 13 worked, 67 s after the tracker stopped
+[18:10:10.829] ss -tan, ports 27085
+LISTEN    0      1024                      127.0.0.1:27085         0.0.0.0:*
+[18:10:10.850] send SIGINT to pid 1717025
+[18:10:10.861] pid 1717025 exited with exit code 0

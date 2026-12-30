@@ -1,0 +1,2 @@
+The container wrote 1 lines on stderr that are not JSON objects:
+adduser: user 'torrust' in use
