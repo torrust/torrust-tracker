@@ -1,0 +1,410 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: planned
+priority: p2
+epic: null
+github-issue: 3450
+spec-path: docs/issues/open/3450-per-listener-connection-id-validation/ISSUE.md
+branch: "3450-per-listener-connection-id-validation-spec"
+related-pr: null
+last-updated-utc: "2026-12-30 17:47"
+semantic-links:
+  skill-links:
+    - create-issue
+    - create-adr
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/create-adr/SKILL.md
+    - docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
+    - docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md
+    - docs/issues/closed/1136-1978-configurable-udp-connection-id-validation-policy/ISSUE.md
+    - docs/issues/closed/2083-1978-move-max-connection-id-errors-per-ip-to-udp-tracker-server/ISSUE.md
+    - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
+    - docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md
+    - packages/configuration/src/v3_0_0/udp_tracker_server.rs
+    - packages/configuration/src/v3_0_0/udp_tracker.rs
+    - packages/configuration/docs/migrate-v2-to-v3.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #3450 - Move `connection_id_validation` to each UDP listener and prefer per-instance configuration
+
+## Goal
+
+Move the configuration option `connection_id_validation` from the global section
+`[udp_tracker_server]` to each UDP listener (`[[udp_trackers]]`), and record in an ADR the rule
+behind the move: a setting is configured per instance, unless its value must be the same for all
+instances.
+
+## Background
+
+A UDP listener checks the connection ID of every announce and scrape. The option
+`connection_id_validation` (`strict` or `disabled`, issue #1136) turns that check off for clients
+that do not follow BEP 15. It is one key in the global section `[udp_tracker_server]`, so it has
+the same value for every UDP listener of the process.
+
+The option was first designed per listener. On 2026-07-27, issue #1136 moved it to the global
+section for one reason: every UDP listener shared one IP-ban service, and the option decided
+whether that service was enforced. The documentation of the field and the
+[shared-services ADR](../../../adrs/20260727180000_shared_services_across_tracker_instances.md)
+give no other reason. Issue #2083 then moved `max_connection_id_errors_per_ip` from each listener
+to the same section, for the same reason.
+
+Issue [#3295](../../open/3295-2411-remove-udp-ip-ban/ISSUE.md) removes the ban service and the
+two other keys of the section (`max_connection_id_errors_per_ip`,
+`ip_bans_reset_interval_in_secs`). After it, `connection_id_validation` is the only key left in
+`[udp_tracker_server]`, and nothing that it controls is shared between listeners.
+
+The maintainer decided on 2026-12-30 to move the option to each listener and to record the rule.
+His view is that the option should have been per listener even while the ban service existed: each
+listener decides whether it uses a shared service, and the listeners that use it share the same
+one.
+
+A per-listener option is also what the documented use needs. The migration guide says that
+`disabled` is for "isolated compatibility listeners". Today an operator cannot have a `strict`
+public listener and a `disabled` compatibility listener in the same tracker.
+
+### What the code does today
+
+Read at `develop` commit `7b94e011a`, before the implementation of #3295 is merged:
+
+- `packages/configuration/src/v3_0_0/udp_tracker_server.rs` defines the enum
+  `ConnectionIdValidationPolicy` and the field `UdpTrackerServer::connection_id_validation`.
+- `src/app.rs` is the only production reader of the global value. `start_the_udp_instances` calls
+  `connection_id_validation_policy(config)` once and passes the same value to every
+  `start_udp_instance`.
+- From `src/bootstrap/jobs/udp_tracker.rs::start_job` down to the announce and scrape handlers of
+  `packages/udp-server`, the value is already an argument of one listener (`server/states.rs`,
+  `server/launcher.rs`, `server/processor.rs`, `handlers/mod.rs`, `handlers/announce.rs`,
+  `handlers/scrape.rs`). The start-up warning already says "for this listener".
+- `packages/udp-core/src/lib.rs` has its own copy of the enum, so the handlers do not depend on
+  the configuration package. That stays as it is.
+- `packages/udp-server/src/testing/environment.rs` reads the policy from a `UdpTrackerServer`
+  value.
+
+### Decisions
+
+The maintainer gave these answers on 2026-12-30, in the Claude Code session that drafted this
+specification.
+
+| ID  | Question                                         | Decision                                                                                                                                                                                                                                     | Alternatives not chosen                                                                                                                                         |
+| --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Standalone issue or sub-issue                    | Standalone. It is a configuration design change, not an abuse case, and its former parent EPIC #1978 is closed. EPIC #2411 names it as a dependency of its sub-issue for case A10.                                                              | A sub-issue of EPIC #2411.                                                                                                                                      |
+| D2  | The section `[udp_tracker_server]`               | Removed, with the struct `UdpTrackerServer`, because it has no key left.                                                                                                                                                                      | Keep an empty section for a later server-wide setting.                                                                                                          |
+| D3  | A file that still has the global key             | Rejected by the standard unknown-field check. With D2 the error names the section `udp_tracker_server`. The migration guide says where the key goes. The v3 schema is not in any release, so only users of `develop` have this key.            | A custom error that names the key and its new place: more code for a schema nobody has in a release. Accept the old key for one release: against D4 of #3295. |
+| D4  | Environment override of the option               | Lost, and recorded as a known cost in the ADR and the migration guide. An environment variable cannot set a key of a list item. An operator who needs `disabled` sets it in the TOML, which can come from `TORRUST_TRACKER_CONFIG_TOML`.       | A global default with a per-listener override: two places for one setting. Indexed overrides for list items: a separate, larger issue.                         |
+| D5  | Scope of the ADR                                 | The rule, and a table with a verdict for each setting that is global today. The ADR moves none of the other settings; each move is its own issue.                                                                                             | The rule only.                                                                                                                                                  |
+| D6  | Place of the ADR, and the shared-services ADR    | A root ADR in `docs/adrs/`. The shared-services ADR gets `Status: Partly superseded by`, which names its part "Consequences for per-listener configuration".                                                                                  | A package ADR in `packages/configuration/`: the rule also binds `src/` and the server packages.                                                                 |
+| D7  | Default value, issue type and place of the enum  | The default stays `strict`. The issue type is `Task`. The enum `ConnectionIdValidationPolicy` moves to `udp_tracker.rs` with the field.                                                                                                       | None.                                                                                                                                                           |
+
+It is a breaking configuration change. The maintainer wants it before the 4.0.0 release.
+
+### Order with other work
+
+- **After the implementation of #3295.** Both change `udp_tracker_server.rs`, the default files in
+  `share/default/config/`, the migration guide and `packages/udp-server`. Implementation of this
+  issue starts only when the implementation pull request of #3295 is merged. T1 then compares this
+  specification with `develop` again.
+- **Before the EPIC #2411 sub-issue for case A10** (error replies to UDP datagrams that do not
+  parse). Its design depends on `strict`, so it must know that `strict` is a property of one
+  listener.
+
+### The rule for the ADR
+
+The ADR (T2) records:
+
+1. **The rule.** A setting is configured on the instance it applies to. It is global only when its
+   value must be the same for all instances, for example because it configures something that
+   exists once in the process.
+2. **Shared services.** A service that instances share does not make the settings of its users
+   global. Each instance decides whether it uses the service; the instances that use it share the
+   same one. Only the settings of the service itself are global.
+3. **The known cost (D4).** An environment variable cannot override a key of a list item, so a
+   setting that moves to an instance loses its environment override.
+4. **The verdicts (D5)**, in this table. The author of the ADR checks each row against the code.
+
+| Setting                                                                  | Verdict                                                           |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `[metadata]`                                                             | Global: it describes the file                                     |
+| `[logging]` `trace_filter`, `trace_style`                                | Global: one logging subscriber for the process                    |
+| `[application.shutdown]` `deadline_in_secs`, `event_listener_drain_in_secs` | Global: they bound the shutdown of the process                    |
+| `[application.shutdown]` `http_drain_in_secs`, `udp_request_drain_in_secs` | Could be per instance: each listener drains its own requests      |
+| `[core]`, every key                                                      | Global: one swarm, one whitelist and one set of keys for all      |
+| `[udp_tracker_server]` `connection_id_validation`                        | Per instance: moved by this issue                                 |
+| `[http_api]`, `[health_check_api]`                                       | Not applicable: each is one service, not a list of instances      |
+
+The ADR has an `Alternatives Considered` section with at least: keep the option global; a global
+default with a per-instance override; and a custom error for a moved key.
+
+## Scope
+
+### In Scope
+
+- The root ADR, its index entry, and the `Status: Partly superseded by` line of the shared-services
+  ADR, in the form that
+  [Maintain ADRs by Amending in Place or Superseding](../../../adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md)
+  requires.
+- An amendment of the ADR that #3295 adds, if it says that the option stays global and that a
+  follow-up moves it.
+- The v3 configuration schema: the field `connection_id_validation` on `UdpTracker`, with the
+  default `strict`; the enum in `udp_tracker.rs`; no `UdpTrackerServer` struct, no
+  `udp_tracker_server` field of `Configuration`, and no `udp_tracker_server.rs` file.
+- `src/app.rs`: each UDP listener starts with the value of its own configuration.
+- `packages/udp-server/src/testing/environment.rs` and the tests, the benchmark and the example
+  that build a `UdpTrackerServer` value.
+- The seven default files in `share/default/config/`: the key moves under `[[udp_trackers]]`.
+- The migration guide `packages/configuration/docs/migrate-v2-to-v3.md`: the row of its table, its
+  step for #1136, the full example and the checklist. It also names the lost environment override
+  (D4).
+- The documentation and the skill that name the section or its file: the module documentation of
+  `packages/configuration/src/v3_0_0/mod.rs`, `docs/logging.md`, `docs/security/operator-guide.md`
+  (it links `udp_tracker_server.rs`), `docs/architecture/` where it says that the option is global,
+  and `.claude/skills/manual-torrent-cleanup-e2e/SKILL.md`.
+- EPIC #2411: its sub-issue row for case A10 names this issue as a dependency.
+
+### Out of Scope
+
+- Any change to what `strict` and `disabled` do. #3295 owns that.
+- The v2 configuration schema.
+- Moving any other global setting. The ADR gives a verdict for `http_drain_in_secs` and
+  `udp_request_drain_in_secs`; moving them is another issue.
+- Environment overrides for list items.
+- The copy of the enum in `packages/udp-core`.
+- Closed issue specifications, PR review records and evidence files that show the old layout: they
+  are history.
+
+## Architectural Decisions
+
+- Related ADRs:
+  - `docs/adrs/20260727180000_shared_services_across_tracker_instances.md` (partly superseded by
+    the new ADR).
+  - `docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md` (the form of
+    the supersession and of the amendment).
+  - `docs/adrs/20260830124000_place_adrs_by_decision_scope.md` (why the new ADR is a root ADR).
+  - The ADR that #3295 adds for the removal of the UDP IP ban.
+- ADRs to create: one root ADR, "Prefer per-instance configuration over global configuration", in
+  `docs/adrs/` (D6). It is a root ADR because the rule covers the shared configuration schema and
+  binds the configuration package, the server packages and `src/`.
+
+During implementation, stop and create an ADR when another decision affects project architecture,
+as the `create-issue` skill says.
+
+## Design and Ownership Review
+
+Not applicable. The work adds no process, task, socket or fixture, and changes no lifetime: a value
+that every listener already receives as an argument is read from another configuration struct.
+
+## Bug-Fix Process
+
+Not applicable. The work is a configuration design change, not a bug.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+Strategy: progressive, in one implementation pull request. The change is small and its parts
+depend on each other: the workspace does not compile between the schema change and its readers, so
+T3 and T4 are one commit.
+
+| ID  | Status | Task                                              | Notes / Expected Output                                                                                                                                                                                                                              |
+| --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | TODO   | Check the precondition and this specification     | The implementation pull request of #3295 is merged. The facts of "What the code does today" and the "In Scope" list are compared with `develop`; differences are recorded in the progress log, and a change of scope goes through a spec-only PR.     |
+| T2  | TODO   | Write the ADR                                     | The root ADR with the rule, the verdict table, the known cost and the alternatives; its index row; `Status: Partly superseded by` on the shared-services ADR; the amendment of the #3295 ADR if it applies. Depends on T1.                          |
+| T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the configuration tests of the verification plan. Depends on T1.                  |
+| T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the benchmark, the example and the contract tests no longer use `UdpTrackerServer`. Same commit as T3.                                                           |
+| T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
+| T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` and `manual-torrent-cleanup-e2e`; every default file still loads. Depends on T3.                                                                                                                         |
+| T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, `docs/architecture/`; a search of the tree finds the old section only in history. Depends on T3. |
+| T8  | TODO   | Update EPIC #2411                                 | The A10 sub-issue row names this issue as merged before it.                                                                                                                                                                                          |
+| T9  | TODO   | Manual verification and completion review         | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria reviewed; the completion review recorded.                                                                                                                                |
+
+## Commit Points
+
+| Task   | Coherent change set                                                        | Commit policy                                                          |
+| ------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| T2     | The new ADR, its index row and the status and amendment of the older ADRs  | One commit, after `linter markdown` and `linter cspell`.               |
+| T3, T4 | The schema change with its tests, and every reader of the old struct       | One commit: the workspace does not compile with only one of the two.  |
+| T5     | The two-listener integration test                                          | Commit after the test passes and its design review is recorded.        |
+| T6     | The default files and the skill                                            | Commit after the default files load in the tests.                      |
+| T7, T8 | The migration guide, the documentation and the EPIC row                    | Commit after `linter all`.                                             |
+| T9     | The evidence file and the final state of this specification                | Commit after the scenarios are recorded.                               |
+
+T1 changes no file except the progress log of this specification.
+
+For the tests of T3 and T5, use the `write-unit-test` skill. After each passing test increment,
+and before the commit, make the design review with the prose-first Arrange-Act-Assert comparison:
+write temporary prose for each section, refactor until the code says it, and remove the prose that
+is then redundant. Confirm that each test shows the one difference in its initial state that
+causes the result, that its fixture owns only incidental mechanics, and that the production call
+and the expected result stay visible. Judge a helper by whether it names a meaningful action at
+one level of abstraction, not by how many tests call it. Record the review in the task evidence.
+Stop for the maintainer's review after the last increment, before final verification and the pull
+request. The independent task reviewer makes the final review of the whole issue before the pull
+request, not a review of each task.
+
+Sign every commit with GPG and use a Conventional Commit message with the narrow scope.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/per-listener-connection-id-validation/ISSUE.md`
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records the exception of `create-issue` that applies
+- [ ] Implementation pull request of #3295 merged (precondition of T1)
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+      when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+The log is append-only: never change or delete an entry. Correct a wrong entry with a new dated
+entry that names the one it corrects.
+
+- 2026-12-30 17:04 UTC - Claude Code (Claude Fable 5.2) - Drafted this specification from a read of `develop` at `7b94e011a`. The maintainer decided the move and the ADR on 2026-12-30 in the Claude Code session that implements #3295, and gave the answers D1 to D7 on 2026-12-30 in the Claude Code session that drafted this specification. No GitHub issue exists yet.
+- 2026-12-30 17:47 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft on 2026-12-30 in the Claude Code session that drafted it. Created issue #3450 with `gh-bot api --method POST repos/torrust/torrust-tracker/issues`; GitHub stored no issue type (the output was `type: none`), so a maintainer has to set the type `Task`. Moved the specification to `docs/issues/open/3450-per-listener-connection-id-validation/`. A spec-only pull request comes first, on the branch `3450-per-listener-connection-id-validation-spec`.
+
+## Acceptance Criteria
+
+A reviewer ticks a criterion once it is verified; the author of the work leaves the criteria
+unticked.
+
+- [ ] AC1: A root ADR states the rule, the rule for shared services, the verdict for each setting that is global today, the lost environment override and the alternatives. It is registered in `docs/adrs/index.md`.
+- [ ] AC2: The shared-services ADR has the line `Status: Partly superseded by` with a link to the new ADR and the name of the replaced part. If the ADR of #3295 says that the option stays global, it has an amendment that names this issue.
+- [ ] AC3: `connection_id_validation` is a key of each `[[udp_trackers]]` item, with the values `strict` and `disabled`. A listener that omits it uses `strict`.
+- [ ] AC4: Two UDP listeners of one tracker can have different values, and each one behaves by its own value: with an invalid connection ID, the `disabled` listener answers the announce normally and the `strict` listener does what #3295 defines for `strict`.
+- [ ] AC5: The v3 schema has no `[udp_tracker_server]` section. A configuration file that has it is rejected at load, and the error names `udp_tracker_server`.
+- [ ] AC6: Every file in `share/default/config/` has the key under `[[udp_trackers]]`, has no `[udp_tracker_server]` section, and loads.
+- [ ] AC7: The migration guide shows the key under `[[udp_trackers]]` in its table, its step, its full example and its checklist, says what to do with a file that has `[udp_tracker_server]`, and says that the option has no environment override.
+- [ ] AC8: `git grep -n "udp_tracker_server\b"`, without the matches of longer names such as `udp_tracker_server_errors_total`, finds the section or the struct only in ADRs, closed issue specifications, review records, evidence files, and the text of the migration guide and of this issue that describes the removed section.
+- [ ] AC9: EPIC #2411 names this issue as a dependency of its sub-issue for case A10.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test -p torrust-tracker-configuration`
+- `cargo test -p torrust-tracker-udp-server`
+- `cargo test --workspace` (the main-application integration tests in `tests/` included)
+- `cargo machete`
+- The pre-commit and pre-push checks of the repository
+
+Tests to add or move:
+
+- Configuration, in `udp_tracker.rs` (moved from `udp_tracker_server.rs`): the default is
+  `strict`; an omitted key gives `strict`; `strict` and `disabled` deserialize; both round-trip
+  through TOML; an unknown value is rejected.
+- Configuration, in `v3_0_0/mod.rs`: a file with two `[[udp_trackers]]` items, one `strict` and
+  one `disabled`, loads and each item keeps its value; a file with a `[udp_tracker_server]`
+  section is rejected and the error text contains `udp_tracker_server` (AC5); the default
+  configuration has no such section.
+- `src/app.rs`: the function that maps the configuration value to the `udp-core` policy takes one
+  `UdpTracker` and returns its value, for both values.
+- Main application (`tests/`, T5): one tracker with two UDP listeners, one `strict` and one
+  `disabled`. An announce with an invalid connection ID sent to the `disabled` listener gets an
+  announce response; the same request sent to the `strict` listener gets what #3295 defines for
+  `strict`. If that is "no reply", the test waits for the error counter of the `strict` listener
+  instead of a fixed time.
+- The tests that only build a `UdpTrackerServer` value to pass a policy are rewritten to build a
+  `UdpTracker` value, with the same assertions.
+
+No disposable verification script is planned.
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID  | Scenario                         | Human-oriented command/steps                                                                                                                                                                                                                  | Expected Result                                                                                                                                                  | Status | Evidence                                     |
+| --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| M1  | Two listeners, two policies      | Start a local tracker with two `[[udp_trackers]]` items: port 6969 with the default and port 6970 with `connection_id_validation = "disabled"`. Read the start-up log. Send an announce with an invalid connection ID to each port.          | The warning "connection ID validation is DISABLED" appears once, for port 6970. Port 6970 answers the announce. Port 6969 does what #3295 defines for `strict`. | TODO   | `manual-verification-evidence.md` section M1 |
+| M2  | An old configuration file        | Start the tracker with a file that has `[udp_tracker_server]` and `connection_id_validation = "strict"` in it.                                                                                                                                 | The tracker does not start, and the error names `udp_tracker_server`. After the edit that the migration guide describes, it starts.                             | TODO   | `manual-verification-evidence.md` section M2 |
+| M3  | The default configuration        | Start the tracker with `share/default/config/tracker.development.sqlite3.toml` and send a `connect` and an announce with the `tracker-client` tools.                                                                                          | The tracker starts without the warning and answers both requests.                                                                                                | TODO   | `manual-verification-evidence.md` section M3 |
+
+Notes:
+
+- Manual verification is mandatory even when automated tests pass.
+- Every recorded command result names the toolchain that produced it when it can affect the
+  result.
+- Create `manual-verification-evidence.md` from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`
+  and record the real commands, output and tracker logs there.
+- If a scenario fails, record the failure and its diagnosis in the progress log before continuing.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1   | TODO                   |          |
+| AC2   | TODO                   |          |
+| AC3   | TODO                   |          |
+| AC4   | TODO                   |          |
+| AC5   | TODO                   |          |
+| AC6   | TODO                   |          |
+| AC7   | TODO                   |          |
+| AC8   | TODO                   |          |
+| AC9   | TODO                   |          |
+
+## Risks and Trade-offs
+
+- **This specification describes code that #3295 will change.** It was written before the
+  implementation of #3295 was merged. T1 compares it with `develop` again; a change of scope, of an
+  acceptance criterion or of a decision goes through a spec-only pull request first.
+- **The environment override is lost (D4).** A deployment that sets
+  `TORRUST_TRACKER_CONFIG_OVERRIDE_UDP_TRACKER_SERVER__CONNECTION_ID_VALIDATION` fails to load
+  after this change, because the variable creates the removed section. The migration guide says
+  so. Assumption: few deployments set it, because the default is `strict` and the v3 schema is not
+  released.
+- **The rejection error names the section, not the key (D3).** An operator reads
+  `udp_tracker_server` in the error and finds the new place in the migration guide.
+- **A second breaking change if a server-wide UDP setting appears later (D2).** The section would
+  be added again. That is an addition, not a break.
+- **A tracker can now have a `disabled` listener next to `strict` ones.** That is the purpose, but
+  the `disabled` listener answers senders whose address nothing has proven. The start-up warning
+  and the operator guide keep saying that such a listener must be isolated.
+- **The A10 sub-issue of EPIC #2411 must start from the per-listener option.** T8 records the
+  order in the EPIC.
+
+## Implementation Completion Review
+
+After implementation, compare the result with this specification. Record invalidated assumptions,
+material design changes, unexpected validation findings, and reusable lessons.
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from
+  `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
+- If no retrospective is needed, add a concise progress-log entry explaining why the work had no
+  material discovery.
+- When an independent reviewer receives this folder-style specification, it writes its result as a
+  JSON reply file in the `agent-replies/` folder of the specification, named
+  `<agent>-<subject>-r<round>.json` and validated against
+  `docs/schemas/agent-reply-v1.schema.json`.
+
+## References
+
+- Related issues: #3295 (removes the UDP IP ban; must be merged first), #2411 (EPIC, case A10),
+  #1136 (added the option), #2083 (moved `max_connection_id_errors_per_ip` to the global section),
+  #1978 (closed configuration EPIC)
+- Related PRs: none yet
+- Related ADRs: `docs/adrs/20260727180000_shared_services_across_tracker_instances.md`,
+  `docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md`,
+  `docs/adrs/20260830124000_place_adrs_by_decision_scope.md`
