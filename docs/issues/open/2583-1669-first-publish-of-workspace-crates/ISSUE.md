@@ -9,7 +9,7 @@ github-issue: 2583
 spec-path: docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md
 branch: "2583-1669-first-publish-of-workspace-crates-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 18:54"
+last-updated-utc: "2026-12-30 19:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -279,13 +279,15 @@ different times, always in dependency order (every dependency and dev-dependency
 6. **Per crate:** the
    [Pre-publish API checklist](../../open/1669-overhaul-packages/EPIC.md#pre-publish-api-checklist)
    is satisfied, and any pre-publish sub-issue linked from the crate's checklist row is closed.
-7. **Per crate: #3457 is merged**, for `torrust-tracker-swarm-coordination-registry`,
+7. **Per crate: #3457 is closed**, that is, its implementation pull request is merged and not only
+   its specification, for `torrust-tracker-swarm-coordination-registry`,
    `torrust-tracker-client-lib` and `torrust-tracker-rest-api-client`. Every publishable package
    carries the full text of the license its `Cargo.toml` declares, and these three do not yet
    (see the [#3457 specification](../3457-license-text-in-publishable-packages/ISSUE.md)). A
    published version cannot be changed, so a crate published without its license text stays
    without it until its next release (maintainer decision of 2026-12-30, Q2 of that
-   specification).
+   specification). The commit a crate is published from holds the license files: `LICENSE`, and for
+   the two LGPL crates also `LICENSE-GPL`.
 
 ## Scope
 
@@ -355,10 +357,10 @@ when a #1347 sub-issue is created or closed; EPIC #1347 owns the sub-issues them
 | 4 | 0 | `torrust-tracker-udp-protocol` | - | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | `RequestParseError` stays exhaustive on purpose (#2454 E2). Blocks the client extraction. | BLOCKED |
 | 5 | 0 | `torrust-tracker-rest-api-protocol` | - | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | - | BLOCKED |
 | 6 | 1 | `torrust-tracker-configuration` | primitives | - | `NONE`: no sub-issue (OQ1) | 4.0.0 | Published 3.0.0. Major owed (#2454; `Error::Infallible` removed). EPIC #2912 requires #2917 (SI-5) to land before 4.0.0 is published. | BLOCKED |
-| 7 | 1 | `torrust-tracker-swarm-coordination-registry` | events, primitives | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | License text added by #3457 (prerequisite 7). | BLOCKED |
-| 8 | 1 | `torrust-tracker-client-lib` | http-protocol, udp-protocol | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | LGPL license links fixed by #2576. License texts added by #3457 (prerequisite 7). Blocks the client extraction. | BLOCKED |
+| 7 | 1 | `torrust-tracker-swarm-coordination-registry` | events, primitives | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | License text added by the implementation of #3457 (prerequisite 7). | BLOCKED |
+| 8 | 1 | `torrust-tracker-client-lib` | http-protocol, udp-protocol | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | LGPL license links fixed by #2576. License texts added by the implementation of #3457 (prerequisite 7). Blocks the client extraction. | BLOCKED |
 | 9 | 1 | `torrust-tracker-rest-api-application` | primitives, rest-api-protocol | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | - | BLOCKED |
-| 10 | 1 | `torrust-tracker-rest-api-client` | rest-api-protocol | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | LGPL license links fixed by #2576. License texts added by #3457 (prerequisite 7). | BLOCKED |
+| 10 | 1 | `torrust-tracker-rest-api-client` | rest-api-protocol | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | LGPL license links fixed by #2576. License texts added by the implementation of #3457 (prerequisite 7). | BLOCKED |
 | 11 | 2 | `torrust-tracker-axum-server` | configuration | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | - | BLOCKED |
 | 12 | 2 | `torrust-tracker-test-helpers` | client-lib, configuration, http-protocol, primitives, udp-protocol | - | `NONE`: no sub-issue (OQ1, OQ4) | 4.0.0 (probably) | Published 3.0.0. Major probably owed after #2482; decided in T4 against the published API. Dev-dependency of 6 crates below and of the root crate. | BLOCKED |
 | 13 | 2 | `torrust-tracker-client` | client-lib, http-protocol, udp-protocol | - | - | - | Console CLI. Not published here: its first publish comes from its own repository in the client-extraction issue. | DEFERRED |
@@ -428,7 +430,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | -- | ------ | ---- | ----------------------- |
 | T1 | DONE | Open pre-publish sub-issue P1 | #2582 created with this issue on 2026-10-20, linked to #1669 and to its checklist row. It does not wait for the prerequisites. |
 | T2 | TODO | Bring the publish procedure up to date | Not blocked. The release-process spec #2808 already fixed the pre-publish defects: the `pkg/...` push from `torrust/main` is gone, the tag is created on the published commit, and the `release-new-version` crate list and every-package version bump are gone. What remains for this issue is to confirm the procedure in `docs/release-process/workspace-packages.md` fits the first publish (publish order, and each crate's version together with its dependents' `version` requirements in one commit), and to fix any gap found there. |
-| T3 | BLOCKED | Wait for the prerequisites | For every crate: #2482 closed (done), #2576 merged (done), #1488 closed (done, 2026-11-19), the rest of the EPIC's API work done (pending). Per crate: its "Testing (#1347)" gate `MET` and its dependencies `PUBLISHED`; #2582 closed (done) before row 21; #3457 merged (pending) before rows 7, 8 and 10. EPIC #1347 does not need to close as a whole. |
+| T3 | BLOCKED | Wait for the prerequisites | For every crate: #2482 closed (done), #2576 merged (done), #1488 closed (done, 2026-11-19), the rest of the EPIC's API work done (pending). Per crate: its "Testing (#1347)" gate `MET` and its dependencies `PUBLISHED`; #2582 closed (done) before row 21; #3457 closed by its implementation pull request (pending) before rows 7, 8 and 10. EPIC #1347 does not need to close as a whole. |
 | T4 | BLOCKED | Check the checklist again | Re-run the checks in "Facts checked" (crate set, order, crates.io names, versions, `cargo package --workspace --no-verify`) and update the checklist; record them in `manual-verification-evidence.md`. Decide the `test-helpers` version against its published 3.0.0 API. |
 | T5 | BLOCKED | Publish each crate in dependency order | One crate at a time with the per-crate procedure; each row `PUBLISHED` with date and evidence. Dependency order means every dependency and dev-dependency first, not row or level order. A crate is published when its own gates are met; the task does not wait for every crate's testing gate before the first publish. |
 | T6 | BLOCKED | Hand over | Tell the client-extraction issue (#2594) that `client-lib`, `http-protocol` and `udp-protocol` are published, and the next tracker release that every library crate is published and the root crate owes 4.0.0. |
@@ -541,8 +543,8 @@ release branch and a signed tag.
       build succeeded, and its README's docs.rs link resolves.
 - [ ] AC6: Each newly published crate is owned on crates.io by `josecelano` and `da2ce7`.
 - [ ] AC7: No crate was published before #2482 and #1488 closed and #2576 merged, nor before its
-      own #1347 testing gate was `MET`, nor, for the three crates of prerequisite 7, before #3457
-      merged. (The first part holds: all three are done, #1488 since
+      own #1347 testing gate was `MET`, nor, for the three crates of prerequisite 7, before the
+      implementation of #3457 merged. (The first part holds: all three are done, #1488 since
       2026-11-19, and this issue has published no crate yet. The testing-gate part is checked per
       crate.)
 - [ ] AC8: The package publish procedure in `docs/release-process/workspace-packages.md` and the

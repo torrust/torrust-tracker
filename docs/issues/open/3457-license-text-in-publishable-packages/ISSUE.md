@@ -9,7 +9,7 @@ github-issue: 3457
 spec-path: docs/issues/open/3457-license-text-in-publishable-packages/ISSUE.md
 branch: "3457-license-text-in-publishable-packages-spec"
 related-pr: 3459
-last-updated-utc: "2026-12-30 19:00"
+last-updated-utc: "2026-12-30 19:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -65,7 +65,8 @@ issue (its follow-up F1).
 
 The first publish of the workspace crates (#2583) uploads these packages to crates.io. A published
 version cannot be changed, so a crate published without its license text stays without it until
-its next release. This issue should be merged before the first publish of any of the four packages.
+its next release. The implementation of this issue, not only this specification, should be merged
+before the first publish of any of the four packages.
 
 ### State on `develop`
 
@@ -204,7 +205,8 @@ its own repository by #2594, whose Q3 already requires both texts.
   of the declared license" today. They name the files: `LICENSE` for every publishable package,
   plus `LICENSE-GPL` for an LGPL package.
 - In the spec-only pull request of this issue, not in the implementation: the #2583 specification
-  gets a new per-crate prerequisite ("this issue is merged", for the three crates of Q2), a note in
+  gets a new per-crate prerequisite ("this issue is closed", that is, its implementation is merged,
+  for the three crates of Q2), a note in
   the checklist rows of those three crates, and a progress-log entry.
 - New words for `project-words.txt`, if the spell checker asks for them.
 
@@ -368,7 +370,7 @@ None planned. M1 is a short shell loop; its exact text is recorded in the eviden
 - **Copies drift.** 18 copies of the AGPL text and three copies of two more texts can diverge.
   Mitigation: license texts do not change; AC1, AC2 and M2 compare checksums. A permanent check is
   offered to EPIC #2003 (see Out of Scope).
-- **A crate is published before this issue merges.** Its first version would lack the text.
+- **A crate is published before the implementation of this issue merges.** Its first version would lack the text.
   Mitigation: this issue is a prerequisite in the #2583 specification (Q2), and #2583 is still
   blocked on other prerequisites.
 - **The spell checker or the link checker reads the license texts.** The existing `LICENSE` files
