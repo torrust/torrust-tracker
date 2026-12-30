@@ -9,7 +9,7 @@ github-issue: 2583
 spec-path: docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md
 branch: "2583-1669-first-publish-of-workspace-crates-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 19:08"
+last-updated-utc: "2026-12-30 22:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -430,7 +430,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | -- | ------ | ---- | ----------------------- |
 | T1 | DONE | Open pre-publish sub-issue P1 | #2582 created with this issue on 2026-10-20, linked to #1669 and to its checklist row. It does not wait for the prerequisites. |
 | T2 | TODO | Bring the publish procedure up to date | Not blocked. The release-process spec #2808 already fixed the pre-publish defects: the `pkg/...` push from `torrust/main` is gone, the tag is created on the published commit, and the `release-new-version` crate list and every-package version bump are gone. What remains for this issue is to confirm the procedure in `docs/release-process/workspace-packages.md` fits the first publish (publish order, and each crate's version together with its dependents' `version` requirements in one commit), and to fix any gap found there. |
-| T3 | BLOCKED | Wait for the prerequisites | For every crate: #2482 closed (done), #2576 merged (done), #1488 closed (done, 2026-11-19), the rest of the EPIC's API work done (pending). Per crate: its "Testing (#1347)" gate `MET` and its dependencies `PUBLISHED`; #2582 closed (done) before row 21; #3457 closed by its implementation pull request (pending) before rows 7, 8 and 10. EPIC #1347 does not need to close as a whole. |
+| T3 | BLOCKED | Wait for the prerequisites | For every crate: #2482 closed (done), #2576 merged (done), #1488 closed (done, 2026-11-19), the rest of the EPIC's API work done (pending). Per crate: its "Testing (#1347)" gate `MET` and its dependencies `PUBLISHED`; #2582 closed (done) before row 21; #3457 closed by its implementation pull request, and the license files in the commit each crate is published from (pending), before rows 7, 8 and 10. EPIC #1347 does not need to close as a whole. |
 | T4 | BLOCKED | Check the checklist again | Re-run the checks in "Facts checked" (crate set, order, crates.io names, versions, `cargo package --workspace --no-verify`) and update the checklist; record them in `manual-verification-evidence.md`. Decide the `test-helpers` version against its published 3.0.0 API. |
 | T5 | BLOCKED | Publish each crate in dependency order | One crate at a time with the per-crate procedure; each row `PUBLISHED` with date and evidence. Dependency order means every dependency and dev-dependency first, not row or level order. A crate is published when its own gates are met; the task does not wait for every crate's testing gate before the first publish. |
 | T6 | BLOCKED | Hand over | Tell the client-extraction issue (#2594) that `client-lib`, `http-protocol` and `udp-protocol` are published, and the next tracker release that every library crate is published and the root crate owes 4.0.0. |
@@ -529,6 +529,7 @@ release branch and a signed tag.
 - 2026-12-09 16:22 UTC - Claude Code (Opus 5.5) - EPIC #1347 created the `http-protocol` testing sub-issue #3192 (PR torrust/torrust-tracker#3193): its "Testing (#1347)" cell is now `OPEN` and the state list counts 12 crates with no sub-issue. The client-extraction prerequisite says `http-protocol` has an open sub-issue. Its status stays `BLOCKED`.
 - 2026-12-30 18:54 UTC - Claude Code (Claude Fable 5.2) - Added prerequisite 7 (per crate): #3457 is merged before `swarm-coordination-registry`, `client-lib` and `rest-api-client` are published, because those three packages do not carry the text of their declared license yet. Maintainer decision of 2026-12-30, recorded as Q2 of the #3457 specification, whose spec-only pull request makes this edit. Rows 7, 8 and 10, T3 and AC7 name it. No crate's status changed.
 - 2026-12-30 19:08 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of PR torrust/torrust-tracker#3459 (audit: `docs/pr-reviews/pr-3459-review/PR-REVIEW.md`, F1). Prerequisite 7 now says that #3457 is closed by its implementation pull request, not only that its specification is merged, and that the published commit holds the license files. This corrects the wording "#3457 is merged" of the entry of 2026-12-30 18:54 UTC. Rows 7, 8 and 10, T3 and AC7 use the same condition.
+- 2026-12-30 22:58 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of PR torrust/torrust-tracker#3459 (audit finding F3): T3 and AC7 now also say that the commit each of the three crates is published from holds its license files, as prerequisite 7 does. The entry of 2026-12-30 19:08 UTC said that T3 and AC7 used the same condition as prerequisite 7; until this change they named only the merge of the implementation.
 
 ## Acceptance Criteria
 
@@ -545,7 +546,8 @@ release branch and a signed tag.
 - [ ] AC6: Each newly published crate is owned on crates.io by `josecelano` and `da2ce7`.
 - [ ] AC7: No crate was published before #2482 and #1488 closed and #2576 merged, nor before its
       own #1347 testing gate was `MET`, nor, for the three crates of prerequisite 7, before the
-      implementation of #3457 merged. (The first part holds: all three are done, #1488 since
+      implementation of #3457 merged; each of the three was published from a commit that holds its
+      license files. (The first part holds: all three are done, #1488 since
       2026-11-19, and this issue has published no crate yet. The testing-gate part is checked per
       crate.)
 - [ ] AC8: The package publish procedure in `docs/release-process/workspace-packages.md` and the
