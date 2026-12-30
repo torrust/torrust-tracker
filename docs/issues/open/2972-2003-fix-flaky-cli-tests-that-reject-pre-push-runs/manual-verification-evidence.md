@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-28 11:43"
+last-updated-utc: "2026-12-28 19:07"
 ---
 
 # Manual Verification Evidence
@@ -564,6 +564,66 @@ failures of F1 and 8 of F3. The load average was 15.2 at the start and 45.9 at t
 9.5 after the first run. None of the 112 lookup errors of the four last rounds is `Text file busy`. The patch was
 removed afterwards. The loop of `shipped-features-check` was not repeated, because its fixture did not change after R12.
 
+### R14 - The F4 fixture says what failed (T13)
+
+The `git` helper of the tests of `clippy-allow-reasons` now reports the command, the folder, the exit status and the
+stderr of `git`. The root of a fixture is created with `create_dir`, which fails when the folder exists, instead of
+`create_dir_all`. One test shows each message. With `create_dir_all` put back the first test failed, and without the
+stderr the second one failed.
+
+With these messages and without the fix, three loops of `clippy-allow-reasons` ran at the same time for 75 seconds on
+2026-12-28, about 18:48 UTC: 5,554 rounds, one failure. It shows the cause of F4 itself, the second fixture that gets
+the name of the first:
+
+```text
+thread 'it_should_report_a_changed_allow_without_a_native_reason' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:190:51:
+failed to create the fixture root /tmp/clippy-allow-reasons-2879390-1798483690672582066: File exists (os error 17)
+```
+
+### R15 - Design review of the F4 fix (T14), and the length of the loop after it
+
+The cause is H3: two tests of one process read the same nanosecond, so their fixtures have one name. The fix is a root
+folder from `tempfile`, as in the tests of the other two tools.
+
+- **A unique folder from `tempfile` (chosen).** The name has a random part, the folder is created only if it does not
+  exist, and another name is tried if it does. So two fixtures never share a folder.
+- **The hand-made name with a counter.** Also unique in one process, and it needs no dependency. But the tests would
+  keep their own code to name, create and remove folders, in two places.
+- **The hand-made name with `create_dir`, as after T13.** Two fixtures no longer share a folder, but the test still
+  fails when the names are equal.
+
+The ownership points of the specification:
+
+- **Who creates and removes.** Each test owns its folder through `TempDir`, which removes it also when the test
+  fails. Before, a fixture whose `git init` failed left its folder behind, because the value that removes it did not
+  exist yet.
+- **Children and deadlines.** The tests start `git` and the validator with `output()`, which waits for the child. No
+  child runs in the background and no test waits for a time, so there is no deadline to set.
+- **Checkpoint.** `fixture_root` is now the only place that creates a root, for the fixture with a repository and for
+  the one without. The two types with their own `Drop` are replaced by `TempDir`.
+
+`it_should_name_the_fixture_root_that_already_exists` is the deterministic test of the cause: it asks for the name of a
+folder that exists and expects an error that names it.
+
+The length of the loop after the fix, written down before it starts. All recorded rounds of `clippy-allow-reasons`
+without the fix count, also those of R6, R12 and R14: 62 of 176,710 failed. Seven failures at that rate need 19,951
+rounds, so the loop needs at least **20,000 rounds**.
+
+### R16 - The loop after the F4 fix (T15)
+
+The same script, patch and three packages as in R8, for 1,000 seconds on 2026-12-28, 18:50 to 19:07 UTC, with
+`rustc 1.100.1` and Linux 7.0.0-56-generic. The patch was removed afterwards.
+
+```text
+clippy-allow-reasons: rounds=24725 failed=0
+shipped-features-check: rounds=4059 failed=0
+wait-for-pr-review: rounds=305 failed=0
+```
+
+The 24,725 rounds are more than the 20,000 of R15. At the rate before the fix they would have about 9 failures. The load
+average was 13.3 at the start and 22.2 at the end, against 14.9 and 9.5 in R8, and the tests ran 24.7 rounds a second,
+against 27.9. After the loop no folder of a fixture was left in the temporary directory.
+
 ### V1, V2 and V3 - F1, F2 and F3 before and after the fix (M1, M2, M3)
 
 The commands, the toolchain, the load and the output are in R8 to R10 (before) and in R12 and R13 (after).
@@ -575,12 +635,32 @@ R13 is the run on the final fixture of the poller tests.
 | M2 (F2) | 17 of 13,069 | 0 of 11,583 (R12) | Passed |
 | M3 (F3) | 3 of 2,307 | 0 of 6,490 (R12) and 0 of 5,865 (R13) | Passed |
 
-### V6 - The pre-push hook on the branch of the first pull request (M6)
+### V4 - F4 before and after the fix (M4)
+
+| Failed rounds before the fix | Failed rounds after the fix | Result |
+| ---------------------------- | --------------------------- | ------ |
+| 62 of 176,710 (R1, R6, R8, R12, R14) | 0 of 24,725 (R16) | Passed |
+
+### V5 - The F4 failure message (M5)
+
+On 2026-12-28, about 18:46 UTC, `--initial-branch=develop` was replaced by `--no-such-option` in a local edit that was not
+committed. The failed test then shows the command, the folder and the stderr of `git` (the rest is its usage text):
+
+```text
+$ cargo test -p clippy-allow-reasons --test cli -- it_should_accept
+thread 'it_should_accept_supported_documented_attribute_shapes' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:369:59:
+`git init --quiet --no-such-option` failed in /tmp/clippy-allow-reasons-2550333-1798483598584179776 with exit status: 129: error: unknown option `no-such-option'
+```
+
+### V6 - The pre-push hook on the branch of each pull request (M6)
 
 `./contrib/dev-tools/git/hooks/pre-push.sh` on 2026-12-25, 19:47 to 19:51 UTC, load average 22.88 at the start and
 21.65 at the end, `rustc` 1.100.1. All six steps passed, exit code 0. M6 stays open until the hook has also passed on
 the branch of the second pull request.
 
+On the branch of the second pull request, rebased on `develop` that day, the same hook ran on 2026-12-29, 13:23 to
+13:27 UTC, load average 7.22 at the start and 25.58 at the end, `rustc` 1.100.1. All six steps passed, exit code 0.
+
 ## Failures and Follow-up
 
-None for F1, F2 and F3. F4 is not fixed yet: its fix (T13 to T16) is planned for the second pull request.
+None.

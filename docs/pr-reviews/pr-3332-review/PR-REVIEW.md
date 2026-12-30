@@ -83,8 +83,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F33 | review-finding:pr-3332-f33 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F34 | review-finding:pr-3332-f34 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F35 | review-finding:pr-3332-f35 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
-| F36 | review-finding:pr-3332-f36 | da2ce7 | Suggestion | testing | ORIGINAL | FOLLOW_UP | OPEN |
-| F37 | review-finding:pr-3332-f37 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | OPEN |
+| F36 | review-finding:pr-3332-f36 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F37 | review-finding:pr-3332-f37 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -552,9 +552,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: A later build can replace the binary during a long loop. The rest of the loop then runs without the patch and nothing says so.
 - Solution: `evidence/loop.sh` checks after every round of `wait-for-pr-review` that lookup errors were recorded, and stops that loop and exits 1 if not.
 - Current-tree verification: Ran it with a stand-in binary that records an error only in its first three rounds: the loop stopped after round 4 and the script exited 1. With an error in every round it ran to the end, also with a failed round. `shellcheck` passes.
-- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5036588553>
+- Resolution reference: `docs(issues): [#2972] check for the temporary patch after every round of the loop`
 - Follow-up PR URL: <https://github.com/torrust/torrust-tracker/pull/3372>
-- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5036588553>
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5077338288>
 
 ### F37 - Use one condition for F1 in every place
 
@@ -565,9 +565,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: The specification says "fails before the fix", "never failed" and "failed in the loops or the repetitions" for the same condition, and they differ at two edges.
 - Solution: Every place says "F1 fails again before the fix" or "F1 did not fail again before the fix".
 - Current-tree verification: Read "Decisions", the paragraph after the work order, the outcome "The cause is not shown" and the expected results of the scenarios together after the edit.
-- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5036588893>
+- Resolution reference: `docs(issues): [#2972] use one condition for F1 and mark the implementation as started`
 - Follow-up PR URL: <https://github.com/torrust/torrust-tracker/pull/3372>
-- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5036588893>
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5077338776>
 
 ## Processing Log
 
@@ -605,6 +605,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-23 18:04 UTC - Triaged review 6484220904 of `da2ce7` (approved, two inline findings, F36 and F37). The maintainer decided to leave both for the first implementation pull request of #2972. Replied on the two threads; they stay open. The pull request was merged at 18:09 UTC.
 - 2026-12-25 12:51 UTC - Fixed F36 and F37 on the branch of the first implementation pull request of #2972.
 - 2026-12-25 20:07 UTC - Recorded the follow-up pull request, #3372, for F36 and F37. While they are `FOLLOW_UP`, their resolution references are the reply URLs. The fixes are the commits `docs(issues): [#2972] check for the temporary patch after every round of the loop` and `docs(issues): [#2972] use one condition for F1 and mark the implementation as started` of that pull request.
+- 2026-12-28 18:24 UTC - #3372 was merged on 2026-12-28 at 18:23 UTC (merge commit `9a465b3b3817a09bf731181d866811eada41b95c`), so F36 and F37 are `FIXED`. Replied on their two threads and resolved them. No review thread of the pull request is open.
 
 ## Completion Rules
 
