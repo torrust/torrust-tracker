@@ -16,6 +16,8 @@ semantic-links:
 
 # Require TLS 1.3 by Default on the Tracker's TLS Listeners
 
+> Amended: see [Amendments](#amendments).
+
 ## Scope
 
 This is a repository-level decision. It changes the configuration schema (the configuration
@@ -112,6 +114,12 @@ It matters for two reasons:
 ## Date
 
 2026-12-28
+
+## Amendments
+
+- 2026-12-30, [issue #3357](https://github.com/torrust/torrust-tracker/issues/3357): the links to the
+  specification and to its client evidence point to `docs/issues/closed/`, because the issue is done and
+  its specification was archived. The decision is unchanged.
 
 ## References
 
