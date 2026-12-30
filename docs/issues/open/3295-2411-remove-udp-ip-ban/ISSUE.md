@@ -8,8 +8,8 @@ epic: 2411
 github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-adr"
-related-pr: null
-last-updated-utc: "2026-12-30 14:30"
+related-pr: 3444
+last-updated-utc: "2026-12-30 14:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -416,6 +416,7 @@ affected scope, and sign every commit with GPG.
 - 2026-12-22 17:48 UTC - Claude Code (Claude Opus 5.6) - PR #3297, review round 8 (`da2ce7`, one finding, not blocking, valid; the maintainer approved this extra round on 2026-12-22 in the same session): the example request for the processor test is an announce with `port` `0`, because the scrape that the round 7 text gave gets zeroed statistics and not an error.
 - 2026-12-30 10:40 UTC - Claude Code (Claude Fable 5.2) - Compared the spec with `develop` at `0da9fb502`: the design still matches the code, and #3205 has not landed. The maintainer answered five questions on 2026-12-30, in the Claude Code session that implements this issue, recorded as D7 to D11 in "Decisions of 2026-12-30": the release-note text goes in the migration guide; the drop of the response counters is accepted and documented; `connection_id_validation` stays global here and a follow-up issue moves it to each listener before 4.0.0; the ADR gets its own pull request and the implementation branch is cut after it is merged; the banned share of the demo's traffic is not measured. Cases A12 and A13 of the EPIC are added to T9 and AC9.
 - 2026-12-30 14:30 UTC - Claude Code (Claude Fable 5.2) - T1 done: wrote the ADR `docs/adrs/20261230142741_remove_the_udp_ip_ban_and_ignore_requests_with_an_invalid_connection_id.md`, registered it in the index, and added the status `Superseded by` to the exact-IP-counters ADR of `udp-core` and `Partly superseded by` to the ADR on client error texts. The ADR says that this issue implements it and that the code still has the ban until then.
+- 2026-12-30 14:45 UTC - Claude Code (Claude Fable 5.2) - Opened PR #3444 with the answers of 2026-12-30 and the ADR (D10). The implementation follows in a second pull request.
 
 ## Acceptance Criteria
 
