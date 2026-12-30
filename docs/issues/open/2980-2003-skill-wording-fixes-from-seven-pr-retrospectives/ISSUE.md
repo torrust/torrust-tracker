@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-30 17:57"
+last-updated-utc: "2026-12-30 17:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -131,10 +131,12 @@ This is item W10. It does not come from the seven retrospectives. The maintainer
 
 | What the author did | Audits |
 | ------------------- | ------ |
-| Replaced the id in place and appended an entry that says so | #2851, #3002, #3005, #3106, #3142, #3146, #3152, #3165, #3231, #3298 |
-| Left the id and appended a correction | #2828, #3127, #3148, #3221, #3235, #3267 |
+| Replaced the id in place and appended an entry that says so | #2851, #3002, #3005, #3106, #3127, #3142, #3146, #3152, #3165, #3231, #3298 |
+| Left the id and appended a correction | #2828, #3148, #3221, #3235, #3267 |
 
-The audits of #3231 and #3298 did the second first, and then changed to the first because of the rule or its check.
+The audits of #3127, #3231 and #3298 did the second first, and then changed to the first because of the rule or its check. #3127 names the review whose head it was, not the commit subject.
+
+The audit of #3148 left its id by a decision of the maintainer. Its finding F34 raised this same conflict, and its log of 2026-12-04 records the decision: keep the correction and do not rewrite the entry, as "an explicit, recorded exception" for that record. It set no general rule.
 
 **What the check does.** The snippet was run unchanged in a scratch clone on 2026-12-30, on a branch with one log entry that cites a commit of that branch:
 
@@ -228,7 +230,7 @@ The decision has five parts. Part 1 is decided; parts 2 to 5 are open.
 - Option B: the id rule wins, as a narrow exception. The id is replaced in place by the commit subject, nothing else in the entry changes, and an appended entry names the entries touched. The check stays clean and the entry stays readable. But it is an exception to a rule that every new audit carries, and the edited entry itself does not show the edit: a reader needs the appended entry or the git history.
 - Option C: visible redaction. The id is replaced in place by a marker, for example "(id removed, see the correction of 2026-12-30)", and an appended correction gives the subject. The check stays clean and the edit shows where it was made. But it is also an in-place edit, the entry can only be read together with the correction, and it is a third form to document. It disagrees with the "Other rewrites" sentence, which asks for the subject.
 
-Recommendation: Option B. It is what "Other rewrites" already asks for after a history rewrite, and what ten of the sixteen audits read did. The objection of F15 was that the text does not allow it, and stating the exception answers that. What Option B loses against Option C, the mark at the place of the edit, is covered by the appended entry and by the branch history, which the repository does not squash.
+Recommendation: Option B. It is what "Other rewrites" already asks for after a history rewrite, and what eleven of the sixteen audits read did. The objection of F15 was that the text does not allow it, and stating the exception answers that. What Option B loses against Option C, the mark at the place of the edit, is covered by the appended entry and by the branch history, which the repository does not squash.
 
 **2. When append-only starts to bind.** At the commit, or at the push. Recommendation: at the push that publishes the entry. Until then nobody else has read it, and the author may correct it in place.
 
