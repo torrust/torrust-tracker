@@ -8,8 +8,8 @@ epic: 2003
 github-issue: null
 spec-path: docs/issues/drafts/2003-check-package-catalog-against-workspace-members/ISSUE.md
 branch: "chore/2003-package-catalog-check-spec"
-related-pr: null
-last-updated-utc: "2026-12-30 13:51"
+related-pr: 3442
+last-updated-utc: "2026-12-30 13:59"
 semantic-links:
   skill-links:
     - create-issue
@@ -306,6 +306,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 ### Progress Log
 
 - 2026-12-30 13:51 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Drafted this specification at the maintainer's request of 2026-12-30. The member and catalog counts were measured on `develop` at `7b94e011a` with `cargo metadata --no-deps`. D1 to D6 are open.
+- 2026-12-30 13:59 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened the draft-spec pull request #3442, where the maintainer reviews this specification and answers D1 to D6.
 
 ## Acceptance Criteria
 
