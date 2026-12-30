@@ -21,9 +21,10 @@ It comes from the [cryptography audit][audit] of December 2026. Every statement 
 code, to a finding of that audit, or to one of the audit's [sources][sources] (cited as S1, S2
 and so on).
 
-> **State of this page:** it describes the `develop` branch at commit `494ee26ed` (2026-12-30).
-> Two changes are decided for the next major release (4.0.0) and are **not merged yet**. They
-> are marked "Planned before 4.0.0" and listed in [Planned before 4.0.0](#planned-before-400).
+> **State of this page:** it describes the `develop` branch at commit `494ee26ed` (2026-12-30),
+> and the TLS version of the listeners at commit `ecf0d677d` (2026-12-30).
+> One change is decided for the next major release (4.0.0) and is **not merged yet**. It
+> is marked "Planned before 4.0.0" and listed in [Planned before 4.0.0](#planned-before-400).
 
 To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not open a public issue.
 
@@ -31,8 +32,8 @@ To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not ope
 
 | What                          | How                                                                                                                                                   | Evidence                                                                                                                                              |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HTTP tracker traffic          | TLS, only when the listener has a `tls_config` table. TLS 1.2 and 1.3 are accepted                                                                    | [`tls.rs`][code-tls], [`http_tracker.rs`][code-http-tracker], [finding 03][f03]                                                                       |
-| REST API traffic              | TLS, only when `[http_api]` has a `tls_config` table                                                                                                  | [`tracker_api.rs`][code-tracker-api]                                                                                                                  |
+| HTTP tracker traffic          | TLS, only when the listener has a `tls_config` table. Only TLS 1.3 is accepted, unless `min_tls_version = "1.2"` allows TLS 1.2 too                                                                    | [`tls.rs`][code-tls], [`http_tracker.rs`][code-http-tracker], [finding 03][f03]                                                                       |
+| REST API traffic              | TLS, only when `[http_api]` has a `tls_config` table, with the same minimum version                                                                                                 | [`tracker_api.rs`][code-tracker-api]                                                                                                                  |
 | REST API access               | An access token that the operator defines. The time of the comparison does not depend on the content of the token; its length can still be observed                                     | [`auth.rs`][code-auth], [inventory][inventory]                                                                                                        |
 | UDP tracker, spoofed senders  | The connection ID. It is an encrypted value that depends on the client address and the time, valid for 120 seconds by default. The key is random and new on every start. It has no integrity check ([finding 09][f09]) | [`connection_cookie.rs`][code-cookie], [`udp_tracker.rs`][code-udp-tracker], S14                                                    |
 | Access to a private tracker   | With `private = true`, an HTTP announce needs a key of 32 letters and digits. A key that the tracker generates is random; a key that the operator supplies is not checked for randomness ([finding 08][f08]) | [`peer_key.rs`][code-peer-key]                                                                                                                        |
@@ -69,7 +70,9 @@ There are two ways:
 
 - **TLS in the tracker.** Add a `tls_config` table with `ssl_cert_path` and `ssl_key_path` to
   each `[[http_trackers]]` listener and to `[http_api]`. The steps are in
-  [containers.md, SSL Certificates](../containers.md#ssl-certificates).
+  [containers.md, SSL Certificates](../containers.md#ssl-certificates). A client that offers only
+  TLS 1.2 is refused. If you need those clients, set `min_tls_version = "1.2"` in the `tls_config`
+  of that listener; the tracker then logs a warning at startup ([`tls.rs`][code-tls-config]).
 - **TLS in a reverse proxy.** The proxy holds the certificate and forwards the requests to the
   tracker. An example is in
   [containers.md, Caddy example](../containers.md#caddy-example). Two things to know:
@@ -83,7 +86,8 @@ There are two ways:
     listener reachable only from the proxy: bind or publish it on a private interface, not on
     `0.0.0.0`. The setting is per listener: schema 3.0.0 has no `core.net.on_reverse_proxy`.
   - The connection from the proxy to the tracker is plain HTTP, unless that listener also has a
-    `tls_config` ([finding 03][f03]).
+    `tls_config`. With one, the proxy must offer TLS 1.3 to the tracker, or the connection is
+    refused by default ([finding 03][f03]).
 
 About the certificate:
 
@@ -154,18 +158,21 @@ guarantee ([finding 09][f09]). The `disabled` value removes the check.
 ## Planned Before 4.0.0
 
 Decided by the maintainer on 2026-12-10 ([release plan][release-plan]). **Not merged at the
-commit this page describes.** The details can change until each change is merged.
+commit this page describes.** The details can change until it is merged.
 
 | Change                                                                                             | What it means for you                                                                                    | Finding           |
 | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------- |
-| TLS 1.3 becomes the default minimum version, with an option to allow TLS 1.2                       | Clients that only speak TLS 1.2 are refused unless you allow them                                        | [finding 03][f03] |
 | The REST API stops accepting the token in the `token` query parameter                              | Only the `Authorization` header works                                                                    | [finding 07][f07] |
 
-Two other changes of the release plan are already merged:
+Three other changes of the release plan are already merged:
 
 - The database TLS `mode` is mandatory for MySQL and PostgreSQL
   ([Protect the Database](#4-protect-the-database)). An installation that uses one of those drivers
   must choose a mode before it upgrades
+  ([migration guide](../../packages/configuration/docs/migrate-v2-to-v3.md)).
+- TLS 1.3 is the default minimum version of the HTTP tracker and REST API listeners
+  ([Serve the HTTP Tracker and the REST API over HTTPS](#1-serve-the-http-tracker-and-the-rest-api-over-https)).
+  Before you upgrade, decide for each listener whether it must still accept TLS 1.2
   ([migration guide](../../packages/configuration/docs/migrate-v2-to-v3.md)).
 - The container build installs a fixed version of the `cargo-binstall` installer and checks its
   SHA-256 checksum ([`Containerfile`][code-containerfile], [finding 10][f10]). It protects the build
@@ -203,7 +210,7 @@ this means:
   preference is a default of the library version and the tracker has no setting for it, so a
   later change of the dependency could undo it ([finding 02][f02]).
 - **TLS 1.2.** A TLS 1.2 connection cannot use the hybrid group, which exists only for TLS 1.3
-  (S4, [finding 03][f03]).
+  (S4, [finding 03][f03]). The listeners refuse TLS 1.2 by default.
 - **Certificates.** They are still classical (RSA or elliptic curves). A forged certificate needs
   a quantum computer at the time of the connection, so this is less urgent than key exchange.
   The audit did not verify that any public certificate authority issues post-quantum
@@ -235,6 +242,7 @@ and more aggressive timeline (S2). What the project waits for is in the audit's 
 [f11]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/11-health-check-api-has-no-tls.md
 [i3326]: ../issues/closed/3326-rustls-deprecated-apis/ISSUE.md
 [code-tls]: ../../packages/axum-server/src/tls.rs
+[code-tls-config]: ../../packages/configuration/src/v3_0_0/tls.rs
 [code-http-tracker]: ../../packages/configuration/src/v3_0_0/http_tracker.rs
 [code-tracker-api]: ../../packages/configuration/src/v3_0_0/tracker_api.rs
 [code-health-check]: ../../packages/configuration/src/v3_0_0/health_check_api.rs
