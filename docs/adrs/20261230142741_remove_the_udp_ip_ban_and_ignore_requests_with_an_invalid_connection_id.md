@@ -6,9 +6,6 @@ semantic-links:
     - "issue #3295"
     - "issue #2411"
     - "issue #1096"
-    - docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
-    - docs/issues/open/3295-2411-remove-udp-ip-ban/research-other-trackers.md
-    - docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md
     - packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md
     - docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md
     - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
