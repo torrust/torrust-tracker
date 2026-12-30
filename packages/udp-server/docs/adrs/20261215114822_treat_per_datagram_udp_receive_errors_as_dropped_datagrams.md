@@ -88,6 +88,9 @@ datagram is larger than any valid request.
   time-to-live expired in transit), `WSAENETUNREACH` (10051, ICMP "network unreachable") and `WSAEHOSTUNREACH` (10065, ICMP
   "host unreachable"). They are the same ICMP-derived family as the already-dropped `WSAECONNRESET`. The three-way
   classification and the membership rule are unchanged; only the set of per-datagram codes widens.
+- 2026-12-30, [issue #3413](https://github.com/torrust/torrust-tracker/issues/3413): the related artifact that names the
+  issue spec now gives its path under `docs/issues/closed/`, because the spec was archived there when the issue was closed
+  (implementation PR #3433 merged). The decision is unchanged.
 
 ## References
 
