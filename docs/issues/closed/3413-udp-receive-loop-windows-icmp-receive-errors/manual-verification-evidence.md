@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
-last-updated-utc: "2026-12-29 14:05"
+issue-spec: docs/issues/closed/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
+last-updated-utc: "2026-12-30 13:37"
 ---
 
 # Manual Verification Evidence

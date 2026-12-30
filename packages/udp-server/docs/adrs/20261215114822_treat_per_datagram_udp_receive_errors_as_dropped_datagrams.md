@@ -7,7 +7,7 @@ semantic-links:
     - packages/udp-server/tests/server/platform_windows.rs
     - .github/workflows/platform-behaviour.yaml
     - docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
-    - docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
+    - docs/issues/closed/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
 ---
 
 <!-- skill-link: create-adr -->
