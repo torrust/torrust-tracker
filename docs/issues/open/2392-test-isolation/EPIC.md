@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-28 19:16"
+last-updated-utc: "2026-12-29 13:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -399,10 +399,11 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-25 19:42 UTC - Claude Code (Claude Opus 5.5) - The maintainer decided the approach of order 6 (#2906) on 2026-12-25 in a Claude Code session ("OK, use the loopback helper"): the fixed-port metrics test binds its ports on a random loopback address. Recorded it in the Decisions section, which no longer says that only the #2393 tests use the helper, and in the order 6 row, now IN_PROGRESS.
 - 2026-12-28 11:09 UTC - Claude Code (Claude Fable 5.2) - Review of PR #3376 by da2ce7. Decisions section: the #2906 decision of 2026-12-25 moved to its place in date order, after the one of 2026-11-26, and the maintainer's decision of 2026-12-28 on the test's own guard added. Risks: the sentence on tests off Linux names the Windows-specific UDP server tests that CI runs.
 - 2026-12-28 19:04 UTC - Claude Code (Claude Sonnet 5.6) - Order 6 (#2906) is DONE: PR #3376 merged and its spec moved to `docs/issues/closed/`. Order 6 no longer holds back the AC2 reruns; a process that holds one of its ports on `0.0.0.0` would still fail the test.
+- 2026-12-29 13:40 UTC - Claude Code (Claude Fable 5.2) - AC1 is DONE again: the maintainer linked order 14 (#3303) as a sub-issue of #2392 on 2026-12-25. The sub-issue list was checked on GitHub on 2026-12-29: it holds the 14 orders of the Subissues table. The AC1 box is ticked by the checker of the links, not by their author.
 
 ## Acceptance Criteria
 
-- [ ] AC1: All required subissues are created and linked, and #1419 is linked as an existing
+- [x] AC1: All required subissues are created and linked, and #1419 is linked as an existing
   subissue.
 - [ ] AC2: The full nextest suite and the full `cargo test --workspace --all-features` run both run
   repeatedly without failures caused by shared resources.
@@ -417,7 +418,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | Waits for the maintainer to link order 14 (#3303). GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. |
+| AC1 | DONE | GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. The maintainer linked order 14 (#3303) on 2026-12-25; the sub-issue list of #2392 was checked on GitHub on 2026-12-29 and holds all 14 orders. |
 | AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that made the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14, fixed in PR #3309. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Order 6 is done (PR #3376). Stays TODO until both suites have been rerun. No subissue owns the reruns yet: #3303 reruns only the `torrust-tracker` lib test binary, and #2906 one integration-test binary. |
 | AC3 | TODO | Orders 3 and 4 `manual-verification-evidence.md` |
 | AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. The inventory does not list the process-wide `tracing` maximum level of order 14 (its finding G3 covers the global subscriber and the captured-log buffer); AC4 stays DONE because order 14 now tracks it. |
