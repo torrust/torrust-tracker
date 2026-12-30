@@ -68,9 +68,8 @@ The likely reason is that the contributor token has no `workflow` scope. Accordi
 [GitHub's documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps),
 a token needs that scope to add or update a workflow file, unless the same file with the same contents
 is already on another branch of the repository. GitHub does not document that the merge state then
-reads `blocked`, but the reads fit, including the exception: a Dependabot pull request that changes
-workflow files read `unstable` to the same token while its branch was in this repository, and
-`blocked` after the branch was deleted.
+reads `blocked`. Most of the pull requests read for issue #3416 fit this reason, but some closed ones
+do not, so do not predict the state from the changed files.
 
 `BLOCKED` alone does not predict that the maintainer merge tool is refused, because the tool pushes a
 signed merge commit and does not use the merge API. It is not a reason to ask for an approval or to
