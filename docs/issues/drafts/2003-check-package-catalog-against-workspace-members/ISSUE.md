@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2003-check-package-catalog-against-workspace-members/ISSUE.md
 branch: "chore/2003-package-catalog-check-spec"
 related-pr: 3442
-last-updated-utc: "2026-12-30 13:59"
+last-updated-utc: "2026-12-30 16:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -116,9 +116,11 @@ not to file it then and to offer it to this EPIC as a candidate.
 
 ## Decisions for the Maintainer
 
-**Open.** None is answered yet. Option (a) is the recommended one in all six.
+**Answered.** On 2026-12-30 the maintainer accepted the recommended option (a) of all six
+decisions, D1 to D6, in a working session with the AI assistant that wrote this specification, not
+in a GitHub comment. The options stay below as the record of what was weighed.
 
-| Decision | Question                                                  | Recommendation                                                        |
+| Decision | Question                                                  | Answer                                                                |
 | -------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
 | D1       | What is compared?                                         | (a) Both directions, exactly one row per member                       |
 | D2       | How is the root crate treated?                            | (a) It gets a row, so the rule has no exception                       |
@@ -220,7 +222,8 @@ priority `p3`: approving the exception does not mean scheduling the work now.
     the output and exit codes of the check (`no-stdout-result` class).
   - [`20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`](../../../adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md):
     rules are enforced by tracked checks, not by an agent's memory.
-- ADRs to create: none known. D6, when answered, is recorded in the EPIC.
+- ADRs to create: none known. The exception of D6 is also recorded in the EPIC, under Decisions
+  Recorded on This EPIC.
 
 During implementation, stop and create an ADR when a decision affects project architecture or
 design patterns, selects an approach among meaningful alternatives, or has consequences future
@@ -261,7 +264,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                        | Notes / Expected Output |
 | --- | ------ | ------------------------------------------- | ----------------------- |
-| T1  | TODO   | Record the decisions and fix the rule       | D1 to D6 answered by the maintainer and recorded here, and D6 in the EPIC. With D6 (b), T2 to T5 become `BLOCKED`. The rule written as a table of cases: member without a row, row without a member, repeated row, member listed only under "Extracted Packages", extracted crate that is a member, group row, unreadable crate cell, table without the column, missing heading, a table inside a code block. The background is measured again on the current `develop`. No code yet. |
+| T1  | TODO   | Fix the rule                                | D1 to D6 are answered and recorded here, and D6 in the EPIC. Still to do: the rule written as a table of cases: member without a row, row without a member, repeated row, member listed only under "Extracted Packages", extracted crate that is a member, group row, unreadable crate cell, table without the column, missing heading, a table inside a code block. The background is measured again on the current `develop`. No code yet. |
 | T2  | TODO   | Make the catalog follow the format          | `docs/packages.md`: the row of the root crate (D2), the "Community contributions" sentence (D3), and a short statement of the format next to the tables. Depends on T1. |
 | T3  | TODO   | Implement the check with unit tests         | The crate of D4: a library function that compares the catalog text with the member names, and a thin command line that reads `docs/packages.md` and `cargo metadata --no-deps` from the same working tree. Each finding names the crate, the line when there is one, and the fix. Output and exit codes follow the CLI output contract, with a row in the table of its ADR. The crate is added with the `create-workspace-package` skill, its own catalog row included. Uses the `write-unit-test` skill. Depends on T2. |
 | T4  | TODO   | Wire the check into the hook and CI         | A step in `contrib/dev-tools/git/hooks/pre-commit.sh` and one in `.github/workflows/docs-lint.yaml` (D5), both with the same command. The step list of the `run-pre-commit-checks` skill updated. Depends on T3. |
@@ -273,7 +276,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | Task | Coherent change set                                    | Commit policy                                        |
 | ---- | ------------------------------------------------------ | ---------------------------------------------------- |
-| T1   | The decisions and the case table                       | Commit after the maintainer's answers are recorded.  |
+| T1   | The case table and the new measurement                 | Commit after focused validation and required review. |
 | T2   | The catalog edits                                      | Commit after focused validation and required review. |
 | T3   | The crate, its tests and its registration              | Commit after focused validation and required review. |
 | T4   | The hook step, the workflow step and the step list     | Commit after focused validation and required review. |
@@ -307,12 +310,12 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 
 - 2026-12-30 13:51 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Drafted this specification at the maintainer's request of 2026-12-30. The member and catalog counts were measured on `develop` at `7b94e011a` with `cargo metadata --no-deps`. D1 to D6 are open.
 - 2026-12-30 13:59 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened the draft-spec pull request #3442, where the maintainer reviews this specification and answers D1 to D6.
+- 2026-12-30 16:57 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer accepted the recommended option (a) of D1 to D6 on 2026-12-30, in a working session, not in a GitHub comment. Recorded the answers here and the exception of D6 in the EPIC. T1 stays `TODO`: its case table is still to be written. No GitHub issue exists yet and no implementation is scheduled.
 
 ## Acceptance Criteria
 
-The criteria assume option (a) of D1 to D6. T1 rewrites the ones that another answer changes. A
-reviewer ticks a criterion once it is verified; the author of the work leaves the criteria
-unticked.
+The criteria follow the accepted answers to D1 to D6. A reviewer ticks a criterion once it is
+verified; the author of the work leaves the criteria unticked.
 
 - [ ] AC1: The check fails, and names the crate, when a workspace member has no row or more than one row.
 - [ ] AC2: The check fails, and names the crate and its line, when a row outside "Extracted Packages" names a crate that is not a member, or a row inside it names a member.
@@ -380,8 +383,8 @@ None planned.
 - **A stricter format for a document people edit by hand.** Mitigation: the format is what the
   tables already have, except for the root crate and the empty table, and each finding says how to
   fix it.
-- **One more developer-tool crate before the EPIC decides where they live.** Mitigation: D6 asks
-  for it explicitly, and the crate moves like its siblings.
+- **One more developer-tool crate before the EPIC decides where they live.** Mitigation: the
+  maintainer approved it explicitly in D6, and the crate moves like its siblings.
 
 Assumption: the workspace stays one Cargo workspace until this work is done (see Coordination).
 
