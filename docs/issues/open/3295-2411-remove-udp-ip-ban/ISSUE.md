@@ -122,7 +122,7 @@ decision was given.
 | D2  | Answer to an invalid connection ID | Decided by the maintainer: ignore the request without a reply, as BEP 15 says. This path then sends nothing to an unproven address, and it is the cheapest one. It applies only under `strict` validation, and only to an announce or scrape that the parser accepts: two limits added during the review of PR #3297, which the maintainer confirmed on 2026-12-17. | Keep the error reply (opentracker, chihaya): helps a client with an expired ID recover sooner, but reflects 68 bytes for 36. |
 | D3  | Per-request log line | Decided by the maintainer in #1166 (its line U1) on 2026-12-14: log at `debug`, not `WARN`. The existing error counters stay as they are, so the operator still sees the volume (see "What the error counters count" below). | A periodic summary line; not needed while the counters exist. |
 | D4  | Removed configuration keys                | Remove `max_connection_id_errors_per_ip` and `ip_bans_reset_interval_in_secs`. A file that still has them is rejected (breaking, accepted for 4.0.0).      | Accept and ignore them for a release.                                                                                     |
-| D5  | REST API v1 statistics fields             | Decided by the maintainer: keep them, always `0`, so API v1 has no breaking change. Their descriptions say why they are `0` and that they are removed in API v2. | Remove them now: rejected, breaking for API v1.                                                                            |
+| D5  | REST API v1 statistics fields             | Decided by the maintainer: keep them, always `0`, so API v1 has no breaking change. The review of PR #3444 found one change that a client of API v1 can still see, the labels of one `/metrics` family: see "Decisions of 2026-12-30". Their descriptions say why they are `0` and that they are removed in API v2. | Remove them now: rejected, breaking for API v1.                                                                            |
 | D6  | Limits on traffic volume                  | Not here: the shared rate-limiting design of EPIC #2411 owns them. Operator docs point to firewall limits for a network without source filtering.         | None.                                                                                                                     |
 
 D5 covers the `/stats` fields `udp_requests_banned` and `udp_banned_ips_total` and the `/metrics`
@@ -218,7 +218,9 @@ listener's binding and the client address family and type, `From<ConnectionConte
 `packages/udp-core/src/event.rs`), and a series exists only after its first dropped datagram.
 `udp_tracker_server_ips_banned_total` has no labels. After this issue each family has one sample without
 labels, value `0`. A query that selects the counter by a label then returns no series instead of `0`, as it
-already does on a tracker that has banned nothing. The alternative, a zero sample for each earlier label
+already does on a tracker that has banned nothing. This is a breaking change of API v1 for a client that
+selects that counter by a label, and the only one that D5 leaves; it is proposed as accepted for 4.0.0,
+with the two removed settings. The alternative, a zero sample for each earlier label
 combination, is not taken: the client-side labels cannot be listed in advance, and the family is removed in
 API v2. The ADR, the help text and the migration guide say so.
 

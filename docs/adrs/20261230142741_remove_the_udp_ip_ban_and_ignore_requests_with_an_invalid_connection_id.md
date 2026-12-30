@@ -133,7 +133,8 @@ breaking change, accepted for 4.0.0. The frozen v2 schema keeps its key.
   dropped datagram, so a tracker that had banned nothing reported none. Now nothing is dropped, and
   each family reports a single `0` without labels, set at start-up. A query that selects the counter
   by a label returns no series, as it did before on a tracker without bans; the sum over the family
-  is `0`. Zero samples for every earlier label combination are not kept: the client-side labels
+  is `0`. For a client that selects the counter by a label this is a breaking change of API v1, the
+  only one that this decision leaves, accepted for 4.0.0. Zero samples for every earlier label combination are not kept: the client-side labels
   cannot be listed in advance, and the family goes away in API v2.
 - **The error counters do not change.** `udp_tracker_server_errors_total` still counts an invalid
   connection ID in an announce and in a scrape, by request kind.
@@ -244,7 +245,8 @@ Negative:
 - **Operators lose two settings**, and a configuration file that has them stops the tracker at
   start-up.
 - **Dashboards change.** The four ban statistics drop to `0`, so an alert on them never fires
-  again, and the response counters are lower.
+  again, a query that selects the banned-requests counter by a label returns no series, and the
+  response counters are lower.
 
 ## Superseded Decisions
 
