@@ -267,11 +267,11 @@ Run on 2026-12-30 on the implementation branch.
 
 ## Token Inventory After the Change (AC6)
 
-`git grep -n "token="` outside `docs/issues/` and `docs/pr-reviews/` now gives 39 lines:
+`git grep -n "token="` outside `docs/issues/` and `docs/pr-reviews/` now gives 39 lines (counted again on 2026-12-30 after the second rebase on `develop`):
 
 | Lines | Kind |
 | --- | --- |
-| `handle-secrets` skill (84), `use-rest-api` skill (40), `docs/containers.md` (631), `docs/security/operator-guide.md` (112), `packages/axum-rest-api-server/src/lib.rs` (89), `src/lib.rs` (288), `auth.rs` (14) | Text that says the server refuses the query form |
+| `handle-secrets` skill (84), `use-rest-api` skill (40), `docs/containers.md` (631), `docs/security/operator-guide.md` (116), `packages/axum-rest-api-server/src/lib.rs` (89), `src/lib.rs` (288), `auth.rs` (14) | Text that says the server refuses the query form |
 | `auth.rs` (289, 319, 345, 363, 364, 365, 367, 369, 392) | Tests of the refusal |
 | `auth.rs` (266, 267, 268) | Tests that a valid header is served and the parameter ignored (D2) |
 | `handle-secrets` skill (79), the two `request_logging.rs`, `request_log.rs`, `tests/http_health_check.rs` (203) | The log masking |

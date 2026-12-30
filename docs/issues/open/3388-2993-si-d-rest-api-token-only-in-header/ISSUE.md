@@ -9,7 +9,7 @@ github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
 branch: "3388-si-d-rest-api-token-only-in-header"
 related-pr: 3445
-last-updated-utc: "2026-12-30 14:55"
+last-updated-utc: "2026-12-30 18:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -297,6 +297,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-30 14:45 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Implemented T2 to T10 and recorded the verification. Differences from the plan: the route tests were committed before the middleware change, and the server tests in the same commit as the middleware, so that every commit passes its tests; four server tests of the query form became one; `docs/security/operator-guide.md` was added to T6; AC6 now also names the tests of D2, which T2 requires and which the old wording did not allow. No retrospective: see the Implementation Completion Review.
 - 2026-12-30 14:50 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Opened the implementation pull request 3445, with the release-note line of D4 in its description (AC8).
 - 2026-12-30 14:55 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Wrote the briefs of T11 (the Index, the Deployer and the Demo) and gave them to the maintainer; nothing was opened in those repositories. The Deployer generates the query form from its Prometheus template and the Demo sends it, so the pull request description and the Background section say so.
+- 2026-12-30 18:16 UTC - Claude Code (Claude Fable 5.2), SI-D session - Rebased the branch on `develop` twice on 2026-12-30, each time for a conflict in `docs/security/operator-guide.md`: first with the database TLS mode change, then with the TLS 1.3 change. After the second, no change of the release plan is left unmerged on this branch, so the section "Planned Before 4.0.0" of the guide became "Changes Decided for 4.0.0" and lists the four merged changes; no other page linked to the old heading. The pre-push and pre-commit checks passed after each rebase. Between the rebases, the review of `coderabbitai[bot]` was processed (three findings, record in `docs/pr-reviews/pr-3445-review/PR-REVIEW.md`).
 
 ## Acceptance Criteria
 
