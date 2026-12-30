@@ -123,6 +123,10 @@ a documented compatibility or security reason.
 
 ## Amendments
 
+- 2026-11-24, [issue #2999](https://github.com/torrust/torrust-tracker/issues/2999): the Agreement
+  says that a secret is not only a configuration value. The peer authentication key, a REST API key
+  and the admin token are secrets wherever they travel, with rules for the types that hold a key and
+  for error messages.
 - 2026-12-30, [issue #3388](https://github.com/torrust/torrust-tracker/issues/3388): the REST API no
   longer accepts the admin token in the `token` query parameter. The statement that a client may put
   it there became that the server refuses that form, because a URL, with its query, is written to
