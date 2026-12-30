@@ -38,21 +38,56 @@ configuration to detect a ruleset that was disabled, added, or changed without a
 
 Repository role `2` in a bypass list is the Maintain role.
 
-| ID       | Target                                                  | Rules                                                                                                              | Bypass           | Why                                                                                                                                                                                                    |
-| -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 87085    | All branches except `dependabot`, `releases`, `staging` | Deny create; deny delete; require a pull request (0 approvals, dismiss stale reviews on push, merge/squash/rebase) | None             | Changes reach `develop` and `main` only through pull requests. The maintainer merge tool's signed merge push is accepted because it merges an open pull request whose recorded base is the branch tip. |
-| 25068452 | All branches except `dependabot`, `staging`             | Deny force push (`non_fast_forward`)                                                                               | None             | Published history is never rewritten. Kept in its own ruleset so it is never switched off together with a checks rule.                                                                                 |
-| 94133    | All branches                                            | Require signed commits                                                                                             | None             | Every commit is attributable to a verified key; GitHub's "Update branch" commits are signed by GitHub and pass.                                                                                        |
-| 86945    | `releases/**`                                           | Deny create; deny delete                                                                                           | Maintain, always | Only maintainers create or delete release branches.                                                                                                                                                    |
-| 94096    | `releases/**`                                           | Require deployment `dockerhub-torrust`; deny update                                                                | None             | A release branch is immutable after creation and is published to Docker Hub.                                                                                                                           |
-| 90587    | `staging/**`                                            | Deny create, update, delete, and force push                                                                        | Maintain, always | Only maintainers drive the `develop` → `staging/main` → `main` release pipeline.                                                                                                                       |
-| 87069    | Tags except `v*.*.*`                                    | Deny create                                                                                                        | None             | Only version tags exist.                                                                                                                                                                               |
-| 94135    | All tags                                                | Require signed; deny update, delete, and force push                                                                | None             | Published tags are signed and immutable.                                                                                                                                                               |
-| 94130    | `v*.*.*` tags                                           | Deny create                                                                                                        | Maintain, always | Only maintainers create version tags.                                                                                                                                                                  |
+| ID       | Target                                                  | Rules                                                                                                                                                       | Bypass           | Why                                                                                                                                                                                                    |
+| -------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 87085    | All branches except `dependabot`, `releases`, `staging` | Deny create; deny delete; require a pull request (0 approvals, dismiss stale reviews on push, extra approval for unattributed changes, merge/squash/rebase) | None             | Changes reach `develop` and `main` only through pull requests. The maintainer merge tool's signed merge push is accepted because it merges an open pull request whose recorded base is the branch tip. |
+| 25068452 | All branches except `dependabot`, `staging`             | Deny force push (`non_fast_forward`)                                                                                                                        | None             | Published history is never rewritten. Kept in its own ruleset so it is never switched off together with a checks rule.                                                                                 |
+| 94133    | All branches                                            | Require signed commits                                                                                                                                      | None             | Every commit is attributable to a verified key; GitHub's "Update branch" commits are signed by GitHub and pass.                                                                                        |
+| 86945    | `releases/**`                                           | Deny create; deny delete                                                                                                                                    | Maintain, always | Only maintainers create or delete release branches.                                                                                                                                                    |
+| 94096    | `releases/**`                                           | Require deployment `dockerhub-torrust`; deny update                                                                                                         | None             | A release branch is immutable after creation and is published to Docker Hub.                                                                                                                           |
+| 90587    | `staging/**`                                            | Deny create, update, delete, and force push                                                                                                                 | Maintain, always | Only maintainers drive the `develop` → `staging/main` → `main` release pipeline.                                                                                                                       |
+| 87069    | Tags except `v*.*.*`                                    | Deny create                                                                                                                                                 | None             | Only version tags exist.                                                                                                                                                                               |
+| 94135    | All tags                                                | Require signed; deny update, delete, and force push                                                                                                         | None             | Published tags are signed and immutable.                                                                                                                                                               |
+| 94130    | `v*.*.*` tags                                           | Deny create                                                                                                                                                 | Maintain, always | Only maintainers create version tags.                                                                                                                                                                  |
 
 Rulesets 94237 (force-push ban with 16 required checks, disabled since 2026-05-05), 19245352
 (Copilot code review, created and disabled by GitHub), and 87098 (no rules) were deleted on
 2026-10-14; their full definitions are kept with the issue #2507 evidence.
+
+## Reading a Pull Request's Merge State
+
+GitHub's `mergeStateStatus` (`mergeable_state` in the REST API) depends on the token that asks. It is
+not a property of the pull request alone: two tokens can read different values at the same moment.
+
+On 2026-12-29 pull request #3394, which changed a file under `.github/workflows/`, read `blocked` to
+a contributor token with only the `public_repo` scope, and `unstable` to an anonymous read and to a
+maintainer's account. Pull request #3367, which also changed a workflow file, read `BLOCKED` to its
+author's token with every check passing, and the maintainer merge tool merged it with no error.
+
+The likely reason is that the contributor token has no `workflow` scope. According to
+[GitHub's documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps),
+a token needs that scope to add or update a workflow file, unless the same file with the same contents
+is already on another branch of the repository. GitHub does not document that the merge state then
+reads `blocked`. Most of the pull requests read for issue #3416 fit this reason, but some closed ones
+do not, so do not predict the state from the changed files.
+
+`BLOCKED` alone does not predict that the maintainer merge tool is refused, because the tool pushes a
+signed merge commit and does not use the merge API. It is not a reason to ask for an approval or to
+change a ruleset. Report the readiness checks of the
+[`merge-pull-request`](../.claude/skills/merge-pull-request/SKILL.md#merge-readiness) skill instead.
+
+Two other things look related to a blocked merge and do not gate it:
+
+- **The automatic review request for the maintainers team.** [`.github/CODEOWNERS`](../.github/CODEOWNERS)
+  assigns the files under `.github/` to `@torrust/maintainers`, so GitHub requests that team's review
+  on every pull request that changes one of them, once it is not a draft. Ruleset 87085 does not
+  require a review from code owners (`require_code_owner_review` is `false`).
+- **The extra approval for unattributed changes.** Ruleset 87085 has
+  `require_extra_approval_for_unattributed_changes` set to `true`, which is GitHub's default. According
+  to [GitHub's documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets),
+  it adds one approval to a pull request that Copilot opens under its own identity, and it has no
+  effect when the ruleset requires zero approvals, as this one does. The feature was in public preview
+  on 2026-12-30, so it can change.
 
 ## Checking for Drift
 

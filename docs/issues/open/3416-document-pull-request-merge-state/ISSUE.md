@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p3
 epic: null
 github-issue: 3416
 spec-path: docs/issues/open/3416-document-pull-request-merge-state/ISSUE.md
-branch: 3416-document-pull-request-merge-state-spec
-related-pr: 3417
-last-updated-utc: "2026-12-29 09:48"
+branch: 3416-document-pull-request-merge-state
+related-pr: 3438
+last-updated-utc: "2026-12-30 12:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -132,9 +132,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                     | Notes / Expected Output                                                                                                                      |
 | --- | ------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Document the merge state                 | `docs/github-rulesets.md` has the new section and the ruleset 87085 row records the parameter; the token scope is given as the likely reason |
-| T2  | TODO   | Point the merge skill to the new section | "Merge Readiness" of `merge-pull-request` links to the section; the skill's `metadata.version` is raised                                     |
-| T3  | TODO   | Verify and record the evidence           | Manual scenarios M1 and M2 recorded in `manual-verification-evidence.md`; `linter all` passes                                                |
+| T1  | DONE   | Document the merge state                 | `docs/github-rulesets.md` has the new section and the ruleset 87085 row records the parameter; the token scope is given as the likely reason |
+| T2  | DONE   | Point the merge skill to the new section | "Merge Readiness" of `merge-pull-request` links to the section; the skill's `metadata.version` is raised                                     |
+| T3  | DONE   | Verify and record the evidence           | Manual scenarios M1 and M2 recorded in `manual-verification-evidence.md`; `linter all` passes                                                |
 
 ## Commit Points
 
@@ -151,14 +151,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Folder-style spec drafted in `docs/issues/drafts/document-pull-request-merge-state/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+- [x] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification (the independent reviewers are
       named in [Agents and Artifacts](../../../agents/orchestration.md#agents-and-artifacts))
 - [ ] Spec progress is up to date before each commit
@@ -169,20 +169,25 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-29 09:30 UTC - Claude Code (Claude Fable 5.2) - Specification drafted after a read-only investigation of pull requests #3367, #3393 and #3394. The maintainer approved in the session, on the same day, placing the text in `docs/github-rulesets.md` with a pointer in the `merge-pull-request` skill.
 - 2026-12-29 09:42 UTC - Claude Code (Claude Opus 5.6) - The maintainer reviewed the draft in the session, asked for a spec-only pull request first so that other contributors can comment, and pointed out the automatic review request for the maintainers team on #3393. The specification now covers that request. Issue #3416 created and the specification moved to `docs/issues/open/`. GitHub did not store the issue type `Task`, because the account that created the issue has no push access; a maintainer has to set it.
 - 2026-12-29 09:48 UTC - Claude Code (Claude Opus 5.6) - Spec-only pull request #3417 opened.
+- 2026-12-30 11:57 UTC - Claude Code (Claude Opus 5.6) - Spec-only pull request #3417 merged on 2026-12-30 at 11:56 UTC (`6b78a033b`). Implementation started on branch `3416-document-pull-request-merge-state`.
+- 2026-12-30 12:00 UTC - Claude Code (Claude Opus 5.6) - Tasks T1 to T3 done. Scenario M1 could not be repeated, because #3393 and #3394 had merged and the only other open pull request that changes a workflow file has conflicts; as "Risks and Trade-offs" foresaw, the reads of 2026-12-29 are the evidence. No retrospective: the implementation followed the plan, and the lesson of the wrong diagnosis is the content of the new section.
+- 2026-12-30 12:08 UTC - Claude Code (Claude Opus 5.6) - The independent task review passed with three minor findings and one suggestion, recorded in `agent-replies/task-reviewer-t3-r1.json`; all four are fixed. Its read of #3408 led to a likely explanation of the Dependabot observation of the Background: GitHub accepts a workflow file from a token without the `workflow` scope when the same contents are on another branch of the repository. #3408 read `unstable` while its branch existed and reads `blocked` since the branch was deleted (evidence section V1). The new section says so.
+- 2026-12-30 12:16 UTC - Claude Code (Claude Opus 5.6) - The second round of the task review passed with one minor finding and one suggestion, recorded in `agent-replies/task-reviewer-t3-r2.json`; both are addressed. It read 18 closed pull requests: 13 fit the explanation of the previous entry and 5 do not, so the section no longer gives the Dependabot explanation; it keeps the scope as the likely reason and says that some pull requests do not fit. Why the Dependabot pull requests read `unstable` stays out of scope and unexplained.
+- 2026-12-30 12:21 UTC - Claude Code (Claude Opus 5.6) - Implementation pull request #3438 opened, after the pre-push checks passed.
 
 ## Acceptance Criteria
 
 A reviewer ticks a criterion once it is verified, for example the task reviewer of the
 `review-task` skill; the author of the work leaves the criteria unticked.
 
-- [ ] AC1: `docs/github-rulesets.md` says that the merge state depends on the token that asks, and that `BLOCKED` alone does not predict that the merge tool is refused.
-- [ ] AC2: The document says what a contributor token reads on a pull request that changes a workflow file, and presents the missing `workflow` scope as the likely reason, not as a fact.
-- [ ] AC3: The document says what `require_extra_approval_for_unattributed_changes` does, and the row of ruleset 87085 records it.
-- [ ] AC4: The document says when GitHub requests the review of the maintainers team by itself, and that the request does not gate the merge.
-- [ ] AC5: The "Merge Readiness" section of the `merge-pull-request` skill links to the new section and does not repeat its content.
-- [ ] `linter all` exits with code `0`
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] AC1: `docs/github-rulesets.md` says that the merge state depends on the token that asks, and that `BLOCKED` alone does not predict that the merge tool is refused.
+- [x] AC2: The document says what a contributor token reads on a pull request that changes a workflow file, and presents the missing `workflow` scope as the likely reason, not as a fact.
+- [x] AC3: The document says what `require_extra_approval_for_unattributed_changes` does, and the row of ruleset 87085 records it.
+- [x] AC4: The document says when GitHub requests the review of the maintainers team by itself, and that the request does not gate the merge.
+- [x] AC5: The "Merge Readiness" section of the `merge-pull-request` skill links to the new section and does not repeat its content.
+- [x] `linter all` exits with code `0`
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -200,8 +205,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                         | Human-oriented command/steps                                                                                                                                                                           | Expected Result                                                                               | Status | Evidence                                     |
 | --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | The merge state depends on the token             | Read `mergeable_state` of an open pull request that changes a workflow file with a contributor token without the `workflow` scope, and with no token (`curl` on the same REST endpoint)                | The two reads differ, and the contributor token reads `blocked`                               | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | The live ruleset matches the document after T1   | `gh api repos/torrust/torrust-tracker/rules/branches/develop` and compare the `pull_request` parameters with the row of ruleset 87085                                                                  | Every parameter that differs from GitHub's "off" value is in the row                          | TODO   | `manual-verification-evidence.md` section V2 |
+| M1  | The merge state depends on the token             | Read `mergeable_state` of an open pull request that changes a workflow file with a contributor token without the `workflow` scope, and with no token (`curl` on the same REST endpoint)                | The two reads differ, and the contributor token reads `blocked`                               | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | The live ruleset matches the document after T1   | `gh api repos/torrust/torrust-tracker/rules/branches/develop` and compare the `pull_request` parameters with the row of ruleset 87085                                                                  | Every parameter that differs from GitHub's "off" value is in the row                          | DONE   | `manual-verification-evidence.md` section V2 |
 
 The maintainer's read of pull request #3394 on 2026-12-29 (`UNSTABLE`) is recorded in section V1 as
 given in the session; an agent does not repeat it with the maintainer's account.
@@ -212,13 +217,13 @@ None.
 
 ### Acceptance Verification
 
-| AC ID | Status (`TODO`/`DONE`) | Evidence |
-| ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
+| AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                                                                |
+| ----- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| AC1   | DONE                   | `docs/github-rulesets.md`, "Reading a Pull Request's Merge State", paragraphs 1 and 4; evidence section V1                              |
+| AC2   | DONE                   | Same section, paragraphs 2 and 3: `blocked` on #3394, the scope as "the likely reason", the effect on the merge state as not documented |
+| AC3   | DONE                   | Same section, last bullet; row of ruleset 87085; evidence section V2, read again by the reviewer                                        |
+| AC4   | DONE                   | Same section, first bullet; `.github/CODEOWNERS`; live `require_code_owner_review` is `false`                                           |
+| AC5   | DONE                   | "Merge Readiness" of `merge-pull-request`: one sentence and the link; `linter lychee` passes                                            |
 
 ## Risks and Trade-offs
 
@@ -234,7 +239,7 @@ None.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed; the progress log says why.
 
 ## References
 

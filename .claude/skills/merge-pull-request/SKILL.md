@@ -3,7 +3,7 @@ name: merge-pull-request
 description: Build, inspect, sign and optionally push a maintainer merge of a pull request with the vendored merge tool. Use when asked to merge a pull request.
 metadata:
   author: torrust
-  version: "1.4"
+  version: "1.5"
 ---
 
 # Merging a Pull Request
@@ -74,6 +74,9 @@ these checks are repository convention rather than technical enforcement.
   [`process-pr-review`](../process-pr-review/SKILL.md) skill).
 
 An agent never waives a check itself. When one is unmet, state which and ask the maintainer.
+
+GitHub's `mergeStateStatus` is not a readiness check: see
+[Reading a Pull Request's Merge State](../../../docs/github-rulesets.md#reading-a-pull-requests-merge-state).
 
 ### An ACK Names One Commit
 

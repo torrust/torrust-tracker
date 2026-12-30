@@ -1,0 +1,37 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t3",
+  "round": 2,
+  "created-utc": "2026-12-30 12:15",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. The four findings of round 1 are fixed and all acceptance criteria still pass. The new explanation keeps the missing workflow scope as 'the likely reason', and the facts given for #3408 and #3314 are correct. A wider test on closed, unmerged pull requests supports the explanation in most cases but found five that it does not explain, so 'the reads fit, including the exception' is stronger than the evidence allows. That is one Minor finding, not blocking; one Suggestion is about the specification's scope.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/github-rulesets.md, section \"Reading a Pull Request's Merge State\", paragraph 3; docs/issues/open/3416-document-pull-request-merge-state/manual-verification-evidence.md, V1 Conclusion",
+      "description": "'the reads fit, including the exception' generalizes from two pull requests, and other reads do not fit. The reviewer read the closed, unmerged pull requests that add or modify a workflow file with the contributor token, on 2026-12-30 between 12:10 and 12:15 UTC, and compared the path and blob of each workflow file with the 12 branches of the repository. Of the 18 that had a usable state (not dirty or unknown), 11 have a file that is on no branch and read 'blocked' (#3408, #3315, #3308, #3177, #3101, #3086, #3034, #3033, #3017, #2663, #2662), and 2 have every file on a branch and did not read 'blocked' (#3314, #2788). The other 5 have a file that is on no branch and still did not read 'blocked': #3179 and #2787 'unstable', #2631, #2567 and #2566 'clean'. For #3179, #2787 and #2631 the reviewer repeated the read and checked the file in the test merge commit too, with the same result; the branches of #3179 and #2787 were deleted on closing. A state that GitHub computed before the deletion and kept could explain them, but nothing verifies that. The sentence removed in this round, that not every such pull request reads 'blocked', was therefore still true and useful. Remediation: say that the reads of #3408 and #3314 fit the exception, and restore the limit, for example: 'Most reads fit, including the exception: ... Some closed pull requests do not fit, so the state cannot be predicted from the changed files alone.' Add the counterexamples to V1 and to its conclusion."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/issues/open/3416-document-pull-request-merge-state/ISSUE.md, Scope (Out of Scope) and Progress Log",
+      "description": "Out of Scope still lists 'Finding out why the Dependabot pull requests read unstable and not blocked', and the document now gives a likely explanation of exactly that. The addition is small and came from the review, so it is not treated as scope creep. Remediation: say in the progress-log entry of 12:08 that this goes past that Out of Scope item, and why it was included."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "AC1 PASS: paragraphs 1 and 4 of the section; unchanged in meaning since round 1.",
+    "AC2 PASS: paragraph 2 gives the blocked reads; paragraph 3 says 'The likely reason' and that GitHub does not document the effect on the merge state. The Minor finding is about how strongly the supporting observation is worded.",
+    "AC3 PASS: the bullet and the row are correct; the public preview is now named with its date.",
+    "AC4 PASS: the bullet now has the draft exception.",
+    "AC5 PASS: the skill did not change since round 1.",
+    "linter all PASS: linter markdown, cspell, yaml, toml and lychee each exited 0 after the reviewer's edit of ISSUE.md and before this reply was written. Clippy, rustfmt and shellcheck were not run: no Rust or shell file changed.",
+    "Manual scenarios PASS: V1 steps 5 and 6 agree with the reviewer's reads. #3408 read blocked with the token and unstable without; #3314 read unstable with both.",
+    "Round 1 findings: all four fixed (reads of #3408 recorded, documented rule of the scope quoted with its link, draft exception, public preview).",
+    "The documented exception is quoted correctly. GitHub's page: 'Workflow files can be committed without this scope if the same file (with both the same path and contents) exists on another branch in the same repository.'",
+    "#3408: head branch in torrust/torrust-tracker, deleted 2026-12-29T13:01:44Z; coverage.yaml 853eadb83 on no branch, upload_coverage_pr.yaml 2dbaf2ccd on develop; the test merge commit 668927985 has the same blobs. #3314: branch deleted 13:05:14Z; security-scan.yaml 448894a04 equals develop. #3314 was closed and lost its branch too, so closing or deletion alone does not produce blocked.",
+    "Limits of the wider test: it was stopped at #2566, so older pull requests were not read; 15 more pull requests read dirty or unknown and say nothing; only branches were searched, not tags or other refs; for #2567 and #2566 only the head files were compared, not the test merge commit.",
+    "Specification updates by the reviewer: the evidence of AC1 and AC2 in the Acceptance Verification table now names the current paragraphs and quotes text that is still there. No checkbox changed. Completion review: unchanged, accepted."
+  ]
+}

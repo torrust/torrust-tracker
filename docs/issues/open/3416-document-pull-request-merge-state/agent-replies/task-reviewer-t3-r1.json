@@ -1,0 +1,49 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t3",
+  "round": 1,
+  "created-utc": "2026-12-30 12:06",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Tasks T1 to T3 of issue #3416 were reviewed as the difference from the merge base 6b78a033b plus the uncommitted specification update and evidence file. All five acceptance criteria pass, the scope matches the specification, and the inferred cause is presented as likely. Three Minor findings and one Suggestion remain, none blocking: the evidence and the specification say that the Dependabot pull requests read unstable to the contributor token, but #3408 now reads blocked to it; the statement that GitHub requires the workflow scope to merge is given as a fact without a source; and the review request is said to happen on every pull request, although GitHub does not make it for drafts.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3416-document-pull-request-merge-state/manual-verification-evidence.md, V1 Status, step 4 and Conclusion; ISSUE.md, Background",
+      "description": "The record is incomplete and one statement is now out of date. V1 concludes that the Dependabot pull requests read 'unstable' to the same token, and says that the repeat found no usable pull request. On 2026-12-30 at 12:04:56 and again at 12:05:03 UTC the closed Dependabot pull request #3408, which changes coverage.yaml and upload_coverage_pr.yaml, read 'blocked' to the contributor token and 'unstable' to an anonymous read made right after it. #3314 (security-scan.yaml) read 'unstable' to both. So the token dependence can be repeated today, on a closed pull request and with reads seconds apart, and #3408 is no longer a counterexample; #3314 still is, so the sentence of docs/github-rulesets.md that not every such pull request reads blocked stays true. Remediation: add these reads to V1 as a further step, correct its status and conclusion, and add a progress-log line that updates the Background observation. This also supports 'at the same moment' in the document, which the reads of 2026-12-29, two minutes apart, do not show by themselves."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/github-rulesets.md, section \"Reading a Pull Request's Merge State\", paragraph 2",
+      "description": "'which GitHub requires to merge a change to a workflow file' is stated as a fact, but neither the evidence file nor the specification gives a source. GitHub's page on OAuth scopes says only that the workflow scope 'Grants the ability to add and update GitHub Actions workflow files' and does not mention merging. Remediation: say that GitHub requires the scope to add or update a workflow file, with a link to https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps, and leave the step to merging inside the 'likely reason'; or cite a source for the merge case."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/github-rulesets.md, section \"Reading a Pull Request's Merge State\", first bullet",
+      "description": "'GitHub requests that team's review on every pull request that changes one of them' is too broad. GitHub's page about code owners says that code owners are not requested automatically for a draft pull request; they are notified when it is marked ready for review. Remediation: add the exception, for example 'on every pull request that changes one of them, once it is not a draft'."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/github-rulesets.md, section \"Reading a Pull Request's Merge State\", second bullet",
+      "description": "GitHub's documentation marks the additional approval for unattributed Copilot pull requests as a public preview that can change. The specification names this under Risks and Trade-offs, but the document does not, and the date in the section belongs to the merge-state reads. Remediation: add 'in public preview on 2026-12-30' to the bullet, so that a reader can tell when it is stale."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "AC1 PASS: the first paragraph says that the state depends on the token that asks; the third says that BLOCKED alone does not predict that the maintainer merge tool is refused. github-merge.py pushes the merge with 'git push' (line 814).",
+    "AC2 PASS: the second paragraph gives the blocked read of #3394, calls the missing workflow scope 'the likely reason' and says that GitHub does not document the effect. The second finding is about a supporting clause.",
+    "AC3 PASS: the last bullet matches GitHub's documentation (one more approval, on by default for new and existing rulesets, no effect with zero approvals), and the row of ruleset 87085 has 'extra approval for unattributed changes'.",
+    "AC4 PASS: the first bullet names CODEOWNERS, the files under .github/ and require_code_owner_review false. The third finding asks for the draft exception.",
+    "AC5 PASS: Merge Readiness has one sentence and the link, without the content of the section; metadata.version went from 1.4 to 1.5.",
+    "linter all PASS: on the working tree with the specification update and the evidence, before this reply and the reviewer's ticks, linter markdown, cspell, yaml, toml and lychee each exited 0. Clippy, rustfmt and shellcheck were not run again: no Rust or shell file changed, and the caller reports that the pre-commit hook passed on both commits.",
+    "Manual scenarios PASS: M1 and M2 are recorded in manual-verification-evidence.md. M1 uses the reads of 2026-12-29, as Risks and Trade-offs allows; the reviewer repeated the difference on #3408. M2 was repeated and gave the same parameters.",
+    "gh-bot api repos/torrust/torrust-tracker/rules/branches/develop: rule types creation, pull_request, deletion, non_fast_forward, required_signatures; pull_request has 0 approvals, dismiss_stale_reviews_on_push true, require_code_owner_review false, require_extra_approval_for_unattributed_changes true.",
+    "gh-bot api .../pulls/<n> and curl without a token, 12:04:56 and 12:05:03 UTC: #3408 blocked / unstable, #3314 unstable / unstable, #3411 dirty / dirty.",
+    "#3367: changes .github/workflows/platform-behaviour.yaml; the check runs of its head a5120f7c7 are all success, skipped or neutral; merged 2026-12-29T09:19:22Z as 58c7f75a2. Its BLOCKED read and the merge tool's lack of errors are known only from the specification.",
+    "Files of all open pull requests: only #2650 changes a file under .github/, and it reads dirty, as V1 step 4 says. #3393 and #3394 merged at the times that V1 gives.",
+    "The team in the review requests could not be read: the token lacks read:org, and GitHub returns the request event with no reviewer. That the team is the maintainers team rests on CODEOWNERS and the specification.",
+    "Completion review: the progress log says why no retrospective was needed; accepted. Function length, nesting and test design: not applicable, only Markdown changed. No scope creep.",
+    "Specification updates by the reviewer: AC1 to AC5 and the three other acceptance items ticked, the Acceptance Verification table filled, and three checkpoints ticked (criteria reviewed, reviewer validated, reviewer replies recorded). Left open: automatic verification (pre-push checks pending), progress before each commit, and closing the issue."
+  ]
+}
