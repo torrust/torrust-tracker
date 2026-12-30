@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
-last-updated-utc: "2026-12-30 14:28"
+last-updated-utc: "2026-12-30 14:39"
 ---
 
 # Manual Verification Evidence
@@ -14,6 +14,10 @@ last-updated-utc: "2026-12-30 14:28"
 - Operating system: Linux 7.0.0-56-generic.
 - Setup: three instances of [`fake-tracker.py`](fake-tracker.py) (Python 3, standard library only), each answering
   every request with one fixed reply. No Torrust tracker is involved: it sends every key, so it cannot show the bug.
+- Output: `tracker_client` refuses to print its result to a terminal (`tty_refusal`, exit code 2) before it sends any
+  request, so its standard output has to go to a pipe or a file. These runs came from one shell script whose output was
+  piped to `tee`. The `exit` lines were printed by that script right after each command, so they are the exit codes of
+  `tracker_client`, not of `tee`. To repeat one command by hand, append `> result.json; echo "exit $?"`.
 
 | Port | Reply | Keys besides `interval` and `peers` |
 | --- | --- | --- |
