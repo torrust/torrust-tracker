@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-30 17:46"
+last-updated-utc: "2026-12-30 17:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -40,11 +40,11 @@ semantic-links:
     - docs/pr-reviews/pr-2813-review/review-retrospective.md
     - docs/pr-reviews/pr-2815-review/review-retrospective.md
     - docs/pr-reviews/pr-3298-review/PR-REVIEW.md
-    - docs/issues/open/2362-2278-reconcile-residual-audit-contract-rules/ISSUE.md
-    - docs/issues/open/2503-2278-author-self-audit-gate/ISSUE.md
-    - docs/issues/open/2982-2278-review-round-tool/ISSUE.md
-    - docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
     - "issue #2003"
+    - "issue #2362"
+    - "issue #2503"
+    - "issue #2982"
+    - "issue #3073"
 ---
 
 <!-- skill-link: create-issue -->
