@@ -1,4 +1,6 @@
 ---
+spec-path: docs/issues/closed/3125-2758-entry-script-shell-trace-on-stderr/implementation-retrospective.md
+last-updated-utc: "2026-12-30 12:16"
 semantic-links:
   skill-links:
     - write-markdown-docs
