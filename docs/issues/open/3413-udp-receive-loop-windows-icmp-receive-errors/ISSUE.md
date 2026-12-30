@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3413
 spec-path: docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
-branch: "3413-udp-receive-loop-windows-icmp-receive-errors-spec"
-related-pr: null
-last-updated-utc: "2026-12-29 09:38"
+branch: "3413-udp-receive-loop-windows-icmp-receive-errors"
+related-pr: 3433
+last-updated-utc: "2026-12-29 14:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -94,10 +94,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                                        | Notes / Expected Output                                                                                                   |
 | --- | ------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Add failing classifier unit tests for 10052, 10051, 10065  | Three cross-platform tests asserting `Drop`; red before the fix. Follows `write-unit-test`.                              |
-| T2  | TODO   | Extend `is_per_datagram_receive_error` with the three codes | Named `WSAENETRESET`/`WSAENETUNREACH`/`WSAEHOSTUNREACH` constants matched by raw OS code; tests from T1 turn green.      |
-| T3  | TODO   | Amend the per-datagram ADR to record the widened drop set   | ADR lists the three added codes and the one-line justification for each under the existing membership rule.             |
-| T4  | TODO   | Record manual-verification evidence                         | `manual-verification-evidence.md`: red/green test runs, package test run, and the documented reproduction-infeasibility. |
+| T1  | DONE   | Add failing classifier unit tests for 10052, 10051, 10065  | Three cross-platform tests asserting `Drop`; red before the fix (3 failed, 22 passed). Follows `write-unit-test`.         |
+| T2  | DONE   | Extend `is_per_datagram_receive_error` with the three codes | Named `WSAENETRESET`/`WSAENETUNREACH`/`WSAEHOSTUNREACH` constants matched by raw OS code; T1 tests green (25 passed).    |
+| T3  | DONE   | Amend the per-datagram ADR to record the widened drop set   | ADR Agreement and Amendments now list the three added codes with the one-line justification for each.                   |
+| T4  | DONE   | Record manual-verification evidence                         | `manual-verification-evidence.md` V1/V2 filled with the red/green and full-package runs; V3 (reproduction-infeasible) already complete. |
 
 ## Commit Points
 
@@ -117,10 +117,10 @@ Use Conventional Commit messages scoped to `udp-server`, and sign every commit w
 - [x] Folder-style spec drafted in `docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -135,6 +135,8 @@ The log is append-only: never change or delete an entry.
 - 2026-12-29 09:11 UTC - Contributor (Claude Opus 4.8) - Drafted the folder-style bug specification for the recoverable-Windows-ICMP-receive-errors hardening follow-up to PR #3294 / issue #3366. Classified as a bug with reproduction documented as infeasible (the #3366 probe could not provoke `WSAENETRESET`). Awaiting maintainer review of the draft and the GitHub issue text. - this spec
 - 2026-12-29 09:22 UTC - Contributor (Claude Opus 4.8) - Maintainer approved the draft as-is (Bug, p2, all three codes). Created public GitHub issue #3413, moved the spec from `drafts/` to `open/3413-udp-receive-loop-windows-icmp-receive-errors/`, and set frontmatter `github-issue`, `spec-path`, `status: planned` and the `-spec` branch. GitHub stored the issue type as `none` (the contributor account has no triage access); the maintainer sets the `Bug` type by hand. - https://github.com/torrust/torrust-tracker/issues/3413
 - 2026-12-29 09:38 UTC - Contributor (Claude Opus 4.8) - Opened spec-only PR #3414 against `develop`. Addressed a CodeRabbit minor finding by creating the issue-local `manual-verification-evidence.md` that the Bug-Fix Process referenced: it records the reproduction attempt as infeasible (the #3366 Windows probe could not provoke `WSAENETRESET` on either socket mode) with the probe output as substitute evidence (V3 `DONE`; V1/V2 pending implementation). Greptile reviewed 5/5 with no findings. - https://github.com/torrust/torrust-tracker/pull/3414
+- 2026-12-29 14:05 UTC - Contributor (Claude Opus 4.8) - Spec-only PR #3414 merged into `develop` (maintainer ACKed head `0a40215`). Implemented the fix on branch `3413-udp-receive-loop-windows-icmp-receive-errors` cut from the merged `develop`: T1 added three red classifier unit tests (3 failed, 22 passed), T2 extended `is_per_datagram_receive_error` with named `WSAENETRESET`/`WSAENETUNREACH`/`WSAEHOSTUNREACH` constants matched by raw OS code and turned them green (25 passed; full package lib suite 246 passed), T3 amended ADR `20261215114822_...` in place (Agreement + Amendments), T4 filled V1/V2 in `manual-verification-evidence.md`. Maintainer set issue #3413's GitHub type to `Bug`. - this spec
+- 2026-12-29 14:25 UTC - Contributor (Claude Opus 4.8) - Pushed the four implementation commits to the fork and opened implementation PR #3433 against `develop` (`Closes #3413`). The pre-push full test suite passed (107s). Starting the review loop. - https://github.com/torrust/torrust-tracker/pull/3433
 
 ## Acceptance Criteria
 
@@ -165,8 +167,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                             | Human-oriented command/steps                                                                                 | Expected Result                                                                 | Status | Evidence                                     |
 | --- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Red classifier test before the fix                   | Add the 10052/10051/10065 `Drop` unit tests, run `cargo test -p torrust-tracker-udp-server` before T2       | The three new tests fail (today the codes classify as `Stop`)                   | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Green classifier tests after the fix                 | Run `cargo test -p torrust-tracker-udp-server` after T2                                                      | All classifier tests pass; no existing test regresses                           | TODO   | `manual-verification-evidence.md` section V2 |
+| M1  | Red classifier test before the fix                   | Add the 10052/10051/10065 `Drop` unit tests, run `cargo test -p torrust-tracker-udp-server` before T2       | The three new tests fail (today the codes classify as `Stop`)                   | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | Green classifier tests after the fix                 | Run `cargo test -p torrust-tracker-udp-server` after T2                                                      | All classifier tests pass; no existing test regresses                           | DONE   | `manual-verification-evidence.md` section V2 |
 | M3  | Reproduction-infeasibility record                    | Summarize the #3366 probe outcome for 10052 and why on-demand provocation is infeasible                      | Documented infeasibility with the strongest substitute evidence                 | DONE   | `manual-verification-evidence.md` section V3 |
 
 Notes:
@@ -181,13 +183,13 @@ None planned. The classifier unit tests are maintained Rust automatic tests and 
 
 ### Acceptance Verification
 
-| AC ID | Status (`TODO`/`DONE`) | Evidence           |
-| ----- | ---------------------- | ------------------ |
-| AC1   | TODO                   | {test/log/PR link} |
-| AC2   | TODO                   | {test/log/PR link} |
-| AC3   | TODO                   | {test/log/PR link} |
-| AC4   | TODO                   | {test/log/PR link} |
-| AC5   | TODO                   | {ADR diff/PR link} |
+| AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                                        |
+| ----- | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
+| AC1   | DONE                   | `it_should_drop_the_network_reset_reported_for_an_expired_datagram_ttl_on_windows` passes (V2)                   |
+| AC2   | DONE                   | `it_should_drop_the_network_unreachable_reported_for_an_earlier_send_on_windows` passes (V2)                     |
+| AC3   | DONE                   | `it_should_drop_the_host_unreachable_reported_for_an_earlier_send_on_windows` passes (V2)                        |
+| AC4   | DONE                   | `it_should_stop_...not_tied_to_one_datagram` (PermissionDenied) and `..._receive_stream_ends` still pass (V2)    |
+| AC5   | DONE                   | ADR `20261215114822_...` Agreement + Amendments list the three codes with per-code justification                |
 
 ## Risks and Trade-offs
 
