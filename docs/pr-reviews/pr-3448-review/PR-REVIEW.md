@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one per inline thread. Review 6565024055 of `coderabbitai[bot]` (`COMMENTED`) holds two more, F5 and F6. The summary comment of `greptile-apps[bot]` has no finding.
+Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one per inline thread. Review 6565024055 of `coderabbitai[bot]` (`COMMENTED`) holds two more, F5 and F6. Review 6566595508 of `coderabbitai[bot]` (`COMMENTED`) holds five more, F7 to F11. The summary comment of `greptile-apps[bot]` has no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -56,6 +56,11 @@ Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one 
 | F4 | review-finding:pr-3448-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3448-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3448-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3448-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3448-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3448-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3448-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3448-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -137,11 +142,77 @@ Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5101983286
 
+### F7 - The check cannot find every id
+
+- PR number: 3448
+- Source review ID: 6566595508
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103166315
+- Concern: D6 part 3 says that a check before every push finds the id, but the check skips an id that does not resolve in the clone.
+- Solution: D6 part 3 states the limit and keeps the separate check of unresolved references.
+- Current-tree verification: The scratch-clone run in the Background table printed nothing in a fresh clone after a rebase; `open-pull-request` says "Check unresolved references separately".
+- Resolution reference: docs(issues): [#2980] state the limit of the commit-id check in decision D6
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103229339
+
+### F8 - The restore instructions also hit entries that were not pushed
+
+- PR number: 3448
+- Source review ID: 6566595508
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103166324
+- Concern: D6 part 2 allows any correction before the push, but T12 limits the restore instructions only for a replaced id.
+- Solution: D6 part 5 and T12 also exclude an entry that was not pushed when it was changed.
+- Current-tree verification: Read the restore sentences in `docs/templates/PR-REVIEW-TEMPLATE.md`, `process-pr-review` and `review-pr`: none names the push.
+- Resolution reference: docs(issues): [#2980] do not ask to restore a log entry that was not pushed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103229790
+
+### F9 - T12 leaves out the review-task skill
+
+- PR number: 3448
+- Source review ID: 6566595508
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103166330
+- Concern: The `review-task` skill asks to preserve every earlier entry of `agent-review-reports.md` unchanged, and T12 does not change it.
+- Solution: D6 part 5, T12, its commit point, the Background quotes and the frontmatter name the skill.
+- Current-tree verification: Read "A Branch Without The `task-reviewer` Agent" in the skill. A search of the skills, agents, templates and `AGENTS.md` found no other file that T12 misses.
+- Resolution reference: docs(issues): [#2980] add the review-task skill to task T12
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103230253
+
+### F10 - AC6 and the commit plan disagree
+
+- PR number: 3448
+- Source review ID: 6566595508
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103166336
+- Concern: T5 and T12 can change `open-pull-request` in two commits, but AC6 asks for one commit per skill.
+- Solution: AC6 names W10 as its exception, also when T5 or T9 changes one of its files.
+- Current-tree verification: Compared AC6 with the T5, T9 and T12 rows of Commit Points.
+- Resolution reference: docs(issues): [#2980] make AC6 agree with the commit plan of W10
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103230615
+
+### F11 - M6 does not check the whole repair
+
+- PR number: 3448
+- Source review ID: 6566595508
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103166347
+- Concern: M6 passes when the id is gone, even if the repair changes other text or appends no entry.
+- Solution: M6 compares the entry before and after the repair and checks the appended entry. The case that was not pushed needs none.
+- Current-tree verification: Compared the M6 row with the rule text in D6.
+- Resolution reference: docs(issues): [#2980] check the whole repair of a pushed entry in M6
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103231011
+
 ## Processing Log
 
 - 2026-12-30 18:04 UTC - Started audit for review 6564242247. The four fixes are committed, one signed commit per finding.
 - 2026-12-30 18:04 UTC - Pushed the four fixes (head subject `docs(issues): [#2003] say in row 26 that issue 3073 is closed`), updated the description, replied on the threads of F1 to F4 and resolved them as the PR author. The thread list after that shows 4 of 4 resolved.
 - 2026-12-30 19:05 UTC - Round 2: review 6565024055 holds F5 and F6. Both were fixed in signed commits and pushed (head subject `docs(issues): [#2980] ask to commit a log correction before the check runs again`), then answered on their threads and resolved as the PR author. The thread list after that shows 6 of 6 resolved. The introduction of Findings now names both reviews.
+- 2026-12-30 21:26 UTC - Round 3: the branch was first rebased onto `develop` to fix a conflict in the progress log of EPIC #2003. Review 6566595508, on the rebased head, holds F7 to F11. All five were fixed in signed commits and pushed (head subject `docs(issues): [#2980] check the whole repair of a pushed entry in M6`), then answered on their threads and resolved as the PR author. The thread list after that shows 11 of 11 resolved. The introduction of Findings now names the three reviews.
 
 Append entries only, each at the end of this section, above `## Completion Rules`. If an entry was
 rewritten in place, restore the prior entries, then append a correction that names the rewritten
