@@ -46,11 +46,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-The review of `greptile-apps[bot]` of 2026-12-30 has no finding.
+The two reviews of `greptile-apps[bot]` of 2026-12-30 have no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3458-f1 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3458-f2 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -67,10 +68,25 @@ The review of `greptile-apps[bot]` of 2026-12-30 has no finding.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5101982652>
 
+### F2 - A diagnostic without a message hides the report of the run
+
+- PR number: 3458
+- Source review ID: 6565095875
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5101998862>
+- Concern: `it_should_report_a_changed_allow_without_a_native_reason` called `unwrap()` on the `message` field. If the validator left the field out, the test would panic before it showed the command and the output, which AC4 of #2972 asks for.
+- Solution: The assertion checks the optional text itself and shows the run when the text is missing or different.
+- Current-tree verification: With the name of the field changed in a local edit that was not committed, the test failed and showed the command, the exit status and the stderr. A search of the test bodies above the helpers finds no `unwrap` and no `expect(`. `cargo test -p clippy-allow-reasons --test cli` passes without that edit.
+- Resolution reference: `test(dev-tools): [#2972] show the run when a clippy-allow-reasons diagnostic has no message`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5102044459>
+
 ## Processing Log
 
 - 2026-12-30 19:02 UTC - Read review 6565023205 of `coderabbitai[bot]`: one inline finding (F1).
 - 2026-12-30 19:05 UTC - After pushing the fix, replied to F1 and resolved its thread. No thread of the pull request is open.
+- 2026-12-30 19:09 UTC - Read review 6565095875 of `coderabbitai[bot]`: one inline finding (F2). It arrived while the audit of round 1 was pushed.
+- 2026-12-30 19:12 UTC - After pushing the fix, replied to F2 and resolved its thread. No thread of the pull request is open.
 
 ## Completion Rules
 
