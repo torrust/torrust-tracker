@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3398
 spec-path: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
-branch: "3398-migrate-configuration-to-figment-0-11-spec"
-related-pr: 3400
-last-updated-utc: "2026-12-28 18:15"
+branch: "3398-migrate-configuration-to-figment-0-11"
+related-pr: 3425
+last-updated-utc: "2026-12-30 12:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -116,6 +116,8 @@ a secret path today, so a DSN with a password written as `database = ["mysql://.
   by a later `figment`.
 - Treat every path below `core.database` that the configuration schema does not name as a secret
   path, so the array form is covered.
+- Treat a table that contains a secret option as a secret when it is written as another type, such as
+  `http_api` written as a string or as an array (added after the first task review).
 - Tests for each row of the table above, and for the loading behavior that changed.
 - Update the module documentation of `secret_options.rs` and any user documentation that quotes a
   configuration error.
@@ -146,6 +148,14 @@ Decisions:
 - **The array form of `core.database` is fixed in this issue.** Maintainer decision, 2026-12-28,
   given in the implementation session: the gap belongs to the work of #2999 (EPIC #2993), the fix
   is small, and it is folded into the migration instead of a separate subissue.
+- **A path is secret by its relation to a secret option.** Added on 2026-12-29 after the first task
+  review, which found that `http_api` written as a string or as an array, and a table written in
+  `core.database.driver`, still showed the secret. The Goal covers these shapes. An error is about a
+  secret when its path is above, at or below a secret option, or leaves the way to one at an array
+  index. This replaces a list of exceptions for each table; only the database table keeps one.
+- **Accepted limitations.** A secret written as a key name is shown, because the path is shown. A DSN
+  written as the value of an option that is not a secret, such as `core.database.driver`, is shown,
+  because these options keep their value in the error (AC5). The module documentation says both.
 
 ## Design and Ownership Review
 
@@ -177,12 +187,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                              | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T1  | TODO   | Raise the requirement and make the package build  | `figment = "0.11"`, no `env` feature, `Cargo.lock` updated for `figment` only, `redact_one` borrows `error.kind`. The existing tests pass, with the one below adjusted. |
-| T2  | TODO   | Hide the value for every kind that can carry one  | `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` (as decided) and the catch-all arm. One test per kind.                                                 |
-| T3  | TODO   | Cover the array form of `core.database`           | Red test first, then the secret-path change. Depends on T2.                                                                                                              |
-| T4  | TODO   | Prove `Display`, `Debug`, origins and chains      | Tests: value from TOML, from an environment override, from both sources at once; a chain of two errors keeps both, redacted, in order.                                   |
-| T5  | TODO   | Pin the loading behavior that changed             | Tests: `[ ]` and surrounding whitespace in an override; an access-token label with a dot; a mandatory option that is missing; a TOML 1.1 construct loads.                |
-| T6  | TODO   | Documentation and evidence                        | Module docs of `secret_options.rs`; user docs that quote an error; `manual-verification-evidence.md`.                                                                    |
+| T1  | DONE   | Raise the requirement and make the package build  | `figment = "0.11"`, no `env` feature, `Cargo.lock` updated for `figment` only, `redact_one` borrows `error.kind`. The existing tests pass, with the one below adjusted. |
+| T2  | DONE   | Hide the value for every kind that can carry one  | `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` (as decided) and the catch-all arm. One test per kind.                                                 |
+| T3  | DONE   | Cover the array form of `core.database`           | Red test first, then the secret-path change. Depends on T2.                                                                                                              |
+| T4  | DONE   | Prove `Display`, `Debug`, origins and chains      | Tests: value from TOML, from an environment override, from both sources at once; a chain of two errors keeps both, redacted, in order.                                   |
+| T5  | DONE   | Pin the loading behavior that changed             | Tests: `[ ]` and surrounding whitespace in an override; an access-token label with a dot; a mandatory option that is missing; a TOML 1.1 construct loads.                |
+| T6  | DONE   | Documentation and evidence                        | Module docs of `secret_options.rs`; user docs that quote an error; `manual-verification-evidence.md`.                                                                    |
+| T7  | DONE   | Cover the shapes the task review found            | Red tests first. The rule of the paths, and a clearer text in place of the value.                                                                                        |
+| T8  | DONE   | Keep the errors of `core.database.tls` readable   | Red tests first. `tls`, `tls.mode` and `tls.ca_cert_path` are named as options that are not secrets; anything else below `tls` stays hidden.                              |
 
 Note for T1: the test case `a_boolean_access_token` uses `true` as the secret value and fails on
 0.11 because `Debug` now prints `emitted: Some(true)`. That text is provider metadata, not the
@@ -192,7 +204,7 @@ hold the value. Every other case uses a value that provider metadata cannot cont
 assertions on the full `Display` and the full `Debug`.
 
 Note for T5: PR #3393 adds `core.database.tls` (a mode and a certificate path, no secret). If it
-merges first, check that its errors stay readable under the rule of T3.
+merges first, check that its errors stay readable under the rule of T3. It merged first: see T8.
 
 ## Commit Points
 
@@ -204,6 +216,7 @@ merges first, check that its errors stay readable under the rule of T3.
 | T4   | Tests for display, debug, origins and chains           | Commit after focused validation and required review. |
 | T5   | Tests for loading behavior                             | Commit after focused validation and required review. |
 | T6   | Documentation and manual verification evidence         | Commit after focused validation and required review. |
+| T7   | Red tests and fix for the shapes of the task review    | Commit after focused validation and required review. |
 
 Tests are written with the `write-unit-test` skill, with the design review after each passing
 increment recorded in the progress log.
@@ -215,14 +228,14 @@ increment recorded in the progress log.
 - [x] Folder-style spec drafted in `docs/issues/drafts/migrate-configuration-to-figment-0-11/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+- [x] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -233,25 +246,34 @@ increment recorded in the progress log.
 - 2026-12-28 17:55 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft in the implementation session on 2026-12-28. Created issue #3398 as the contributor account; GitHub stored no issue type, because the account has no push access, so the `Task` type is left for a maintainer to set. Moved the specification to `docs/issues/open/`. The spec-only PR is kept (the default): the task was not proposed as really simple.
 - 2026-12-28 18:03 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only PR #3400.
 - 2026-12-28 18:15 UTC - Claude Code (Claude Fable 5.2) - Reproduced the array form of `core.database` with the tracker binary at 18:12 UTC and recorded it in section V0 of `manual-verification-evidence.md`. The bug-fix process asks for this before the specification is reviewed; it was done after the maintainer's approval, in answer to a review of PR #3400. Until then the defect had only been observed through `Configuration::load` in a temporary test. Also in answer to that review: the note for T1 and AC2 now say how the boolean case is asserted, and scenario M4 names its override and its check.
+- 2026-12-29 12:15 UTC - Claude Code (Claude Opus 5.6) - PR #3400 was merged into `develop` on 2026-12-29 at 12:01 UTC. Implemented T1 to T6 on `3398-migrate-configuration-to-figment-0-11`, one commit per task. The array case failed before the fix of T3 and passes after it. PR #3395 is still open, so this issue replaces `"0"` and the pin is no longer needed. PR #3393 is still open too: the options of `core.database.tls` are not in the list of non-secret options of the database table, so once it is merged an error about them hides the value until the list names `tls`.
+- 2026-12-29 12:15 UTC - Claude Code (Claude Opus 5.6) - Test design. The single test of a password from an override became the first of five cases of a table; no behavior was dropped. A missing mandatory option (T5) was already tested in `lib.rs`, so no test was added. Each clause of the redaction rule was broken on purpose and `cargo test -p torrust-tracker-configuration --lib` (stable Rust toolchain) failed every time: `UnknownVariant` kept (5 tests failed), the catch-all arm printing the kind (6), every `Message` kept (2), this package's own messages replaced (1), only the table itself secret (2), the chain order reversed (1), `port` treated as a secret (2). The package has 210 tests, all passing. The Arrange, Act and Assert of each new test were compared with its name by reading; no temporary prose was written in the files.
+- 2026-12-29 12:15 UTC - Claude Code (Claude Opus 5.6) - No user documentation quotes a configuration error (`grep` for `for key "` and `invalid type: found` over the documentation outside `docs/issues` and `docs/pr-reviews`), so only the module documentation changed. Completion review: no retrospective, because the design is the one of this specification and nothing deviated from the plan.
+- 2026-12-29 12:32 UTC - Claude Code (Claude Opus 5.6) - The first task review (`agent-replies/task-reviewer-t6-r1.json`) failed the work with two major findings: a table written in a database option that is not a secret, and `http_api` written as a string or as an array, still showed the secret. Both are fixed as T7, with AC9, M5 and M6. Three new cases, two of `http_api` and one of `driver`, failed before the fix. The two cases of `core` use an error built by hand, because loading checks the mandatory options of `core` first and does not report these errors. Breaking each new clause on purpose failed the tests: the array index not followed (2), the table above not a secret (5), what is below a non-secret database option shown (1). The package has 216 tests, all passing. The suggestion about a DSN in the wrong option and the note about key names are recorded as accepted limitations; the misleading text for an unknown variant is changed.
+- 2026-12-29 12:32 UTC - Claude Code (Claude Opus 5.6) - PR #3395 was merged on 2026-12-29 at 12:09 UTC, so `develop` requires `"0.10"`. Rebased on it; this issue lifts the pin, and `Cargo.lock` starts from the one of that PR. All manual scenarios were run again on the rebased binary. For PR #3393: an error about `core.database.tls`, or about an option below it, hides the value until `secret_options.rs` names them.
+- 2026-12-29 12:38 UTC - Claude Code (Claude Opus 5.6) - The second task review (`agent-replies/task-reviewer-t6-r2.json`) passed, with AC1 to AC9 verified. Its two small findings are done: a comment on the empty path in `secret_options.rs`, and the retrospective, because T7 changed the design. This replaces the 12:15 entry that said none was needed.
+- 2026-12-29 12:44 UTC - Claude Code (Claude Opus 5.6) - The pre-push checks passed. Opened the implementation PR #3425. The spec-only PR was #3400.
+- 2026-12-30 12:30 UTC - Claude Code (Claude Opus 5.6) - The branch conflicted with `develop` in `Cargo.lock`, so it was rebased; the lock file starts from the one of `develop`, with `cargo update -p figment`. Two merged pull requests also needed a change that is not a text conflict. PR #3393 added `core.database.tls`: a mistyped mode was reported as a hidden secret, so T8 names its options (three new cases failed before the fix; a fourth, a table written in the mode, stays hidden and fails when the rule shows what is below a named option). PR #3396 added a test that expects the upper-case key `HTTP_TRACKERS` in an error about a table; `figment` 0.11 writes the key as `http_trackers` and names the environment source on its own line, so the test now checks both. The new scenario is M7. T8 has not had an independent task review.
 
 ## Acceptance Criteria
 
 A reviewer ticks a criterion once it is verified; the author of the work leaves the criteria
 unticked.
 
-- [ ] AC1: `packages/configuration/Cargo.toml` requires `figment` `"0.11"`, and the workspace builds and passes its tests with `figment` 0.11.
-- [ ] AC2: For each secret option (`core.database.password`, each entry of `http_api.access_tokens`, and `core.database` written as a string), an invalid value from the TOML source and from an environment override is absent from the `Display` and the `Debug` of the error, and the error names the option. Text that `figment` prints about a provider (its name, profile, code location and `emitted` flag) is not the configured value; the tests use values that this text cannot contain, except the boolean case described in the note for T1.
-- [ ] AC3: On a secret path, every `Kind` that can carry a value is redacted: `InvalidType`, `InvalidValue`, `Unsupported`, `UnsupportedKey`, `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` as decided, and a kind the code does not name. A test covers each.
-- [ ] AC4: `core.database` written as an array does not show its elements in the error.
-- [ ] AC5: An error for an option that is not a secret still shows its value, and the fixed messages about the database table (for example the missing `password` field) are still shown.
-- [ ] AC6: A TOML syntax error on the line of a secret keeps its location and drops the source line, with the `toml_edit` message format.
-- [ ] AC7: An error with several chained errors keeps all of them, each redacted, in the original order.
-- [ ] AC8: Tests pin the loading behavior named in T5.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC1: `packages/configuration/Cargo.toml` requires `figment` `"0.11"`, and the workspace builds and passes its tests with `figment` 0.11.
+- [x] AC2: For each secret option (`core.database.password`, each entry of `http_api.access_tokens`, and `core.database` written as a string), an invalid value from the TOML source and from an environment override is absent from the `Display` and the `Debug` of the error, and the error names the option. Text that `figment` prints about a provider (its name, profile, code location and `emitted` flag) is not the configured value; the tests use values that this text cannot contain, except the boolean case described in the note for T1.
+- [x] AC3: On a secret path, every `Kind` that can carry a value is redacted: `InvalidType`, `InvalidValue`, `Unsupported`, `UnsupportedKey`, `UnknownVariant`, `ISizeOutOfRange`, `USizeOutOfRange`, `Message` as decided, and a kind the code does not name. A test covers each.
+- [x] AC4: `core.database` written as an array does not show its elements in the error.
+- [x] AC5: An error for an option that is not a secret still shows its value, and the fixed messages about the database table (for example the missing `password` field) are still shown.
+- [x] AC6: A TOML syntax error on the line of a secret keeps its location and drops the source line, with the `toml_edit` message format.
+- [x] AC7: An error with several chained errors keeps all of them, each redacted, in the original order.
+- [x] AC8: Tests pin the loading behavior named in T5.
+- [x] AC9: A table that contains a secret option (`core`, `core.database`, `http_api`) written as a string or as an array, and a table written in a database option that is not a secret, do not show the value in the error.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -272,10 +294,13 @@ Each scenario starts the tracker binary with a complete configuration in
 
 | ID  | Scenario                                         | Human-oriented command/steps                                                                      | Expected Result                                                              | Status | Evidence                                     |
 | --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Numeric database password in TOML                | `cargo run` with `password = 987654321` in `[core.database]`                                      | Start fails; the error names `core.database.password`; `987654321` is absent | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Numeric access token from an environment override | `cargo run` with `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__ACCESS_TOKENS__ADMIN=424242`          | Start fails; the error names the option and the source; `424242` is absent   | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | `core.database` as an array (before and after)   | `cargo run` with `database = ["mysql://db_user:TestPasswordInTheDsn01@127.0.0.1:3306/torrust"]`   | Before the fix the string is shown; after it, it is absent                   | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | Valid configuration with one override            | `TORRUST_TRACKER_CONFIG_OVERRIDE_HEALTH_CHECK_API__BIND_ADDRESS=127.0.0.1:1399 cargo run` with the default development configuration, then `curl -i http://127.0.0.1:1399/health_check` | The tracker starts; the health check API answers `200` on port 1399, the overridden address | TODO   | `manual-verification-evidence.md` section V4 |
+| M1  | Numeric database password in TOML                | `cargo run` with `password = 987654321` in `[core.database]`                                      | Start fails; the error names `core.database.password`; `987654321` is absent | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | Numeric access token from an environment override | `cargo run` with `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__ACCESS_TOKENS__ADMIN=424242`          | Start fails; the error names the option and the source; `424242` is absent   | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | `core.database` as an array (before and after)   | `cargo run` with `database = ["mysql://db_user:TestPasswordInTheDsn01@127.0.0.1:3306/torrust"]`   | Before the fix the string is shown; after it, it is absent                   | DONE   | `manual-verification-evidence.md` section V3 |
+| M4  | Valid configuration with one override            | `TORRUST_TRACKER_CONFIG_OVERRIDE_HEALTH_CHECK_API__BIND_ADDRESS=127.0.0.1:1399 cargo run` with the default development configuration, then `curl -i http://127.0.0.1:1399/health_check` | The tracker starts; the health check API answers `200` on port 1399, the overridden address | DONE   | `manual-verification-evidence.md` section V4 |
+| M5  | `http_api` written as a token | `cargo run` with `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API=TestTokenAsTheWholeTable01` | Start fails; the error names `http_api`; the string is absent | DONE   | `manual-verification-evidence.md` section V5 |
+| M6  | A table in `core.database.driver` | `cargo run` with `driver = { mysql = "TestPasswordInTheDriver01" }` | Start fails; the error names the path; the string is absent | DONE   | `manual-verification-evidence.md` section V6 |
+| M7  | A wrong value in `core.database.tls` | `cargo run` with `mode = "verify-full"`, and with `mode = { required = "TestPasswordInTheTlsMode01" }` | Start fails; the first error shows `verify-full` and the valid modes; the string of the second is absent | DONE   | `manual-verification-evidence.md` section V7 |
 
 ### Disposable Verification Scripts
 
@@ -283,22 +308,24 @@ None planned.
 
 ### Acceptance Verification
 
-| AC ID | Status (`TODO`/`DONE`) | Evidence |
-| ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
-| AC8   | TODO                   |          |
+| AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                                                                                                                                                           |
+| ----- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC1   | DONE                   | `Cargo.toml`, `Cargo.lock`; `cargo check --workspace --all-targets` and the package tests (stable Rust toolchain)                                                                                                                  |
+| AC2   | DONE                   | `secret_options.rs`: the two tables of cases, TOML and override, and the boolean test; M1, M2                                                                                                                                      |
+| AC3   | DONE                   | `it_should_not_print_the_value_that_a_kind_holds_when_the_option_is_a_secret`, 8 kinds on 2 options. A kind that `figment` does not have yet cannot be built; the out-of-range and message cases go through the same catch-all arm |
+| AC4   | DONE                   | The array cases of both tables; M3                                                                                                                                                                                                 |
+| AC5   | DONE                   | `it_should_still_print_the_value_of_a_database_option_that_is_not_a_secret`, `it_should_keep_the_messages_that_this_package_writes_about_the_database_table`                                                                       |
+| AC6   | DONE                   | `it_should_keep_the_location_and_drop_the_source_line_of_a_toml_syntax_error`                                                                                                                                                      |
+| AC7   | DONE                   | `it_should_redact_each_chained_error_and_keep_all_of_them_in_order`                                                                                                                                                                |
+| AC8   | DONE                   | The `reading_values` tests in `v3_0_0/mod.rs`; for a missing mandatory option, `it_should_require_each_mandatory_option_when_loading_an_explicit_file` in `lib.rs`, which existed                                                  |
+| AC9   | DONE                   | The cases of `http_api`, `core` and `driver` in the tests of `secret_options.rs`; M5, M6                                                                                                                                           |
 
 ## Risks and Trade-offs
 
 - **A redaction that is too wide hides useful errors.** Treating everything below `core.database`
   that the schema does not name as secret can hide a harmless value. Mitigation: AC5, and the
-  schema's own fields (`driver`, `host`, `port`, `user`, `database`, `path`) keep their errors.
+  schema's own fields (`driver`, `host`, `port`, `user`, `database`, `path`, `tls` and the two
+  options of `tls`) keep their errors.
 - **The error text changes for users.** Scripts or documentation that match the old
   `for key "default.core..."` text stop matching. Mitigation: T6 updates the documentation; the PR
   description says so.
@@ -312,7 +339,7 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: [implementation-retrospective.md](implementation-retrospective.md).
 
 ## References
 
