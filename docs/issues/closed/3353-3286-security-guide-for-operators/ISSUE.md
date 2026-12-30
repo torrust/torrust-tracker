@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: 3286
 github-issue: 3353
-spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
+spec-path: docs/issues/closed/3353-3286-security-guide-for-operators/ISSUE.md
 branch: "3353-3286-security-guide-for-operators"
 related-pr: 3381
-last-updated-utc: "2026-12-29 12:24"
+last-updated-utc: "2026-12-29 16:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -30,7 +30,7 @@ semantic-links:
 
 **Parent EPIC:** #3286 - Audit the tracker's cryptography and prepare it for post-quantum
 migration. Its spec is
-[cryptography audit and post-quantum readiness](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md).
+[cryptography audit and post-quantum readiness](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md).
 The parent was proposed by the session that wrote the audit on 2026-12-14. The maintainer
 confirms it, with the rest of this specification, in the review of the spec-only pull request.
 
@@ -43,7 +43,7 @@ postponed. The page exists before the next major tracker release (4.0.0).
 ## Background
 
 The cryptography audit was merged as a draft EPIC on 2026-12-11 (pull request #3217). Its
-[Release Plan](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md#release-plan) records
+[Release Plan](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md#release-plan) records
 the maintainer's decision of 2026-12-10: most findings wait until after the release, and before
 the release the documentation gets "a short security section in the documentation, which says
 what is secure, what is not, and how to set the tracker up".
@@ -159,11 +159,11 @@ Use a Conventional Commit message with the `docs` type, and sign every commit wi
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -229,6 +229,11 @@ the model that produced them.
   `develop` had merged the installer pin of finding 10 (pull request #3391), so the page now
   describes it as merged and marks three changes as planned. Repeated M3 at `51cbcb139`. -
   `manual-verification-evidence.md` section V3
+- 2026-12-29 14:29 UTC - Claude Code (Claude Sonnet 5.6) - Pull request #3381 merged on 2026-12-29 and the issue
+  closed. AC7 holds: the progress log of the audit EPIC has the entry of 2026-12-25 21:12. Moved
+  the specification to `docs/issues/closed/`. - #3353
+- 2026-12-29 16:39 UTC - Claude Code (Claude Sonnet 5.6) - Filled the acceptance verification table, which still
+  said `TODO`. Found by CodeRabbit on pull request #3434. - `review-finding:pr-3434-f1`
 
 ## Acceptance Criteria
 
@@ -241,10 +246,10 @@ the model that produced them.
       and 07 and the installer pin of finding 10 are described as merged only if they are
       merged at that commit; otherwise they are marked as planned.
 - [x] AC6: `docs/index.md` and `docs/security/README.md` link to the page.
-- [ ] AC7: The progress log of the audit EPIC has a line with the link to this work.
-- [ ] `linter all` exits with code `0`
+- [x] AC7: The progress log of the audit EPIC has a line with the link to this work.
+- [x] `linter all` exits with code `0`
 - [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -270,15 +275,15 @@ None planned.
 
 ### Acceptance Verification
 
-| AC ID | Status (`TODO`/`DONE`) | Evidence |
-| ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
+| AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                                                    |
+| ----- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| AC1   | DONE                   | The page has six sections: what is protected, what is not, secure setup, planned changes, known gaps, post-quantum position |
+| AC2   | DONE                   | `manual-verification-evidence.md` section V1, with the limit stated there for external sources                              |
+| AC3   | DONE                   | Section "Failures and Follow-up" of the evidence file; task review `agent-replies/task-reviewer-t1-r2.json`                 |
+| AC4   | DONE                   | The page links the eleven finding files, `01` to `11` (checked on 2026-12-29)                                               |
+| AC5   | DONE                   | `manual-verification-evidence.md` section V3, repeated at `51cbcb139`                                                       |
+| AC6   | DONE                   | `docs/index.md` and `docs/security/README.md` both link `operator-guide.md` (checked on 2026-12-29)                         |
+| AC7   | DONE                   | The progress log of the audit EPIC, entry of 2026-12-25 21:12                                                               |
 
 ## Risks and Trade-offs
 
