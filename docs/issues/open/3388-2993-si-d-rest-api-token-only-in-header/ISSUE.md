@@ -9,7 +9,7 @@ github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
 branch: "3388-si-d-rest-api-token-only-in-header"
 related-pr: 3445
-last-updated-utc: "2026-12-30 14:50"
+last-updated-utc: "2026-12-30 14:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -86,6 +86,8 @@ Read on GitHub on 2026-12-10; none of these is in this repository:
 - **Torrust Index** (`torrust/torrust-index`, `src/tracker/api.rs`): its tracker API client adds the token as a query parameter to every request (`TOKEN_PARAM_NAME = "token"`, `.query(&self.token_param)`). It stops working against a tracker with this change until it sends the header.
 - **Torrust Tracker Deployer** (`torrust/torrust-tracker-deployer`, `docs/e2e-testing/manual/prometheus-verification.md`): the Prometheus scrape configuration sends the token with `params: token: [...]`, and its documentation uses `?token=` in `curl` examples.
 - `torrust/torrust-compose` and `torrust/torrust-demo` hold environment files with a token; whether their Prometheus configuration uses `params` was not read.
+
+Read again on 2026-12-30, which corrects the two points above about Prometheus: the Deployer's template `templates/prometheus/prometheus.yml.tera` generates `params: token:`, so every deployment made with it sends the query form, and `torrust/torrust-demo` sends it in `share/container/default/config/prometheus.yml`. A code search of `torrust-compose` found no use.
 
 Prometheus is the most likely use outside the project: a scrape of `/api/v1/metrics` or `/api/v1/stats?format=prometheus`. The header form in a scrape configuration is:
 
@@ -247,7 +249,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T8b | DONE | One wrong line of the EPIC specification, in the spec-only pull request | The bullet "UDP trackers are not started in private mode" says that a private configuration with a UDP tracker "will exit with code 1". Configuration and semantic-validation errors exit with code `2` (`USAGE_ERROR`, `src/bootstrap/exit_code.rs` and `Error::exit_code` in `src/bootstrap/app.rs`; `docs/logging.md`, "Exit codes"). The line becomes "will exit with code 2 (the usage-error code)". Added on the maintainer's decision of 2026-12-28; not part of removing the query form |
 | T9  | DONE | The README token recipe | `gpg --armor --gen-random 1 32` (D5) |
 | T10 | DONE | Manual verification | Scenarios M1 to M5 on a running tracker, recorded in `manual-verification-evidence.md` |
-| T11 | TODO | Hand-over notes for the other repositories | One brief per repository (the Index, the Deployer), given to the maintainer (D6); the author opens nothing in those repositories |
+| T11 | DONE | Hand-over notes for the other repositories | One brief per repository (the Index, the Deployer), given to the maintainer (D6); the author opens nothing in those repositories |
 
 ## Commit Points
 
@@ -294,6 +296,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-29 13:26 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Pull request 3392 was merged at 11:42 UTC and the implementation branch was cut from `develop` `1ba5743bb`. Recorded the baseline (V0: `?token=` is served) and the inventory of T1 in `manual-verification-evidence.md`.
 - 2026-12-30 14:45 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Implemented T2 to T10 and recorded the verification. Differences from the plan: the route tests were committed before the middleware change, and the server tests in the same commit as the middleware, so that every commit passes its tests; four server tests of the query form became one; `docs/security/operator-guide.md` was added to T6; AC6 now also names the tests of D2, which T2 requires and which the old wording did not allow. No retrospective: see the Implementation Completion Review.
 - 2026-12-30 14:50 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Opened the implementation pull request 3445, with the release-note line of D4 in its description (AC8).
+- 2026-12-30 14:55 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Wrote the briefs of T11 (the Index, the Deployer and the Demo) and gave them to the maintainer; nothing was opened in those repositories. The Deployer generates the query form from its Prometheus template and the Demo sends it, so the pull request description and the Background section say so.
 
 ## Acceptance Criteria
 
