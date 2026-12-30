@@ -49,6 +49,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3459-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3459-f2 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | SUPERSEDED |
 
 ## Finding Details
 
@@ -65,10 +66,24 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5102005712>
 
+### F2 - The audit does not process the review by `claude[bot]`
+
+- PR number: 3459
+- Source review ID: 6565179274
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5102068113>
+- Concern: The Processing Log says that review 6565024154 by `claude[bot]` is not processed. The reviewer says that this breaks the `AGENTS.md` rule to process every review, whoever the reviewer is, and asks to read that review and record its findings, or record that it has none. The comment carries a `P2` badge and no severity bracket, so the severity is inferred.
+- Solution: No change. The contributor asked the maintainer in the session, because the rule of `AGENTS.md` and the exclusion disagree. The maintainer (`josecelano`) decided on 2026-12-30, in the session chat, with the words "Do not process it". Review 6565024154 was not read and has no rows in this audit.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3459/reviews` lists review 6565024154 by `claude[bot]` on the first commit of the branch; this audit has no finding whose `Source review ID` is 6565024154.
+- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5103896673>
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5103896673>
+
 ## Processing Log
 
 - 2026-12-30 19:03 UTC - Started audit. The CodeRabbit review 6565052228 of the first commit brought one inline finding (F1). The Greptile summary comment of 19:02 UTC reports no finding. A review by `claude[bot]` (6565024154) is not processed in this round: that account is not among the reviewers whose reviews this contributor processes, and it is reported to the maintainer with the hand-over of this pull request.
 - 2026-12-30 19:08 UTC - F1 fixed in the commit `docs(issues): require the implementation of issue 3457 in prerequisite 7` (committed 19:05 UTC, pushed before the reply), replied at 19:08 UTC and the thread resolved. A GraphQL refresh after the resolution shows one review thread on the pull request, resolved.
+- 2026-12-30 22:50 UTC - The Greptile review 6565179274 of the audit commit (19:14 UTC) brought one inline finding (F2). The contributor asked the maintainer whether to process review 6565024154; he answered on 2026-12-30 in the session chat: "Do not process it". F2 is `NO_ACTION`: replied at 22:50 UTC and the thread resolved. A GraphQL refresh after the resolution shows two review threads on the pull request, both resolved. The workflow check `Docs Lint` of the audit commit had passed before this entry.
 
 ## Completion Rules
 
