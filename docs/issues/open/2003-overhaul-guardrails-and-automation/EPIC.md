@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-30 13:51"
+last-updated-utc: "2026-12-30 13:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -533,6 +533,7 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-28 10:42 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Pending for row 39 (#3374): on GitHub the issue has no parent and no issue type yet. The account that created it has no push access, so GitHub dropped the type, and the link to this EPIC was not made. A maintainer sets both; until then #3374 is missing from GitHub's sub-issue list of this EPIC.
 - 2026-12-29 09:32 UTC - AI assistant (Claude Code, Claude Sonnet 5.6, issue #3312 session) - Row 38 (#3312) is DONE: its last pull request, #3373, was merged on 2026-12-29 at 09:31 UTC. Its specification moved to `docs/issues/closed/`.
 - 2026-12-30 13:51 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Added the draft `2003-check-package-catalog-against-workspace-members` to Drafts Awaiting Issues, at the maintainer's request of the same day. It has no GitHub issue, and its decisions D1 to D6 wait for his answers.
+- 2026-12-30 13:54 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Row 39 (#3374) now has its issue type `Task` and its parent EPIC #2003 on GitHub, which the entry of 2026-12-28 10:42 UTC says were pending. The maintainer set the type on 2026-12-28 at 17:49 UTC and the parent on 2026-12-30 at 13:44 UTC, as the timeline of the issue shows.
 
 ## Acceptance Criteria
 
