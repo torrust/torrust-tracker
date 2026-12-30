@@ -8,8 +8,8 @@ epic: null
 github-issue: 3416
 spec-path: docs/issues/open/3416-document-pull-request-merge-state/ISSUE.md
 branch: 3416-document-pull-request-merge-state
-related-pr: 3417
-last-updated-utc: "2026-12-30 12:16"
+related-pr: 3438
+last-updated-utc: "2026-12-30 12:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -153,7 +153,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
@@ -173,6 +173,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-30 12:00 UTC - Claude Code (Claude Opus 5.6) - Tasks T1 to T3 done. Scenario M1 could not be repeated, because #3393 and #3394 had merged and the only other open pull request that changes a workflow file has conflicts; as "Risks and Trade-offs" foresaw, the reads of 2026-12-29 are the evidence. No retrospective: the implementation followed the plan, and the lesson of the wrong diagnosis is the content of the new section.
 - 2026-12-30 12:08 UTC - Claude Code (Claude Opus 5.6) - The independent task review passed with three minor findings and one suggestion, recorded in `agent-replies/task-reviewer-t3-r1.json`; all four are fixed. Its read of #3408 led to a likely explanation of the Dependabot observation of the Background: GitHub accepts a workflow file from a token without the `workflow` scope when the same contents are on another branch of the repository. #3408 read `unstable` while its branch existed and reads `blocked` since the branch was deleted (evidence section V1). The new section says so.
 - 2026-12-30 12:16 UTC - Claude Code (Claude Opus 5.6) - The second round of the task review passed with one minor finding and one suggestion, recorded in `agent-replies/task-reviewer-t3-r2.json`; both are addressed. It read 18 closed pull requests: 13 fit the explanation of the previous entry and 5 do not, so the section no longer gives the Dependabot explanation; it keeps the scope as the likely reason and says that some pull requests do not fit. Why the Dependabot pull requests read `unstable` stays out of scope and unexplained.
+- 2026-12-30 12:21 UTC - Claude Code (Claude Opus 5.6) - Implementation pull request #3438 opened, after the pre-push checks passed.
 
 ## Acceptance Criteria
 
