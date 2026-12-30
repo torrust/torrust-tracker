@@ -20,7 +20,8 @@ fn it_should_report_a_changed_allow_without_a_native_reason() {
     assert_eq!(diagnostic["kind"], "validation_error", "{run}");
     assert_eq!(diagnostic["file"], "src/lib.rs", "{run}");
     assert_eq!(diagnostic["line"], 3, "{run}");
-    assert!(diagnostic["message"].as_str().unwrap().contains("require `reason"), "{run}");
+    let message = diagnostic["message"].as_str();
+    assert!(message.is_some_and(|text| text.contains("require `reason")), "{run}");
     assert_eq!(diagnostic["exit_code"], 1, "{run}");
 }
 
