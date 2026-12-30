@@ -1,12 +1,12 @@
 ---
 schema-version: 1
 doc-type: epic
-status: draft
+status: planned
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/release-roadmap-notes-and-changelog/EPIC.md
+github-issue: 3455
+spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-30 16:56"
+last-updated-utc: "2026-12-30 17:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -21,7 +21,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# EPIC #[To be assigned] - Introduce a release roadmap, release notes and a changelog
+# EPIC #3455 - Introduce a release roadmap, release notes and a changelog
 
 ## Goal
 
@@ -370,8 +370,8 @@ For each subissue implementation in this EPIC, the default completion policy is:
 ### Workflow Checkpoints
 
 - [x] Epic spec drafted in `docs/issues/drafts/`
-- [ ] Epic spec reviewed and approved by user/maintainer
-- [ ] GitHub epic issue created and issue number added to this spec
+- [x] Epic spec reviewed and approved by user/maintainer
+- [x] GitHub epic issue created and issue number added to this spec
 - [ ] Subissues created and linked in this spec
 - [ ] Subissue statuses kept up to date in the `Subissues` table
 - [ ] For each implemented subissue: automatic checks completed and recorded
@@ -401,6 +401,7 @@ instead. A decision given in a session takes `date -u` when it is recorded, and 
 the date of the decision when that is another day. No time is later than the commit that records it.
 
 - 2026-12-30 16:56 UTC - Claude Code (Claude Fable 5.2) - Drafted this EPIC after read-only research on `develop` at `7b94e011a`. The maintainer decided on 2026-12-30, in the session of issue #3295, to open it, and answered the ten design questions in the drafting session the same day by accepting the recommended answer of each (D1 to D10). The coordinator session of EPIC #2003 gave the input recorded in "Input From the Coordinator of EPIC #2003". No GitHub issue exists yet.
+- 2026-12-30 17:58 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft on 2026-12-30 in the drafting session. Created issue #3455 as the contributor account; GitHub stored no `EPIC` label, because that account has no push access, so a maintainer has to add it. Moved the specification to `docs/issues/open/` on the branch `3455-release-roadmap-notes-and-changelog-spec` for a spec-only pull request. No subissue is created yet.
 
 ## Acceptance Criteria
 
