@@ -6,6 +6,10 @@ use serde::{Deserialize, Serialize};
 use torrust_tracker_primitives::Driver;
 use url::Url;
 
+pub mod tls;
+
+use self::tls::{DatabaseTls, RawDatabaseTls, build_database_tls};
+
 /// Network database connection settings.
 #[derive(Serialize, Debug, Clone)]
 pub struct ConnectionInfo {
@@ -20,6 +24,8 @@ pub struct ConnectionInfo {
     pub password: SecretString,
     /// Database name.
     pub database: String,
+    /// TLS settings of the connection.
+    pub tls: DatabaseTls,
 }
 
 impl PartialEq for ConnectionInfo {
@@ -29,6 +35,7 @@ impl PartialEq for ConnectionInfo {
             && self.user == other.user
             && self.password.expose_secret() == other.password.expose_secret()
             && self.database == other.database
+            && self.tls == other.tls
     }
 }
 
@@ -66,12 +73,20 @@ impl Database {
     pub fn connection_url(&self) -> String {
         match self {
             Self::Sqlite3 { path } => path.clone(),
-            Self::MySQL(connection) => Self::network_connection_url("mysql", connection),
-            Self::PostgreSQL(connection) => Self::network_connection_url("postgresql", connection),
+            Self::MySQL(connection) => {
+                let mut url = Self::network_connection_url("mysql", connection);
+                connection.tls.append_mysql_parameters(&mut url);
+                url.into()
+            }
+            Self::PostgreSQL(connection) => {
+                let mut url = Self::network_connection_url("postgresql", connection);
+                connection.tls.append_postgres_parameters(&mut url);
+                url.into()
+            }
         }
     }
 
-    fn network_connection_url(scheme: &str, connection: &ConnectionInfo) -> String {
+    fn network_connection_url(scheme: &str, connection: &ConnectionInfo) -> Url {
         let mut url = Url::parse(&format!("{scheme}://localhost")).expect("database URL scheme must be valid");
         url.set_username(&connection.user)
             .expect("database user names must be representable in a URL");
@@ -84,7 +99,7 @@ impl Database {
         url.path_segments_mut()
             .expect("database URLs must support path segments")
             .push(&connection.database);
-        url.into()
+        url
     }
 
     /// Serializes the database configuration for the authorized persistence boundary.
@@ -116,6 +131,10 @@ impl Database {
             toml::Value::String(connection.password.expose_secret().to_string()),
         );
         table.insert("database".to_string(), toml::Value::String(connection.database.clone()));
+        table.insert(
+            "tls".to_string(),
+            toml::Value::try_from(&connection.tls).expect("database TLS settings should serialize"),
+        );
     }
 }
 
@@ -141,13 +160,14 @@ fn serialize_network_database<S>(serializer: S, driver: &str, connection: &Conne
 where
     S: Serializer,
 {
-    let mut state = serializer.serialize_struct("Database", 6)?;
+    let mut state = serializer.serialize_struct("Database", 7)?;
     state.serialize_field("driver", driver)?;
     state.serialize_field("host", &connection.host)?;
     state.serialize_field("port", &connection.port)?;
     state.serialize_field("user", &connection.user)?;
     state.serialize_field("password", "***")?;
     state.serialize_field("database", &connection.database)?;
+    state.serialize_field("tls", &connection.tls)?;
     state.end()
 }
 
@@ -169,6 +189,7 @@ struct RawDatabase {
     user: Option<String>,
     password: Option<SecretString>,
     database: Option<String>,
+    tls: Option<RawDatabaseTls>,
 }
 
 impl<'de> Deserialize<'de> for Database {
@@ -192,23 +213,29 @@ impl<'de> Deserialize<'de> for Database {
 }
 
 const fn reject_network_fields(raw: &RawDatabase) -> Result<(), &'static str> {
-    if raw.host.is_some() || raw.port.is_some() || raw.user.is_some() || raw.password.is_some() || raw.database.is_some() {
+    if raw.host.is_some()
+        || raw.port.is_some()
+        || raw.user.is_some()
+        || raw.password.is_some()
+        || raw.database.is_some()
+        || raw.tls.is_some()
+    {
         return Err("SQLite database configuration only accepts the `path` field");
     }
 
     Ok(())
 }
 
-fn build_network_database(raw: RawDatabase, driver: &Driver, default_port: u16) -> Result<Database, &'static str> {
+fn build_network_database(raw: RawDatabase, driver: &Driver, default_port: u16) -> Result<Database, String> {
     if raw.path.is_some() {
-        return Err("network database configuration does not accept the `path` field");
+        return Err("network database configuration does not accept the `path` field".to_string());
     }
 
     let password = raw
         .password
         .ok_or("network database configuration requires a `password` field")?;
     if password.expose_secret().trim().is_empty() {
-        return Err("network database configuration requires a non-empty `password` field");
+        return Err("network database configuration requires a non-empty `password` field".to_string());
     }
 
     let connection = ConnectionInfo {
@@ -219,6 +246,7 @@ fn build_network_database(raw: RawDatabase, driver: &Driver, default_port: u16) 
         database: raw
             .database
             .ok_or("network database configuration requires a `database` field")?,
+        tls: build_database_tls(raw.tls)?,
     };
 
     match driver {
@@ -232,6 +260,7 @@ fn build_network_database(raw: RawDatabase, driver: &Driver, default_port: u16) 
 mod tests {
     use secrecy::{ExposeSecret, SecretString};
 
+    use super::tls::TlsMode;
     use super::{ConnectionInfo, Database};
 
     #[test]
@@ -243,6 +272,9 @@ mod tests {
             user = "db_user"
             password = "db_password"
             database = "torrust_tracker"
+
+            [tls]
+            mode = "disabled"
         "#;
 
         // Act
@@ -257,6 +289,7 @@ mod tests {
                 user: "db_user".to_string(),
                 password: SecretString::from("db_password"),
                 database: "torrust_tracker".to_string(),
+                tls: TlsMode::Disabled.into(),
             })
         );
     }
@@ -270,6 +303,9 @@ mod tests {
             user = "db_user"
             password = "db_password"
             database = "torrust_tracker"
+
+            [tls]
+            mode = "disabled"
         "#;
 
         // Act
@@ -307,6 +343,7 @@ mod tests {
             user: "user@example".to_string(),
             password: SecretString::from("pass:word/@+"),
             database: "tracker/name?tenant=one".to_string(),
+            tls: TlsMode::Disabled.into(),
         };
 
         // Act
@@ -316,7 +353,7 @@ mod tests {
         // cspell:disable
         assert_eq!(
             url,
-            "mysql://user%40example:pass%3Aword%2F%40+@database.example:3306/tracker%2Fname%3Ftenant=one"
+            "mysql://user%40example:pass%3Aword%2F%40+@database.example:3306/tracker%2Fname%3Ftenant=one?ssl-mode=disabled"
         );
         // cspell:enable
     }
@@ -393,6 +430,7 @@ mod tests {
             user: "db_user".to_string(),
             password: SecretString::from(password),
             database: "torrust_tracker".to_string(),
+            tls: TlsMode::Disabled.into(),
         });
 
         // Act

@@ -18,6 +18,14 @@ user = "db_user"
 password = "db_user_secret_password"
 database = "torrust_tracker"
 
+# The TLS mode of the database connection is mandatory and this file gives none, so that you
+# choose it: the tracker does not start without it. Set it with
+# `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE`, or add the table below. The modes
+# are `disabled`, `preferred`, `required`, `verify_ca` and `verify_full` (recommended).
+# See docs/database-tls.md in the tracker repository.
+#[core.database.tls]
+#mode = "verify_full"
+
 [udp_tracker_server]
 ip_bans_reset_interval_in_secs = 86400
 max_connection_id_errors_per_ip = 10

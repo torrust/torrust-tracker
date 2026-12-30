@@ -5,7 +5,7 @@
 | Priority        | High (author's proposal)                                   |
 | Type of fix     | Our change: configuration and connection URL               |
 | Quantum-related | No. It is a classical gap                                  |
-| Status          | Specified, not implemented: [issue #3356](https://github.com/torrust/torrust-tracker/issues/3356), [specification](../../3356-3286-database-tls-mode/ISSUE.md). Scheduled before the release |
+| Status          | Fix implemented: [issue #3356](https://github.com/torrust/torrust-tracker/issues/3356), [specification](../../3356-3286-database-tls-mode/ISSUE.md). Required before the release |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 

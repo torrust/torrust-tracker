@@ -60,6 +60,7 @@
 pub mod driver;
 pub mod error;
 pub mod setup;
+mod tls;
 pub mod traits;
 
 /// Test support behind the `testing` feature, outside the semver guarantees of this package.

@@ -19,6 +19,7 @@ BuildKit
 Buildah
 Buildx
 CALLSITE
+CAcreateserial
 CDLA
 CISA
 CLOEXEC
@@ -256,6 +257,7 @@ chowned
 chrono
 ciphertext
 clippy
+clnt
 cloneable
 cmdline
 codecov
@@ -320,11 +322,13 @@ evente
 eventfd
 exitcode
 exploitability
+extfile
 factsheet
 fallocate
 fastrand
 fdbased
 fdget
+feff
 fgetwc
 filesd
 finalises
@@ -373,6 +377,7 @@ hkdf
 hlocalhost
 hmac
 hostnames
+hostssl
 hotfixes
 hotspot
 hotspots
@@ -652,6 +657,7 @@ sslrootcert
 stabilised
 stackoverflow
 startswith
+statem
 staticlib
 strconv
 strfmon
