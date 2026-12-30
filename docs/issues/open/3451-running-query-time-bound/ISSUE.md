@@ -9,7 +9,7 @@ github-issue: 3451
 spec-path: docs/issues/open/3451-running-query-time-bound/ISSUE.md
 branch: "3451-running-query-time-bound-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 17:57"
+last-updated-utc: "2026-12-30 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -413,7 +413,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO   | Configuration key                              | Newtype field, default 3, `0` rejected, SQLite rejects it, serialization, tests.                                             |
 | T3  | TODO   | Deadline and error variant in the MySQL driver | Helper with its unit test; MySQL statements use it; MySQL test green; vertical-slice design review.                          |
 | T4  | TODO   | Deadline in the PostgreSQL driver              | PostgreSQL statements use it; PostgreSQL test green; recovery after more timeouts than pooled connections covered per driver. |
-| T5  | TODO   | Completed-count writer                         | A timed-out write is logged once, not retried, and the listener continues; test.                                             |
+| T5  | TODO   | Completed-count writer                         | A write that times out after its read answered is logged once, not retried, and the listener continues; test.                |
 | T6  | TODO   | ADR and documentation                          | ADR; the key, the sum with the acquire timeout, and the unknown outcome of a write documented; examples updated.             |
 | T7  | TODO   | Manual verification and evidence               | M1 to M7 on MySQL and PostgreSQL.                                                                                            |
 
@@ -490,6 +490,11 @@ messages with the narrow scope, signed with GPG.
   `docs/issues/drafts/running-query-time-bound/` to `docs/issues/open/3451-running-query-time-bound/`. GitHub did not
   store the issue type `Bug`, because the account that created the issue has no push access; a maintainer sets it
 - 2026-12-30 17:57 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3454
+- 2026-12-30 18:03 UTC - Claude Code (Claude Fable 5.2) - Changed M4 from a table lock to a row lock, and the note of T5, after
+  finding F1 of the review of pull request #3454: under a table lock the writer's read times out and its write never
+  runs. Checked on MySQL 8.0.46 and PostgreSQL 16.16 with a stand-in `torrents` table: while a second session held the
+  row with `SELECT ... FOR UPDATE`, a plain `SELECT` of the row answered in under 0.1 seconds and the `UPDATE` waited
+  until that session committed - Manual Verification Scenarios, T5
 
 ## Acceptance Criteria
 
@@ -533,7 +538,7 @@ messages with the narrow scope, signed with GPG.
 ### Manual Verification Scenarios
 
 Run on MySQL 8.0 and PostgreSQL 16 in containers, with `persistent_torrent_completed_stat = true` and a tracker started
-from the binary. A statement is left unanswered with a table lock, and in M5 with `docker pause`.
+from the binary. A statement is left unanswered with a table lock, in M4 with a row lock, and in M5 with `docker pause`.
 
 Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
@@ -542,10 +547,15 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M1  | UDP announce and scrape, table locked | Lock `torrents`, send a BEP 15 announce and scrape for torrents not in memory              | Fixed sentence within about 3 s; `ERROR` with the same id | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | HTTP announce and scrape              | Same lock, `curl` announce and scrape for torrents not in memory                           | `failure reason` within about 3 s                        | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | REST key request                      | Private mode, lock `keys`, generate a key                                                  | `500` with the fixed reason within about 3 s             | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | Completed-count write                 | Lock `torrents`, send `event=completed` for a torrent in memory, release after 10 s        | One `ERROR`; a later completed event is persisted        | TODO   | `manual-verification-evidence.md` section V4 |
+| M4  | Completed-count write                 | Lock the row of a torrent with a persisted count, send `event=completed` for it, commit after 10 s | One `ERROR` for the write; the count grows by 1 at most; a later completed event is persisted | TODO   | `manual-verification-evidence.md` section V4 |
 | M5  | Frozen server                         | Lock `torrents`, send an announce, `docker pause` the database before the deadline         | Fixed sentence within about 3 s                          | TODO   | `manual-verification-evidence.md` section V5 |
 | M6  | Pool full of abandoned statements     | Lock `torrents`, send 12 announces, then release the lock and send another                 | Every announce gets a reply; after release it succeeds   | TODO   | `manual-verification-evidence.md` section V6 |
 | M7  | Startup                               | Start the tracker against a database with data, and with a locked `torrents` table         | Starts as today; in-memory requests unaffected           | TODO   | `manual-verification-evidence.md` section V7 |
+
+M4 uses a row lock, not a table lock. The writer reads the row of the torrent before it writes it
+(`packages/tracker-core/src/statistics/persisted/downloads.rs`), so under a table lock the read times out and the write
+never runs. A second session that holds the row with `SELECT ... FOR UPDATE` in an open transaction lets the read answer
+and holds only the `UPDATE`. The row must exist, so the torrent needs a persisted count before the lock.
 
 ### Disposable Verification Scripts
 
