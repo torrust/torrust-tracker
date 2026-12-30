@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
-last-updated-utc: "2026-12-28 11:37"
+last-updated-utc: "2026-12-29 11:29"
 ---
 
 # Manual Verification Evidence
@@ -114,6 +114,147 @@ Full streams: [without the trace](evidence/p1-no-trace-stderr.txt),
 Without `set -x` the stream is only JSON, and running the script under `sh -x` through
 `--entrypoint` gives the same 66 trace lines. The maintainer chose option A with this result.
 
+### T1 - Regression test red (before the fix)
+
+- Goal: see the maintained check fail against the broken artifact.
+- Test boundary: `non_json_lines` in `src/console/ci/e2e/logs_parser.rs` (unit tests) and its
+  assertion in `TrackerContainer`, which the e2e tests runner executes against the release image,
+  the only way to run the entry script.
+- Date (UTC): 2026-12-29. Artifact: the release image built from `develop` at `952f6141d`
+  (Merge torrust/torrust-tracker#3383), with the check added to the runner and the entry script
+  unchanged, tagged `torrust-tracker-3125:before`, image id `sha256:9ed5d5af0fd2…`.
+- Toolchain: rustc 1.100.1, Docker 28.3.3.
+- Status: `DONE`
+
+The unit tests, run first against a stub that returned no line:
+
+```text
+test result: FAILED. 12 passed; 3 failed; 0 ignored; 0 measured; 238 filtered out
+    it_should_find_the_lines_of_a_shell_trace
+    it_should_not_accept_a_record_that_a_log_collector_prefixed_as_a_json_line
+    it_should_not_accept_json_that_is_not_an_object_as_a_json_line
+```
+
+The e2e tests runner against the image:
+
+```sh
+docker build -f Containerfile --target release -t torrust-tracker-3125:before .
+cargo run -p torrust-tracker-e2e-tools --bin e2e_tests_runner -- \
+  --config-toml-path ./share/default/config/tracker.e2e.container.sqlite3.toml \
+  --tracker-image torrust-tracker-3125:before --skip-build
+```
+
+It exited `101` ([full message](evidence/t1-e2e-red.txt)):
+
+```text
+The container wrote 80 lines on stderr that are not JSON objects:
++ '[' -z 1000 ]
++ adduser --disabled-password --shell /bin/sh --uid 1000 torrust
++ mkdir -p /etc/torrust/tracker/
+```
+
+The count differs from the 66 of V1 because the runner starts the container with its own
+configuration and environment.
+
+### T3 - Regression test green (after the fix)
+
+- Date (UTC): 2026-12-29. Artifact: the release image built from the code of
+  `fix(container): [#3125] stop the entry script writing a shell trace on stderr`, tagged
+  `torrust-tracker-3125:after`, image id `sha256:96805307949e…`.
+- Status: `DONE`
+
+The command of T1 with `--tracker-image torrust-tracker-3125:after` exited `0`. The unit tests of
+`console::ci::e2e` passed (41 passed, 0 failed).
+
+### V2 - Recheck the reproduction on the fixed image (M2)
+
+- Initial state: as V1, with the image above and no container named `tracker-3125-v2`.
+- Date (UTC): 2026-12-29 11:00. Status: `DONE`
+
+#### Steps Performed
+
+The steps of V1: `docker run -d -e USER_ID=$(id -u)`, wait until healthy, `docker logs` with the
+streams split, `docker stop`, `docker rm`, the same counts.
+
+#### Observed Result
+
+```text
+stdout_lines=0 stderr_lines=54 json=54 trace=0
+```
+
+Full [standard error](evidence/v2-stderr.txt); standard output was empty.
+
+#### Conclusion
+
+The bug is gone: the 66 trace lines of V1 are not written, and every line on standard error is a JSON
+record.
+
+### V3 - The trace on demand on the fixed image (M3)
+
+- Date (UTC): 2026-12-29 11:28, on the final image (both fixes, `sha256:efff4f226d5c…`). Status: `DONE`
+
+#### Steps Performed
+
+1. `docker run -d --name tracker-3125-v3 -e USER_ID=$(id -u) --entrypoint /bin/sh torrust-tracker-3125:after -x /usr/local/bin/entry.sh /usr/bin/torrust-tracker`
+2. After 6 seconds, `docker logs tracker-3125-v3` with the streams split, then `docker rm -f`.
+
+#### Observed Result
+
+```text
+stdout_lines=0 stderr_lines=121 json=54 trace=67
+```
+
+Full [standard error](evidence/v3-stderr.txt): the trace first, then the tracker's records.
+
+#### Conclusion
+
+The documented command gives the trace that the image wrote before the fix, plus one line for the new
+`id torrust` check.
+
+### T5 - A restarted container (found by the task review)
+
+- Goal: a container that starts again must also write only JSON on standard error.
+- Finding (task review round 1): `adduser` runs again on the file system of the first start and
+  writes `adduser: user 'torrust' in use`.
+- Date (UTC): 2026-12-29. Status: `DONE`
+
+Red: the e2e tests runner, extended to restart the container, against the image with only the
+`set -x` fix (`sha256:96805307949e…`). It exited `101`
+([message](evidence/t5-e2e-restart-red.txt)):
+
+```text
+The container wrote 1 lines on stderr that are not JSON objects:
+adduser: user 'torrust' in use
+```
+
+Green: the same command against the image built with
+`fix(container): [#3125] do not add the torrust user again when the container restarts`
+(`sha256:efff4f226d5c…`) exited `0`.
+
+### V4 - Restart on the fixed image (M4)
+
+- Date (UTC): 2026-12-29 11:21, image `sha256:efff4f226d5c…`. Status: `DONE`
+
+#### Steps Performed
+
+1. `docker run -d --name tracker-3125-v4 -e USER_ID=$(id -u) torrust-tracker-3125:after`
+2. Waited until healthy, `docker restart tracker-3125-v4`, waited until healthy.
+3. `docker logs tracker-3125-v4` with the streams split, then `docker rm -f`.
+
+#### Observed Result
+
+```text
+stdout_lines=0 stderr_lines=164 json=164
+```
+
+Full [standard error](evidence/v4-stderr.txt), both starts.
+
+#### Conclusion
+
+A restarted container writes only JSON records.
+
 ## Failures and Follow-up
 
-None yet.
+Task review round 1 failed AC1 and AC4 on the restart line; T5 fixes it. The review also noted plain
+`chown:` and `chmod:` lines with a read-only mounted `tracker.toml`. That is not the default
+configuration and belongs to the separate work on the entry script's own output.

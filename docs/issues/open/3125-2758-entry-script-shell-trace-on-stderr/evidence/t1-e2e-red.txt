@@ -1,0 +1,82 @@
+thread 'main' (3649220) panicked at src/console/ci/e2e/tracker_container.rs:129:9:
+The container wrote 80 lines on stderr that are not JSON objects:
++ '[' -z 1000 ]
++ adduser --disabled-password --shell /bin/sh --uid 1000 torrust
++ mkdir -p /etc/torrust/tracker/
++ chown -R 1000:1000 /var/lib/torrust /var/log/torrust /etc/torrust
++ chmod -R 2770 /var/lib/torrust /var/log/torrust /etc/torrust
++ install_config=/etc/torrust/tracker/tracker.toml
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ '[' -n sqlite3 ]
++ cmp_lc sqlite3 sqlite3
++ clean sqlite3
++ echo sqlite3
++ tr -d -c a-zA-Z0-9-
++ to_lc sqlite3
++ echo sqlite3
++ tr '[:upper:]' '[:lower:]'
++ clean sqlite3
++ tr -d -c a-zA-Z0-9-
++ echo sqlite3
++ to_lc sqlite3
++ + trecho '[:upper:]' sqlite3 '[:lower:]'
++ '[' sqlite3 '=' sqlite3 ]
++ default_config=/usr/share/torrust/default/config/tracker.container.sqlite3.toml
++ create_sqlite_database_directory=true
++ inst /usr/share/torrust/default/config/tracker.container.sqlite3.toml /etc/torrust/tracker/tracker.toml
++ '[' -n /usr/share/torrust/default/config/tracker.container.sqlite3.toml ]
++ '[' -n /etc/torrust/tracker/tracker.toml ]
++ '[' -e /usr/share/torrust/default/config/tracker.container.sqlite3.toml ]
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ install -D -m 0640 -o torrust -g torrust /usr/share/torrust/default/config/tracker.container.sqlite3.toml /etc/torrust/tracker/tracker.toml
++ '[' -n true ]
++ mkdir -p /var/lib/torrust/tracker/database/
++ chown 1000:1000 /var/lib/torrust/tracker/database/
++ cmp_lc release runtime
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ tr '[:upper:]' '[:lower:]'
++ echo release
++ clean runtime
++ echo runtime
++ tr -d -c a-zA-Z0-9-
++ to_lc runtime
++ echo runtime
++ tr '[:upper:]' '[:lower:]'
++ '[' release '=' runtime ]
++ cmp_lc release debug
++ clean release
++ tr -d -c a-zA-Z0-9-
++ echo release
++ to_lc release
++ echo release
++ tr '[:upper:]' '[:lower:]'
++ clean debug
++ echo debug
++ tr -d -c a-zA-Z0-9-
++ to_lc debug
++ echo debug
++ tr '[:upper:]' '[:lower:]'
++ '[' release '=' debug ]
++ cmp_lc release release
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ echo release
++ tr '[:upper:]' '[:lower:]'
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ + trecho '[:upper:]' release '[:lower:]'
++ '[' release '=' release ]
++ printf '\n in release mode \n'
++ '[' -e /usr/share/torrust/container/message ]
++ cat /usr/share/torrust/container/message
++ chmod 0644 /etc/motd
++ echo '[ ! -z "$TERM" -a -r /etc/motd ] && cat /etc/motd'
++ cd /home/torrust
++ exec /bin/su-exec torrust /usr/bin/torrust-tracker

@@ -119,6 +119,24 @@ impl Docker {
         }
     }
 
+    /// Restarts a Docker container.
+    ///
+    /// # Errors
+    ///
+    /// Will fail if the docker restart command fails.
+    pub fn restart(container: &RunningContainer) -> io::Result<()> {
+        let status = Command::new("docker").args(["restart", &container.name]).status()?;
+
+        if status.success() {
+            Ok(())
+        } else {
+            Err(io::Error::other(format!(
+                "Failed to restart Docker container {}",
+                container.name
+            )))
+        }
+    }
+
     /// Removes a Docker container.
     ///
     /// # Errors
