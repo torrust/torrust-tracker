@@ -8,8 +8,8 @@ epic: 2993
 github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
 branch: "3388-si-d-rest-api-token-only-in-header"
-related-pr: 3392
-last-updated-utc: "2026-12-30 14:45"
+related-pr: 3445
+last-updated-utc: "2026-12-30 14:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -293,6 +293,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-28 12:30 UTC - Claude Code (Claude Fable 5.2), SI-D session - Review of pull request 3392 (review-finding:pr-3392-f1): AC6 allowed a remaining `token=` only in tests, so the documentation sentence that D4 requires ("the server does not accept `?token=`") would have failed it. AC6 now also allows text that says the server refuses the query form.
 - 2026-12-29 13:26 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Pull request 3392 was merged at 11:42 UTC and the implementation branch was cut from `develop` `1ba5743bb`. Recorded the baseline (V0: `?token=` is served) and the inventory of T1 in `manual-verification-evidence.md`.
 - 2026-12-30 14:45 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Implemented T2 to T10 and recorded the verification. Differences from the plan: the route tests were committed before the middleware change, and the server tests in the same commit as the middleware, so that every commit passes its tests; four server tests of the query form became one; `docs/security/operator-guide.md` was added to T6; AC6 now also names the tests of D2, which T2 requires and which the old wording did not allow. No retrospective: see the Implementation Completion Review.
+- 2026-12-30 14:50 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Opened the implementation pull request 3445, with the release-note line of D4 in its description (AC8).
 
 ## Acceptance Criteria
 
@@ -303,7 +304,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - [x] AC5: The request log still shows `token=***` for a request that carries the parameter, refused or served.
 - [x] AC6: No line outside `docs/issues/` and `docs/pr-reviews/` teaches the query form or says the server accepts it. Every remaining `token=` is one of these, and the inventory in the evidence file says which: text that says the server refuses the query form (the documentation sentence of D4, the rustdoc and the skills), a test of the refusal or of the parameter being ignored (D2), a test of the log masking or of the client's URL stripping, or a line that is not about the admin token.
 - [x] AC7: The decision is recorded in the two ADRs and in EPIC #144 (D3), and the EPIC specification has the SI-D row and the new Outcome line.
-- [ ] AC8: The description of the implementation pull request holds the release-note line of D4.
+- [x] AC8: The description of the implementation pull request holds the release-note line of D4.
 - [x] AC9: The README recipe creates a token of 32 random bytes (D5).
 - [x] `linter all` exits with code `0`
 - [x] Relevant tests pass
@@ -357,7 +358,7 @@ None planned. The scenarios are five `curl` commands.
 | AC5   | DONE | V5; the `request_logging` tests |
 | AC6   | DONE | Token Inventory After the Change in the evidence file |
 | AC7   | DONE | Amendments of the two ADRs, the Constraints of EPIC #144, row 4 and the release notes of the EPIC specification |
-| AC8   | TODO | The line is in the pull request description once it is open |
+| AC8   | DONE | Section "Release note" of the description of pull request 3445 |
 | AC9   | DONE | `README.md`; V6 |
 
 ## Risks and Trade-offs
