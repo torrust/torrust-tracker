@@ -4,7 +4,7 @@ semantic-links:
     - fix-bug
     - write-unit-test
   related-artifacts:
-    - docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
+    - docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 ---
 
 # Implementation Retrospective — Flaky CLI tests that reject pre-push runs (#2972)

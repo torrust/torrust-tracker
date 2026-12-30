@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p1
 epic: 2003
 github-issue: 2972
-spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
+spec-path: docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-clippy-allow-reasons-fixture"
 related-pr: 3428
-last-updated-utc: "2026-12-30 17:47"
+last-updated-utc: "2026-12-30 17:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -519,8 +519,8 @@ GPG.
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -548,6 +548,7 @@ GPG.
 - 2026-12-29 13:36 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Opened PR #3428, the second and last implementation pull request (F4).
 - 2026-12-30 17:40 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - PR #3428 was merged on 2026-12-30 at 17:39 UTC, which closed the GitHub issue. The macOS build job of its last head got no runner; that job does not compile tests. The implementation retrospective is written. The acceptance criteria wait for the independent review.
 - 2026-12-30 17:47 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The first acceptance review failed on AC4 (`agent-replies/task-reviewer-pr3428-r1.json`): the tests of `clippy-allow-reasons` reported a failed `git` command, but not a failed run of the validator. Every assertion about a run now shows the command, the exit status and the output (section R17), and the evidence names four failed rounds whose logs do not have `File exists`. A second review follows.
+- 2026-12-30 17:57 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The second acceptance review passed (`agent-replies/task-reviewer-pr3428-r2.json`). The specification moved to `docs/issues/closed/`.
 
 ## Acceptance Criteria
 
@@ -623,7 +624,7 @@ outcomes that this plan allows:
 
 | ID  | Scenario                             | Human-oriented command/steps                                                                                                                                                                                              | Expected Result                                                              | Status | Evidence                                     |
 | --- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | F1 before and after the fix          | From the repository root: `bash docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh <seconds> <empty directory> clippy-allow-reasons shipped-features-check wait-for-pr-review`. Count the rounds of `wait-for-pr-review` in which `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command` fails. | Before: at least one failure with its output. After: no failure.             | DONE   | `manual-verification-evidence.md` section V1 |
+| M1  | F1 before and after the fix          | From the repository root: `bash docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh <seconds> <empty directory> clippy-allow-reasons shipped-features-check wait-for-pr-review`. Count the rounds of `wait-for-pr-review` in which `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command` fails. | Before: at least one failure with its output. After: no failure.             | DONE   | `manual-verification-evidence.md` section V1 |
 | M2  | F2 before and after the fix          | The same loop. Count the rounds of `shipped-features-check` in which `it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output` fails. | As M1.                                                                       | DONE   | `manual-verification-evidence.md` section V2 |
 | M3  | F3 before and after the fix          | The same loop. Count the rounds of `wait-for-pr-review` in which the test found in T2 fails. | As M1.                                                                       | DONE   | `manual-verification-evidence.md` section V3 |
 | M4  | F4 before and after the fix          | The same loop. Count the failed rounds of `clippy-allow-reasons`. | As M1. A failure before the fix of T13 may show only `Git command failed`.   | DONE   | `manual-verification-evidence.md` section V4 |

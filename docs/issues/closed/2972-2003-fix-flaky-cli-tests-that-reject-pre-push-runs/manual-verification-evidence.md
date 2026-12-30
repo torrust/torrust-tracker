@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-30 17:47"
+issue-spec: docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
+last-updated-utc: "2026-12-30 17:57"
 ---
 
 # Manual Verification Evidence
