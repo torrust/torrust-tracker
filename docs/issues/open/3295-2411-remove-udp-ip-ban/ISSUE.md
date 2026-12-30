@@ -44,7 +44,8 @@ connection ID cheap to refuse. Record the reasons in an ADR.
 
 The UDP tracker counts requests with an invalid connection ID per source IP. With the default
 configuration (`connection_id_validation = "strict"`, `max_connection_id_errors_per_ip = 10`) the
-11th such request bans the IP: `packages/udp-server/src/server/launcher.rs` then drops every
+11th such request bans the IP, or a later one, because a listener updates the counter after the error
+event of each request: `packages/udp-server/src/server/launcher.rs` then drops every
 datagram from it before parsing, `connect` included, on every UDP listener. A ban ends only when the
 `udp_ban_cleanup` job clears all counters (`ip_bans_reset_interval_in_secs`, default 86400,
 minimum 3600).
@@ -106,7 +107,7 @@ Measured on the same local tracker: a 36-byte scrape or a 98-byte announce with 
 68-byte error reply ("Invalid or expired connection id: send a new connect request"), one `WARN` log
 line, and four server events, which the statistics listener handles: `UdpRequestReceived`,
 `UdpRequestAccepted` (sent before the ID is checked), `UdpError` and `UdpResponseSent`. Without a reply
-(D2) the first three are left. The ban is what stops those replies after the 11th; without it and
+(D2) the first three are left. The ban is what stops those replies, after the 11th in this measurement (the code guarantees no exact number, as case A13 of the EPIC says); without it and
 with the reply kept, a forged scrape sends the victim almost twice the bytes the sender spent.
 
 ## Proposed Design

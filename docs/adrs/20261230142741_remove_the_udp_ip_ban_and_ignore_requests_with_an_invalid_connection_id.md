@@ -32,8 +32,10 @@ Until its implementation is merged, the code still has the ban and still sends t
 
 The UDP tracker counted, for each source IP, the announce and scrape requests with an invalid
 connection ID. With the default configuration (`connection_id_validation = "strict"`,
-`max_connection_id_errors_per_ip = 10`) the 11th such request banned the IP. The receive loop then
-dropped every datagram from it before parsing, `connect` included, on every UDP listener. A ban
+`max_connection_id_errors_per_ip = 10`) an IP was banned once its counter passed 10. A listener
+updated the counter after the error event of each request, with no order against the next request,
+so the ban could start later than the 11th request. The receive loop then dropped every datagram
+from a banned IP before parsing, `connect` included, on every UDP listener. A ban
 ended only when a job cleared all counters (`ip_bans_reset_interval_in_secs`, default 86400, minimum 3600).
 
 It was added for issue [#1096](https://github.com/torrust/torrust-tracker/issues/1096) (December
@@ -59,7 +61,8 @@ counted exactly those requests against that address.
 - **Clients behind one public address share one counter**, so one broken client bans all of them.
 - **The error reply reflects traffic.** A 36-byte scrape with an invalid ID got a 68-byte error
   reply, sent to an address that nothing had proven. The ban was the only thing that stopped those
-  replies, after the 11th.
+  replies. In the reproduction it stopped them after the 11th, but the code guaranteed no exact
+  number, because the counter grew after the reply was already sent.
 
 The condition for the lockout is a network that lets forged source addresses out. The tracker cannot
 know whether the networks of its senders filter them.
