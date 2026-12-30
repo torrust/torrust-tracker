@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
-last-updated-utc: "2026-12-29 13:25"
+issue-spec: docs/issues/closed/3403-http-tracker-restart-fails-to-bind/ISSUE.md
+last-updated-utc: "2026-12-30 13:07"
 ---
 
 # Manual Verification Evidence

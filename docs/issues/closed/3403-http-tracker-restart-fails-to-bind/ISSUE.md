@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p2
 epic: null
 github-issue: 3403
-spec-path: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
+spec-path: docs/issues/closed/3403-http-tracker-restart-fails-to-bind/ISSUE.md
 branch: "3403-http-tracker-restart-fails-to-bind"
 related-pr: 3430
-last-updated-utc: "2026-12-29 13:43"
+last-updated-utc: "2026-12-30 13:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -222,8 +222,8 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification (the independent reviewers are
       named in [Agents and Artifacts](../../../agents/orchestration.md#agents-and-artifacts))
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -237,6 +237,8 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - 2026-12-29 13:25 UTC - Claude Code (Claude Opus 5.6) - Completion review: the fix is the one that this specification planned, with the same test and boundary, and nothing new was learned, so there is no retrospective.
 - 2026-12-29 13:39 UTC - Claude Code (Claude Opus 5.6) - The independent acceptance review passed with three minor findings. All three were accepted: the statements about other Unix systems and about the CI are corrected here and in the documentation comment, and T3 is done. The fix itself did not change after V9. - `agent-replies/task-reviewer-t3-r1.json`
 - 2026-12-29 13:43 UTC - Claude Code (Claude Opus 5.6) - Opened the pull request of the fix, #3430. - <https://github.com/torrust/torrust-tracker/pull/3430>
+- 2026-12-30 13:07 UTC - josecelano - Merged the pull request of the fix, #3430, which closed issue #3403. - <https://github.com/torrust/torrust-tracker/pull/3430>
+- 2026-12-30 13:07 UTC - Claude Code (Claude Opus 5.6) - Archived this specification: moved it from `docs/issues/open/` to `docs/issues/closed/` and set its status to done.
 
 ## Acceptance Criteria
 
