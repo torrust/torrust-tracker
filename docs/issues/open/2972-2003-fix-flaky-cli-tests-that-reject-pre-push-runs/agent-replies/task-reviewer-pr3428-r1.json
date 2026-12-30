@@ -1,0 +1,52 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "pr3428",
+  "round": 1,
+  "created-utc": "2026-12-30 17:45",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. Whole issue #2972 reviewed on branch 2972-close-out: PR #3372, PR #3428 and the close-out commit. The flakiness fixes are correct and their recorded numbers agree with the raw logs. AC1 to AC3 and AC5 to AC9 pass. AC4 does not: when the validator that F4 runs fails, the F4 test reports neither the command nor the error text. The fix is small and in one test file; the alternative is a recorded maintainer decision that narrows AC4.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs, it_should_accept_supported_documented_attribute_shapes (F4)",
+      "description": "AC4 FAIL. AC4 asks that each of F1 to F4 reports the command it ran and the error text when it fails. PR #3428 did this only for the fixture's git commands. The assertions on the validator's output are bare, so a failure there prints only `assertion failed: output.status.success()`; a deliberate local break confirmed it. This path was hit for real: round 8236 of the loop of 2026-12-25 has that bare message at the same kind of assertion in another test of the file. Remediation: put the command, the exit status, stdout and stderr in the assertion messages of F4, as `report` does in the tests of shipped-features-check, preferably through `run_validator` so that every test of the file gets it; show it with one failure made on purpose. Or the maintainer decides that the git messages are enough, and AC4 is reworded with that decision and its date."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/implementation-retrospective.md, Outcome",
+      "description": "The sentence that the tests now say why they fail is too broad for F4, for the reason of the AC4 finding. Remediation: correct it, or leave it once AC4 is fixed."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/manual-verification-evidence.md, R8, R12 and V4",
+      "description": "The evidence counts the 37 and 19 failed rounds of clippy-allow-reasons but does not describe them. Four of the 56 have no `File exists` error: rounds 5471 and 8236 of the loop before the fix, and rounds 42324 and 60567 of the three-package loop of R12. They fit H3: in 5471 and 42324 the folder disappeared under a second test (`NotFound` when git is started), and 8236 and 60567 print `re-init: ignored --initial-branch`, so a second git init ran in the folder. Remediation: add one sentence with these four rounds, so that the cause of F4 covers every counted failure."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md, row 28",
+      "description": "The row is still IN_PROGRESS and speaks of likely causes, although both pull requests are merged and the causes are shown. Remediation: update the row and its specification path when the specification is archived."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "AC1 PASS: the specification names it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity as F3 and says that the link to the first report is likely, not proved.",
+    "AC2 PASS: R1 and R8 to R10 have commands, toolchain, rounds, failures and output. Raw logs agree: 12598/16, 100409/37 and 1098/36 in the first loop, 4 x 276 rounds with 16, 14, 13 and 8 failures in the second; F1 in 6 rounds, F2 in 16, F3 in 2; `Text file busy` in all 87 failed poller rounds and all 16 of F2. The logs of R1 are not kept and were not checked.",
+    "AC3 PASS: H1 is removed because no test writes a script that it starts, H3 because each root comes from tempfile. Loops after the fix, checked in the raw logs: shipped-features-check 11583 and 4059 rounds, wait-for-pr-review 614 + 4 x 1469, then 5865 on the final fixture, clippy-allow-reasons 24725, no failure. The required 5400, 5400 and 20000 follow from the recorded rates (62 of 176710 recalculated). R12 says that its machine load was probably lower; R13 and R16 ran at a load like that before the fix.",
+    "AC4 FAIL: F1, F2 and F3 pass. With a fake that cannot start, each printed the command, the output of the tool with `Permission denied`, and for F1 and F3 the calls of the fake. F4 passes for a failed git command, but with a fixture that the validator rejects it printed only `assertion failed: output.status.success()`.",
+    "AC5 PASS: with an unknown option in git init, F4 printed the command, the folder, exit status 129 and the stderr of git. The two tests of the messages pass, and the error for an existing root has its path.",
+    "AC6 PASS: comparison of the test names before PR #3372 and at HEAD: none removed, three added. No ignore attribute, no retry; the pre-push hook did not change.",
+    "AC7 PASS: the EPIC finding names #2972 as owner, is DONE and cites PR #3428, which GitHub shows as merged on 2026-12-30 at 17:39 UTC.",
+    "AC8 PASS: a search for set_permissions, from_mode and script text in the three packages finds only the tracked fixtures, all with mode 100755.",
+    "AC9 PASS: F1 calls wait_for_call(\"api user\") with a deadline of 5 seconds; MAX_LOOKUP_SECONDS is 10. With the log line of the fake removed, F1 failed with the name of the missing call.",
+    "linter all PASS: exit 0. cargo machete --with-metadata: no unused dependency.",
+    "Relevant tests PASS: cargo test for the four packages; the cli binaries had 12, 10, 42 and 41 tests, no failure.",
+    "Manual verification scenarios PASS: M1 to M6 are recorded in V1 to V6. The kept test log of the pre-push run of 2026-12-29 has no failed test.",
+    "Acceptance criteria re-reviewed and reflect actual behavior PENDING: AC4 does not reflect it yet. Remediation: as in the AC4 finding.",
+    "Documentation PASS: only tests and fixtures changed; the reason of each fixture is in a comment next to it.",
+    "Spot check: evidence/loop.sh for 50 seconds with the temporary patch: 1422, 247 and 16 rounds, no failure. The patch and all deliberate edits were removed.",
+    "Completion review: implementation-retrospective.md exists in the folder-style specification and follows the template. No changed function is longer than 50 lines or nested more than 3 levels. No scope creep found.",
+    "Specification updates: AC1 to AC3, AC5 to AC9, the linter, tests, manual verification and documentation criteria, the Acceptance Verification table and the checkpoint of the reviewer replies. Left open: AC4, the re-review criterion, the two checkpoints about reviewed criteria, and T17."
+  ]
+}
