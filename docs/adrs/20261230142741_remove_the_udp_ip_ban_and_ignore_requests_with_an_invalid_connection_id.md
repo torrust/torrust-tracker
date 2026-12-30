@@ -78,8 +78,7 @@ None of the five implementations that were read (opentracker, aquatic, chihaya, 
 ExTracker) bans or rate-limits a source IP for invalid connection IDs. BEP 15 says the tracker
 "ignores the request if it doesn't match". aquatic and bittorrent-tracker send no reply;
 opentracker, chihaya and ExTracker reply with an error. The commits read and the limits of that
-review are in
-[research-other-trackers.md](../issues/open/3295-2411-remove-udp-ip-ban/research-other-trackers.md).
+review are in `research-other-trackers.md`, in the folder of the specification of issue #3295.
 
 ## Agreement
 
@@ -280,9 +279,8 @@ At the time of the decision:
 
 ## References
 
-- [Issue #3295](https://github.com/torrust/torrust-tracker/issues/3295) and its
-  [specification](../issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md), which holds the
-  measurements and the dates of the maintainer's decisions.
+- [Issue #3295](https://github.com/torrust/torrust-tracker/issues/3295). Its specification, under
+  `docs/issues/`, holds the measurements and the dates of the maintainer's decisions.
 - [EPIC #2411](https://github.com/torrust/torrust-tracker/issues/2411), spam and abuse resistance,
   cases A8, A10, A12 and A13.
 - [Issue #1096](https://github.com/torrust/torrust-tracker/issues/1096), the original ban.
