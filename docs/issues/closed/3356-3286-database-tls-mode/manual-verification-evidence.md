@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
+issue-spec: docs/issues/closed/3356-3286-database-tls-mode/ISSUE.md
 last-updated-utc: "2026-12-28 14:15"
 ---
 

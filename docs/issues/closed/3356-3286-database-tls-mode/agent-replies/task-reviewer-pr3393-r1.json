@@ -1,0 +1,62 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-sonnet-5-6",
+  "subject": "pr3393",
+  "round": 1,
+  "created-utc": "2026-12-30 08:30",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. Whole specification of issue #3356 reviewed on the merged code (merge of PR #3393). AC1 to AC12 all PASS. One documentation gap fails the unnumbered criterion 'Documentation is updated when behavior/workflow changes': the operator security guide still says the tracker cannot require or verify database TLS. No code defect found. The subject is pr3393 because the schema has no form for a whole-specification review.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "docs/security/operator-guide.md (lines 24-27, 52-54, 139-144, 156-162)",
+      "description": "FAIL of 'Documentation is updated when behavior/workflow changes'. The guide, merged by PR #3381 one day before PR #3393, still says that the configuration has no TLS setting for MySQL and PostgreSQL, that the tracker cannot require or verify TLS today, and lists the mandatory mode as not merged. The page dates itself to commit 51cbcb139, but an operator reading develop gets wrong advice. Remediation: describe the [core.database.tls] modes, link docs/database-tls.md, remove the row from 'Planned Before 4.0.0' and update the state note. The row for TLS 1.3 and other planned rows should be checked in the same edit (not verified here)."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3356-3286-database-tls-mode/ISSUE.md, Implementation Completion Review",
+      "description": "The section still says 'Retrospective: Not yet assessed', while the progress log of 2026-12-28 14:15 says no retrospective is needed because there was no material design change. Remediation: record that assessment in the section."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3356-3286-database-tls-mode/ISSUE.md, Commit Points and Design and Ownership Review",
+      "description": "Repository convention: no record of the per-increment test design review (prose-first Arrange-Act-Assert comparison) or of the fixture design-review checkpoint that the specification asks for was found in the specification folder. Remediation: record it, or record why it was not applicable."
+    },
+    {
+      "severity": "Nit",
+      "location": "packages/tracker-core/tests/database_tls.rs:72",
+      "description": "Repository convention (test design): run_postgres_tls_tests and run_mysql_tls_tests each check many behaviors and their names state none. It follows the existing driver-test pattern and the workflow filters by these names. Remediation, optional: one test per case sharing a server fixture."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "packages/AGENTS.md:147",
+      "description": "D6 left open whether to reword the note that only the configuration package reads the filesystem or environment at startup, for implementation review. tracker-core now does both (databases/tls.rs, databases/setup.rs). Suggest naming the exception there."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/issues/open/3356-3286-database-tls-mode/ISSUE.md",
+      "description": "Issue #3356 is CLOSED on GitHub and the specification is still under docs/issues/open/. Archiving is a follow-up; the last workflow checkpoint stays unticked."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "AC1 PASS: database/tls.rs MISSING_MODE and its tests; debug binary of HEAD with mysql and postgresql and no tls table exited 2 with the five modes, the recommendation and docs/database-tls.md, with no connection attempt.",
+    "AC2 PASS: each D3 row is covered by a test in packages/configuration/src/v3_0_0/database/tls.rs; `cargo test -p torrust-tracker-configuration --lib -- database:: v3_0_0::tests` 78 passed.",
+    "AC3 PASS: reject_network_fields and Database default unchanged for SQLite; configuration sqlite/database filter 45 passed; CI Testing run 52521183582 and the SQLite and no-persistence container steps of run 52521183640 succeeded.",
+    "AC4 PASS: tls_url_tests in databases/setup.rs cover five modes per driver and the CA path as ssl_ca / ssl_root_cert, parsed by the driver options types; `cargo test -p torrust-tracker-core --lib -- databases::` 135 passed.",
+    "AC5 PASS: the two query-text tests and it_should_prefer_the_configured_mode_to_the_pgsslmode_variable (child process with PGSSLMODE=disable) passed.",
+    "AC6 PASS: databases/tls.rs tests; the binary with PGSSLROOTCERT, PGSSLCERT and PGSSLKEY each exited 1 naming the variable.",
+    "AC7 PASS: databases/tls.rs tests (0 and 2 certificates, unreadable, byte order mark, joined files, TRUSTED CERTIFICATE); the binary exited 1 naming the path for a missing file and for a file with two blocks.",
+    "AC8 PASS: unit test of the warning count per mode; the binary logged exactly one warning for disabled, preferred and required and none for verify_ca and verify_full.",
+    "AC9 PASS: tests/database_tls.rs has the 8 TLS and 3 non-TLS cases per database, with encryption read from the server; CI run 52521183583 on e76359968 logs `test run_mysql_tls_tests ... ok` (MySQL 8.0, 8.4; 10-16 s) and `test run_postgres_tls_tests ... ok` (PostgreSQL 14-17). Not rerun locally.",
+    "AC10 PASS: packaged files have only a commented table; src/bootstrap/config.rs tests passed (10); image torrust-tracker:3356 (built before commit e004f4e31, which does not touch configuration loading) with only the driver variable exited 2 with the AC1 error for mysql and postgresql; CI run 52521183640 ran qbittorrent_e2e_runner with --db-driver mysql and postgresql and logged the http and udp scenarios passed.",
+    "AC11 PASS: docs/database-tls.md is linked from docs/index.md, docs/containers.md and migrate-v2-to-v3.md, which says the change is breaking for MySQL and PostgreSQL installations.",
+    "AC12 PASS: EPIC.md 'Subissues' links issue #3356; finding 01 links it and its status says 'Fix implemented'.",
+    "`linter all` PASS: exit 0 on HEAD (rustc 1.100.1, Docker 28.3.3). Code under packages, share, src and Containerfile is identical to PR head e76359968.",
+    "`cargo machete` reports unused dependencies only in e2e-tools, hung-component-tracker and a closed issue's manual-verification crate, none touched by PR #3393.",
+    "Manual scenarios PASS as recorded: M1 to M6 are in manual-verification-evidence.md with commands, output and the M5 relay deviation; M1, M2 (first run) and M6 were reproduced here, M3 to M5 were not.",
+    "Function length and nesting: no changed function over 50 lines or nested over 3 levels found.",
+    "Completion review: the progress log states why no retrospective was needed; see the Minor finding on the section itself."
+  ]
+}

@@ -22,7 +22,7 @@ certificate. When a `sqlx` release loads every certificate of the file, the trac
 removes that check in the same change.
 
 What followed from it for the
-[specification of issue #3356](../../issues/open/3356-3286-database-tls-mode/ISSUE.md), which
+[specification of issue #3356](../../issues/closed/3356-3286-database-tls-mode/ISSUE.md), which
 now records the decision (its decision 5) and has all of these points:
 
 - Open question 1 is answered: one certificate, as a temporary limit.

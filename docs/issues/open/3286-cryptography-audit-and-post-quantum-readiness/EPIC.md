@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-29 14:29"
+last-updated-utc: "2026-12-30 08:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -189,7 +189,7 @@ are handled in public.
 ## Subissues
 
 - Finding 01: [issue #3356](https://github.com/torrust/torrust-tracker/issues/3356),
-  [specification](../3356-3286-database-tls-mode/ISSUE.md).
+  [specification](../../closed/3356-3286-database-tls-mode/ISSUE.md). Done: merged in PR #3393 on 2026-12-30.
 - Finding 03: [issue #3357](https://github.com/torrust/torrust-tracker/issues/3357),
   [specification](../3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
 - Finding 10, the installer pin: [issue #3354](https://github.com/torrust/torrust-tracker/issues/3354),
@@ -367,6 +367,8 @@ the model that produced them.
   [Release Plan](#release-plan) is issue #3353. Its specification was merged with pull request
   #3360, and pull request #3381 adds the page, `docs/security/operator-guide.md`. -
   [specification](../../closed/3353-3286-security-guide-for-operators/ISSUE.md)
+- 2026-12-30 08:35 UTC - Claude Code (Claude Sonnet 5.6) - Finding 01 is done: PR #3393 merged and
+  closed #3356. Archived its specification and updated the operator guide to match. - PR #3393
 
 ## Acceptance Criteria
 
