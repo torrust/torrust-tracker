@@ -35,9 +35,21 @@ const SECRET_OPTIONS: [&[&str]; 2] = [
 /// The database table.
 const DATABASE_TABLE: [&str; 2] = ["core", "database"];
 
-/// The options of the database table that are not secrets. Anything else below the table is treated
-/// as a secret, also what is below one of these options, because none of them is a table.
-const DATABASE_OPTIONS_THAT_ARE_NOT_SECRETS: [&str; 6] = ["driver", "path", "host", "port", "user", "database"];
+/// The options of the database table that are not secrets, as paths below the table.
+///
+/// Anything else below the table is treated as a secret, also what is below one of these options and
+/// is not named here, such as a table written in `driver` or an unknown option of `tls`.
+const DATABASE_OPTIONS_THAT_ARE_NOT_SECRETS: [&[&str]; 9] = [
+    &["driver"],
+    &["path"],
+    &["host"],
+    &["port"],
+    &["user"],
+    &["database"],
+    &["tls"],
+    &["tls", "mode"],
+    &["tls", "ca_cert_path"],
+];
 
 /// What replaces the value of a secret option in an error.
 const NOT_SHOWN: &str = "a value that is not shown because the option is a secret";
@@ -87,11 +99,10 @@ fn is_other_database_option(path: &[String]) -> bool {
     };
 
     table == DATABASE_TABLE
-        && match option {
-            [] => false,
-            [option] => !DATABASE_OPTIONS_THAT_ARE_NOT_SECRETS.contains(&option.as_str()),
-            _ => true,
-        }
+        && !option.is_empty()
+        && !DATABASE_OPTIONS_THAT_ARE_NOT_SECRETS
+            .iter()
+            .any(|not_a_secret| option == *not_a_secret)
 }
 
 /// Replaces, in every error of `error`, the value of a secret option with a fixed text.
@@ -247,6 +258,11 @@ mod tests {
         "[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = { mysql = \"TestPasswordInTheDriver01\" }\n",
         "TestPasswordInTheDriver01",
         "core.database.driver"
+    )]
+    #[case::a_table_in_the_tls_mode(
+        "[core]\nlisted = false\nprivate = false\n[core.database]\ndriver = \"mysql\"\ntls = { mode = { required = \"TestPasswordInTheTlsMode01\" } }\n",
+        "TestPasswordInTheTlsMode01",
+        "core.database.tls.mode"
     )]
     fn it_should_name_the_option_and_the_expected_type_and_not_print_the_value_of_a_secret_option(
         #[case] options_toml: &str,
@@ -539,6 +555,9 @@ mod tests {
     #[case::the_user("driver = \"mysql\"\nuser = 1002", "1002")]
     #[case::the_database_name("driver = \"mysql\"\ndatabase = 1003", "1003")]
     #[case::the_path("driver = \"sqlite3\"\npath = 1004", "1004")]
+    #[case::the_tls_table("driver = \"mysql\"\ntls = \"verify_full\"", "verify_full")]
+    #[case::the_tls_mode("driver = \"mysql\"\ntls = { mode = \"verify-full\" }", "verify-full")]
+    #[case::the_ca_certificate_path("driver = \"mysql\"\ntls = { mode = \"verify_ca\", ca_cert_path = 1005 }", "1005")]
     fn it_should_still_print_the_value_of_a_database_option_that_is_not_a_secret(
         #[case] database_toml: &str,
         #[case] value: &str,
