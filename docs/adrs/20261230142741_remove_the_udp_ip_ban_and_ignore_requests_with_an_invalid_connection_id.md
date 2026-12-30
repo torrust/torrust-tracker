@@ -108,7 +108,8 @@ Two limits:
 
 The log line of such a request moves from `WARN` to `debug`, as
 [Choose the log level of a request by who has to act](20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md)
-decides in its rule 3. The operator still sees the volume in the error counters (see "The statistics" below).
+decides in its rule 3. The error counters still count these requests, with the limits that "The
+statistics" below names.
 
 ### 4. The two configuration keys are removed
 
@@ -128,11 +129,17 @@ breaking change, accepted for 4.0.0. The frozen v2 schema keeps its key.
   connection ID in an announce and in a scrape, by request kind.
   `udp_tracker_server_connection_id_errors_total` still counts it in an announce only, because its
   labels are the client software, read from the peer ID, which a scrape does not have.
+- **What the error counters do not show.** `udp_tracker_server_errors_total` has no label for the
+  reason, so it does not separate an invalid connection ID from another error of the same request
+  kind. For an announce the second counter gives the number. For a scrape no counter does: only the
+  `debug` log line names the reason. A listener with `tracker_usage_statistics = false` counts
+  nothing. A counter by reason belongs to the work on refusal counters.
 - **The response counters no longer count these requests.** No reply is sent, so no
   `UdpResponseSent` event is published: `udp_tracker_server_responses_sent_total` (label
   `result="error"`) and the `/stats` fields `udp4_responses` and `udp6_responses` are lower by the
   number of such requests. The values are right, because they count replies that were sent. The
-  difference is the part of `udp_tracker_server_errors_total` that these requests add.
+  difference is the part of `udp_tracker_server_errors_total` that these requests add, which that
+  counter does not separate from other errors (see the point above).
 
 ### 6. Limits on traffic volume are not decided here
 
