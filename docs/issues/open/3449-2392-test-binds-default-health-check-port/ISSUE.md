@@ -8,8 +8,8 @@ epic: 2392
 github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
-related-pr: null
-last-updated-utc: "2026-12-30 17:47"
+related-pr: 3452
+last-updated-utc: "2026-12-30 17:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -241,6 +241,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   the spec from `docs/issues/drafts/` to `docs/issues/open/`. GitHub stored no issue type: the
   contributor account cannot set one, so a maintainer sets the type `Bug`. The spec-only pull
   request comes first (default of `create-issue`).
+- 2026-12-30 17:53 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3452 against
+  `develop`.
 
 ## Acceptance Criteria
 
