@@ -13,12 +13,14 @@ semantic-links:
     - docs/benchmarking.md
     - docs/architecture/application-jobs.md
     - docs/containers.md
+    - docs/database-tls.md
     - docs/github-rulesets.md
     - docs/packages.md
     - docs/profiling.md
     - docs/release_process.md
     - docs/release-process/tracker.md
     - docs/release-process/workspace-packages.md
+    - docs/security/operator-guide.md
     - docs/self-hosted-runner.md
     - docs/self-hosted-runner-reports/README.md
     - docs/testing/README.md
@@ -45,6 +47,7 @@ Operational and development guides for working with the tracker.
 | [architecture/application-jobs.md](architecture/application-jobs.md)                                                                                                                                         | Current background-job ownership, lifecycle, and shutdown behavior         |
 | [benchmarking.md](benchmarking.md)                                                                                                                                                 | How to run and interpret the torrent-repository benchmarks                 |
 | [containers.md](containers.md)                                                                                                                                                     | Building and running the tracker with Docker / Podman                      |
+| [database-tls.md](database-tls.md)                                                                                                                                                 | TLS modes for MySQL and PostgreSQL connections                             |
 | [git-hooks.md](git-hooks.md)                                                                                                                                                       | Hook behavior and SSH idle-timeout troubleshooting                         |
 | [github-rulesets.md](github-rulesets.md) | Active GitHub rulesets, why each exists, and how to check for drift |
 | [logging.md](logging.md) | Where the logs go, the JSON record shape, how to read them, the text styles, the lifecycle logging convention with its catalogue of lines, and the 4.0.0 changes |
@@ -56,6 +59,7 @@ Operational and development guides for working with the tracker.
 | [release-process/workspace-packages.md](release-process/workspace-packages.md)                                                                                                     | Workspace package and standalone crate release                             |
 | [schemas/README.md](schemas/README.md)                                                                                                                                             | Generated JSON Schemas (frontmatter, agent replies): regeneration and drift checks |
 | [security/README.md](security/README.md)                                                                                                                                           | Security processes, analysis catalogs, scanning, and disclosure routing    |
+| [security/operator-guide.md](security/operator-guide.md) | What the tracker protects, what it does not, how to set it up securely, and the known gaps |
 | [self-hosted-runner.md](self-hosted-runner.md)                                                                                                                                     | Set up and operate the self-hosted CI runner for the container test jobs   |
 | [self-hosted-runner-reports/README.md](self-hosted-runner-reports/README.md) | Periodic health reports for the self-hosted CI runner: CPU, disk space, and cleanup |
 | [testing.md](testing.md)                                                                                                                                                           | Test-layer selection strategy, evidence boundaries, and validation owners  |

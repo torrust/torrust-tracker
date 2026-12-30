@@ -295,11 +295,21 @@ create `/var/lib/torrust/tracker/database` or install a SQLite database in this
 mode. Supply a mounted v3 configuration for other listener and capability
 combinations.
 
+#### MySQL and PostgreSQL need a TLS mode
+
+The packaged MySQL and PostgreSQL configurations set no database TLS mode, so the container exits at
+startup until you choose one. Set
+`TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE`, or mount a configuration with the
+`[core.database.tls]` table. The five modes are described in
+[TLS for database connections](database-tls.md).
+
 #### PostgreSQL backend notes
 
 To run the tracker with PostgreSQL in containers:
 
 - Set `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__DRIVER=postgresql`.
+- Set `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE`. The official PostgreSQL image
+  starts with TLS off, so only `disabled` or `preferred` connect to it as it is.
 - Use the default PostgreSQL container configuration file:
   `share/default/config/tracker.container.postgresql.toml`.
 - Ensure the target database exists before tracker startup.
@@ -361,10 +371,18 @@ api.example.com {
 }
 ```
 
-> **Tracker configuration required:** set `core.net.on_reverse_proxy = true` in the tracker
-> configuration so it reads the peer IP from the `X-Forwarded-For` header rather than the proxy's
-> TCP connection address. Without this setting, the tracker ignores the forwarded header and
+> **Tracker configuration required:** set `on_reverse_proxy = true` in the
+> `[http_trackers.network]` table of that HTTP tracker in the tracker configuration, so it reads
+> the peer IP from the `X-Forwarded-For` header rather than the proxy's TCP connection address.
+> Without this setting, the tracker ignores the forwarded header and
 > records the proxy's IP as every peer's address.
+>
+> **Before you enable it,** make the HTTP tracker port reachable only from the proxy. With this
+> setting the tracker trusts the `X-Forwarded-For` header of every request and does not check
+> that the request came from the proxy, so a client that reaches the port directly can announce
+> any address as a peer. Do not publish the port on `0.0.0.0`, as the `docker run` examples of
+> this document do for a tracker without a proxy: publish it on a private interface, or do not
+> publish it at all when Caddy reaches `tracker:7070` over the container network.
 
 If Caddy runs in a container, publish both protocols on `443`:
 
@@ -559,7 +577,12 @@ port = 3306
 user = "db_user"
 password = "db_user_secret_password"
 database = "torrust_tracker"
+
+[core.database.tls]
+mode = "required" # the official MySQL image enables TLS with certificates of its own
 ```
+
+The `mode` is mandatory; see [TLS for database connections](database-tls.md).
 
 The password is a plain string: it needs no URL encoding. Write it as a quoted TOML string (a bare number is read as an integer and rejected). A configuration error names the option and never prints the password.
 
@@ -643,6 +666,9 @@ If the database, user or permissions are not created the reason could be the MyS
 
 ### SSL Certificates
 
+> For the whole picture (what the tracker protects, what it does not, and the other settings to review), see the
+> [Security Guide for Operators](security/operator-guide.md).
+
 You can use a certificate for localhost. You can create your [localhost certificate](https://letsencrypt.org/docs/certificates-for-localhost/#making-and-trusting-your-own-certificates) and use it in the `storage` folder and the configuration file (`tracker.toml`). For example:
 
 The storage folder must contain your certificates. The host-mapped `./storage/tracker/lib` folder is mounted
@@ -675,6 +701,38 @@ ssl_key_path = "/var/lib/torrust/tracker/tls/localhost.key"
 ```
 
 > NOTE: you can enable it independently for each HTTP tracker or the API.
+
+A listener with a `tls_config` accepts **TLS 1.3 only** by default: a client that offers only TLS 1.2 is refused
+during the handshake. To accept TLS 1.2 clients as well, add `min_tls_version = "1.2"` to the `tls_config` of
+that listener:
+
+```toml
+[http_trackers.tls_config]
+ssl_cert_path = "/var/lib/torrust/tracker/tls/localhost.crt"
+ssl_key_path = "/var/lib/torrust/tracker/tls/localhost.key"
+min_tls_version = "1.2" # optional; the default is "1.3"
+```
+
+The tracker then logs a warning at startup for that listener, because a TLS 1.2 connection cannot use
+post-quantum key exchange. Known clients that need it are the official Windows builds of aria2, clients that use
+the Windows system TLS on Windows 10 or Windows Server 2016 and 2019, clients linked against OpenSSL older than
+1.1.1 (the system OpenSSL of Ubuntu 16.04, Debian 8 and 9, and CentOS 7) and libtorrent 1.2 built with Boost
+older than 1.64.
+
+If a reverse proxy in front of the tracker terminates TLS and talks plain HTTP to the container, this option
+changes nothing: the proxy decides which TLS versions clients may use. If the proxy talks TLS to the tracker,
+make the proxy offer TLS 1.3 to its upstream before you allow TLS 1.2 (nginx older than 1.23.4 needs
+`proxy_ssl_protocols TLSv1.2 TLSv1.3;`).
+
+In a container the API option can also be set with an environment variable. The value keeps its double quotes,
+because a bare `1.2` is read as a number and refused:
+
+```sh
+--env TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION='"1.2"'
+```
+
+An HTTP tracker has no such variable, because an override cannot address an item of the `http_trackers` list:
+set the option in `tracker.toml` or in `TORRUST_TRACKER_CONFIG_TOML`.
 
 If you enable the SSL certificate for the API, for example, you can load the API with this URL:
 

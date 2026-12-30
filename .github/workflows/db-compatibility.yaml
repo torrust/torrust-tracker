@@ -7,17 +7,20 @@ name: Database Compatibility
 # Path policy: run this workflow only for persistence-relevant changes.
 # Scoped intentionally to tracker-core — the jobs call persistence methods
 # directly against real database instances, so broader dependency closure
-# is not required. General compile/cross-package regressions are covered by
-# the Testing workflow.
+# is not required. `configuration` is also included because it builds the
+# connection URL, and so the TLS mode, that the TLS tests check. General
+# compile/cross-package regressions are covered by the Testing workflow.
 # See .github/workflows/docs-lint.yaml for the lightweight docs-only workflow.
 on:
   push:
     paths:
+      - "packages/configuration/**"
       - "packages/tracker-core/**"
       - ".github/workflows/db-compatibility.yaml"
       - ".github/actions/enable-sccache/**"
   pull_request:
     paths:
+      - "packages/configuration/**"
       - "packages/tracker-core/**"
       - ".github/workflows/db-compatibility.yaml"
       - ".github/actions/enable-sccache/**"
@@ -60,6 +63,13 @@ jobs:
           TORRUST_TRACKER_CORE_MYSQL_DRIVER_IMAGE_TAG: ${{ matrix.mysql-version }}
         run: cargo test -p torrust-tracker-core --features db-compatibility-tests run_mysql_driver_tests -- --nocapture
 
+      - id: database-tls
+        name: Run Database TLS Test
+        env:
+          TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST: "true"
+          TORRUST_TRACKER_CORE_MYSQL_DRIVER_IMAGE_TAG: ${{ matrix.mysql-version }}
+        run: cargo test -p torrust-tracker-core --features db-compatibility-tests run_mysql_tls_tests -- --nocapture
+
   database-compatibility-postgres:
     name: Database Compatibility PostgreSQL (${{ matrix.postgres-version }})
     runs-on: ubuntu-latest
@@ -93,3 +103,10 @@ jobs:
           TORRUST_TRACKER_CORE_RUN_POSTGRES_DRIVER_TEST: "true"
           TORRUST_TRACKER_CORE_POSTGRES_DRIVER_IMAGE_TAG: ${{ matrix.postgres-version }}
         run: cargo test -p torrust-tracker-core --features db-compatibility-tests run_postgres_driver_tests -- --nocapture
+
+      - id: database-tls
+        name: Run Database TLS Test
+        env:
+          TORRUST_TRACKER_CORE_RUN_POSTGRES_DRIVER_TEST: "true"
+          TORRUST_TRACKER_CORE_POSTGRES_DRIVER_IMAGE_TAG: ${{ matrix.postgres-version }}
+        run: cargo test -p torrust-tracker-core --features db-compatibility-tests run_postgres_tls_tests -- --nocapture

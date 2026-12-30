@@ -63,10 +63,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F13 | review-finding:pr-3349-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F14 | review-finding:pr-3349-f14 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F15 | review-finding:pr-3349-f15 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F16 | review-finding:pr-3349-f16 | da2ce7 | Minor | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F17 | review-finding:pr-3349-f17 | da2ce7 | Minor | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F18 | review-finding:pr-3349-f18 | da2ce7 | Minor | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F19 | review-finding:pr-3349-f19 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F16 | review-finding:pr-3349-f16 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F17 | review-finding:pr-3349-f17 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F18 | review-finding:pr-3349-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F19 | review-finding:pr-3349-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 F1 to F4 come from CodeRabbit's review 6487158283 of the head `docs(issues): [#3312] record pull request 3349 for group B`. F1 is an inline comment; F2 to F4 are in the review body and have no thread. Greptile's summary, last edited on 2026-12-23 at 21:35 UTC, covers the commits up to `docs(pr-reviews): [#3312] record the review of PR 3349 by CodeRabbit` and reports no actionable issues.
 
@@ -74,7 +74,7 @@ F5 to F14 come from da2ce7's review 6487577531, which approved the head `docs(pr
 
 F15 comes from CodeRabbit's review 6507663899 of the head `docs(pr-reviews): [#3312] record da2ce7's review of PR 3349`. It is in the review body and has no thread.
 
-F16 to F19 come from the body of da2ce7's review 6514393413, submitted on 2026-12-26 at 12:30 UTC, after the merge of this pull request on 2026-12-25 at 19:54 UTC. They have no thread. Pull request #3373 holds their fixes, so they are `FOLLOW_UP` until it merges.
+F16 to F19 come from the body of da2ce7's review 6514393413, submitted on 2026-12-26 at 12:30 UTC, after the merge of this pull request on 2026-12-25 at 19:54 UTC. They have no thread. Pull request #3373 holds their fixes; it was merged on 2026-12-29 at 09:31 UTC.
 
 ## Finding Details
 
@@ -281,8 +281,8 @@ F16 to F19 come from the body of da2ce7's review 6514393413, submitted on 2026-1
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3349#pullrequestreview-6514393413
 - Concern: "The only exception" to the rule that the specification is merged first left no room for the confidential vulnerability process, which keeps the specification unpublished until the fix exists, nor for the urgent case of `AGENTS.md`.
 - Solution: In the follow-up pull request, commit `docs(skills): [#3312] add the security exceptions to the spec-first rule`: `create-issue` lists three exceptions in its Workflow Overview: a really simple task, an urgent security patch that records what is left to do, and a vulnerability that is not public yet. `implement-task` and the checkpoint of `docs/templates/ISSUE.md` point to them. The maintainer approved the two new exceptions on 2026-12-28.
-- Current-tree verification: On the branch of the follow-up: Read the Workflow Overview, "Plan The Work", "Decide the Spec-Only PR and Name the Branch" and Step 6 in `.claude/skills/create-issue/SKILL.md`, next to step 3 of the process in `docs/security/vulnerability-remediation.md`.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8147645349
+- Current-tree verification: On `develop`: Read the Workflow Overview, "Plan The Work", "Decide the Spec-Only PR and Name the Branch" and Step 6 in `.claude/skills/create-issue/SKILL.md`, next to step 3 of the process in `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(skills): [#3312] add the security exceptions to the spec-first rule
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3373
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8147645349
 
@@ -294,8 +294,8 @@ F16 to F19 come from the body of da2ce7's review 6514393413, submitted on 2026-1
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3349#pullrequestreview-6514393413
 - Concern: `implement-task` asked only for a specification merged into `develop`, which a draft without an issue also meets.
 - Solution: In the follow-up pull request, commit `docs(skills): [#3312] do not implement a merged draft that has no issue`: `implement-task` says that a merged specification in `docs/issues/drafts/` is not enough, and links the section about drafts.
-- Current-tree verification: On the branch of the follow-up: Read the introduction of `.claude/skills/implement-task/SKILL.md`.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8147645349
+- Current-tree verification: On `develop`: Read the introduction of `.claude/skills/implement-task/SKILL.md`.
+- Resolution reference: docs(skills): [#3312] do not implement a merged draft that has no issue
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3373
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8147645349
 
@@ -307,8 +307,8 @@ F16 to F19 come from the body of da2ce7's review 6514393413, submitted on 2026-1
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3349#pullrequestreview-6514393413
 - Concern: The `orchestrator` and `implementer` agents and `docs/agents/orchestration.md` asked only for an approved specification, and the orchestrator recorded an answer without the spec-only pull request that a changed scope needs.
 - Solution: In the follow-up pull request, commit `docs(agents): [#3312] ask for a merged specification before an implementation starts`: The three documents ask for a specification that is approved and merged, or an exception of `create-issue`. The orchestrator sends an answer that changes the merged specification to "Plan The Work" in `create-issue`.
-- Current-tree verification: On the branch of the follow-up: Read "Before you start an agent" and "The loop of a task" in `.claude/agents/orchestrator.md`, the introduction of `.claude/agents/implementer.md`, and the hand-over table in `docs/agents/orchestration.md`.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8147645349
+- Current-tree verification: On `develop`: Read "Before you start an agent" and "The loop of a task" in `.claude/agents/orchestrator.md`, the introduction of `.claude/agents/implementer.md`, and the hand-over table in `docs/agents/orchestration.md`.
+- Resolution reference: docs(agents): [#3312] ask for a merged specification before an implementation starts
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3373
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8147645349
 
@@ -320,8 +320,8 @@ F16 to F19 come from the body of da2ce7's review 6514393413, submitted on 2026-1
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3349#pullrequestreview-6514393413
 - Concern: `create-feature-branch` asks for a matching specification in `docs/issues/open/` before a branch is created, which a spec-only branch cannot meet.
 - Solution: In the follow-up pull request, commit `docs(skills): [#3312] do not ask a spec-only branch for a specification in open`: For a spec-only branch, the skill checks only the issue.
-- Current-tree verification: On the branch of the follow-up: Read "Branch Name Validation" in `.claude/skills/create-feature-branch/SKILL.md`.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8147645349
+- Current-tree verification: On `develop`: Read "Branch Name Validation" in `.claude/skills/create-feature-branch/SKILL.md`.
+- Resolution reference: docs(skills): [#3312] do not ask a spec-only branch for a specification in open
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3373
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8147645349
 
@@ -338,6 +338,7 @@ F16 to F19 come from the body of da2ce7's review 6514393413, submitted on 2026-1
 - 2026-12-28 10:35 UTC - Recorded the maintainer's approval to fix the findings of review 6514393413 in #3373. The review was submitted on 2026-12-26 at 12:30 UTC, after the merge on 2026-12-25 at 19:54 UTC.
 - 2026-12-28 10:44 UTC - Pushed the fixes of F16 to F19 to the follow-up pull request #3373.
 - 2026-12-28 10:44 UTC - Recorded F16 to F19 and replied to them in a comment.
+- 2026-12-29 09:32 UTC - The follow-up pull request #3373 was merged on 2026-12-29 at 09:31 UTC. Changed F16 to F19 from `FOLLOW_UP` to `FIXED`, with the commit subjects now on `develop`. No thread is unresolved.
 
 ## Completion Rules
 

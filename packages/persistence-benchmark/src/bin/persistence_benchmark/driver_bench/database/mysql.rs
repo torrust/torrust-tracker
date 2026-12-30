@@ -9,6 +9,7 @@ use testcontainers::core::{IntoContainerPort, WaitFor};
 use testcontainers::runners::AsyncRunner;
 use testcontainers::{GenericImage, ImageExt};
 use torrust_tracker_configuration::v3_0_0::core::Core;
+use torrust_tracker_configuration::v3_0_0::database::tls::TlsMode;
 use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database};
 use torrust_tracker_core::databases::setup::initialize_database;
 
@@ -66,6 +67,8 @@ pub(super) async fn initialize(db_version: &str) -> Result<ActiveDatabase> {
             user: "root".to_string(),
             password: SecretString::from("test"),
             database: "torrust_tracker_bench".to_string(),
+            // The driver default, so the benchmark measures the same connection as before.
+            tls: TlsMode::Preferred.into(),
         })),
         ..Default::default()
     };

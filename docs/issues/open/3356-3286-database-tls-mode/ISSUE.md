@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: enhancement
-status: planned
+status: in-progress
 priority: p1
 epic: 3286
 github-issue: 3356
 spec-path: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
-branch: "3356-database-tls-mode-spec"
-related-pr: 3362
-last-updated-utc: "2026-12-28 09:48"
+branch: "3356-database-tls-mode"
+related-pr: 3393
+last-updated-utc: "2026-12-28 14:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -422,13 +422,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                              | Notes / Expected Output                                                                                                   |
 | --- | ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Add the `tls` table to schema 3.0.0               | Types, deserialization, the D3 errors, both serializations, unit tests for every row of D3. Every `ConnectionInfo` in the workspace gets an explicit mode so the workspace builds, and the two tests of `src/bootstrap/config.rs` that load the packaged MySQL and PostgreSQL files get their new expectation (D8), because those files stop loading as soon as the mode is mandatory. Depends on: nothing. |
-| T2  | TODO   | Put the mode and the CA in the connection URL     | The D4 mapping, with a unit test per mode and driver that parses the URL with the driver's own options type, plus the D5 tests. Depends on: T1. |
-| T3  | TODO   | Startup checks and the warning                    | The PostgreSQL environment check (D6), the `ca_cert_path` checks and the warning (D7), with unit tests, including a file with two certificates and a file with none. Depends on: T1.    |
-| T4  | TODO   | Default configurations and compose files          | D8: the comment in the two packaged files, and the compose files. The container and qBittorrent E2E workflows pass. Depends on: T1. |
-| T5  | TODO   | Tests against MySQL and PostgreSQL with TLS       | D10: the fixtures, the cases and the workflow steps. Verified by running them locally and in the workflow. Depends on: T2. |
-| T6  | TODO   | Documentation                                     | D9. Verified by `linter all` and by following the two worked examples in M3 and M4. Depends on: T1 to T3.                 |
-| T7  | TODO   | Manual verification and the audit draft           | The scenarios below, recorded; the status of finding 01 says the fix is implemented. Depends on: T1 to T6.               |
+| T1  | DONE   | Add the `tls` table to schema 3.0.0               | Types, deserialization, the D3 errors, both serializations, unit tests for every row of D3. Every `ConnectionInfo` in the workspace gets an explicit mode so the workspace builds, and the two tests of `src/bootstrap/config.rs` that load the packaged MySQL and PostgreSQL files get their new expectation (D8), because those files stop loading as soon as the mode is mandatory. Depends on: nothing. |
+| T2  | DONE   | Put the mode and the CA in the connection URL     | The D4 mapping, with a unit test per mode and driver that parses the URL with the driver's own options type, plus the D5 tests. Depends on: T1. |
+| T3  | DONE   | Startup checks and the warning                    | The PostgreSQL environment check (D6), the `ca_cert_path` checks and the warning (D7), with unit tests, including a file with two certificates and a file with none. Depends on: T1.    |
+| T4  | DONE   | Default configurations and compose files          | D8: the comment in the two packaged files, and the compose files. The container and qBittorrent E2E workflows pass. Depends on: T1. |
+| T5  | DONE   | Tests against MySQL and PostgreSQL with TLS       | D10: the fixtures, the cases and the workflow steps. Verified by running them locally and in the workflow. Depends on: T2. |
+| T6  | DONE   | Documentation                                     | D9. Verified by `linter all` and by following the two worked examples in M3 and M4. Depends on: T1 to T3.                 |
+| T7  | DONE   | Manual verification and the audit draft           | The scenarios below, recorded; the status of finding 01 says the fix is implemented. Depends on: T1 to T6.               |
 
 ## Commit Points
 
@@ -455,12 +455,12 @@ Arrange-Act-Assert comparison and record the review in the task evidence. Sign e
 - [x] Folder-style spec drafted in `docs/issues/drafts/3286-database-tls-mode/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
+- [x] Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
@@ -504,6 +504,14 @@ the model that produced them.
   configurations, the persistence benchmark, two statements about the driver, the workflow's
   path filter, the exception to the startup-read rule, and the links from finding 01 and the
   EPIC. Nothing was run against a database. - `review-finding:pr-3362-f3` to `review-finding:pr-3362-f12`
+- 2026-12-28 14:15 UTC - Claude Code (Claude Sonnet 5.6) - Implemented T1 to T7. An independent review
+  agent found that a byte order mark or a `TRUSTED CERTIFICATE` block could hide a second
+  certificate from the one-certificate check, that the warnings were not asserted, a false safety
+  comment in a test and a wrong statement about v2 in the migration guide; all are fixed. M5 used a
+  local relay instead of `tcpdump`, which needs root. The `sqlx` assumptions of the Risks section
+  held: the URL carries the settings and `verify_full` works, so no ADR is needed. No retrospective:
+  no material design change. - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-28 14:20 UTC - Claude Code (Claude Sonnet 5.6) - Opened the implementation pull request #3393. - PR #3393
 
 ## Acceptance Criteria
 
@@ -561,12 +569,12 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                                              | Expected Result                                                                 | Status | Evidence                                     |
 | --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Upgrade without a mode                     | Start the tracker binary with a MySQL configuration that was valid before this change                                                     | It exits with the AC1 error; the message is enough to fix the file              | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | The container without a mode               | Run the built image with only `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__DRIVER=mysql`, then again with the `...__TLS__MODE` variable | The first run exits with the AC1 error; the second reaches the database connection | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | MySQL with `verify_full`                   | Follow the MySQL example of `docs/database-tls.md` with a local MySQL container; then change the CA file to another CA                    | The tracker starts and announces are persisted; with the other CA it exits      | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | PostgreSQL with `verify_full`              | Follow the PostgreSQL example of `docs/database-tls.md`; then change `host` to a name that is not in the certificate                      | The tracker starts; with the other name it exits                                | TODO   | `manual-verification-evidence.md` section V4 |
-| M5  | The traffic is encrypted                   | With `required`, capture the database port with `tcpdump` while the tracker starts; repeat with `disabled`                                | No readable SQL with `required`; readable SQL with `disabled`                   | TODO   | `manual-verification-evidence.md` section V5 |
-| M6  | The warning and the PostgreSQL environment | Start with `required` and read the log; start with `PGSSLROOTCERT` set                                                                    | One warning that the server is not verified; the second start exits (AC6)       | TODO   | `manual-verification-evidence.md` section V6 |
+| M1  | Upgrade without a mode                     | Start the tracker binary with a MySQL configuration that was valid before this change                                                     | It exits with the AC1 error; the message is enough to fix the file              | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | The container without a mode               | Run the built image with only `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__DRIVER=mysql`, then again with the `...__TLS__MODE` variable | The first run exits with the AC1 error; the second reaches the database connection | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | MySQL with `verify_full`                   | Follow the MySQL example of `docs/database-tls.md` with a local MySQL container; then change the CA file to another CA                    | The tracker starts and announces are persisted; with the other CA it exits      | DONE   | `manual-verification-evidence.md` section V3 |
+| M4  | PostgreSQL with `verify_full`              | Follow the PostgreSQL example of `docs/database-tls.md`; then change `host` to a name that is not in the certificate                      | The tracker starts; with the other name it exits                                | DONE   | `manual-verification-evidence.md` section V4 |
+| M5  | The traffic is encrypted                   | With `required`, capture the database port with `tcpdump` while the tracker starts; repeat with `disabled`                                | No readable SQL with `required`; readable SQL with `disabled`                   | DONE   | `manual-verification-evidence.md` section V5 |
+| M6  | The warning and the PostgreSQL environment | Start with `required` and read the log; start with `PGSSLROOTCERT` set                                                                    | One warning that the server is not verified; the second start exits (AC6)       | DONE   | `manual-verification-evidence.md` section V6 |
 
 Notes:
 
@@ -586,18 +594,18 @@ so running it by hand is the verification.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
-| AC8   | TODO                   |          |
-| AC9   | TODO                   |          |
-| AC10  | TODO                   |          |
-| AC11  | TODO                   |          |
-| AC12  | TODO                   |          |
+| AC1   | TODO                   | Unit tests in `database/tls.rs`; V1 |
+| AC2   | TODO                   | Unit tests in `database/tls.rs`, one per row of D3 |
+| AC3   | TODO                   | Existing SQLite and no-database tests of the workspace |
+| AC4   | TODO                   | `tls_url_tests` in `databases/setup.rs` |
+| AC5   | TODO                   | `tls_url_tests` in `databases/setup.rs` |
+| AC6   | TODO                   | Unit tests in `databases/tls.rs`; V6 |
+| AC7   | TODO                   | Unit tests in `databases/tls.rs` |
+| AC8   | TODO                   | Unit tests in `databases/tls.rs`; V6 |
+| AC9   | TODO                   | `tests/database_tls.rs` of `torrust-tracker-core`, run locally on MySQL 8.0 and 8.4 and PostgreSQL 14, 16 and 17; the workflow runs on the pull request |
+| AC10  | TODO                   | V2; tests in `src/bootstrap/config.rs`; the qBittorrent E2E runs are left to CI |
+| AC11  | TODO                   | `docs/database-tls.md` and the links to it |
+| AC12  | TODO                   | Finding 01 and the EPIC |
 
 ## Decisions
 

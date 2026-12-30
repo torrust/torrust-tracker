@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-28 13:40"
+last-updated-utc: "2026-12-29 14:29"
 semantic-links:
   skill-links:
     - create-issue
@@ -194,6 +194,9 @@ are handled in public.
   [specification](../3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
 - Finding 10, the installer pin: [issue #3354](https://github.com/torrust/torrust-tracker/issues/3354),
   [specification](../3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md).
+- The security section of the [Release Plan](#release-plan), done:
+  [issue #3353](https://github.com/torrust/torrust-tracker/issues/3353),
+  [specification](../../closed/3353-3286-security-guide-for-operators/ISSUE.md).
 
 A subissue, with its GitHub issue and its spec, is created when work on a
 finding starts. The finding file is the input for that spec. On 2026-12-14 the specs for finding
@@ -360,6 +363,10 @@ the model that produced them.
   findings table, the subissue list and the finding file. - [Subissues](#subissues)
 - 2026-12-25 21:07 UTC - Claude Code (Claude Sonnet 5.6) - Implemented the installer pin of finding 10
   (subissue #3354) and listed it under "Subissues". - [Subissues](#subissues)
+- 2026-12-25 21:12 UTC - Claude Code (Claude Fable 5.2) - The security section of the
+  [Release Plan](#release-plan) is issue #3353. Its specification was merged with pull request
+  #3360, and pull request #3381 adds the page, `docs/security/operator-guide.md`. -
+  [specification](../../closed/3353-3286-security-guide-for-operators/ISSUE.md)
 
 ## Acceptance Criteria
 

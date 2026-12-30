@@ -13,6 +13,7 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
+use camino::Utf8PathBuf;
 use sqlx::Error as SqlxError;
 use sqlx::error::ErrorKind;
 use sqlx::migrate::MigrateError;
@@ -114,6 +115,32 @@ pub enum Error {
     /// missing manual migrations before upgrading.
     #[error("Cannot upgrade {driver} database: {reason}")]
     LegacyDatabaseNotMigrated { reason: String, driver: Driver },
+
+    /// Indicates that an environment variable would change the TLS settings of the `PostgreSQL`
+    /// connection behind the back of the configuration.
+    #[error(
+        "`{variable}` is set: database TLS settings come only from `[core.database.tls]`. Unset the variable (see docs/database-tls.md)"
+    )]
+    PostgresTlsVariableSet { variable: &'static str },
+
+    /// Indicates that the configured CA file cannot be read.
+    #[error("Cannot read `core.database.tls.ca_cert_path` file {path} of the {driver} database: {source}")]
+    UnreadableCaFile {
+        path: Utf8PathBuf,
+        source: DynError,
+        driver: Driver,
+    },
+
+    /// Indicates that the configured CA file does not hold exactly one certificate. The driver
+    /// would read only the first one.
+    #[error(
+        "`core.database.tls.ca_cert_path` file {path} of the {driver} database must hold exactly one certificate, found {found}. Keep only the CA that signed the server certificate, or leave `ca_cert_path` unset and add the CAs to the system trust store (see docs/database-tls.md)"
+    )]
+    CaFileCertificateCount {
+        path: Utf8PathBuf,
+        found: usize,
+        driver: Driver,
+    },
 }
 
 impl From<(SqlxError, Driver)> for Error {

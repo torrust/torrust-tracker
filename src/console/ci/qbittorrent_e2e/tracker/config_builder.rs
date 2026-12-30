@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use anyhow::Context;
 use secrecy::SecretString;
 use torrust_tracker_configuration::v3_0_0::Configuration;
+use torrust_tracker_configuration::v3_0_0::database::tls::TlsMode;
 use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database};
 use torrust_tracker_configuration::v3_0_0::health_check_api::HealthCheckApi;
 use torrust_tracker_configuration::v3_0_0::http_tracker::HttpTracker;
@@ -142,17 +143,26 @@ impl TrackerConfig {
                 &self.database_path,
                 "mysql://",
                 3306,
+                // The official MySQL image enables TLS with its own certificates.
+                TlsMode::Required,
             )?)),
             DatabaseDriver::PostgreSQL => Ok(Database::PostgreSQL(connection_info_from_url(
                 &self.database_path,
                 "postgresql://",
                 5432,
+                // The official PostgreSQL image starts with TLS off.
+                TlsMode::Disabled,
             )?)),
         }
     }
 }
 
-fn connection_info_from_url(url: &str, expected_scheme: &str, default_port: u16) -> anyhow::Result<ConnectionInfo> {
+fn connection_info_from_url(
+    url: &str,
+    expected_scheme: &str,
+    default_port: u16,
+    tls_mode: TlsMode,
+) -> anyhow::Result<ConnectionInfo> {
     let authority_and_database = url
         .strip_prefix(expected_scheme)
         .with_context(|| format!("database URL must start with '{expected_scheme}'"))?;
@@ -180,6 +190,7 @@ fn connection_info_from_url(url: &str, expected_scheme: &str, default_port: u16)
         user: user.to_string(),
         password: SecretString::from(password.to_string()),
         database: database.to_string(),
+        tls: tls_mode.into(),
     })
 }
 
