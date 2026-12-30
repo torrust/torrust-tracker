@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: 3286
 github-issue: 3354
-spec-path: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
+spec-path: docs/issues/closed/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
 branch: "3354-pin-cargo-binstall-in-container-build"
 related-pr: 3391
-last-updated-utc: "2026-12-28 17:55"
+last-updated-utc: "2026-12-29 12:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -30,9 +30,9 @@ semantic-links:
 # Issue #3354 - Pin and verify the `cargo-binstall` download in the container build
 
 Parent EPIC: #3286, the cryptography audit
-([`EPIC.md`](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)). This issue is the part of
+([`EPIC.md`](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)). This issue is the part of
 finding 10
-([build and release supply chain](../3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md))
+([build and release supply chain](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md))
 that goes before the next major release.
 
 ## Goal
@@ -255,11 +255,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -271,7 +271,7 @@ the model that produced them.
   script at `main`, downloaded the two `v1.29.0` archives and computed their checksums, and ran
   the proposed commands once in a `rust:slim-trixie` container (x86_64): the checksum check
   passed and `cargo binstall -V` printed `1.29.0`. -
-  [finding 10](../3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md)
+  [finding 10](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md)
 - 2026-12-14 20:12 UTC - Claude Code (Claude Fable 5.2) - The EPIC got its GitHub issue (#3286)
   on 2026-12-14, so this draft became its subissue: folder renamed with the `3286-` prefix,
   `epic: 3286`. `cargo-binstall` `v1.30.0` was released on 2026-12-12: moved the proposed pin
@@ -315,30 +315,40 @@ the model that produced them.
   with #3357. Moved the `semantic-links` block of the `update-dependencies` skill under `metadata`,
   as Greptile and CodeRabbit asked. The maintainer approved it on 2026-12-28 in the working session.
   Seven other skills have the same misplaced block; they are not part of this issue. - #3391
+- 2026-12-29 12:25 UTC - Task reviewer (Claude Opus 5.6) - Verified AC1 to AC7 on the merged commit, in a separate agent
+  session. It ran the wrong-checksum build of the `tester` stage again (it fails at the check) and
+  read the CI logs. The local release build (V1) and the `chef` case of V2 were checked against the
+  recorded evidence, not run again. `linter all` was read in the CI log of the `Unit` jobs. -
+  [Acceptance Verification](#acceptance-verification)
+- 2026-12-29 12:25 UTC - Claude Code (Claude Opus 5.6) - Pull request #3391 merged on 2026-12-29 and closed #3354. Archived
+  the spec to `docs/issues/closed/`. Applied the corrections of the review: "Automatic Checks" said
+  that `linter all` runs `hadolint`, V4 did not name the run of the final head, and finding 10 still
+  described the installer as present. - #3391
 
 ## Acceptance Criteria
 
-- [ ] AC1: The `Containerfile` contains no download from a branch or from
+- [x] AC1: The `Containerfile` contains no download from a branch or from
       `releases/latest`: `cargo-binstall` comes from the release URL of one fixed version.
-- [ ] AC2: The build checks the SHA-256 of the downloaded archive against a value committed in
+- [x] AC2: The build checks the SHA-256 of the downloaded archive against a value committed in
       the `Containerfile` before unpacking it, and a wrong value makes the build fail at that
       step.
-- [ ] AC3: The version and the checksums are written in one place in the `Containerfile`.
-- [ ] AC4: The `release` target builds locally on x86_64, and the `Container` workflow passes on
+- [x] AC3: The version and the checksums are written in one place in the `Containerfile`.
+- [x] AC4: The `release` target builds locally on x86_64, and the `Container` workflow passes on
       the pull request.
-- [ ] AC5: `docs/containers.md` documents how to update the pin, and the `update-dependencies`
+- [x] AC5: `docs/containers.md` documents how to update the pin, and the `update-dependencies`
       skill links to it.
-- [ ] AC6: `.hadolint.yaml` no longer describes the `curl | bash` trade-off.
-- [ ] AC7: Finding 10 and the EPIC progress log link this issue.
-- [ ] `linter all` exits with code `0`
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] AC6: `.hadolint.yaml` no longer describes the `curl | bash` trade-off.
+- [x] AC7: Finding 10 and the EPIC progress log link this issue.
+- [x] `linter all` exits with code `0`
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
 ### Automatic Checks
 
-- `linter all` (includes `hadolint` on the `Containerfile`).
+- `linter all`.
+- `hadolint` on the `Containerfile`: the pre-commit hook and the `Container` workflow run it.
 - The `Container` workflow on the pull request (`Test (Docker)` job: builds the `release` target
   and runs the E2E suite against the image).
 - No Rust code changes, so no new unit test. The checksum check is exercised by M2.
@@ -378,13 +388,13 @@ Notes:
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
+| AC1   | DONE                   | `Containerfile`: both stages download from `releases/download/v${CARGO_BINSTALL_VERSION}/`, version `1.31.0`; no `curl \| bash`, `releases/latest` or branch URL is left |
+| AC2   | DONE                   | V2; the reviewer ran the `tester` case again on the merged tree: exit 1, `/tmp/cargo-binstall.tgz: FAILED` |
+| AC3   | DONE                   | `Containerfile`: the values are only in the global `ARG`s; the stages declare them again without a value |
+| AC4   | DONE                   | V1 (not run again by the reviewer) and V4, with the `Container` run of the final head |
+| AC5   | DONE                   | `docs/containers.md`, "Pinned Build Tools"; Step 1c of the `update-dependencies` skill links to it |
+| AC6   | DONE                   | `.hadolint.yaml`: the DL4006 rationale describes only the pipes that remain |
+| AC7   | DONE                   | Finding 10 and the EPIC progress log name #3354 |
 
 ## Risks and Trade-offs
 
@@ -412,7 +422,7 @@ Notes:
 
 ## References
 
-- Finding 10: [build and release supply chain](../3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md)
-- EPIC: [cryptography audit and post-quantum readiness](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)
+- Finding 10: [build and release supply chain](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/10-build-and-release-supply-chain.md)
+- EPIC: [cryptography audit and post-quantum readiness](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)
 - Related PRs: #3217 (the audit draft), #3361 (this spec), #3391 (the implementation)
 - Related issues: #2853 (the last change to the same `Containerfile` stages)

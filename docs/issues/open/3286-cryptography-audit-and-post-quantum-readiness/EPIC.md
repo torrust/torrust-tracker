@@ -115,7 +115,7 @@ author's proposal, not a decision.
 | 07  | [REST API token recipe gives 80 bits](findings/07-rest-api-token-recommendations.md)                                        | Low      | Documentation; an API change         | No      |
 | 08  | [HTTP tracker authentication keys are stored in plain text](findings/08-http-tracker-keys-stored-in-plain-text.md)          | Medium   | Our change, with a migration         | No      |
 | 09  | [UDP connection cookie construction](findings/09-udp-connection-cookie-construction.md)                                     | Low      | Research; maybe no change            | No      |
-| 10  | [The build downloads unverified code; releases are not signed](findings/10-build-and-release-supply-chain.md)               | Medium   | Our change                           | No      |
+| 10  | [The build downloads unverified code; releases are not signed](findings/10-build-and-release-supply-chain.md) (#3354, the installer pin) | Medium   | Our change                           | No      |
 | 11  | [The health check API has no TLS option](findings/11-health-check-api-has-no-tls.md)                                        | Low      | A decision; maybe no change          | No      |
 
 ## Release Plan
@@ -193,7 +193,7 @@ are handled in public.
 - Finding 03: [issue #3357](https://github.com/torrust/torrust-tracker/issues/3357),
   [specification](../3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
 - Finding 10, the installer pin: [issue #3354](https://github.com/torrust/torrust-tracker/issues/3354),
-  [specification](../3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md).
+  [specification](../../closed/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md). Done.
 - The security section of the [Release Plan](#release-plan), done:
   [issue #3353](https://github.com/torrust/torrust-tracker/issues/3353),
   [specification](../../closed/3353-3286-security-guide-for-operators/ISSUE.md).
@@ -367,6 +367,8 @@ the model that produced them.
   [Release Plan](#release-plan) is issue #3353. Its specification was merged with pull request
   #3360, and pull request #3381 adds the page, `docs/security/operator-guide.md`. -
   [specification](../../closed/3353-3286-security-guide-for-operators/ISSUE.md)
+- 2026-12-29 12:25 UTC - Claude Code (Claude Opus 5.6) - The installer pin of finding 10 (#3354) merged in pull request
+  #3391. Its spec is archived, and finding 10 says what is left. - [Subissues](#subissues)
 
 ## Acceptance Criteria
 

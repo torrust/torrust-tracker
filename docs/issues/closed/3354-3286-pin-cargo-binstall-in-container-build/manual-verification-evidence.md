@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
-last-updated-utc: "2026-12-28 13:48"
+issue-spec: docs/issues/closed/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md
+last-updated-utc: "2026-12-29 12:25"
 ---
 
 # Manual Verification Evidence
@@ -145,6 +145,10 @@ The run and the job ended with `success`. The two `Publish` jobs were skipped. S
 #### Conclusion
 
 As expected. CI checked the archive in both stages.
+
+That run was on a head before two rebases. The run of the final head,
+<https://github.com/torrust/torrust-tracker/actions/runs/52353560453>, also passed, and its log shows
+`/tmp/cargo-binstall.tgz: OK` in both stages.
 
 ## Failures and Follow-up
 

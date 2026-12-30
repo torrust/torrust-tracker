@@ -28,8 +28,9 @@ Several separate points. They may become separate issues:
 
 ## Where
 
-- `Containerfile:27` and `:46`: the `cargo-binstall` installer, `curl | bash`.
-- `Containerfile:14`, `:37`, `:60`, `:242`: base images by tag.
+- `Containerfile`: the `cargo-binstall` installer, `curl | bash`, in the stages `chef` and `tester`
+  (removed by #3354).
+- `Containerfile`: base images by tag, in the stages `chef`, `tester`, `gcc` and `runtime`.
 - `.github/workflows/`: actions by tag.
 
 ## Risk
@@ -41,13 +42,13 @@ end in the published image. Users of the image have no way to check where it cam
 
 - **Pinning the `cargo-binstall` installer goes before the next tracker release** (maintainer,
   2026-12-10). The other points of this finding wait.
-  The pin is [#3354](../../3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md): the first
-  point under "Problem" describes the build before it.
+  The pin is [#3354](../../../closed/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md): the first
+  point under "Problem" and under "Where" describes the build before it.
 
 ## Ideas for the fix
 
-- Pin the `cargo-binstall` installer to a release and verify its checksum, or install the tool
-  another way.
+- Done in #3354: pin the `cargo-binstall` installer to a release and verify its checksum, or
+  install the tool another way.
 - Pin actions to a full commit SHA, with the dependency updater keeping them current.
 - Base images by digest: a trade-off, because a digest does not receive automatic security
   fixes. Needs a decision.
@@ -66,6 +67,7 @@ end in the published image. Users of the image have no way to check where it cam
 
 ## Not verified
 
-- The `cargo-binstall` installer's own integrity checks.
+- How `cargo-binstall` verifies the tools it installs in the build (`cargo-nextest` and
+  `torrust-cargo-chef`). Its own archive is verified since #3354.
 - Which signing tools support post-quantum signatures.
 - Whether the published release images carry a provenance attestation.
