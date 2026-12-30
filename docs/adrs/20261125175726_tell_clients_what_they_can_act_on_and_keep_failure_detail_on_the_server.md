@@ -296,6 +296,7 @@ REST API (v1 statuses and body shapes unchanged, rule 10):
 | No token | Refused | 500 | `Unhandled rejection: Err { reason: "unauthorized" }` | `Unhandled rejection: Err { reason: "unauthorized: send the header Authorization: Bearer <token>" }` |
 | Wrong token | Refused | 500 | `... reason: "token not valid" }` | `... reason: "unauthorized: the token is not valid" }` |
 | Malformed `Authorization` header | Bad request | 500 | `... reason: "unknown token provided" }` | `... reason: "unauthorized: the Authorization header must be Bearer <token>" }` |
+| Token only in the `token` query parameter (amendment of 2026-12-30) | Refused | 500 | (a configured token was served) | `... reason: "unauthorized: the token query parameter is not accepted, send the header Authorization: Bearer <token>" }` |
 | Key add, generate, delete or reload fails in the database | Internal | 500 | `... reason: "failed to <op>: <driver text>" }` | `... reason: "failed to <op>: internal tracker error (request id: <id>)" }` |
 | Duplicate key | Bad request | 500 (rule 10) | `... reason: "failed to add key: The <driver> database already holds this authentication key" }` | `... reason: "failed to add key: the tracker already holds this authentication key" }` |
 | Whitelist add, remove or reload fails in the database | Internal | 500 | `... reason: "failed to <op>: <driver text>" }` | `... reason: "failed to <op>: internal tracker error (request id: <id>)" }` |
@@ -367,6 +368,11 @@ failed: <join error>`.
   rule 7 no longer says that bad requests and refusals keep their current logging. It links the ADR
   that sets their levels. The rule itself (one `ERROR` event per internal failure) is unchanged, and
   that ADR reuses it.
+- 2026-12-30, [issue #3388](https://github.com/torrust/torrust-tracker/issues/3388): the REST API table
+  has a new row. The REST API no longer accepts the admin token in the `token` query parameter, and
+  a request that sends it only there is refused with a text that says to send the header, so that
+  the operator of an old client reads the cause. It removes an accepted input of v1 for a security
+  reason; the status and the body shape of v1 stay (rule 10).
 
 ## References
 

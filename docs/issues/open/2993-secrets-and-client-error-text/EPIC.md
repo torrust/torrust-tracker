@@ -6,7 +6,7 @@ epic: null
 github-issue: 2993
 spec-path: docs/issues/open/2993-secrets-and-client-error-text/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-28 12:31"
+last-updated-utc: "2026-12-30 14:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -195,7 +195,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 1 | #2999 - SI-A Keep secrets out of errors, logs and output | [`2999-2993-si-a-keep-secrets-out-of-errors-and-logs/ISSUE.md`](../../closed/2999-2993-si-a-keep-secrets-out-of-errors-and-logs/ISSUE.md) | DONE | A bug class with the listed cases A1 to A10 and A12. Was to start after SI-5 of EPIC #2912 (#3001) merged; it merged on 2026-11-23 |
 | 2 | #3000 - SI-B Define and apply the client error text policy | [`3000-2993-si-b-client-error-text-policy/ISSUE.md`](../../closed/3000-2993-si-b-client-error-text-policy/ISSUE.md) | DONE | Starts with an ADR; implementation after the maintainer accepts the ADR. May start in parallel with SI-A, but it touches the same error types, so run them one after the other |
 | 3 | #3116 - SI-C Close the health-check scenario M6b left open by SI-B | [`3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md`](../../closed/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md) | DONE | Added on 2026-12-01 after SI-B closed with M4b and M6b `BLOCKED`. Evidence and one test only. Pull request 3118 (spec) merged on 2026-12-01 and pull request 3129 (implementation) on 2026-12-02; #3116 is closed and its spec archived. M4b went to the standalone issue #3121, outside this EPIC |
-| 4 | #3388 - SI-D The REST API accepts the admin token only in the `Authorization` header | [`3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md`](../3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md) | TODO | Added on 2026-12-28. The maintainer decided on 2026-12-10 that the server stops accepting the `token` query parameter before the next tracker release; a breaking change of the REST API v1. Spec-first: the spec-only pull request merges before the code |
+| 4 | #3388 - SI-D The REST API accepts the admin token only in the `Authorization` header | [`3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md`](../3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md) | IN_PROGRESS | Added on 2026-12-28. The maintainer decided on 2026-12-10 that the server stops accepting the `token` query parameter before the next tracker release; a breaking change of the REST API v1. Spec-first: the spec-only pull request merges before the code |
 
 Both sub-issue specifications were approved by the maintainer on 2026-11-23 and their GitHub issues created, #2999 (SI-A) and #3000 (SI-B).
 
@@ -232,13 +232,13 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - [x] Epic spec drafted in `docs/issues/drafts/` and moved to `docs/issues/open/`
 - [x] Epic spec reviewed and approved by user/maintainer
 - [x] GitHub epic issue created and issue number added to this spec
-- [x] Subissues created and linked in this spec (#2999 and #3000 are linked as GitHub sub-issues of #2993, checked on 2026-12-01; #3116, SI-C, is created, listed and done, but still waits for the maintainer's GitHub sub-issue link; #3388, SI-D, was created on 2026-12-28 and waits for the same link)
+- [x] Subissues created and linked in this spec (#2999, #3000, #3116 and #3388 are GitHub sub-issues of #2993, checked on 2026-12-30)
 - [x] Subissue statuses kept up to date in the `Subissues` table
 - [x] For each implemented subissue: automatic checks completed and recorded
 - [ ] For each implemented subissue: manual verification completed and recorded (SI-A: all scenarios run. SI-B: M6b closed by SI-C (#3116); M4b not run, moved to the standalone issue #3121, see AC6 and the Outcome)
 - [x] For each implemented subissue: acceptance criteria reviewed post-implementation
 - [x] For each implemented subissue: implementation completion review recorded
-- [ ] Epic acceptance criteria reviewed and checked off (AC1 is open until SI-C, #3116, and SI-D, #3388, are linked as sub-issues)
+- [ ] Epic acceptance criteria reviewed and checked off (AC1 to AC13 are met; SI-D, #3388, is not done, and the review is repeated when it is)
 - [ ] Epic issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -256,6 +256,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - 2026-12-28 12:14 UTC - Claude Code (Claude Fable 5.2), SI-D session - Added SI-D (#3388) as row 4 of the Subissues table, after the maintainer approved its specification on 2026-12-28. "Left open" now names it, AC1 waits for its GitHub sub-issue link, and AC4 is open again until it is done. The Outcome line "The server still accepts both" changes with its implementation.
 - 2026-12-28 12:17 UTC - Claude Code (Claude Fable 5.2), SI-D session - Corrected the exit code in the bullet "UDP trackers are not started in private mode" of the inventory, on the maintainer's decision of 2026-12-28: a configuration error exits with code `2` (`USAGE_ERROR` in `src/bootstrap/exit_code.rs`; `docs/logging.md`, "Exit codes"), not `1`. SI-3 of EPIC #2387 has not landed: the tracker still only warns.
 - 2026-12-28 12:31 UTC - Claude Code (Claude Fable 5.2), SI-D session - Correction of the entry of 2026-12-28 12:14 UTC, from the review of pull request 3392 (review-finding:pr-3392-f2): AC4 is not open again. AC4 asks that the EPIC status reflects the actual state of the linked subissues, and row 4 listed as `TODO` does. Its evidence row is `DONE` again, and the workflow checkpoint no longer names AC4. That SI-D is not done is recorded under "Left open".
+- 2026-12-30 14:39 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Updated in the implementation pull request of SI-D (#3388): row 4 is `IN_PROGRESS`, the release notes say that the server refuses `?token=`, and AC1 is `DONE` because the maintainer added the sub-issue links.
 
 ## Maintainer Decisions
 
@@ -296,7 +297,7 @@ The REST API messages for an uploaded key (A2) follow the same pattern: the leng
 
 ## Acceptance Criteria
 
-- [ ] All required subissues are created and linked. (SI-C, #3116, and SI-D, #3388, are created; their GitHub sub-issue links are the maintainer's to add.)
+- [x] All required subissues are created and linked.
 - [x] Implementation order is explicit and justified.
 - [x] Dependencies and blockers are documented and current.
 - [x] Epic status reflects actual state of linked subissues.
@@ -316,10 +317,10 @@ Reviewed on 2026-12-01 by the EPIC coordinator against the archived specificatio
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | #2999 and #3000 are created and linked as GitHub sub-issues of #2993, and listed in the Subissues table. SI-C (#3116) was added on 2026-12-01 as row 3; it is `DONE` and closed, and its GitHub sub-issue link is the maintainer's to set; AC1 stays open until the link exists. SI-D (#3388) was added on 2026-12-28 as row 4; its GitHub sub-issue link is also the maintainer's to set. |
+| AC1 | DONE | #2999, #3000, #3116 and #3388 are GitHub sub-issues of #2993 (`gh-bot api repos/torrust/torrust-tracker/issues/2993/sub_issues`, 2026-12-30) and are listed in the Subissues table. |
 | AC2 | DONE | Delivery Strategy: SI-A first (a bug class with known cases), then SI-B (ADR before code); one session at a time (decision 7 of 2026-11-23). |
 | AC3 | DONE | Relation to EPIC #2912 and References: #2912 SI-4 and SI-5 merged first; the overlap with EPIC #2387 (SI-19 after SI-A) and the inputs for EPIC #144 are recorded. |
-| AC4 | DONE | Rows 1 and 2 of the Subissues table (#2999 and #3000) are `DONE` and closed; row 3 (SI-C, #3116) is `DONE` and closed (pull request 3129, 2026-12-02); the EPIC stays open for the reasons under "Left open". Row 4 (SI-D, #3388), added on 2026-12-28, is `TODO`, which is its actual state: its specification is approved and its implementation has not started. |
+| AC4 | DONE | Rows 1 and 2 of the Subissues table (#2999 and #3000) are `DONE` and closed; row 3 (SI-C, #3116) is `DONE` and closed (pull request 3129, 2026-12-02); the EPIC stays open for the reasons under "Left open". Row 4 (SI-D, #3388), added on 2026-12-28, is `IN_PROGRESS`, which is its actual state: its implementation is in review. |
 | AC5 | DONE | SI-A: `ISSUE.md` checkpoints and `manual-verification-evidence.md` sections T3 to T7b (red runs and mutations). SI-B: `manual-verification-evidence.md` T4 to T7b; `linter all` and the workspace tests pass in both. |
 | AC6 | DONE | SI-A: scenarios M1 to M7 all `DONE` (`manual-verification-evidence.md` T9). SI-B: M1, M2, M3, M4a, M5 and M6a `DONE`; M4b (database down on MySQL or PostgreSQL) is `BLOCKED`, covered only by the driver unit tests and moved on 2026-12-01 to the standalone issue #3121 (see Outcome); M6b (failed probe and shutting down of the health-check API) was `BLOCKED` and was closed by SI-C (#3116) on 2026-12-01: the four failed-probe contract tests with the manual run waived, scenario M1 on the binary and a new executable-boundary test (see its `manual-verification-evidence.md`). |
 | AC7 | DONE | The Acceptance Verification table of each `ISSUE.md`, each row with its evidence. SI-B's checkpoint "Reviewer validated acceptance criteria" stays unticked: the review was the author's (its progress log, 2026-12-01 09:19 UTC). |
@@ -336,7 +337,8 @@ Both phases are done. A peer key or an admin token is no longer kept in an error
 
 ### For the release notes
 
-- The REST client sends the admin token only in the `Authorization` header, never as `?token=` (SI-A). The server still accepts both.
+- The REST client sends the admin token only in the `Authorization` header, never as `?token=` (SI-A).
+- **Breaking (REST API):** the server no longer accepts the admin token in the `token` query parameter (`?token=<token>`). Send it in the header `Authorization: Bearer <token>`. A request with only `?token=` is refused with `unauthorized: the token query parameter is not accepted, send the header Authorization: Bearer <token>` (status `500`, as every authentication failure of API v1). Update scripts, monitoring and clients before you upgrade: in `curl`, `-H "Authorization: Bearer <token>"`; in a Prometheus scrape configuration, replace `params: token: [...]` with an `authorization` block (`type: Bearer`, `credentials` or `credentials_file`). The REST client of this workspace (`torrust-tracker-rest-api-client`) already sends the header. In the crate `torrust-tracker-axum-rest-api-server`, the public type `v1::middlewares::auth::QueryParams` is removed (SI-D).
 - Public API changes in workspace crates (SI-A): `ConnectionInfo::api_token` is `Option<SecretString>` and `ConnectionInfo` is no longer `Clone`; `UnableToReadKey`, `PeerKeyError::InvalidKey` and `AuthKeyError::InvalidKey` no longer have a `key` field; `Key` prints `Key([REDACTED])` in `Debug`; `PeerKey`'s `Display` no longer prints the key.
 - Request logs of the HTTP tracker, the REST API and the health-check API show `***` in place of the peer key path segment and of the `token` query parameter, and the generated key is no longer logged (SI-A).
 - Client error texts changed on every protocol, as listed in the ADR `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` (SI-B). A client that matched on the old text must be updated. On the HTTP tracker and the UDP tracker, an internal failure reads `Internal tracker error: the <operation> could not be completed, try again later (request id: <id>)`; on the REST API v1, the reason reads `failed to <operation>: internal tracker error (request id: <id>)` (ADR rule 2). Status codes and body shapes are unchanged.

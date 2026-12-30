@@ -11,6 +11,8 @@ semantic-links:
 
 # Adopt `secrecy` for Sensitive Values
 
+> Amended: see [Amendments](#amendments).
+
 ## Description
 
 Credentials represented as plain `String` values can be accidentally disclosed by
@@ -58,13 +60,13 @@ sensitive in-memory values.
   - An error never keeps or prints a secret, and a message never repeats a malformed one. It states
     what is wrong with it: the length received, or the rule for its characters, or that it is not
     registered or has expired. Facts about the client's own input are not secrets; the secret is.
-  - The BEP 3 clients put the peer key in the URL path (`/announce/<key>`), and a client may put
-    the admin token in the query. A server logs a request URI only through the shared redaction
+  - The BEP 3 clients put the peer key in the URL path (`/announce/<key>`), and an old client may
+    still put the admin token in the query. A server logs a request URI only through the shared redaction
     (`torrust_tracker_axum_server::request_log`), which replaces what follows `/announce/`,
     `/scrape/` and `/key/` and the `token` query value with `***`, in the log event and in the span.
-    The token travels in the `Authorization: Bearer` header; a client and the documentation use the
-    header, never the query. The header keeps the token out of logged URLs; protecting it in
-    transit needs HTTPS.
+    The token travels in the `Authorization: Bearer` header, and the REST API accepts it nowhere
+    else: it refuses the query form. The header keeps the token out of logged URLs; protecting it
+    in transit needs HTTPS.
   - An error from a library that prints the value it rejected is made safe at the boundary: a
     `figment` configuration error for a secret option is redacted by option path, and a database
     server message for a statement that binds a secret is replaced by its error kind and code (a
@@ -118,6 +120,15 @@ a documented compatibility or security reason.
 ## Date
 
 2026-08-22
+
+## Amendments
+
+- 2026-12-30, [issue #3388](https://github.com/torrust/torrust-tracker/issues/3388): the REST API no
+  longer accepts the admin token in the `token` query parameter. The statement that a client may put
+  it there became that the server refuses that form, because a URL, with its query, is written to
+  proxy, browser and server logs. The request log still masks the parameter, since an old client
+  sends it. This removes an accepted input of API v1, an exception to "v1 stays additive-only"
+  decided by the maintainer on 2026-12-10; no status or body shape changes.
 
 ## References
 
