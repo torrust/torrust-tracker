@@ -52,6 +52,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F2 | review-finding:pr-3459-f2 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | SUPERSEDED |
 | F3 | review-finding:pr-3459-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3459-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3459-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -107,12 +108,26 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5103982907>
 
+### F5 - AC7 of the #2583 specification cannot pass when one of the three crates is deferred
+
+- PR number: 3459
+- Source review ID: 6567645971
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5104006083>
+- Concern: AC1 of the #2583 specification allows a crate to be `DEFERRED` with a reason and an owner. The text that F3 added to AC7 required each of the three crates to have been published from a commit with its license files, so AC7 could not pass if one of them was deferred. The reviewer asked to require the license files for each of the three crates that was published.
+- Solution: AC7 now says "each of the three that was published (a `DEFERRED` crate is not counted) was published from a commit that holds its license files". The #2583 progress log has an entry for the change.
+- Current-tree verification: On the branch head, `sed -n '/^- \[ \] AC7/,/crate\.)/p' docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md` prints AC7 with the new sentence.
+- Resolution reference: `docs(issues): let AC7 of the first-publish specification skip a deferred crate`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3459#discussion_r5104034608>
+
 ## Processing Log
 
 - 2026-12-30 19:03 UTC - Started audit. The CodeRabbit review 6565052228 of the first commit brought one inline finding (F1). The Greptile summary comment of 19:02 UTC reports no finding. A review by `claude[bot]` (6565024154) is not processed in this round: that account is not among the reviewers whose reviews this contributor processes, and it is reported to the maintainer with the hand-over of this pull request.
 - 2026-12-30 19:08 UTC - F1 fixed in the commit `docs(issues): require the implementation of issue 3457 in prerequisite 7` (committed 19:05 UTC, pushed before the reply), replied at 19:08 UTC and the thread resolved. A GraphQL refresh after the resolution shows one review thread on the pull request, resolved.
 - 2026-12-30 22:50 UTC - The Greptile review 6565179274 of the audit commit (19:14 UTC) brought one inline finding (F2). The contributor asked the maintainer whether to process review 6565024154; he answered on 2026-12-30 in the session chat: "Do not process it". F2 is `NO_ACTION`: replied at 22:50 UTC and the thread resolved. A GraphQL refresh after the resolution shows two review threads on the pull request, both resolved. The workflow check `Docs Lint` of the audit commit had passed before this entry.
 - 2026-12-30 23:03 UTC - Round 2. The CodeRabbit review 6567571687 of the F2 audit commit (22:56 UTC) brought two inline findings about this record (F3, F4). Greptile answered the F2 reply at 22:50 UTC in review 6567524167: it withdrew the finding and stated nothing new to act on. F3 fixed in the commit `docs(issues): state the license-file condition in T3 and AC7 of the first-publish specification` (pushed before the replies); F4 fixed in this record. Both replies were posted at 23:02 UTC (the F3 reply was edited once to correct a line number) and both threads resolved. A GraphQL refresh after the resolution shows four review threads, all resolved.
+- 2026-12-30 23:11 UTC - Round 3. The CodeRabbit review 6567645971 of the F3 commit (23:05 UTC) brought one inline finding (F5). Fixed in the commit `docs(issues): let AC7 of the first-publish specification skip a deferred crate` (pushed before the reply) and replied at 23:10 UTC. A GraphQL read after the reply shows five review threads, all resolved; the reviewer resolved the threads of F3 and F5 itself.
 
 ## Completion Rules
 
