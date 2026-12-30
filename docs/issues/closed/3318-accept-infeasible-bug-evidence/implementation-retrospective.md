@@ -4,7 +4,7 @@ semantic-links:
     - fix-bug
     - review-task
   related-artifacts:
-    - docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
+    - docs/issues/closed/3318-accept-infeasible-bug-evidence/ISSUE.md
 ---
 
 # Implementation Retrospective — Accepted limitation of a bug's reproduction or recheck (#3318)

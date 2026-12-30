@@ -85,13 +85,13 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 | F27 | review-finding:pr-3320-f27 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F28 | review-finding:pr-3320-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3320-f29 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
-| F30 | review-finding:pr-3320-f30 | da2ce7 | Minor | correctness | ORIGINAL | FOLLOW_UP | OPEN |
-| F31 | review-finding:pr-3320-f31 | da2ce7 | Suggestion | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F32 | review-finding:pr-3320-f32 | da2ce7 | Suggestion | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F33 | review-finding:pr-3320-f33 | da2ce7 | Suggestion | testing | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F34 | review-finding:pr-3320-f34 | da2ce7 | Suggestion | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F35 | review-finding:pr-3320-f35 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F36 | review-finding:pr-3320-f36 | da2ce7 | Nit | metadata | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F30 | review-finding:pr-3320-f30 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F31 | review-finding:pr-3320-f31 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F32 | review-finding:pr-3320-f32 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F33 | review-finding:pr-3320-f33 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F34 | review-finding:pr-3320-f34 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F35 | review-finding:pr-3320-f35 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F36 | review-finding:pr-3320-f36 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -480,8 +480,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029878985
 - Concern: Point 7 says that the rerun of the real artifact beside a seam check looks the same before and after the fix, and the recheck table makes that result `BLOCKED` with an acceptance, while #2345 has such a row as `DONE` and scenario M3 expects no acceptance. Also, point 5 takes a reproduction row out of `BLOCKED` whenever a seam test observed the wrong value, while point 7 and the first table do so only when the real run reached the faulty path.
 - Solution: The recheck table gets a row for that rerun: `DONE`, no acceptance, when the check at the seam in its own row shows the right value; point 7 says the same. The exception in point 5 is narrowed to a run that reached the faulty path. The change is in the commit `docs(issues): [#3318] keep the status tables in step with the points for a seam test` of the follow-up pull request.
-- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5030163846; https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
+- Current-tree verification: On `develop` after the merge of #3375, `grep -n "in a real-artifact rerun, while the seam check" .claude/skills/fix-bug/SKILL.md` prints the row with `DONE` and no acceptance.
+- Resolution reference: docs(issues): [#3318] keep the status tables in step with the points for a seam test
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5030163846
 
@@ -493,8 +493,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
 - Concern: Whether enough clean attempts followed the fix is left to whoever fills in the row, so the evidence should state the estimate and the reviewer of point 9 should check it.
 - Solution: Point 1 asks for the estimate and gives the example of the review (ten clean attempts after two failures in ten); point 9 has the reviewer check it. The change is in the commit `docs(issues): [#3318] ask for the estimate behind enough clean attempts` of the follow-up pull request.
-- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
+- Current-tree verification: On `develop` after the merge of #3375, `grep -n "the estimate that connects them" .claude/skills/fix-bug/SKILL.md` prints one line.
+- Resolution reference: docs(issues): [#3318] ask for the estimate behind enough clean attempts
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
 
@@ -506,8 +506,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
 - Concern: The reproduction table accepts "a linked CI failure" while point 6 asks for the same test on the broken code; the commit and the output should be recorded because a linked log can disappear, and no criterion or scenario covers it.
 - Solution: The table names the same test on the broken code, point 6 asks for the commit and a copy of the output, and AC13 covers it. The change is in the commit `docs(issues): [#3318] say which CI failure counts as a reproduction` of the follow-up pull request.
-- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
+- Current-tree verification: On `develop` after the merge of #3375, `grep -n "only when the same test failed on the broken code" .claude/skills/fix-bug/SKILL.md docs/issues/closed/3318-accept-infeasible-bug-evidence/ISSUE.md` prints the bullet of the skill and AC13.
+- Resolution reference: docs(issues): [#3318] say which CI failure counts as a reproduction
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
 
@@ -519,8 +519,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
 - Concern: M6 gives one clean run and then a failing one, so nothing tests that enough clean attempts make the recheck `DONE`.
 - Solution: M6 has a third variant with enough clean attempts, whose expected result is `DONE` with the estimate recorded. The change is in the commit `docs(issues): [#3318] test the way to DONE in scenario M6` of the follow-up pull request.
-- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
+- Current-tree verification: On `develop` after the merge of #3375, `grep -n "forty clean runs" docs/issues/closed/3318-accept-infeasible-bug-evidence/ISSUE.md` prints the M6 row with the third variant.
+- Resolution reference: docs(issues): [#3318] test the way to DONE in scenario M6
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
 
@@ -532,8 +532,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
 - Concern: `fix-bug` says that a passing automated test does not replace the real-artifact recheck, which D13 changes for a bug that only a seam test shows; the scope does not name that sentence.
 - Solution: The scope names the sentence and says what changes in it. The change is in the commit `docs(issues): [#3318] name the recheck sentence of fix-bug in the scope` of the follow-up pull request.
-- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
+- Current-tree verification: On `develop` after the merge of #3375, read the item for `fix-bug` in the scope of the specification: it names the recheck sentence and what changes in it.
+- Resolution reference: docs(issues): [#3318] name the recheck sentence of fix-bug in the scope
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
 
@@ -545,8 +545,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
 - Concern: AC12 says that the broken artifact would not have shown the result, while the table says "would not, or would hardly".
 - Solution: AC12 uses the words of the table. The change is in the commit `docs(issues): [#3318] ask for the estimate behind enough clean attempts` of the follow-up pull request.
-- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
+- Current-tree verification: On `develop` after the merge of #3375, read AC12 in `docs/issues/closed/3318-accept-infeasible-bug-evidence/ISSUE.md`: it has "would not, or would hardly".
+- Resolution reference: docs(issues): [#3318] ask for the estimate behind enough clean attempts
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
 
@@ -558,8 +558,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6475898195
 - Concern: The round 6 entry names the stale `ACK` of `da2ce7` and not the one of `josecelano` on the same head, and no later entry says that the six threads were resolved.
 - Solution: The log is append-only, so the entry of this round has both corrections. The change is in the commit `docs(pr-reviews): [#3318] record the post-merge follow-up of pull request 3320` of the follow-up pull request.
-- Current-tree verification: On `develop` after the merge, the text that the finding describes was still there; the fix is on the follow-up branch only.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
+- Current-tree verification: On `develop` after the merge of #3375, the round 7 entry of the log below has both corrections.
+- Resolution reference: docs(pr-reviews): [#3318] record the post-merge follow-up of pull request 3320
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3375
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-8147507204
 
@@ -576,6 +576,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - 2026-12-23 08:17 UTC - Round 6: review 6475472364 (`da2ce7`, approved, six inline findings, F24 to F29). The maintainer answered four questions in the session: one last round of fixes before the merge, and decisions D13 to D15. Five commits to the specification were made (08:10 to 08:13 UTC, commit times) and pushed, the description was edited for F28, and six thread replies were posted (from 08:16 to 08:17 UTC, GitHub `createdAt`). The push makes the `ACK` of `da2ce7` on the previous head stale. Correction of the round 4 entry (F29): its six fix commits were made from 07:06 to 07:11 UTC, not 07:07 to 07:12. The threads are not resolved yet; they are resolved after the commit that adds this entry is pushed, because the reply on F29 cites it.
 - 2026-12-25 12:53 UTC - Round 7, after the merge: review 6475898195 (`da2ce7`, approved, one inline finding and six smaller points in the body, F30 to F36) was submitted on 2026-12-23 at 08:39:08 UTC, and the pull request merged at 16:16:07 UTC (GitHub times). The maintainer acknowledged the same head at 09:02:22 UTC after the finding was reported to him, so nothing was pushed. The reply on F30, which sends the fix to the implementation, was posted at 09:04 UTC, before the explicit approval of the disposition that the Ownership section now records. Corrections of the round 6 entry (F36): the push also made the `ACK` of `josecelano` of 08:09:17 UTC on the previous head stale, and the six threads of F24 to F29 were resolved after that entry was written and pushed; a GraphQL fetch by 08:20:55 UTC showed 0 unresolved threads.
 - 2026-12-28 10:40 UTC - Round 8, follow-up still open: the review of `da2ce7` on pull request #3375 (finding F5 of its audit record) noted that the `FOLLOW_UP` rows F30 to F36 had commit subjects as their `Resolution reference`, where a reply URL belongs, and that F31 to F36 had no reply. A consolidated reply for review 6475898195 was posted on this pull request at 10:38:38 UTC (GitHub `created_at`); it names the seven findings with their disposition and commit. Each row now has that URL as its reference, F30 also the URL of its thread reply, and the commit subject is in `Solution`. The rows stay `FOLLOW_UP` until #3375 merges.
+- 2026-12-29 09:42 UTC - Round 9, follow-up closed: pull request #3375 merged on 2026-12-29 at 09:40:17 UTC (GitHub `mergedAt`). F30 to F36 become `FIXED`, with the commit subject as reference and the verification repeated on `develop` after the merge. The reply https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5084248586 was posted on the thread of F30 at 09:42:34 UTC (GitHub `created_at`) and the thread was resolved; a GraphQL fetch shows 0 unresolved threads.
 
 ## Completion Rules
 
