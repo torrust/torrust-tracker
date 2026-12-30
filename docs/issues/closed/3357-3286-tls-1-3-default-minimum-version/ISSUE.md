@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: enhancement
-status: in-review
+status: done
 priority: p2
 epic: 3286
 github-issue: 3357
-spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
+spec-path: docs/issues/closed/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
 branch: "3357-3286-tls-1-3-default-minimum-version"
 related-pr: 3396
-last-updated-utc: "2026-12-28 18:38"
+last-updated-utc: "2026-12-30 11:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -22,7 +22,7 @@ semantic-links:
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/03-minimum-tls-version-not-decided.md
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md
-    - docs/issues/open/3357-3286-tls-1-3-default-minimum-version/tls-1-3-client-support.md
+    - docs/issues/closed/3357-3286-tls-1-3-default-minimum-version/tls-1-3-client-support.md
     - packages/axum-server/src/tls.rs
     - packages/axum-server/Cargo.toml
     - packages/configuration/src/v3_0_0/tls.rs
@@ -38,7 +38,7 @@ semantic-links:
 Parent EPIC: #3286 (Audit the tracker's cryptography and prepare it for post-quantum migration).
 
 Source: finding 03 of the cryptography audit
-([`03-minimum-tls-version-not-decided.md`](../3286-cryptography-audit-and-post-quantum-readiness/findings/03-minimum-tls-version-not-decided.md)).
+([`03-minimum-tls-version-not-decided.md`](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/03-minimum-tls-version-not-decided.md)).
 Its "Decided" section is binding for this specification.
 
 ## Goal
@@ -320,8 +320,8 @@ increment (prose-first Arrange-Act-Assert comparison), recorded in the progress 
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -471,6 +471,11 @@ the model that produced them.
   `tls_minimum_version`: they built the certificate path from `CARGO_MANIFEST_DIR` at compile time, and the container
   runs the tests from another directory than the one it builds them in. The test now uses a path relative to the package
   directory. `docker build --target release` then passed locally with 2743 tests passed, 0 skipped.
+- 2026-12-30 11:50 UTC - Claude Code (Claude Opus 5.6) - The maintainer merged pull request #3396 on 2026-12-30 at 11:48 UTC, which
+  closed the issue. Archived the specification to `docs/issues/closed/` and repaired the links to it. Corrected
+  `docs/security/operator-guide.md`: it was merged on 2026-12-29, while #3396 was open, and still said that TLS 1.2 is
+  accepted by default and that this change is planned. The build for macOS did not run on the last head of #3396: GitHub
+  assigned no hosted runner to the job. - #3396
 
 ## Acceptance Criteria
 
@@ -619,10 +624,10 @@ findings, and reusable lessons.
 
 ## References
 
-- Audit EPIC (#3286): [`EPIC.md`](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md) (Release Plan) and
-  [finding 03](../3286-cryptography-audit-and-post-quantum-readiness/findings/03-minimum-tls-version-not-decided.md)
+- Audit EPIC (#3286): [`EPIC.md`](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md) (Release Plan) and
+  [finding 03](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/03-minimum-tls-version-not-decided.md)
 - Postponed, same code:
-  [finding 02](../3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
+  [finding 02](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
 - Related PRs: #3217 (the audit draft)
 - [`rustls` 0.23.49, `ServerConfig::builder_with_provider`](https://docs.rs/rustls/0.23.49/rustls/server/struct.ServerConfig.html#method.builder_with_provider)
 - [`axum-server` 0.9.2, `RustlsConfig::from_config`](https://docs.rs/axum-server/0.9.2/axum_server/tls_rustls/struct.RustlsConfig.html#method.from_config)

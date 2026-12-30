@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
-last-updated-utc: "2026-12-28 18:38"
+issue-spec: docs/issues/closed/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
+last-updated-utc: "2026-12-30 11:50"
 ---
 
 # Manual Verification Evidence

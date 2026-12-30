@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-30 08:35"
+last-updated-utc: "2026-12-30 11:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -191,7 +191,7 @@ are handled in public.
 - Finding 01: [issue #3356](https://github.com/torrust/torrust-tracker/issues/3356),
   [specification](../../closed/3356-3286-database-tls-mode/ISSUE.md). Done: merged in PR #3393 on 2026-12-30.
 - Finding 03: [issue #3357](https://github.com/torrust/torrust-tracker/issues/3357),
-  [specification](../3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
+  [specification](../../closed/3357-3286-tls-1-3-default-minimum-version/ISSUE.md). Done: merged in PR #3396 on 2026-12-30.
 - Finding 10, the installer pin: [issue #3354](https://github.com/torrust/torrust-tracker/issues/3354),
   [specification](../../closed/3354-3286-pin-cargo-binstall-in-container-build/ISSUE.md). Done.
 - The security section of the [Release Plan](#release-plan), done:
@@ -371,6 +371,8 @@ the model that produced them.
   #3391. Its spec is archived, and finding 10 says what is left. - [Subissues](#subissues)
 - 2026-12-30 08:35 UTC - Claude Code (Claude Sonnet 5.6) - Finding 01 is done: PR #3393 merged and
   closed #3356. Archived its specification and updated the operator guide to match. - PR #3393
+- 2026-12-30 11:50 UTC - Claude Code (Claude Opus 5.6) - Finding 03 is done: PR #3396 merged and closed #3357. Archived its
+  specification and updated the operator guide to match. - PR #3396
 
 ## Acceptance Criteria
 

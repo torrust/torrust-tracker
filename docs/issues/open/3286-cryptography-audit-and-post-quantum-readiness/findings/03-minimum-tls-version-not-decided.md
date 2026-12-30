@@ -5,12 +5,12 @@
 | Priority        | Medium (author's proposal)                   |
 | Type of fix     | Our change: a default and an optional field  |
 | Quantum-related | Yes                                          |
-| Status          | Issue #3357, specification written. Before the release |
+| Status          | Fix merged in pull request #3396 (issue #3357) |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
 Issue: #3357. Its specification is
-[`ISSUE.md`](../../3357-3286-tls-1-3-default-minimum-version/ISSUE.md). It settles the policy points this file
+[`ISSUE.md`](../../../closed/3357-3286-tls-1-3-default-minimum-version/ISSUE.md). It settles the policy points this file
 leaves open: where the setting lives, its name and how it is applied. It also holds the evidence about clients
 and proxies, which leaves some clients unknown.
 
