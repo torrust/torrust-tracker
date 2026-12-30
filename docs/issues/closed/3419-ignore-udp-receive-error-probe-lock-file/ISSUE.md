@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-review
+status: done
 priority: p3
 epic: null
 github-issue: 3419
-spec-path: docs/issues/open/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
+spec-path: docs/issues/closed/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
 branch: "3419-ignore-udp-receive-error-probe-lock-file"
 related-pr: 3423
-last-updated-utc: "2026-12-29 12:21"
+last-updated-utc: "2026-12-30 12:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -94,7 +94,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Evidence-based implementation completion review recorded
 - [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -104,6 +104,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-29 11:55 UTC - Agent (Claude Sonnet 5.6) - Added the ignore rule and rechecked (V2); no retrospective: nothing deviated from the plan
 - 2026-12-29 12:02 UTC - Agent (Claude Sonnet 5.6) - Pre-push checks passed and the fix pull request #3423 was opened
 - 2026-12-29 12:21 UTC - Agent (Claude Opus 5.6) - Repeated the AC1 check with the `.gitignore` committed, after a review finding on #3423: `git status --short` prints nothing - `manual-verification-evidence.md` V3
+- 2026-12-30 12:24 UTC - Agent (Claude Opus 5.6) - Pull request #3423 was merged (2026-12-30 12:23 UTC, merge commit `33d0c9049`) and issue #3419 closed; spec archived to `docs/issues/closed/`
 
 ## Acceptance Criteria
 
