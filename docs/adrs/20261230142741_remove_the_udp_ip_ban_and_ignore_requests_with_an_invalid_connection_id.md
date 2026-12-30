@@ -146,10 +146,12 @@ breaking change, accepted for 4.0.0. The frozen v2 schema keeps its key.
   nothing. A counter by reason belongs to the work on refusal counters.
 - **The response counters no longer count these requests.** No reply is sent, so no
   `UdpResponseSent` event is published: `udp_tracker_server_responses_sent_total` (label
-  `result="error"`) and the `/stats` fields `udp4_responses` and `udp6_responses` are lower by the
-  number of such requests. The values are right, because they count replies that were sent. The
+  `result="error"`) and the `/stats` fields `udp4_responses` and `udp6_responses` no longer include
+  them. The values are right, because they count replies that were sent. The
   difference is the part of `udp_tracker_server_errors_total` that these requests add, which that
-  counter does not separate from other errors (see the point above).
+  counter does not separate from other errors (see the point above). This is not a forecast of
+  the totals: the ban also dropped every datagram of a banned IP, valid requests included, and
+  those are answered again, so on a tracker that banned many IPs the response counters can rise.
 
 ### 6. Limits on traffic volume are not decided here
 
@@ -245,7 +247,8 @@ Negative:
   start-up.
 - **Dashboards change.** The four ban statistics drop to `0`, so an alert on them never fires
   again, a query that selects the banned-requests counter by a label returns no series, and the
-  response counters are lower.
+  response counters change: they lose the error replies to an invalid connection ID and gain the
+  replies to the valid requests that the ban dropped.
 
 ## Superseded Decisions
 
