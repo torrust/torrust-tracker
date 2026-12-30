@@ -9,7 +9,7 @@ github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-adr"
 related-pr: 3444
-last-updated-utc: "2026-12-30 15:01"
+last-updated-utc: "2026-12-30 15:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -433,6 +433,7 @@ affected scope, and sign every commit with GPG.
 - 2026-12-30 14:45 UTC - Claude Code (Claude Fable 5.2) - Opened PR #3444 with the answers of 2026-12-30 and the ADR (D10). The implementation follows in a second pull request.
 - 2026-12-30 14:50 UTC - Claude Code (Claude Fable 5.2) - PR #3444, review round 1 (`coderabbitai[bot]`, four Minor findings, all valid): the frontmatter of the ADR names the issues instead of their spec paths; the ADR and this spec say that 11 replies before the ban were observed, not guaranteed; the ADR and D8 state what the error counters do not show; the labels of the two ban metric families that stay at `0` are specified (one sample without labels), for the maintainer to confirm in that pull request.
 - 2026-12-30 15:01 UTC - Claude Code (Claude Fable 5.2) - PR #3444, review round 2 (`coderabbitai[bot]`, two follow-ups on fixed threads, both valid): the ADR says that the ban counter was updated independently of the error reply; row D5, "Decisions of 2026-12-30" and the ADR name the label change of the banned-requests counter as a breaking change of API v1, proposed as accepted for 4.0.0, for the maintainer to confirm in that pull request.
+- 2026-12-30 15:25 UTC - Claude Code (Claude Fable 5.2) - PR #3444, review round 3 (`greptile-apps[bot]` one finding, `coderabbitai[bot]` three, all valid): the body of the ADR no longer links into `docs/issues/open/`; the ADR and D8 say that the response counters can rise, because the valid requests that the ban dropped are answered again; two corrections of the review audit record.
 
 ## Acceptance Criteria
 

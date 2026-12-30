@@ -57,6 +57,10 @@ other accounts on this pull request are listed in the Processing Log.
 | F4 | `review-finding:pr-3444-f4` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | `review-finding:pr-3444-f5` | `coderabbitai[bot]` | Minor (inferred) | correctness | RE_RAISE_OF:F2 | FIXED | RESOLVED |
 | F6 | `review-finding:pr-3444-f6` | `coderabbitai[bot]` | Minor (inferred) | documentation | RE_RAISE_OF:F4 | FIXED | RESOLVED |
+| F7 | `review-finding:pr-3444-f7` | `greptile-apps[bot]` | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | `review-finding:pr-3444-f8` | `coderabbitai[bot]` | Minor | link-integrity | RE_RAISE_OF:F1 | FIXED | RESOLVED |
+| F9 | `review-finding:pr-3444-f9` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | `review-finding:pr-3444-f10` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -138,12 +142,65 @@ other accounts on this pull request are listed in the Processing Log.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099569794>
 
+### F7 - The replaced correction is missing from the Processing Log
+
+- PR number: 3444
+- Source review ID: 6562317344
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099706151>
+- Concern: The entry of 15:09 UTC in the `Processing Log` replaced the earlier correction dated 15:04 UTC. The workflow says to restore prior entries and to append a correction, not to rewrite the record again. The reviewer asked to keep the earlier correction and to add the later explanation separately.
+- Solution: Valid: the entry was replaced instead of followed. It is not put back in its place, because its date was itself wrong and lies before the entry of 15:08 UTC, and the validator requires the entries in order. A new entry at the end of the log says so and keeps the full text of the replaced entry.
+- Current-tree verification: Read the entry of 15:20 UTC in the `Processing Log`: it quotes the replaced entry in full. `validate-audit-record.py --pr-number 3444 --base torrust/develop` reports `"status": "ok"`.
+- Resolution reference: `docs(pr-reviews): [#3295] keep the text of the replaced correction in the audit of PR 3444`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099809567>
+
+### F8 - Use links that survive the closure of the issue
+
+- PR number: 3444
+- Source review ID: 6562344934
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099729128>
+- Concern: Two links in the body of the ADR ("What other trackers do" and References) pointed into `docs/issues/open/`. Archiving issue #3295 moves that folder and breaks them. The convention prefers the issue number over a file path in a long-lived artifact.
+- Solution: Valid, and the same concern as F1 for the body of the ADR, which F1 did not cover. Both links are removed: the text names `research-other-trackers.md` in the folder of the specification of issue #3295, and the References entry links the GitHub issue and says that its specification is under `docs/issues/`.
+- Current-tree verification: `grep -c "issues/open" docs/adrs/20261230142741_remove_the_udp_ip_ban_and_ignore_requests_with_an_invalid_connection_id.md` prints `0`.
+- Resolution reference: `docs(adrs): [#3295] refer to issue 3295 by number, not by the path of its open spec, in the body of the ban removal ADR`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099809884>
+
+### F9 - Qualify the comparison of the response counters
+
+- PR number: 3444
+- Source review ID: 6562344934
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099729138>
+- Concern: The ADR and D8 of the specification said that the response counters are lower by the number of requests with an invalid connection ID. The ban also dropped valid requests of a banned IP; after the removal those are answered, so the total can rise.
+- Solution: Valid. Rule 5 of the ADR and D8 now say that the response counters no longer include those requests, and that the totals can still rise because the valid requests that the ban dropped are answered again. The "Dashboards change" consequence says what the counters lose and what they gain.
+- Current-tree verification: `should_discard_request` in `packages/udp-server/src/server/launcher.rs` drops a datagram of a banned IP before it is parsed, whatever the request is. Read rule 5 and the consequence in the ADR, and row D8 of the specification.
+- Resolution reference: `docs(adrs): [#3295] say that the response counters can rise when the ban is removed`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099810154>
+
+### F10 - The audit read as if the maintainer had confirmed the label change
+
+- PR number: 3444
+- Source review ID: 6562344934
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099729148>
+- Concern: The `Solution` of F6 said "The maintainer confirms it in this pull request". The specification says that the maintainer still has to confirm it, and the pull request has no confirmation. The reply to F6 repeated the sentence.
+- Solution: Valid: the sentence was meant as a request and read as a fact. The `Solution` of F6 now says that it is a proposal, that the maintainer has not confirmed it, and that he is asked to in this pull request. The reply to F6 (<https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099569794>) is edited in the same way.
+- Current-tree verification: Read the `Solution` of F6 in this record and the edited reply to F6 on GitHub: both say that the maintainer has not confirmed the proposal.
+- Resolution reference: `docs(pr-reviews): [#3295] record the label change as a proposal in the audit of PR 3444`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099810488>
+
 ## Processing Log
 
 - 2026-12-30 14:48 UTC - Started audit. Review 6561793239 by `coderabbitai[bot]`, on the commit that added the ADR, holds four inline findings, F1 to F4; its body lists the same four and has no other request. The comment 8224303089 by `greptile-apps[bot]` is a summary with no finding, and the comment 8224251237 by `coderabbitai[bot]` is a review-limit notice with no finding. Review 6561754005 by `claude[bot]`, on the same commit, has no inline comment and is not processed in this record; it is left for the maintainer to decide. The four fixes, one commit each, were pushed before this entry. Replied to F1 to F4 on their threads and resolved the four threads.
 - 2026-12-30 15:08 UTC - Two replies of `coderabbitai[bot]` on resolved threads arrived after the entry above, as reviews 6561947930 (on the thread of F2) and 6561950752 (on the thread of F4). Each accepts the fix and asks for one more correction: F5 and F6. Both fixes, one commit each, were pushed before this entry. Replied to F5 and F6 on their threads, which stay resolved. The updated summary of `greptile-apps[bot]` (comment 8224303089) reports no new finding.
 - 2026-12-30 15:09 UTC - Correction of two mistakes in this record. The entry above is dated 15:08 UTC but was written at 15:01 UTC. A first correction, committed at 15:02 UTC and dated 15:04 UTC, was itself mis-dated and out of order; this entry replaces it. The first commit of this round's record also gave F5 and F6 the reviewer's reply comment as `Source URL`; the validator rejected it, because a reply to a finding is always attached to the first comment of its thread. `Source URL` of F5 and F6 is now the submitted review, and `Concern` names the reply comment.
 - 2026-12-30 15:20 UTC - The entry of 15:09 UTC replaced an earlier correction instead of following it. That earlier entry cannot be put back in its place: its date, 15:04 UTC, was wrong (it was written at 15:02 UTC) and lies before the entry of 15:08 UTC, so the entries would be out of order. Its full text is kept here instead. It was dated "2026-12-30 15:04 UTC" and said: "Correction: the entry above is dated 15:08 UTC but was written at 15:01 UTC. The first commit of this round's record also gave F5 and F6 the reviewer's reply comment as `Source URL`; the validator rejected it, because a reply to a finding is always attached to the first comment of its thread. `Source URL` of F5 and F6 is now the submitted review, and `Concern` names the reply comment."
+- 2026-12-30 15:25 UTC - Review 6562317344 by `greptile-apps[bot]` holds one inline finding, F7, and review 6562344934 by `coderabbitai[bot]` holds three, F8 to F10; both are on the commit that dated the correction. The four fixes, one commit each, were pushed before this entry; the entry of 15:20 UTC above is the fix of F7. Replied to F7 to F10 on their threads and edited the reply to F6, as F10 asked. `coderabbitai[bot]` resolved the thread of F8 after the reply; resolved the other three.
 
 ## Completion Rules
 
