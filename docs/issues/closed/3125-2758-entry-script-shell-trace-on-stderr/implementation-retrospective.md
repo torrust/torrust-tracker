@@ -1,3 +1,12 @@
+---
+semantic-links:
+  skill-links:
+    - write-markdown-docs
+  related-artifacts:
+    - docs/issues/closed/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
+    - share/container/entry_script_sh
+---
+
 # Implementation Retrospective - Issue #3125
 
 ## What differed from the plan

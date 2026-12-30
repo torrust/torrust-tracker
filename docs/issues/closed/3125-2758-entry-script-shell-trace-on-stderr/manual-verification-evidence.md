@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
-last-updated-utc: "2026-12-29 11:29"
+issue-spec: docs/issues/closed/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
+last-updated-utc: "2026-12-30 12:08"
 ---
 
 # Manual Verification Evidence
