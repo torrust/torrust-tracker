@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one per inline thread. Review 6565024055 of `coderabbitai[bot]` (`COMMENTED`) holds two more, F5 and F6. Review 6566595508 of `coderabbitai[bot]` (`COMMENTED`) holds five more, F7 to F11. The summary comment of `greptile-apps[bot]` has no finding.
+Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one per inline thread. Review 6565024055 of `coderabbitai[bot]` (`COMMENTED`) holds two more, F5 and F6. Review 6566595508 of `coderabbitai[bot]` (`COMMENTED`) holds five more, F7 to F11. Review 6566694680 of `coderabbitai[bot]` (`COMMENTED`) holds one more, F12. The summary comment of `greptile-apps[bot]` has no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -61,6 +61,7 @@ Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one 
 | F9 | review-finding:pr-3448-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3448-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3448-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3448-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -207,12 +208,26 @@ Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103231011
 
+### F12 - M6 compares nothing after the commit
+
+- PR number: 3448
+- Source review ID: 6566694680
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103252198
+- Concern: M6 asks for a plain `git diff` after the repair is committed, and that prints nothing. The fix of F11 added it.
+- Solution: M6 notes the commit before the repair and compares the committed repair with it.
+- Current-tree verification: In a scratch repository, a plain `git diff` printed nothing after the commit, and the new command showed the replaced line and the appended entry.
+- Resolution reference: docs(issues): [#2980] compare the committed repair in M6 with the commit before it
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5103285299
+
 ## Processing Log
 
 - 2026-12-30 18:04 UTC - Started audit for review 6564242247. The four fixes are committed, one signed commit per finding.
 - 2026-12-30 18:04 UTC - Pushed the four fixes (head subject `docs(issues): [#2003] say in row 26 that issue 3073 is closed`), updated the description, replied on the threads of F1 to F4 and resolved them as the PR author. The thread list after that shows 4 of 4 resolved.
 - 2026-12-30 19:05 UTC - Round 2: review 6565024055 holds F5 and F6. Both were fixed in signed commits and pushed (head subject `docs(issues): [#2980] ask to commit a log correction before the check runs again`), then answered on their threads and resolved as the PR author. The thread list after that shows 6 of 6 resolved. The introduction of Findings now names both reviews.
 - 2026-12-30 21:26 UTC - Round 3: the branch was first rebased onto `develop` to fix a conflict in the progress log of EPIC #2003. Review 6566595508, on the rebased head, holds F7 to F11. All five were fixed in signed commits and pushed (head subject `docs(issues): [#2980] check the whole repair of a pushed entry in M6`), then answered on their threads and resolved as the PR author. The thread list after that shows 11 of 11 resolved. The introduction of Findings now names the three reviews.
+- 2026-12-30 21:32 UTC - Round 4: review 6566694680 holds F12, a mistake in the fix of F11. It was fixed in a signed commit and pushed (subject `docs(issues): [#2980] compare the committed repair in M6 with the commit before it`), then answered on its thread and resolved as the PR author. The thread list after that shows 12 of 12 resolved. The introduction of Findings now names the four reviews.
 
 Append entries only, each at the end of this section, above `## Completion Rules`. If an entry was
 rewritten in place, restore the prior entries, then append a correction that names the rewritten
