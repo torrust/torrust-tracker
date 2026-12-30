@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-30 21:21"
+last-updated-utc: "2026-12-30 21:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -353,7 +353,7 @@ Each commit body names the items it closes and, for each, the retrospective sent
 - [ ] AC3: Where two files state the same rule (`process-pr-review` and the audit template; `create-issue`, the issue template and the frontmatter convention), they agree after the change.
 - [ ] AC4: No edit that #3073 made is undone by this issue's pull request.
 - [ ] AC5: The answers to T1 and to D1 to D6 are recorded in this specification.
-- [ ] AC6: One commit per skill, with a template in the commit of the skill that owns it. W10 is one commit of its own.
+- [ ] AC6: One commit per skill, with a template in the commit of the skill that owns it. The exception is W10: it is one commit of its own over all the files of T12, also when T5 or T9 changes one of them in another commit.
 - [ ] AC7: The rule for a branch commit id in a pushed log entry is stated in one place, as D6 decides, and says when append-only starts to bind, which logs it covers and when the check runs. Every other text that states the append-only rule points to it, and no text of the repository's skills and templates asks for the opposite.
 - [ ] `linter all` exits with code `0`
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
