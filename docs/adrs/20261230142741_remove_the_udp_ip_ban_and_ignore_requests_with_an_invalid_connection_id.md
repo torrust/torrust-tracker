@@ -62,7 +62,9 @@ counted exactly those requests against that address.
 - **The error reply reflects traffic.** A 36-byte scrape with an invalid ID got a 68-byte error
   reply, sent to an address that nothing had proven. The ban was the only thing that stopped those
   replies. In the reproduction it stopped them after the 11th, but the code guaranteed no exact
-  number, because the counter grew after the reply was already sent.
+  number: the request path published the error event and then sent the reply, and a listener
+  updated the counter on its own, before or after that reply and with no order against the next
+  request.
 
 The condition for the lockout is a network that lets forged source addresses out. The tracker cannot
 know whether the networks of its senders filter them.
