@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-30 18:00"
+last-updated-utc: "2026-12-30 18:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -109,7 +109,7 @@ The same sentences are in `process-pr-review` (steps 5, 7 and 9), so a fix chang
 
 ### Extra input: append-only logs and the commit-id rule
 
-This is item W10. It does not come from the seven retrospectives. The maintainer decided on 2026-12-30, in a working session and not in a GitHub comment, that this issue handles it. On the same day he also chose which rule gives way for an entry that is already pushed (decision D6, part 1); the other parts of D6 are open. Checked on `develop` at `7b94e011a`.
+This is item W10. It does not come from the seven retrospectives. The maintainer decided on 2026-12-30, in a working session and not in a GitHub comment, that this issue handles it. On the same day he also chose which rule gives way for an entry that is already pushed (decision D6, part 1), and then accepted the recommendations for the other four parts. Checked on `develop` at `7b94e011a`.
 
 **Rule 1: a log is append-only.**
 
@@ -177,7 +177,7 @@ Without a rebase, the id becomes an ancestor of `develop` at the merge and is va
 
 ## Open Decisions
 
-The maintainer has not made these decisions, except part 1 of D6. Each has options and a recommendation.
+The maintainer has decided D6. He has not made decisions D1 to D5. Each has options and a recommendation.
 
 ### D1: W1, replies and the commit-id check
 
@@ -222,7 +222,7 @@ Recommendation: Option B. The fix chooses between status values that 310 audit r
 
 ### D6: W10, which rule gives way in a pushed log entry
 
-The decision has five parts. Part 1 is decided; parts 2 to 5 are open.
+The decision has five parts, and all are decided. The maintainer chose Option B for part 1 and accepted the recommendations of parts 2 to 5 ("Accept all four"), both on 2026-12-30, in the session chat.
 
 **1. What happens to a branch commit id in an entry that is already pushed.** Decided: Option B. The maintainer chose it on 2026-12-30, in the session chat, with the answer "Swap id for subject".
 
@@ -244,7 +244,7 @@ Recommendation: Option B. It is what "Other rewrites" already asks for after a h
 - `process-pr-review` step 5, `review-pr`, and the audit, issue, EPIC and `agent-review-reports.md` templates keep their append-only sentence and add a pointer to the exception. They do not restate it. Three of them also say that an entry rewritten in place is restored (the audit template, `process-pr-review` step 5 and `review-pr`). A pointer beside that sentence is not enough, because the sentence still asks to bring the id back, so it is limited there: it does not apply to an id replaced under the exception. In the audit footer the pointer is a plain repository path, not a relative link, because the footer is copied into a folder at another depth.
 - The audit of PR #3298 stays as it is, and so do all other existing records. Under Option B its last correction already says what the rule would ask for.
 
-Proposed text for the home, if all five recommendations are accepted (T4 fixes the final words):
+Text for the home, which follows from the five parts (T12 may adjust the words, not the rule):
 
 > A log entry is append-only once it is pushed; until then, correct it in place. Run the check below after the commit and before the push, so an id is found while the entry can still be corrected. One exception applies to a pushed entry: replace a PR-branch commit id in place by the commit's Conventional Commit subject, change nothing else in the entry, and append an entry that names the entries you touched. Do not restore the id.
 
@@ -340,6 +340,7 @@ Each commit body names the items it closes and, for each, the retrospective sent
 - 2026-12-30 16:58 UTC - Claude Code (Claude Opus 5.6) - Updated two stale parts, with the maintainer's agreement in the session of 2026-12-30: #3073 is closed, so T2 no longer waits for it, and the W9b quote of the audit template follows its new wording. The full re-read of W1 to W7 stays in T2.
 - 2026-12-30 17:46 UTC - Claude Code (Claude Opus 5.6) - The maintainer decided part 1 of D6 on 2026-12-30, in the session chat ("Swap id for subject"): Option B, the id in a pushed log entry is replaced in place by the commit subject and an appended entry says so. This updates the first entry of 2026-12-30, which says that the choice is open. Parts 2 to 5 of D6 and D1 to D5 are still open. The implementation has not started.
 - 2026-12-30 18:00 UTC - Claude Code (Claude Opus 5.6) - Corrected this specification after the first review of pull request #3448: the audit of #3127 belongs to the ones that replaced the id, the maintainer's decision of 2026-12-04 on the audit of #3148 is named, and T12 also limits the three sentences that ask to restore a rewritten entry. The related open specifications are named by issue number in the frontmatter.
+- 2026-12-30 18:53 UTC - Claude Code (Claude Opus 5.6) - The maintainer accepted the recommendations for parts 2 to 5 of D6 on 2026-12-30, in the session chat ("Accept all four"): append-only binds at the push; the check runs before each push, as today; the rule covers every append-only log of a pull request; and it lives in `open-pull-request`, with pointers from the other texts and no change to existing records. D6 is decided, which replaces what the entry of 2026-12-30 17:46 UTC says about its parts 2 to 5. D1 to D5 are still open.
 
 ## Acceptance Criteria
 
