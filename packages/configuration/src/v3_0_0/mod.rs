@@ -1068,8 +1068,10 @@ mod tests {
 
             // Assert
             assert!(
-                error.contains("expected a sequence") && error.contains("HTTP_TRACKERS"),
-                "the error should say that the list was given as a table: {error}"
+                error.contains("expected a sequence")
+                    && error.contains("http_trackers")
+                    && error.contains("environment variable"),
+                "the error should say that the list was given as a table and by which source: {error}"
             );
 
             Ok(())
