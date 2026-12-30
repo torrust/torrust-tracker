@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3403
 spec-path: docs/issues/open/3403-http-tracker-restart-fails-to-bind/ISSUE.md
-branch: "3403-http-tracker-restart-fails-to-bind-spec"
-related-pr: 3404
-last-updated-utc: "2026-12-28 18:28"
+branch: "3403-http-tracker-restart-fails-to-bind"
+related-pr: 3430
+last-updated-utc: "2026-12-29 13:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -192,9 +192,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO | Regression test, seen red | R1 added with the `write-unit-test` skill and run against the code without the fix. The failing command and its output are in the evidence file. |
-| T2  | TODO | Set the option in `create_tcp_listener` | R1 and the existing tests of the package pass. The documentation comment says why the option is set and on which platforms (Q1). |
-| T3  | TODO | Recheck and close | M1 to M5 repeated with the same script on the final code; acceptance criteria and completion review. |
+| T1  | DONE | Regression test, seen red | R1 added with the `write-unit-test` skill and run against the code without the fix. The failing command and its output are in the evidence file (V8). |
+| T2  | DONE | Set the option in `create_tcp_listener` | R1 and the existing tests of the package pass. The documentation comment says why the option is set and on which platforms (Q1). |
+| T3  | DONE | Recheck and close | M1 to M5 repeated with the same script on the final code; acceptance criteria and completion review. |
 
 ## Commit Points
 
@@ -212,14 +212,14 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - [x] Folder-style spec drafted in `docs/issues/drafts/http-tracker-restart-fails-to-bind/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+- [x] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification (the independent reviewers are
       named in [Agents and Artifacts](../../../agents/orchestration.md#agents-and-artifacts))
 - [ ] Spec progress is up to date before each commit
@@ -232,22 +232,27 @@ For the test, follow the `write-unit-test` skill and record its design review be
 - 2026-12-28 18:16 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3403 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3403>
 - 2026-12-28 18:22 UTC - Claude Code (Claude Opus 5.6) - Opened the pull request of this specification, #3404. - <https://github.com/torrust/torrust-tracker/pull/3404>
 - 2026-12-28 18:28 UTC - Claude Code (Claude Opus 5.6) - The reproduction script now reports a failed setup instead of a restart result, from the review of #3404. The five scenarios were run again and gave the same results. - `manual-verification-evidence.md`
+- 2026-12-29 13:15 UTC - josecelano - Merged the pull request of this specification, #3404. - <https://github.com/torrust/torrust-tracker/pull/3404>
+- 2026-12-29 13:25 UTC - Claude Code (Claude Opus 5.6) - The maintainer asked in the same session to implement the fix there ("Implement it here"). T1 and T2: the regression test failed without the fix and passes with it, and all the tests of the package pass. T3: the five scenarios were run again with the fixed tracker and every restart worked. - `manual-verification-evidence.md` (V8 and V9)
+- 2026-12-29 13:25 UTC - Claude Code (Claude Opus 5.6) - Completion review: the fix is the one that this specification planned, with the same test and boundary, and nothing new was learned, so there is no retrospective.
+- 2026-12-29 13:39 UTC - Claude Code (Claude Opus 5.6) - The independent acceptance review passed with three minor findings. All three were accepted: the statements about other Unix systems and about the CI are corrected here and in the documentation comment, and T3 is done. The fix itself did not change after V9. - `agent-replies/task-reviewer-t3-r1.json`
+- 2026-12-29 13:43 UTC - Claude Code (Claude Opus 5.6) - Opened the pull request of the fix, #3430. - <https://github.com/torrust/torrust-tracker/pull/3430>
 
 ## Acceptance Criteria
 
 A reviewer ticks a criterion once it is verified; the author of the work leaves the criteria unticked.
 
-- [ ] AC1: `create_tcp_listener` binds an address again while a connection that the previous listener closed first
+- [x] AC1: `create_tcp_listener` binds an address again while a connection that the previous listener closed first
       is still in the table of the operating system.
-- [ ] AC2: `create_tcp_listener` still returns the bind error when another listener is active on the address.
-- [ ] AC3: A tracker started 3 seconds after it stopped starts, both when the HTTP tracker had closed a connection
+- [x] AC2: `create_tcp_listener` still returns the bind error when another listener is active on the address.
+- [x] AC3: A tracker started 3 seconds after it stopped starts, both when the HTTP tracker had closed a connection
       and when a connection was open at shutdown.
-- [ ] AC4: The behavior of `ipv6_v6only` does not change: the existing tests of the package pass unchanged.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC4: The behavior of `ipv6_v6only` does not change: the existing tests of the package pass unchanged.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -264,11 +269,11 @@ Each scenario is one run of the script with the tracker binary, a run directory 
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | The HTTP tracker closes a connection, restart after 3 s | Scenario `server-closes` | Before the fix: the restart fails. After it: it works | IN_PROGRESS | V1 (before the fix, done) |
-| M2  | A connection is open when the tracker stops, restart after 3 s | Scenario `open-at-shutdown` | As M1 | IN_PROGRESS | V2 (before the fix, done) |
-| M3  | Only the client closes, restart after 3 s | Scenario `client-closes` | The restart works, before and after the fix | IN_PROGRESS | V3 (before the fix, done) |
-| M4  | The other listeners close connections, restart after 3 s | Scenario `other-listeners` | The restart works, before and after the fix | IN_PROGRESS | V4 (before the fix, done) |
-| M5  | A start every 5 s after the HTTP tracker closed a connection | Scenario `how-long` | Before the fix: the starts fail for about 60 s. After it: the first start works | IN_PROGRESS | V5 (before the fix, done) |
+| M1  | The HTTP tracker closes a connection, restart after 3 s | Scenario `server-closes` | Before the fix: the restart fails. After it: it works | DONE | V1 (before the fix), V9 (after it) |
+| M2  | A connection is open when the tracker stops, restart after 3 s | Scenario `open-at-shutdown` | As M1 | DONE | V2 (before the fix), V9 (after it) |
+| M3  | Only the client closes, restart after 3 s | Scenario `client-closes` | The restart works, before and after the fix | DONE | V3 (before the fix), V9 (after it) |
+| M4  | The other listeners close connections, restart after 3 s | Scenario `other-listeners` | The restart works, before and after the fix | DONE | V4 (before the fix), V9 (after it) |
+| M5  | A start every 5 s after the HTTP tracker closed a connection | Scenario `how-long` | Before the fix: the starts fail for about 60 s. After it: the first start works | DONE | V5 (before the fix), V9 (after it) |
 
 V6 and V7 of the evidence file are checks of the cause. They are not repeated after the fix.
 
@@ -285,27 +290,29 @@ for a few lines.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | |
-| AC2 | TODO | |
-| AC3 | TODO | |
-| AC4 | TODO | |
+| AC1 | DONE | R1 passes, and fails with `os error 98` when the option is removed (V8, repeated in the review) |
+| AC2 | DONE | `it_should_return_a_typed_bind_error_when_the_listener_address_is_already_in_use` passes unchanged (V8) |
+| AC3 | DONE | Scenarios `server-closes` and `open-at-shutdown` (V9, repeated in the review) |
+| AC4 | DONE | The existing tests of the package pass unchanged, `should_accept_ipv6_connections_with_ipv6_v6only_enabled` included (V8) |
 
 ## Risks and Trade-offs
 
 - With the option, a start no longer fails when old connections of the previous tracker are still closing. That is
-  the purpose. On Linux and the other Unix systems it does not allow two listeners on one port: V7 ran the existing
-  test of that case with the option set.
+  the purpose. It does not allow two listeners on the same address: V7 ran the existing test of that case on Linux
+  with the option set. On systems derived from BSD, macOS included, the option is known to allow a listener on all
+  addresses and another on one specific address with the same port. This was not run here, and it is also what the
+  listeners of the standard library do there.
 - On Windows the option has another meaning (Q1). Mitigation: answer (a) does not set it there.
 - R1 depends on how the operating system treats closed connections. Mitigation: it was run on Linux before this
-  specification was written; the first CI run of T1 shows the other platforms.
+  specification was written. The CI runs the tests of this package on Linux only and builds it on macOS and Windows,
+  so R1 was not run on those two.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
-- If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
+- Retrospective: not needed; the progress log says why.
 
 ## References
 
 - Related issues: #3357 (where the failure was seen), #3326 (its evidence records the same failure), #1671 (the
   `ipv6_v6only` option)
-- Related PRs: #1928 (introduced the `socket2` listener), #3404 (this specification)
+- Related PRs: #1928 (introduced the `socket2` listener), #3404 (this specification), #3430 (the fix)

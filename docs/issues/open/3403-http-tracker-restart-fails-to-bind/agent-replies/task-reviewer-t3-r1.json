@@ -1,0 +1,44 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t3",
+  "round": 1,
+  "created-utc": "2026-12-29 13:37",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Scope: T1, T2 and T3, the two commits of the branch on top of torrust/develop. The fix is the planned one, the regression test fails without it and passes with it, and the five restart scenarios work with the fixed tracker. AC1 to AC4 and the general criteria hold and are ticked. Three nits about wording and bookkeeping do not block.",
+  "findings": [
+    {
+      "severity": "Nit",
+      "location": "packages/axum-http-server/src/server.rs, documentation comment of create_tcp_listener; ISSUE.md, Risks and Trade-offs, first point",
+      "description": "Both say for every Unix system that a port on which another socket listens is still refused, and the specification supports it with V7, which ran on Linux only. On BSD-derived systems, macOS included, SO_REUSEADDR lets a wildcard listener and a listener on one specific address share a port (for example 0.0.0.0:7070 and 127.0.0.1:7070); the same address twice is still refused. This is known behavior of those systems and was not run here. The code is right: the standard library makes the same choice, and the approved answer Q1 (a) asks for it. Remediation: say 'the same address' instead of 'a port', or limit the statement to Linux, in both places."
+    },
+    {
+      "severity": "Nit",
+      "location": "ISSUE.md, Risks and Trade-offs, last point",
+      "description": "It says that the first CI run of T1 shows the other platforms. The workflows build the workspace on macOS and Windows but run the tests of this package on Linux only, as V8 correctly says. Remediation: replace the sentence with that fact."
+    },
+    {
+      "severity": "Nit",
+      "location": "ISSUE.md, Implementation Plan (T3) and Progress Log",
+      "description": "T3 is still IN_PROGRESS, and the log has no entry for this review. Remediation: set T3 to DONE and add the entry in the commit that includes this reply."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "AC1 PASS: the regression test passes, 20 of 20 more runs passed, and it fails with os error 98 (AddrInUse) when the option is removed.",
+    "AC2 PASS: it_should_return_a_typed_bind_error_when_the_listener_address_is_already_in_use is unchanged and passes.",
+    "AC3 PASS: scenarios server-closes and open-at-shutdown, run again in this review: both restarts worked about 3 seconds after the stop, with the TIME-WAIT entry on the port of the HTTP tracker after the stop.",
+    "AC4 PASS: the diff changes no existing test, and all the tests of the package pass, should_accept_ipv6_connections_with_ipv6_v6only_enabled included. A separate Python check on Linux with SO_REUSEADDR set: [::] without IPV6_V6ONLY and then 0.0.0.0 on the same port is refused; with IPV6_V6ONLY both listen.",
+    "linter all PASS: exit code 0 after the checkbox edits; run again after this file was written.",
+    "Relevant tests PASS: cargo test -p torrust-tracker-axum-http-server: 58, 2, 88 and 1 tests passed, 0 failed. The pre-push script passed its six steps, all the tests of the workspace included, with exit code 0.",
+    "Manual scenarios PASS: M1 to M5 are recorded before the fix (V1 to V5) and after it (V9, evidence/run-fixed.txt). The five scenarios were run again here with a binary built from the branch; all restarts worked, and how-long worked at its first start, 5 s after the stop, with the TIME-WAIT entry still listed.",
+    "Criteria re-reviewed PASS: this matrix.",
+    "Documentation PASS: the documentation comment of create_tcp_listener says why the option is set and on which platforms. No other document describes the old behavior.",
+    "Bug rows PASS: V1 and V2 are classified as Reproduced on the broken artifact and the recheck V9 ran on the fixed one; no row is BLOCKED.",
+    "Mutate then restore: removed the two lines of the option; it compiled, the server tests gave 11 passed and 1 failed (the regression test); restored with git checkout, and git diff was empty for the file.",
+    "Conventions: nightly format check, clippy on all targets and features of the package, cargo doc with warnings denied, and cargo machete --with-metadata (the form of the pre-commit hook) reported no problem. The changed functions are under 50 lines and 3 levels. The commits have a GPG signature. The scope matches the specification.",
+    "Test design: the name states one behavior, the cause and the Act are visible, the failure message explains itself, there is no sleep, and V8 records the comparison with prose.",
+    "Completion review PASS: the progress log says why no retrospective is needed, and the work agrees with it."
+  ]
+}
