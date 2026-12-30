@@ -9,7 +9,7 @@ github-issue: 2583
 spec-path: docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md
 branch: "2583-1669-first-publish-of-workspace-crates-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 19:05"
+last-updated-utc: "2026-12-30 19:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -528,6 +528,7 @@ release branch and a signed tag.
 - 2026-11-23 21:27 UTC - Claude Code (Claude Sonnet 5.5) - Issue #2918 (SI-6 of EPIC #2912) recorded under "Semver bumps owed" that the `torrust-located-error` crate leaves the workspace; `torrust-tracker-client-lib` is unpublished, so no bump is owed.
 - 2026-12-09 16:22 UTC - Claude Code (Opus 5.5) - EPIC #1347 created the `http-protocol` testing sub-issue #3192 (PR torrust/torrust-tracker#3193): its "Testing (#1347)" cell is now `OPEN` and the state list counts 12 crates with no sub-issue. The client-extraction prerequisite says `http-protocol` has an open sub-issue. Its status stays `BLOCKED`.
 - 2026-12-30 18:54 UTC - Claude Code (Claude Fable 5.2) - Added prerequisite 7 (per crate): #3457 is merged before `swarm-coordination-registry`, `client-lib` and `rest-api-client` are published, because those three packages do not carry the text of their declared license yet. Maintainer decision of 2026-12-30, recorded as Q2 of the #3457 specification, whose spec-only pull request makes this edit. Rows 7, 8 and 10, T3 and AC7 name it. No crate's status changed.
+- 2026-12-30 19:08 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of PR torrust/torrust-tracker#3459 (audit: `docs/pr-reviews/pr-3459-review/PR-REVIEW.md`, F1). Prerequisite 7 now says that #3457 is closed by its implementation pull request, not only that its specification is merged, and that the published commit holds the license files. This corrects the wording "#3457 is merged" of the entry of 2026-12-30 18:54 UTC. Rows 7, 8 and 10, T3 and AC7 use the same condition.
 
 ## Acceptance Criteria
 

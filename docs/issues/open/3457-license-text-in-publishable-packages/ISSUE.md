@@ -9,7 +9,7 @@ github-issue: 3457
 spec-path: docs/issues/open/3457-license-text-in-publishable-packages/ISSUE.md
 branch: "3457-license-text-in-publishable-packages-spec"
 related-pr: 3459
-last-updated-utc: "2026-12-30 19:05"
+last-updated-utc: "2026-12-30 19:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -305,6 +305,7 @@ every commit with GPG.
 - 2026-12-30 17:57 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answer to Q2, given in the drafting session on 2026-12-30: the spec-only pull request adds this issue as a per-crate prerequisite of #2583.
 - 2026-12-30 18:54 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft in the drafting session; GitHub issue #3457 created; spec moved to `docs/issues/open/`. The issue type `Task` was not stored (the contributor account cannot set it): a maintainer sets it. A spec-only pull request comes first; it also adds prerequisite 7 to the #2583 specification (Q2).
 - 2026-12-30 19:00 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3459.
+- 2026-12-30 19:08 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of PR #3459 (audit: `docs/pr-reviews/pr-3459-review/PR-REVIEW.md`, F1): the text now says that the implementation of this issue, not only its specification, is merged before the first publish, here and in prerequisite 7 of the #2583 specification.
 
 ## Acceptance Criteria
 
