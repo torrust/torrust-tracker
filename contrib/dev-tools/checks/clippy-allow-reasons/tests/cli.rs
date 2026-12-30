@@ -128,7 +128,8 @@ fn it_should_report_runtime_errors_as_ndjson() {
 }
 
 fn parse_single_diagnostic(run: &ValidatorRun) -> Value {
-    let stderr = String::from_utf8_lossy(&run.output.stderr);
+    let stderr =
+        std::str::from_utf8(&run.output.stderr).unwrap_or_else(|error| panic!("the stderr is not UTF-8: {error}\n{run}"));
     let lines = stderr.lines().collect::<Vec<_>>();
 
     assert_eq!(lines.len(), 1, "{run}");
