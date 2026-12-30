@@ -121,9 +121,10 @@ considered" records the discarded options of each decision.
 - Why 3 seconds: below the 5 second HTTP and REST timeout, so with a free pooled connection those clients receive the
   fixed sentence instead of an empty `408`; far below the 15 second BEP 15 retransmit; and far above the time of the
   tracker's request-time statements, which are lookups and writes by key.
-- The acquire and the statement each have their own limit, so a request can take up to their sum (6 seconds with both
-  defaults, when the pool is busy and the statement then hangs). Such an HTTP or REST request still ends in the empty
-  `408`. The documentation says so.
+- The acquire and the statement each have their own limit, so a request can take up to their sum, when the pool is busy
+  and the statement then hangs: 6 seconds with the defaults of #3121 and of this issue. While #3121 is not implemented
+  the acquire keeps the 30 second `sqlx` default, so the sum is 33 seconds. Such an HTTP or REST request still ends in
+  the empty `408`. The documentation says so.
 
 ### 3. Statements without the deadline
 
@@ -197,18 +198,19 @@ Chosen by the maintainer on 2026-12-28.
 
 #### Decision 2: when the deadline starts
 
-A database call has two phases: getting a connection from the pool, bounded by the acquire timeout of #3121 (3 seconds),
-and running the statement on it. Chosen by the maintainer on 2026-12-28.
+A database call has two phases: getting a connection from the pool, bounded by the acquire timeout (3 seconds with #3121,
+and the 30 second `sqlx` default while #3121 is not implemented), and running the statement on it. Chosen by the maintainer on 2026-12-28.
 
 - **Chosen: the deadline covers the statement only** (design point 1). The two limits run one after the other.
   - For: each key bounds one thing and the two keys are independent; a timeout always tells whether the statement ran,
     which the retry of #3121 needs (it repeats only a statement that never ran) and which tells the operator whether to
     look for a database that is down or for a lock or a slow query; #3121 is not changed.
-  - Against: a call can take the sum of the two, 6 seconds with the defaults. An HTTP or REST request then still ends in
-    the empty `408` after 5 seconds, and a UDP client waits 6 seconds. This needs an acquire that waits more than 2
-    seconds and succeeds, followed by a statement that is not answered. Neither usual case does that: with a free
-    connection the reply comes at about 3 seconds, and with a pool full of waiting statements the acquire fails at 3
-    seconds.
+  - Against: a call can take the sum of the two, 6 seconds with the defaults of both issues. An HTTP or REST request
+    then still ends in the empty `408` after 5 seconds, and a UDP client waits 6 seconds. This needs an acquire that
+    waits more than 2 seconds and succeeds, followed by a statement that is not answered. Neither usual case does that:
+    with a free connection the reply comes at about 3 seconds, and with a pool full of waiting statements the acquire
+    fails at 3 seconds. While #3121 is not implemented these figures are 33 seconds for the sum and 30 seconds for the
+    failed acquire.
 - **Discarded: one timeout around the whole call**, acquire and statement together.
   - For: the simplest code (one wrapper, no explicit acquire in the drivers); a call never takes more than one limit, so
     HTTP and REST always receive the fixed sentence.
