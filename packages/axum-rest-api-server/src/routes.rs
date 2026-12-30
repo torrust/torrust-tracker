@@ -164,7 +164,7 @@ mod tests {
 
     use axum::Router;
     use axum::body::Body;
-    use axum::http::header::{ACCEPT_ENCODING, CONTENT_ENCODING};
+    use axum::http::header::{ACCEPT_ENCODING, AUTHORIZATION, CONTENT_ENCODING};
     use axum::http::{HeaderMap, Request, StatusCode};
     use axum::routing::get;
     use rstest::rstest;
@@ -204,6 +204,15 @@ mod tests {
             .expect("the request is well formed")
     }
 
+    fn get_request_with_token(uri: &str, token: &str) -> Request<Body> {
+        let mut request = get_request(uri);
+        request.headers_mut().insert(
+            AUTHORIZATION,
+            format!("Bearer {token}").parse().expect("the header value is valid"),
+        );
+        request
+    }
+
     async fn into_received(response: axum::response::Response) -> Received {
         let status = response.status();
         let headers = response.headers().clone();
@@ -238,17 +247,18 @@ mod tests {
 
     #[rstest]
     #[case::no_token(
-        "/api/v1/stats",
+        get_request("/api/v1/stats"),
         r#"Unhandled rejection: Err { reason: "unauthorized: send the header Authorization: Bearer <token>" }"#
     )]
     #[case::a_wrong_token(
-        "/api/v1/stats?token=wrong-token",
+        get_request_with_token("/api/v1/stats", "wrong-token"),
         r#"Unhandled rejection: Err { reason: "unauthorized: the token is not valid" }"#
     )]
     #[tokio::test]
-    async fn it_should_reject_a_request_to_an_api_route_without_a_valid_token(#[case] uri: &str, #[case] body: &str) {
-        let request = get_request(uri);
-
+    async fn it_should_reject_a_request_to_an_api_route_without_a_valid_token(
+        #[case] request: Request<Body>,
+        #[case] body: &str,
+    ) {
         let received = through_the_router(request).await;
 
         assert_eq!(
@@ -259,7 +269,7 @@ mod tests {
 
     #[tokio::test]
     async fn it_should_serve_an_api_route_when_the_request_carries_a_token_given_to_the_router() {
-        let request = get_request("/api/v1/stats?token=test-token");
+        let request = get_request_with_token("/api/v1/stats", TOKEN);
 
         let received = through_the_router(request).await;
 
@@ -308,7 +318,7 @@ mod tests {
         #[case] accept_encoding: Option<&str>,
         #[case] content_encoding: Option<&str>,
     ) {
-        let mut request = get_request("/api/v1/stats?token=test-token");
+        let mut request = get_request_with_token("/api/v1/stats", TOKEN);
         if let Some(accept_encoding) = accept_encoding {
             request
                 .headers_mut()
@@ -332,7 +342,7 @@ mod tests {
             &service_binding(),
             Duration::from_millis(50),
         );
-        let request = get_request("/api/v1/slow?token=test-token");
+        let request = get_request_with_token("/api/v1/slow", TOKEN);
 
         let response = tokio::time::timeout(DEADLINE, router.oneshot(request))
             .await
