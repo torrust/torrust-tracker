@@ -8,8 +8,8 @@ epic: null
 github-issue: 3457
 spec-path: docs/issues/open/3457-license-text-in-publishable-packages/ISSUE.md
 branch: "3457-license-text-in-publishable-packages-spec"
-related-pr: null
-last-updated-utc: "2026-12-30 18:54"
+related-pr: 3459
+last-updated-utc: "2026-12-30 19:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -302,6 +302,7 @@ every commit with GPG.
 - 2026-12-30 17:48 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answer to Q1 (`LICENSE` plus `LICENSE-GPL`), given in the drafting session on 2026-12-30. Checked the state again against `develop` at `6093bf78d`: the four packages are unchanged, and the `create-workspace-package` skill now exists, so naming the files in it is in scope without a condition.
 - 2026-12-30 17:57 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answer to Q2, given in the drafting session on 2026-12-30: the spec-only pull request adds this issue as a per-crate prerequisite of #2583.
 - 2026-12-30 18:54 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft in the drafting session; GitHub issue #3457 created; spec moved to `docs/issues/open/`. The issue type `Task` was not stored (the contributor account cannot set it): a maintainer sets it. A spec-only pull request comes first; it also adds prerequisite 7 to the #2583 specification (Q2).
+- 2026-12-30 19:00 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3459.
 
 ## Acceptance Criteria
 
@@ -388,6 +389,6 @@ None planned. M1 is a short shell loop; its exact text is recorded in the eviden
   the workspace crates: the reason for the deadline), #2594 (client extraction, takes the same
   license files), #2576 (package READMEs, closed: wrote the current license lines), #269
   (dependency license review), #2003 (guardrails: candidate automated check)
-- Related PRs: none yet
+- Related PRs: #3459 (specification)
 - License texts: <https://www.gnu.org/licenses/lgpl-3.0.txt>, <https://www.gnu.org/licenses/gpl-3.0.txt>
 - GNU naming recommendation: <https://www.gnu.org/licenses/gpl-howto.html>
