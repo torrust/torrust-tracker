@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p1
 epic: 2758
 github-issue: 3125
-spec-path: docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
+spec-path: docs/issues/closed/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md
 branch: "3125-entry-script-xtrace"
-related-pr: 3383
-last-updated-utc: "2026-12-29 11:23"
+related-pr: 3421
+last-updated-utc: "2026-12-30 12:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -220,8 +220,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -248,6 +248,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   approved goal and AC1 require it.
 - 2026-12-29 11:29 UTC - Claude Code (Claude Sonnet 5.6) - Task review round 2: V3 was run again on
   the final image, as the round asked.
+- 2026-12-30 12:08 UTC - Claude Code (Claude Opus 5.6) - PR 3421 merged on 2026-12-30 and issue #3125
+  is closed; the spec moved to `docs/issues/closed/`.
 
 ## Acceptance Criteria
 
@@ -317,7 +319,7 @@ After implementation and before the issue is closed:
 
 ## References
 
-- Related PRs: #3383 (spec)
+- Related PRs: #3383 (spec), #3421 (fix)
 - Related issues: #2758 (EPIC), #2766 (daemon JSON logs, M3), #2769 (e2e runners JSON, next),
   #2107 (entry script refactor plan)
 - Related ADRs: `docs/adrs/20260519000000_define_global_cli_output_contract.md`,

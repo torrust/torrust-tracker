@@ -6,7 +6,7 @@ epic: null
 github-issue: 2758
 spec-path: docs/issues/open/2758-cli-output-contract-tools-migration/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-29 11:02"
+last-updated-utc: "2026-12-30 12:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -106,7 +106,7 @@ parallel; the maintainer sets how many sessions run at once. The `Order` column 
 | 12 | #3004 - `tracker_client`: do not write the tracker key in diagnostics or results (bug) | `docs/issues/closed/3004-2758-tracker-client-mask-tracker-key/ISSUE.md` (spec PR #3005, fix PR #3012) | DONE | Found while closing #2768. Runs before #2766: the maintainer puts bugs and security fixes first, with no implementation overlapping it. Files: `console/tracker-client/**`, `packages/tracker-client/src/http/client/**`. |
 | 13 | #3006 - `tracker_client`: add a schema version to the results | `docs/issues/open/3006-2758-tracker-client-schema-version/ISSUE.md` (spec PR #3008) | IN_PROGRESS | Spec only for now (maintainer decisions: a global ADR rule, top-level integer `schema_version`, first value `1`). Implementation after issue 10 and before issue 11: it amends the text of `docs/adrs/20260519000000_define_global_cli_output_contract.md`, which issue 11 also edits. Files: `console/tracker-client/**` and that ADR. |
 | 14 | #3122 - Move `tracker_client` to the flat JSON record shape of the daemon | Not written yet; the issue session writes it first | TODO | Follow-up of issue 7 (#2766, decision D4 of its `decisions.md`). Its stderr records take the shape of the daemon's: flat, with `kind` on every record. Files: `console/tracker-client/**`, the same as issue 13, so it runs after issue 13. |
-| 15 | #3125 - The container entry script writes a shell trace (`set -x`) on stderr, mixed with the JSON logs (bug) | `docs/issues/open/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md` | IN_PROGRESS | Follow-up of issue 7 (#2766, manual scenario M3 failed): the daemon's stderr in the container is not NDJSON. Files: `share/container/entry_script_sh` and any container test or CI job that reads the trace. Next in the schedule, before issue 10. |
+| 15 | #3125 - The container entry script writes a shell trace (`set -x`) on stderr, mixed with the JSON logs (bug) | `docs/issues/closed/3125-2758-entry-script-shell-trace-on-stderr/ISSUE.md` (spec PR #3383, fix PR #3421) | DONE | Follow-up of issue 7 (#2766, manual scenario M3 failed): the daemon's stderr in the container is not NDJSON. Files: `share/container/entry_script_sh` and any container test or CI job that reads the trace. |
 
 ## Delivery Strategy
 
@@ -117,7 +117,7 @@ for its predecessors because it shares files with them (`console/tracker-client/
 Issues 12 and 13 were added after the #2768 leftovers, and the maintainer set the order of the remaining work:
 
 - **Schedule:** issue 12 (#3004, a bug) first, then issue 7 (#2766), issue 15 (#3125, a bug), issue 10 (#2769), issue 13 (#3006), issue 14 (#3122), issues 4 (#2763) and 8 (#2767), and issue 11 (#2770) last.
-- **Issues 14 and 15** are follow-ups of issue 7 that the maintainer added on 2026-12-02. Issue 15 is a bug, so it goes next. Issue 14 changes the same files as issue 13, so it runs after it. A third follow-up of issue 7, #3124 (a shared crate for the output contract), stays outside the EPIC.
+- **Issues 14 and 15** are follow-ups of issue 7 that the maintainer added on 2026-12-02. Issue 15 was a bug, so it went first; it is done, and issue 10 (#2769) goes next. Issue 14 changes the same files as issue 13, so it runs after it. A third follow-up of issue 7, #3124 (a shared crate for the output contract), stays outside the EPIC.
 - **Why issue 12 is first:** bugs and security fixes go before other work, and no other implementation overlaps them.
 - **Merge constraint:** issue 13 must merge before issue 11, because both edit the contract ADR.
 - **Precedence:** this order is a schedule the maintainer set (one implementation session at a time, bugs first), not a file dependency. For the issues it lists, it takes precedence over the wave 1 rule that lets wave 1 issues run in parallel.
@@ -171,6 +171,7 @@ consumes the old behavior (named in its spec). No issue edits the ADR table exce
 - 2026-12-02 18:03 UTC - Claude Code (Claude Opus 5.5) - Synced the EPIC after issue 7: the maintainer added #3122 (row 14) and #3125 (row 15, a bug, next in the schedule), kept #3124 outside the EPIC, and the status is now `in-progress`. The GitHub sub-issue links of #3004, #3006, #3122 and #3125 are pending the maintainer (the bot gets 404).
 - 2026-12-28 11:38 UTC - Claude Code (Claude Fable 5.2) - Issue 15 (#3125): spec written; the maintainer chose to remove `set -x` (the trace stays available with `--entrypoint /bin/sh ... -x`). The entry script's own events and errors as JSON records are a separate issue, still to be filed.
 - 2026-12-29 11:02 UTC - Claude Code (Claude Sonnet 5.6) - Issue 15 (#3125): implemented; the entry script writes no trace and the e2e runner fails on any tracker container stderr line that is not a JSON object, which issue 10 (#2769) can rely on.
+- 2026-12-30 12:08 UTC - Claude Code (Claude Opus 5.6) - Issue 15 (#3125) is done: its spec moved to `docs/issues/closed/` (PRs #3383, #3421). Issue 10 (#2769) is next in the schedule.
 
 ## Acceptance Criteria
 
