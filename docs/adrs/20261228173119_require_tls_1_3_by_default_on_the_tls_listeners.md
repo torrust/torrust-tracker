@@ -87,7 +87,7 @@ It matters for two reasons:
   Windows Server 2016 and 2019, clients linked against OpenSSL older than 1.1.1, and libtorrent 1.2
   built with Boost older than 1.64. Several clients are unknown, and nobody measured how much
   tracker traffic uses TLS 1.2. The evidence, with its sources and its gaps, is in
-  [tls-1-3-client-support.md](../issues/open/3357-3286-tls-1-3-default-minimum-version/tls-1-3-client-support.md)
+  [tls-1-3-client-support.md](../issues/closed/3357-3286-tls-1-3-default-minimum-version/tls-1-3-client-support.md)
   (the folder moves to `docs/issues/closed/` when the issue closes).
 - A reverse proxy that talks TLS to the tracker must offer TLS 1.3, or the listener must allow TLS
   1.2. A proxy that talks plain HTTP to the tracker is not affected.
@@ -116,7 +116,7 @@ It matters for two reasons:
 ## References
 
 - [Issue #3357](https://github.com/torrust/torrust-tracker/issues/3357) and its
-  [specification](../issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
+  [specification](../issues/closed/3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
 - [EPIC #3286](https://github.com/torrust/torrust-tracker/issues/3286), the cryptography audit, and
   its [finding 03](../issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/03-minimum-tls-version-not-decided.md).
 - [Place Process-Wide Settings in the Application Configuration Section](20261027145429_place_process_wide_settings_in_the_application_configuration_section.md):
