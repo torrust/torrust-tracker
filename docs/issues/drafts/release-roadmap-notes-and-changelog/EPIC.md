@@ -1,0 +1,470 @@
+---
+schema-version: 1
+doc-type: epic
+status: draft
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/release-roadmap-notes-and-changelog/EPIC.md
+epic-owner: josecelano
+last-updated-utc: "2026-12-30 16:56"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - docs/release_process.md
+    - docs/release-process/tracker.md
+    - docs/release-process/workspace-packages.md
+    - docs/templates/ISSUE.md
+    - docs/templates/EPIC.md
+---
+
+<!-- skill-link: create-issue -->
+
+# EPIC #[To be assigned] - Introduce a release roadmap, release notes and a changelog
+
+## Goal
+
+Give the tracker three release documents, each with one purpose, and the skills and checks that
+keep them correct while the work goes on:
+
+1. a **release roadmap** that says which work must be finished before a release and which waits;
+2. **release notes** that say what an operator, a BitTorrent client author or a REST API user must
+   know and do when upgrading;
+3. a **changelog** that lists every change of a release.
+
+Version 4.0.0 is the first release that uses them. It must not start its notes from scratch on the
+day of the release.
+
+## Why This Is Needed
+
+Version 4.0.0 is planned, and it keeps being postponed: reviews keep finding bugs and security
+issues that are fixed first, and several fixes bring breaking changes that belong in a major
+release. Nothing tracks the scope of that release in one place, and nothing collects what its
+users must know.
+
+Findings of the research for this draft (read on `develop` at `7b94e011a`, 2026-12-30):
+
+- **The scope of the release is scattered.** 82 specification files mention 4.0.0: 16 in
+  `docs/issues/open/`, 29 in `docs/issues/drafts/` and 37 in `docs/issues/closed/`. Each one says
+  "in 4.0.0", "for 4.0.0" or "after 4.0.0" in its own prose or progress log.
+- **The GitHub milestone is stale.** The `v4.0.0` milestone has 24 closed issues and one open
+  issue, #144, whose specification says that no implementation starts before 4.0.0 is released.
+  The specification of EPIC #2491 links to that milestone as the roadmap.
+- **Past releases had no written notes.** The body of the `v3.0.0` GitHub release, and of its
+  pre-releases, is the list of pull request titles that GitHub generates. The `v2.3.0` release
+  says "Release notes are a WIP".
+- **The release is large.** Since `v3.0.0` (2024-10-02), `develop` has 1,354 merged pull requests
+  and 10,923 non-merge commits: 8,002 `docs`, 763 `refactor`, 630 `fix`, 571 `test`, 473 `chore`,
+  314 `feat`, 91 `ci` and 8 `perf`.
+- **The breaking marker is not reliable.** 32 of those commits use `!` and 9 have a
+  `BREAKING CHANGE` footer. The `commit-changes` skill describes neither.
+- **Partial release notes already exist, in three places.** The section "Changes in 4.0.0" of
+  `docs/logging.md` (10 points for operators), the configuration guide
+  `packages/configuration/docs/migrate-v2-to-v3.md` (13 steps), and the specification of #2583,
+  which lists the breaking changes of two packages "for its 4.0.0 release notes".
+- **An ADR works around the gap.** The ADR
+  `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`
+  says "The tracker keeps no changelog", so a pull request that changes an error text lists the old
+  and the new text in its description.
+- **The release process writes the notes last.** Step 7 of `docs/release-process/tracker.md` is
+  the only step that mentions release notes, and only for raises of the MSRV.
+- **Packages have no notes.** A workspace package gets no GitHub release.
+  `docs/release-process/workspace-packages.md` says "changelog entry (when the package keeps
+  one)", and no package has a `CHANGELOG.md`.
+
+## The Placement Rule
+
+One question decides where a piece of information goes:
+
+| The information is                                                 | It goes in        | Example                                                                                  |
+| ------------------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------- |
+| A decision about which release a piece of work belongs to          | The roadmap       | "Issue #3295 is in v4.0.0", "the rate-limiting design of EPIC #2411 is after v4.0.0"     |
+| A change that a user of the tracker can see or must act on         | The release notes | "The configuration keys `max_connection_id_errors_per_ip` and `ip_bans_reset_interval_in_secs` were removed" |
+| Any change that was merged                                         | The changelog     | A refactor, a fix, a feature; the changelog also lists the changes that have a release note |
+
+- A **user** is an operator who runs the tracker, the author of a BitTorrent client that talks to
+  it, or a user of the REST API or the health check API. A developer who depends on a published
+  workspace crate is a user of that package, not of the tracker; see subissue 8.
+- A change is **visible** when it changes something one of those users reads, writes or relies
+  on: a configuration key, its default or its validation; a command-line argument or an exit code;
+  a log line or field covered by the logging convention; a response, a status code or a field of
+  an API; the name, the type or the meaning of a metric; the behaviour of a tracker protocol; the
+  container image; the minimum supported Rust version.
+- A release note says what changed and what the user must do. The detail stays in its owning
+  guide (for example `docs/logging.md` or the configuration migration guide), and the note links
+  to it. The same text is not kept twice.
+- The roadmap says **which release**. The specification of an issue says **what the work
+  contains**. When they disagree about the release, the roadmap wins; about the content of the
+  work, the specification wins.
+
+## Scope
+
+### In Scope
+
+- An ADR that adopts the three documents and the placement rule, and amends the sentence of the
+  error-texts ADR that says the tracker keeps no changelog.
+- `docs/releases/README.md`, with the placement rule and the life of each document.
+- The roadmap, `docs/releases/roadmap.md`, with a row for the current work.
+- The release notes of v4.0.0 as one fragment file per change in `docs/releases/v4.0.0/notes/`,
+  assembled when the release is cut.
+- A root `CHANGELOG.md` generated when a release is cut, and the tool configuration that
+  generates it.
+- The changes to the templates, the skills and the release process that make agents and
+  contributors keep the documents updated.
+- The mechanical checks listed in [Guardrails](#guardrails).
+- A backfill of the visible changes already merged for v4.0.0.
+- A design for the notes of the published workspace packages.
+
+### Out of Scope
+
+- Releasing version 4.0.0, and bumping the version in `Cargo.toml`.
+- Deciding the scope of 4.0.0 item by item. The roadmap records the maintainer's decisions; this
+  EPIC only gives them a place.
+- Rewriting the statements about 4.0.0 in existing specifications. They stay as history.
+- Release notes or a changelog for releases before 4.0.0.
+- A check that guesses from the changed paths of a pull request whether a release note is needed.
+  See [Guardrails](#guardrails).
+- The files of issue #3295, which its own session is editing.
+
+## Decisions
+
+The maintainer answered these questions on 2026-12-30, in the session that drafted this EPIC. He
+accepted the recommended answer of each one.
+
+| ID  | Question                                                 | Decision                                                                                                                                                                                                                                   | Rejected, and why                                                                                                                                                                         |
+| --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Is the changelog generated or written by hand?           | Generated when the release is cut, with one entry per merged pull request, filtered by commit type, and committed as `CHANGELOG.md` in the release commit. It is not edited between releases. The subissue chooses the tool.               | A hand-written file with an "Unreleased" section: every pull request would edit the same file, and parallel work would conflict. The list GitHub generates: it is not in the repository and is not filtered. |
+| D2  | Are the release notes one draft file or one file per change? | One fragment file per change, named `{issue}-{slug}.md`, with its audience and its kind, assembled into the final notes when the release is cut. The guides that exist stay as the detailed source.                                     | One draft file per release: merge conflicts, and no simple check. The text kept in the issue specification: specifications are archived, and collecting the texts would be manual.         |
+| D3  | Where do the documents live?                             | `docs/releases/README.md` (the rule), `docs/releases/roadmap.md`, `docs/releases/v{version}/notes/` (the fragments), and `CHANGELOG.md` at the root.                                                                                        | A root `ROADMAP.md`: one more file at the root.                                                                                                                                           |
+| D4  | Is there one roadmap, or one per package?                | One roadmap, for the tracker. The notes of the packages are designed in a late subissue, after the tracker's documents work.                                                                                                                | Leaving packages out: #2583 publishes about 20 crates at 4.0.0. The three documents for every package now: too much before the design is proven.                                          |
+| D5  | Which is the source for "in or out of the release"?      | The roadmap, written by hand, with one row per decision: an EPIC, or a subissue when its release differs from its EPIC's. Values: `v4.0.0`, `after v4.0.0`, `undecided`. A row holds the decision, its date and its reason. The `Subissues` table of an EPIC keeps order and status only. The need for a release note is recorded in the issue specification, not in the row. | A field in the frontmatter of each specification: it cannot hold work that has no specification yet, such as the rate-limiting design of EPIC #2411. The GitHub milestone: against Engineering Policy 9, and already stale. |
+| D6  | Which guardrails are checks and which are review steps?  | As listed in [Guardrails](#guardrails).                                                                                                                                                                                                    | A path-based check in the first version: it would produce false alarms before the mechanism is proven.                                                                                    |
+| D7  | Is the merged work for v4.0.0 backfilled?                | Yes: from the existing documents (the two guides, the lists of #2583, the commits marked as breaking, the closed specifications that say "breaking"), plus one pass over the titles of the merged `feat`, `fix` and breaking pull requests. | No backfill: the notes would miss the configuration overhaul. A backfill from the documents only: not complete enough.                                                                    |
+| D8  | Is the decision recorded in an ADR?                      | Yes, written by subissue 1.                                                                                                                                                                                                                | -                                                                                                                                                                                         |
+| D9  | Do the new checks wait for the architecture decision of EPIC #2003? | No. They go ahead of it as an approved exception, as issue #3374 did.                                                                                                                                                           | Review steps only until that decision: the documents would drift during the busiest period, as the milestone did.                                                                         |
+| D10 | Is the check its own crate or a mode of an existing one? | A mode of `frontmatter-validator` for the parts that read specifications and the archive move, so two tools do not parse specifications. The subissue that adds the roadmap check decides, after reading the tool, whether it is the same tool or a small separate one. | A new crate for everything: a second parser of specifications.                                                                                                                            |
+
+Notes on the decisions:
+
+- **D1, the types.** The subissue fixes the list. The starting point is: `feat`, `fix`, `perf`,
+  `refactor`, `revert` and `build` are listed, any breaking change is listed whatever its type,
+  and `docs`, `test`, `ci`, `chore` and `style` are left out. An entry per pull request, not per
+  commit, because the repository keeps the intermediate commits of a branch, including a mistake
+  and its correction.
+- **D2, frontmatter.** A fragment gets frontmatter only when the frontmatter model of EPIC #2264
+  has a profile for it. Until then its audience and its kind are in its body, in a fixed form that
+  subissue 4 defines.
+- **D5, the specification marker.** "Release notes: not needed, with the reason" or "Release
+  notes: the fragment path" is a section of the body of the issue specification, not a
+  frontmatter field, for the same reason.
+- **D9.** The exception must also be recorded in the specification of EPIC #2003, under
+  "Decisions Recorded on This EPIC". Subissue 3 does it in its spec-only pull request.
+
+### Input From the Coordinator of EPIC #2003
+
+The maintainer asked for the opinion of the session that coordinates EPIC #2003 (automation and
+guardrails). Its answer of 2026-12-30 is input, not a decision:
+
+- No conflict of purpose. A check for the roadmap fits the first design principle of that EPIC,
+  to maximize determinism.
+- **Frontmatter.** EPIC #2264 owns the frontmatter contract and `frontmatter-validator`. A new
+  field, or frontmatter in a new class of document, needs a profile in its model first (its rows
+  2.3 and 3).
+- **Archiving.** Issue #3374 adds a mode of `frontmatter-validator` that fails when a
+  specification is archived with unsettled boxes, in the pre-commit hook and in `Docs Lint`. The
+  check "no archive while a required fragment is missing" has the same trigger: it reuses the
+  detection of #3374 and lands after it.
+- **Skills and templates.** Issues #3374, #2969 and #2980 edit `create-issue`,
+  `open-pull-request`, `cleanup-completed-issues`, `implement-task`, `review-task`,
+  `commit-changes` and `docs/templates/ISSUE.md`; issues #2503 and #2982 edit `review-pr`. One
+  writer per file at a time: a subissue of this EPIC does not run while one of those is in
+  progress on the same file.
+- **Titles.** A changelog generated from pull request titles depends on the title rules, which
+  `open-pull-request` owns.
+- **Same shape.** The draft check of pull request #3442 (every workspace member has a row in the
+  Package Catalog) compares a table in a document with a generated list, as the roadmap coverage
+  check does.
+
+## Guardrails
+
+Mechanical checks, run by the pre-commit hook and the `Docs Lint` workflow:
+
+| ID  | Check                                                                                                                     | Added by   |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| G1  | The roadmap parses: every row has an issue or the mark "no specification yet", a release value, a date and a reason.      | Subissue 3 |
+| G2  | Every row that names a specification points to one that exists.                                                           | Subissue 3 |
+| G3  | Every open EPIC, every open issue that is not a subissue and every draft is covered by a row, its own or its EPIC's.      | Subissue 3 |
+| G4  | Every issue specification written from the new template has the "Release notes" section, with one of its two forms.       | Subissue 5 |
+| G5  | A specification is not moved to `docs/issues/closed/` while the fragment its "Release notes" section names is missing.    | Subissue 5 |
+| G6  | Every fragment has the fixed form (audience, kind, issue) and a file name that starts with its issue number.              | Subissue 5 |
+
+Review steps, written in the skills:
+
+| Skill                                    | Step                                                                                                                                          | Added by      |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `create-issue`                           | Add or check the roadmap row of the new work, and link to the roadmap instead of stating the release in the specification.                    | Subissue 2    |
+| `create-issue`                           | Fill the "Release notes" section of the specification.                                                                                        | Subissue 4    |
+| `implement-task`                         | Write the fragment in the implementation pull request, and update the owning guide.                                                           | Subissue 4    |
+| `open-pull-request`                      | Say in the pull request body which fragment the pull request adds, or that none is needed.                                                    | Subissue 4    |
+| `review-pr`, `review-task`               | Ask whether the diff changes something a user can see while the specification says that no note is needed. Only a reviewer can judge this.    | Subissue 4    |
+| `cleanup-completed-issues`               | Before archiving, confirm that the fragment exists and that the roadmap row is still right.                                                   | Subissue 5    |
+| `commit-changes`, `open-pull-request`    | Mark a breaking change with `!` and a `BREAKING CHANGE` footer, in the commit and in the pull request title.                                  | Subissue 6    |
+| `release-new-version`                    | Assemble the notes, generate the changelog, and move the roadmap to the next release.                                                         | Subissues 4, 6 |
+
+## Subissues
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+No subissue has a specification yet. Each one is drafted, reviewed and created when the
+maintainer schedules it.
+
+| Order | Issue                                                                  | Local Spec  | Status | Notes                                                                                             |
+| ----- | ---------------------------------------------------------------------- | ----------- | ------ | ------------------------------------------------------------------------------------------------- |
+| 1     | #[To be assigned] - ADR and placement rule for the release documents   | Not drafted | TODO   | Documentation only. Everything else depends on it.                                                |
+| 2     | #[To be assigned] - Release roadmap with the current work              | Not drafted | TODO   | After 1. Documentation, one skill, one template.                                                  |
+| 3     | #[To be assigned] - Check the roadmap                                  | Not drafted | TODO   | After 2. Code. Needs the exception of D9 recorded in EPIC #2003.                                  |
+| 4     | #[To be assigned] - Release-note fragments and their review steps      | Not drafted | TODO   | After 1. Documentation, one template, five skills, the release process.                           |
+| 5     | #[To be assigned] - Check the release notes                            | Not drafted | TODO   | After 4 and after issue #3374. Code.                                                              |
+| 6     | #[To be assigned] - Generate the changelog when a release is cut       | Not drafted | TODO   | After 1. Tool configuration, three skills, the release process.                                   |
+| 7     | #[To be assigned] - Backfill the release notes of v4.0.0               | Not drafted | TODO   | After 4. May be split by area when its specification is drafted.                                  |
+| 8     | #[To be assigned] - Design the notes of the published packages         | Not drafted | TODO   | After 4 and 6. A design first; its implementation may become more subissues.                      |
+| 9     | #[To be assigned] - Close-out                                          | Not drafted | TODO   | Last.                                                                                             |
+
+### 1. ADR and placement rule
+
+- **Artifacts:** an ADR in `docs/adrs/` that adopts the three documents, the placement rule and
+  decisions D1 to D5; `docs/releases/README.md` with the rule and the life of each document; an
+  entry in `docs/index.md`; an amendment of the sentence "The tracker keeps no changelog" in the
+  error-texts ADR, as the `create-adr` skill says an accepted ADR is amended.
+- **Skills:** none.
+- **Checks:** none.
+
+### 2. Release roadmap with the current work
+
+- **Artifacts:** `docs/releases/roadmap.md`, with one section per release value and one row per
+  decision (issue or "no specification yet", title, decision date, reason, link to the
+  specification). It starts with a row for every open EPIC, every open issue that is not a
+  subissue, and every draft; a row whose release the maintainer has not decided is `undecided`.
+  The first rows are those of issue #3295 (`v4.0.0`) and of the rate-limiting design of EPIC #2411
+  (`after v4.0.0`, no specification yet). `docs/templates/EPIC.md` and `docs/templates/ISSUE.md`
+  say that the roadmap decides the release and that the `Subissues` table keeps order and status.
+- **Skills:** `create-issue` (add or check the row; link to the roadmap).
+- **Checks:** none yet; the pull request is reviewed row by row by the maintainer, because each
+  row is his decision.
+- **Open question for its specification:** whether the GitHub milestone `v4.0.0` is kept as a
+  mirror of the roadmap or closed. It is the maintainer's action on GitHub either way.
+
+### 3. Check the roadmap
+
+- **Artifacts:** the entry for the exception of D9 in the specification of EPIC #2003.
+- **Skills:** `run-linters` or `run-pre-commit-checks`, where the new step is listed.
+- **Checks:** G1, G2 and G3, in the pre-commit hook and in `Docs Lint`. The specification decides
+  the tool (D10) after reading `frontmatter-validator` and the check of pull request #3442.
+
+### 4. Release-note fragments and their review steps
+
+- **Artifacts:** `docs/releases/v4.0.0/notes/README.md` with the form of a fragment (audience:
+  operator, client or API user; kind: breaking change, deprecation, behaviour change or upgrade
+  step; issue; what changed; what to do; link to the owning guide), and the header that says the
+  notes are incomplete until the release is cut; the "Release notes" section of
+  `docs/templates/ISSUE.md`; the step of `docs/release-process/tracker.md` that assembles the
+  fragments into the body of the GitHub release and into `docs/releases/v4.0.0/release-notes.md`.
+  The first fragment is the one of issue #3295: two removed configuration keys, four statistics
+  of API v1 that are always `0`, and no reply to an invalid UDP connection ID under `strict`.
+- **Skills:** `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task`,
+  `release-new-version`.
+- **Checks:** none; they are subissue 5.
+- **Constraint:** `docs/logging.md` and the configuration migration guide stay the owners of
+  their detail. The section "Changes in 4.0.0" of `docs/logging.md` is not moved.
+
+### 5. Check the release notes
+
+- **Artifacts:** none besides the check and its documentation.
+- **Skills:** `cleanup-completed-issues`, and the skill that lists the pre-commit steps.
+- **Checks:** G4, G5 and G6. G5 reuses the detection of archive moves that issue #3374 adds, so
+  it starts after #3374 is merged.
+
+### 6. Generate the changelog when a release is cut
+
+- **Artifacts:** the configuration of the tool the specification chooses (for example
+  `git-cliff`), with the reason for the choice; the list of types of D1; the step of
+  `docs/release-process/tracker.md` that generates `CHANGELOG.md` in the release commit; evidence
+  of a trial run over `v3.0.0..develop`, with what the titles of that range do not classify.
+- **Skills:** `commit-changes` and `open-pull-request` (the breaking marker and the title rules
+  the tool relies on), `release-new-version`.
+- **Checks:** the specification decides whether the configuration is checked in CI, for example
+  with a dry run, or only when a release is cut.
+
+### 7. Backfill the release notes of v4.0.0
+
+- **Artifacts:** the fragments of the visible changes merged since `v3.0.0`, each linked to its
+  issue or pull request, and a coverage record that says which sources were read and what was not
+  covered.
+- **Sources:** `packages/configuration/docs/migrate-v2-to-v3.md`, the section "Changes in 4.0.0"
+  of `docs/logging.md`, the lists of #2583, the commits marked as breaking, the closed
+  specifications that say "breaking", and one pass over the titles of the merged `feat`, `fix`
+  and breaking pull requests, opening a pull request only when its title suggests a visible
+  change.
+- **Skills:** none.
+- **Checks:** G6 covers the fragments it adds.
+
+### 8. Design the notes of the published packages
+
+- **Artifacts:** a design, as an ADR or a section of `docs/releases/README.md`, for where the
+  breaking changes of a published crate are recorded and what
+  `docs/release-process/workspace-packages.md` means by "changelog entry". It moves the lists
+  that #2583 keeps in its specification to that place.
+- **Skills:** `release-workspace-package`, if the design changes its steps.
+- **Checks:** decided by the design.
+
+### 9. Close-out
+
+- **Artifacts:** the acceptance criteria of this EPIC reviewed, the retrospective or the reason
+  for none, and the specification archived.
+
+## Delivery Strategy
+
+The roadmap comes first, because the other two documents are checked against the work it lists.
+The order of the table is the default order, one subissue at a time:
+
+- Subissues 2, 4 and 6 each need only subissue 1, but they edit the same skills
+  (`create-issue`, `open-pull-request`, `release-new-version`) and
+  `docs/release-process/tracker.md`, so they do not run in parallel.
+- A subissue that edits a skill or a template does not start while an issue of EPIC #2003 is in
+  progress on the same file (#3374, #2969, #2980, #2503, #2982). The coordinator checks this
+  before proposing each subissue.
+- Subissue 5 waits for issue #3374.
+- Subissues 3 and 5 are code. All the others are documentation, templates and skills.
+
+For each subissue implementation in this EPIC, the default completion policy is:
+
+1. Run automatic checks (`linter all`, relevant tests, pre-push checks when applicable).
+2. Run manual verification scenarios and record evidence.
+3. Re-review acceptance criteria after implementation and update verification evidence.
+4. Complete an evidence-based implementation review. Create or update an
+   issue-local retrospective for reusable lessons, material design changes, or
+   meaningful deviations from the plan; otherwise record why one was unnecessary
+   in the issue progress log.
+
+### Phase 1 - The rule and the roadmap (subissues 1 to 3)
+
+- Outcome: one place says what is in v4.0.0, and a check keeps it complete.
+- Exit criteria: the ADR is accepted, the roadmap has a row for all current work, and G1 to G3
+  run in the pre-commit hook and in CI.
+
+### Phase 2 - Release notes (subissues 4, 5 and 7)
+
+- Outcome: every new visible change brings its note, and the changes already merged have theirs.
+- Exit criteria: the review steps are in the skills, G4 to G6 run, and the backfill has its
+  coverage record.
+
+### Phase 3 - Changelog and packages (subissues 6, 8 and 9)
+
+- Outcome: a release can be cut with its changelog and its notes, and the packages have a design.
+- Exit criteria: a trial changelog of `v3.0.0..develop` is recorded, the release process has the
+  new steps, and the package design is approved.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Epic spec drafted in `docs/issues/drafts/`
+- [ ] Epic spec reviewed and approved by user/maintainer
+- [ ] GitHub epic issue created and issue number added to this spec
+- [ ] Subissues created and linked in this spec
+- [ ] Subissue statuses kept up to date in the `Subissues` table
+- [ ] For each implemented subissue: automatic checks completed and recorded
+- [ ] For each implemented subissue: manual verification completed and recorded
+- [ ] For each implemented subissue: acceptance criteria reviewed post-implementation
+- [ ] For each implemented subissue: implementation completion review recorded
+- [ ] Epic acceptance criteria reviewed and checked off
+- [ ] Epic issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+Append one line per meaningful update at the end of this list, not at the end of the document.
+When an AI agent did the work, name its model after the agent, for example
+`GitHub Copilot (Claude Opus 5.5)`, so later reviews can relate outcomes to the
+model that produced them.
+
+The log is append-only: never change or delete an entry. Correct a wrong entry with a new dated entry
+that names the one it corrects.
+
+Spec progress logs follow the rules in "Statements in Your Own Records" of
+`.claude/skills/process-pr-review/SKILL.md`, including when to write an entry about a push, reply
+or resolution and where its time comes from.
+
+Take `last-updated-utc` and the time of an entry from the clock (`date -u`), read right before the
+edit. An entry about an event whose time Git, the command output or GitHub gives takes that time
+instead. A decision given in a session takes `date -u` when it is recorded, and the entry also names
+the date of the decision when that is another day. No time is later than the commit that records it.
+
+- 2026-12-30 16:56 UTC - Claude Code (Claude Fable 5.2) - Drafted this EPIC after read-only research on `develop` at `7b94e011a`. The maintainer decided on 2026-12-30, in the session of issue #3295, to open it, and answered the ten design questions in the drafting session the same day by accepting the recommended answer of each (D1 to D10). The coordinator session of EPIC #2003 gave the input recorded in "Input From the Coordinator of EPIC #2003". No GitHub issue exists yet.
+
+## Acceptance Criteria
+
+- [ ] AC1: An accepted ADR records the three documents, the placement rule and decisions D1 to D5, and the error-texts ADR no longer says that the tracker keeps no changelog.
+- [ ] AC2: `docs/releases/roadmap.md` has a row for every open EPIC, every open issue that is not a subissue and every draft, and checks G1 to G3 fail in the pre-commit hook and in CI when one is missing or malformed.
+- [ ] AC3: The issue template has the "Release notes" section, and `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task` and `cleanup-completed-issues` have the review steps of [Guardrails](#guardrails).
+- [ ] AC4: Checks G4 to G6 fail in the pre-commit hook and in CI on a missing section, a missing fragment at archive time and a malformed fragment.
+- [ ] AC5: `docs/releases/v4.0.0/notes/` has the fragments of the visible changes merged since `v3.0.0`, with a coverage record of the sources read.
+- [ ] AC6: The release process and the `release-new-version` skill say how to assemble the release notes and how to generate `CHANGELOG.md`, and a trial changelog of `v3.0.0..develop` is recorded as evidence.
+- [ ] AC7: `commit-changes` and `open-pull-request` describe the breaking marker.
+- [ ] AC8: A design for the notes of the published packages is approved, and the lists kept in the specification of #2583 have their place.
+- [ ] AC9: All required subissues are created and linked, and their order and dependencies are current.
+- [ ] AC10: Every completed subissue includes automated verification evidence, manual verification evidence, a post-implementation acceptance criteria review and an implementation completion review.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1   | TODO                   | -        |
+| AC2   | TODO                   | -        |
+| AC3   | TODO                   | -        |
+| AC4   | TODO                   | -        |
+| AC5   | TODO                   | -        |
+| AC6   | TODO                   | -        |
+| AC7   | TODO                   | -        |
+| AC8   | TODO                   | -        |
+| AC9   | TODO                   | -        |
+| AC10  | TODO                   | -        |
+
+## Risks and Trade-offs
+
+- **The roadmap is a second place for scope.** Mitigation: the placement rule says which document
+  wins on which question, the templates say it too, and G3 keeps the roadmap complete.
+- **The roadmap becomes stale, as the milestone did.** Mitigation: G1 to G3, the step in
+  `create-issue`, and the step of the release process that moves it to the next release.
+- **A visible change is merged without a note.** No check can decide what is visible. Mitigation:
+  the specification must say "not needed" with a reason, and the reviewers ask the question. A
+  path-based check can be added later if notes are still missed.
+- **The generated changelog is only as good as the titles.** Mitigation: the trial run of
+  subissue 6 shows what the titles of the range do not classify, and the breaking changes are in
+  the release notes, which do not depend on the titles.
+- **The backfill is not complete.** 1,354 pull requests were merged since `v3.0.0`. Mitigation:
+  its coverage record says what was read, and the notes carry the "incomplete" header until the
+  release is cut.
+- **More steps for every issue.** Each specification gets one more section, and each visible
+  change one more file. Accepted: it is cheaper than writing the notes of a large release from
+  the history.
+- **Many sessions edit the same skills.** Mitigation: one subissue at a time, and the check
+  against the issues of EPIC #2003 before each one starts.
+- **The checks may have to move.** They go ahead of the architecture decision of EPIC #2003 (D9).
+  Mitigation: they are modes of an existing tool where they read specifications (D10), so they
+  move with it.
+
+## References
+
+- Related issues: #3295 (the first release note), #2411 (the first "after v4.0.0" row), #2003
+  and #2264 (checks and the frontmatter model), #3374 (the archive check), #2583 (the breaking
+  changes of the packages), #144 (the open issue of the stale milestone)
+- Related PRs: #3442 (a check of the same shape, draft)
+- Related ADRs: `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`,
+  `docs/adrs/20260629000000_adopt_independent_package_versioning.md`,
+  `docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md`
+- Release process: `docs/release_process.md`, `docs/release-process/tracker.md`,
+  `docs/release-process/workspace-packages.md`
+- Existing partial notes: `docs/logging.md` ("Changes in 4.0.0"),
+  `packages/configuration/docs/migrate-v2-to-v3.md`
+- GitHub milestone: <https://github.com/torrust/torrust-tracker/milestone/5>
