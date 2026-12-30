@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-29 09:32"
+last-updated-utc: "2026-12-30 13:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -266,6 +266,7 @@ The Subissues table lists only created issues. These draft specifications on `de
 - **`docs/issues/drafts/2003-mine-ai-agent-memories/ISSUE.md`** (PR #2388) mines the 110 GitHub Copilot repository memories and 50 local Copilot Chat memories for missing, hard-to-find or contradictory guidance. It falls under the Scope exception: it is evidence and documentation (snapshots, a classification ledger, a report, small approved guidance changes and memory cleanup), it implements no new check, and it selects no architecture. It takes the next order when its issue is created. Its report is input for Proposed Subissue 1 (what agents had to remember instead of finding) and Proposed Subissue 2 (the deterministic checks it proposes become candidates there). Its frontmatter and issue-metadata findings go to #2264. It overlaps the draft `docs/issues/drafts/mine-pr-review-audit-records/ISSUE.md` (PR #2371, parent not yet decided), because Copilot code review writes the memories while reviewing the PRs those audit records cover; shared findings are cross-referenced, not proposed twice.
 - **`docs/issues/drafts/2003-separate-ai-harness-cargo-workspace/ISSUE.md`** (PR #2385, from #2298) moves the six AI-harness crates under `contrib/dev-tools/` into their own Cargo workspace. It is not a Scope exception: it changes hook and CI invocations, and its first task waits for five decisions this EPIC owns (workspace location, what counts as harness, binary shape, scripts versus Rust, ownership and versioning). Those decisions are inputs to Proposed Subissues 6 and 7, and they are recorded under Decisions Recorded on This EPIC before the issue is created. Until the separation lands, each harness crate needs one line in the interim allow-list block of `.dockerignore` and stays out of `default-members` in `Cargo.toml`, as `docs/adrs/20260929183441_build_container_from_positive_lists_with_external_only_dependency_cache.md` records.
 - **`docs/issues/drafts/2003-adopt-prose-tests-as-executable-specification/ISSUE.md`** (PR #2437) drafts the ADR that records prose-style tests as the executable specification of behavior, this EPIC's first design principle (maximize determinism) applied, and it settles where a product decision lives (Specifications and rationale, under Decisions Recorded on This EPIC); the EPIC owner accepted its placement under this EPIC in that pull request. It falls under the Scope exception: it is documentation and a convention (a root ADR and updates to the `write-unit-test` and `create-adr` skills and `docs/testing.md`), it implements no new check, and it selects no automation architecture. It becomes a subissue row when its issue is created.
+- **`docs/issues/drafts/2003-check-package-catalog-against-workspace-members/ISSUE.md`** drafts a check that compares the Package Catalog in `docs/packages.md` with the workspace members. The maintainer asked for it on 2026-12-30, in a working session, not in a GitHub comment; it was follow-up F3 of #3386. The catalog is complete today, so it is prevention. It implements a new check, so it is not covered by the Scope exceptions: its decision D6 asks whether it may go ahead of the architecture decision, as #3374 does, or waits for it. Its six decisions are open. It becomes a subissue row when its issue is created.
 
 ## Undecided Improvement Candidates
 
@@ -531,6 +532,7 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-28 08:29 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Row 28 (#2972) is approved and IN_PROGRESS. The maintainer merged its specification in PR #3332 on 2026-12-23 and said on 2026-12-25 to start the implementation. PR #3372 has the fix of F1, F2 and F3; the fix of F4 follows in a second pull request.
 - 2026-12-28 10:42 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Pending for row 39 (#3374): on GitHub the issue has no parent and no issue type yet. The account that created it has no push access, so GitHub dropped the type, and the link to this EPIC was not made. A maintainer sets both; until then #3374 is missing from GitHub's sub-issue list of this EPIC.
 - 2026-12-29 09:32 UTC - AI assistant (Claude Code, Claude Sonnet 5.6, issue #3312 session) - Row 38 (#3312) is DONE: its last pull request, #3373, was merged on 2026-12-29 at 09:31 UTC. Its specification moved to `docs/issues/closed/`.
+- 2026-12-30 13:51 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Added the draft `2003-check-package-catalog-against-workspace-members` to Drafts Awaiting Issues, at the maintainer's request of the same day. It has no GitHub issue, and its decisions D1 to D6 wait for his answers.
 
 ## Acceptance Criteria
 
