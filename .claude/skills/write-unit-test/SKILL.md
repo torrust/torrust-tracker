@@ -1,15 +1,15 @@
 ---
 name: write-unit-test
 description: Write unit tests with it_should_ names, Arrange-Act-Assert, rstest cases and a stopped clock for time. Use when adding or reviewing unit tests.
-semantic-links:
-  skill-links:
-    - fix-bug
-  related-artifacts:
-    - docs/testing/README.md
-    - docs/testing/refactoring-patterns/README.md
 metadata:
   author: torrust
   version: "1.1"
+  semantic-links:
+    skill-links:
+      - fix-bug
+    related-artifacts:
+      - docs/testing/README.md
+      - docs/testing/refactoring-patterns/README.md
 ---
 
 # Writing Unit Tests

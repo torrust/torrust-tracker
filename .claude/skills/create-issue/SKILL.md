@@ -1,19 +1,19 @@
 ---
 name: create-issue
 description: Draft an issue spec, get it approved, then create the GitHub issue (task, bug, feature or EPIC). Use when creating an issue, filing a bug or opening an EPIC.
-semantic-links:
-  skill-links:
-    - fix-bug
-  related-artifacts:
-    - .claude/skills/fix-bug/SKILL.md
-    - docs/security/vulnerability-remediation.md
-    - docs/templates/ISSUE.md
-    - docs/templates/EPIC.md
-    - docs/templates/IMPLEMENTATION-RETROSPECTIVE.md
-    - docs/templates/MANUAL-VERIFICATION-EVIDENCE.md
 metadata:
   author: torrust
   version: "1.5"
+  semantic-links:
+    skill-links:
+      - fix-bug
+    related-artifacts:
+      - .claude/skills/fix-bug/SKILL.md
+      - docs/security/vulnerability-remediation.md
+      - docs/templates/ISSUE.md
+      - docs/templates/EPIC.md
+      - docs/templates/IMPLEMENTATION-RETROSPECTIVE.md
+      - docs/templates/MANUAL-VERIFICATION-EVIDENCE.md
 ---
 
 # Creating Issues
