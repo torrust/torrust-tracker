@@ -1,0 +1,43 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "pr3428",
+  "round": 2,
+  "created-utc": "2026-12-30 17:55",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. AC4 is now met for the whole of F4: a failed git command and a failed validator run both print the command and the error text. AC1 to AC9 and the unnumbered criteria pass. The new evidence text agrees with the logs and the loop of R16 still applies. One Minor finding is open for the caller: the specification does not record the maintainer review of the last test change, nor this round of work in the progress log.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md, Progress Log and the end of Implementation Plan",
+      "description": "The plan says that the work stops for maintainer review after the final test increment, before commit and pull request, and the progress log records that review for the two earlier test changes. For the test change of the AC4 fix there is no such record, and the log has no entry for the first review, its failure and the fix. It breaks no acceptance criterion. Remediation: before the pull request is opened, get the maintainer's review of this test change or a statement that the pull request review replaces it, and add a progress-log entry with both facts."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md, row 28",
+      "description": "Still open from round 1: the row is IN_PROGRESS and speaks of likely causes. The caller said that it is updated when the folder is moved. Remediation: as planned."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "AC1 PASS: F3 is named in the specification; not affected by the new commits.",
+    "AC2 PASS: checked against the raw logs in round 1; the evidence of the reproductions did not change.",
+    "AC3 PASS: the code from FixtureRepository to the end of the test file is identical to the merge of PR #3428, so the loop of R16 (24725 rounds, no failure) still applies: the change adds a report and one test with a root of its own. Spot check of evidence/loop.sh for 50 seconds with the new binary: 769 rounds of clippy-allow-reasons and 95 of shipped-features-check, no failure, no folder left.",
+    "AC4 PASS: with a fixture that the validator rejects, F4 printed the command, exit status 1 and the validation_error record; with an unknown option in git init it printed the git command and its stderr. Every assertion of F4 carries the run. F1, F2 and F3 were checked the same way in round 1 and did not change.",
+    "AC5 PASS: try_git and create_root did not change, and their two tests pass.",
+    "AC6 PASS: no test removed, ignored or retried; four tests added since before PR #3372. The dropped assertion `!status.success()` is implied by the next one, which requires exit code 1.",
+    "AC7 PASS: the EPIC finding names #2972, is DONE and cites PR #3428.",
+    "AC8 PASS: the new code writes no script and sets no mode.",
+    "AC9 PASS: the test of F1 did not change; it waits for the logged call for 5 seconds at most, and the lookup is bounded at 10.",
+    "linter all PASS: exit 0.",
+    "Relevant tests PASS: cargo test for the four packages, no failure; the cli tests of clippy-allow-reasons are now 13.",
+    "Manual verification scenarios PASS: M1 to M6 are recorded. The pre-push hook was also run on this branch on 2026-12-30, 17:51 to 17:54 UTC, rustc 1.100.1 for the stable steps: all six steps passed.",
+    "Acceptance criteria re-reviewed PASS: with this round they describe the behavior of the code.",
+    "Documentation PASS: no behavior of a tool changed; ValidatorRun has a doc comment.",
+    "Test Design: the new test states one behavior, its Act is visible, its expected texts are written out and it has no wait or shared state. It failed when the stderr was left out of the report and when the command was left out. The evidence has no prose-first comparison for it; as reviewer I record that none is needed, because the test has one line for each of arrange and act. ValidatorRun and run_validator each have one purpose. No function is longer than 50 lines.",
+    "New evidence text: R17 agrees with the behavior I saw. The paragraph under V4 agrees with the four logs: re-init in rounds 8236, 42324 and 60567, and in 5471 a reference that already existed and a missing working folder.",
+    "Findings of round 1: AC4 fixed, the sentence of the retrospective is now true, the four rounds are recorded, the EPIC row is left to the move of the folder.",
+    "Specification updates: AC4 and its row, the row of AC6, the re-review criterion, the checkpoints of the reviewed and validated criteria, and T17. Left open: the checkpoint about the progress of the specification, and the one about closing and moving it."
+  ]
+}

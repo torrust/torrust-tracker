@@ -433,7 +433,7 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 | T14 | DONE   | F4: design review of the fix                            | As T4. Compares a unique root from the `tempfile` crate (as the two other test files use) with keeping the hand-made name.                                                                      |
 | T15 | DONE | F4: fix and recheck                                     | As T5, with the loop of T12: `evidence/loop.sh`, the same three packages, with the rounds of "Regression Test Strategy".                                                                                                                                                                    |
 | T16 | DONE   | Update the EPIC record                                  | The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and its register row is updated when F4 is done.                                                                |
-| T17 | IN_PROGRESS | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. These checks are done for each of the two pull requests, after its last loop and before it is opened: its branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`, so the temporary patch is not in it. Acceptance criteria reviewed.                                                                                                                 |
+| T17 | DONE | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. These checks are done for each of the two pull requests, after its last loop and before it is opened: its branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`, so the temporary patch is not in it. Acceptance criteria reviewed.                                                                                                                 |
 | T18 | DONE   | Print the tool's diagnostics when an affected test fails | Runs first, before T3. The tests of `wait-for-pr-review` and `shipped-features-check` that use a fake command show the command, everything the tool printed and, for the poller, the calls that the fake received (AC4).                                       |
 | T19 | DONE   | Hook fixture of `frontmatter-validator`                 | Runs with T5, T8 and T11. The fixture no longer writes a script and starts it (D4), or the evidence says why it is safe.                                                                       |
 
@@ -515,9 +515,9 @@ GPG.
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -559,7 +559,7 @@ GPG.
 - [x] AC3: For each reproduced failure, the cause is named and the fix removes that cause. The
       same loop, with the same load and the number of rounds that "Regression Test Strategy" asks
       for, runs after the fix with no failure.
-- [ ] AC4: Each of F1 to F4, reproduced or not, now reports the command it ran and the error text
+- [x] AC4: Each of F1 to F4, reproduced or not, now reports the command it ran and the error text
       when it fails (decision D2, widened here to the reproduced ones). The poller does not print why
       a login lookup failed, so for that case F1 and F3 report everything the poller printed and the
       calls that the fake received, which show whether the command started.
@@ -577,7 +577,7 @@ GPG.
 - [x] `linter all` exits with code `0`
 - [x] Relevant tests pass
 - [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
@@ -654,9 +654,9 @@ it is not a maintained test, because it measures a failure rate and does not ass
 | AC1   | DONE                   | F3 is named in "Analysis of 2026-12-22"; it is the only test with `gh_identity` in its name. |
 | AC2   | DONE                   | Sections R1 and R8 to R10 of the evidence file. The counts were checked against the raw logs of the loops of 2026-12-25 and 2026-12-28. |
 | AC3   | DONE                   | Causes: R8 to R10 and R14. Fixes: PR #3372 and PR #3428. Loops after the fix: R12, R13 and R16, all above the numbers of R10 and R15, no failure. |
-| AC4   | TODO                   | Met for F1, F2 and F3, and for a failed `git` command of F4. Not met when the validator that F4 runs fails: the test prints only `assertion failed: output.status.success()`. See `agent-replies/task-reviewer-pr3428-r1.json`. |
+| AC4   | DONE                   | Sections R7, R14 and R17 of the evidence file. Each test was made to fail on purpose and printed the command and the error text; F4 did so for a failed `git` command and for a rejected validator run. |
 | AC5   | DONE                   | `try_git` and `create_root` in the test file, with one test for each message. A broken `git init` printed the command and its stderr. |
-| AC6   | DONE                   | Test names compared before PR #3372 and after PR #3428: none removed, three added, no `#[ignore]` and no retry. |
+| AC6   | DONE                   | Test names compared before PR #3372 and after PR #3428: none removed, four added (the fourth after PR #3428), no `#[ignore]` and no retry. |
 | AC7   | DONE                   | EPIC.md, "Findings Without an Owning Subissue": owner #2972, state DONE, PR #3428. |
 | AC8   | DONE                   | No test of the three packages sets a mode or writes a script. The three scripts are tracked with mode 100755. |
 | AC9   | DONE                   | F1 waits for the logged `api user` call for 5 seconds at most (`CALL_DEADLINE`); the bound of the lookup is 10 seconds. |
