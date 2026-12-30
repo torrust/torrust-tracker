@@ -1,8 +1,8 @@
 //! The log of a request to the REST API holds no peer key and no admin token.
 //!
-//! A key is a path segment (`/api/v1/key/<key>`) and the token can be a query parameter
-//! (`?token=<token>`), so the URI the server logs for every request, in the `request` event and
-//! in the span around it, must not show them. The test binary installs a subscriber that captures
+//! A key is a path segment (`/api/v1/key/<key>`). The server does not accept the token in the
+//! query, but an old client can still send it there (`?token=<token>`). So the URI the server logs
+//! for every request, in the `request` event and in the span around it, must not show either. The test binary installs a subscriber that captures
 //! every level, which only one binary can do.
 use secrecy::ExposeSecret;
 use torrust_tracker_axum_rest_api_server::testing::environment::Started;
