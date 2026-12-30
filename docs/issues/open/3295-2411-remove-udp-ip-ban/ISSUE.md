@@ -7,9 +7,9 @@ priority: p2
 epic: 2411
 github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
-branch: "3295-remove-udp-ip-ban-spec"
+branch: "3295-remove-udp-ip-ban-adr"
 related-pr: null
-last-updated-utc: "2026-12-24 12:12"
+last-updated-utc: "2026-12-30 10:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -186,6 +186,29 @@ and `disabled` continues with the request. T1 gives that ADR the status `Partly 
   `udp-server`, the only level that sees the reply. In both cases the event error stays for an event-5 announce with a valid
   connection ID, and under `disabled` for one with any connection ID.
 
+### Decisions of 2026-12-30
+
+The maintainer gave these answers on 2026-12-30, in the Claude Code session that implements this
+issue, after the specification was compared with `develop` at `0da9fb502`. The design above still
+matched the code, and #3205 had not landed.
+
+| ID  | Question | Decision |
+| --- | -------- | -------- |
+| D7  | Where the release notes of AC7 are recorded, because the repository has no release-notes file and writes them when a release is tagged | A section of `packages/configuration/docs/migrate-v2-to-v3.md` records the three changes an operator sees: the two removed keys, the four ban statistics at `0`, and no reply to an invalid connection ID under `strict`. The release notes are written from that section. A release-notes file, a changelog and a release roadmap are the work of a separate EPIC, not of this issue. |
+| D8  | The response counters | Accept the change and document it. Under `strict` no reply is sent, so no `UdpResponseSent` event is published and `udp_tracker_server_responses_sent_total` (label `result="error"`) no longer counts these requests; the `/stats` fields `udp4_responses` and `udp6_responses` are lower by the same amount. The values are right: they count replies that were sent. The difference stays visible in `udp_tracker_server_errors_total`. The ADR and the migration guide say so. Rejected: counting a reply that is not sent, and a new counter for ignored requests, which belongs to the work on refusal counters. |
+| D9  | Whether `connection_id_validation` stays global | It stays global in this issue. The shared ban service was the only reason, so the ADR says that the reason is gone, and a follow-up issue moves the setting to each UDP listener before 4.0.0, because that is a breaking configuration change. The same follow-up records, in its own ADR, the rule the maintainer gave: prefer configuration per instance over global configuration, unless the value must be the same for all instances. This issue only removes the mentions of the ban from the documentation of the setting. |
+| D10 | When the ADR is reviewed | The ADR gets its own pull request, before the implementation, so that other contributors can review the decision. It holds these answers, the ADR (T1) and the status lines and amendments of the ADRs that T1 names. The implementation branch is cut from `develop` after that pull request is merged. This replaces "one pull request" in the strategy below. |
+| D11 | The share of the demo's UDP traffic that the ban drops | Not measured, and the maintainer does not consider it important: the demo is down, and if more requests reach the parser after the removal, an operator resizes the server. The ADR records that it was not measured. |
+
+Two points from the same comparison need no decision:
+
+- EPIC #2411 gained cases A12 (a forged source address gets a third party banned) and A13 (the error
+  reply to an unproven address) in PR #3377, both removed by this issue. T9 and AC9 now name them next
+  to A8.
+- The risk "a metric that is registered but never updated may not appear in `/metrics`" is confirmed for
+  the Prometheus text format: `torrust-metrics` 0.2.0 leaves out a metric that has no sample
+  (`metric_collection/prometheus.rs`). T8 therefore sets both ban metric families to `0` at start-up.
+
 ## Scope
 
 ### In Scope
@@ -225,13 +248,16 @@ and `disabled` continues with the request. T1 gives that ADR the status `Partly 
 - An operator note on source-address filtering and firewall limits.
 - Keeping the four API v1 statistics at `0` with their deprecation documented (D5), and adding their
   removal to the "v1 deprecations carried to v2" list of EPIC #144.
-- Updating EPIC #2411: case A8, the evidence of case A1, the "Existing Controls" table and "Why This Is
-  Needed", which count the ban as a protection.
+- Updating EPIC #2411: cases A8, A12 and A13, the evidence of case A1, the "Existing Controls" table and
+  "Why This Is Needed", which count the ban as a protection.
+- The section of the migration guide from which the release notes are written (D7).
 - Aligning the #3205 specification or its tests with D2, whichever exists when this work lands.
 
 ### Out of Scope
 
 - Any rate limit inside the tracker (EPIC #2411, rate-limiting design, after 4.0.0).
+- Moving `connection_id_validation` to each UDP listener (D9, a follow-up issue before 4.0.0).
+- A release-notes file, a changelog or a release roadmap (D7, a separate EPIC).
 - Removing the four API v1 statistics (EPIC #144, API v2).
 - Replies to other invalid requests from unproven addresses.
 - Changing how the connection ID is built or its lifetime.
@@ -317,18 +343,19 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                             | Notes / Expected Output                                                                                         |
 | --- | ------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR gets the status `Superseded by`. The three directions of the observation weighed; the ADR on client error texts (20261125175726) gets the status `Partly superseded by`, with the parts listed in the scope; the points of the design and ownership review stated. |
+| T1  | TODO   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR gets the status `Superseded by`. The three directions of the observation weighed; the ADR on client error texts (20261125175726) gets the status `Partly superseded by`, with the parts listed in the scope; the points of the design and ownership review stated. D8, D9 and D11 recorded. Delivered in its own pull request (D10), with a line that says issue #3295 implements it. |
 | T2  | TODO   | Reproduce the lockout on current `develop`       | M1 run before any change; output in `manual-verification-evidence.md`.                                          |
 | T3  | TODO   | Add the contract tests                           | The tests of the strategy; the lockout test is red on current code.                                             |
 | T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | Under `strict`, no reply and the `debug` level; under `disabled`, still processed and answered. Both error counters count as before, also when no reply is sent. If #3205 has landed, a `udp-server` contract test for event 5 with an invalid ID expects no reply under `strict` and the event error under `disabled`; the `udp-core` test of #3205 still expects the connection-ID error. The existing tests that change are listed in the test strategy; the workspace tests pass without the ban tests. |
 | T5  | TODO   | Remove the ban from `udp-server` and `udp-core`  | No ban check, service, listener or event left, and no code that updates a ban metric. The two `/metrics` families and the two `/stats` fields stay, at `0` (D5). `cargo machete` clean. Committed together with T6. |
 | T6  | TODO   | Remove the cleanup job and the wiring            | `udp_ban_cleanup` gone from the application and from the jobs documentation; shutdown order still documented. Committed together with T5. |
-| T7  | TODO   | Remove the configuration keys                    | v3 schema, default files, the `manual-torrent-cleanup-e2e` skill, migration guide and the rejection test.                                                  |
-| T8  | TODO   | Keep the API v1 ban statistics at `0`            | `/stats` and `/metrics` list them with value `0` and the new help text; EPIC #144 lists their removal for v2.    |
-| T9  | TODO   | Update the documentation and EPIC #2411          | The documents and the ADR amendments listed in the scope; a search of the whole tree for the ban finds only what AC5 allows; A8 closed in the inventory, and A1 and the controls updated; if #3205 has not landed, its AC4, its "Order of the checks" design item and its other statements about event 5 with an invalid connection ID changed to "no reply" under `strict`, with no mention of counting for the ban, and with the event error kept under `disabled`.                                                  |
+| T7  | TODO   | Remove the configuration keys                    | v3 schema, default files, the `manual-torrent-cleanup-e2e` skill, migration guide, its section for the release notes (D7, with the response counters of D8) and the rejection test.                                                  |
+| T8  | TODO   | Keep the API v1 ban statistics at `0`            | `/stats` and `/metrics` list them with value `0` and the new help text; both `/metrics` families are set to `0` at start-up, because a metric without a sample is left out of the Prometheus text; EPIC #144 lists their removal for v2.    |
+| T9  | TODO   | Update the documentation and EPIC #2411          | The documents and the ADR amendments listed in the scope; a search of the whole tree for the ban finds only what AC5 allows; A8, A12 and A13 closed in the inventory, and A1 and the controls updated; if #3205 has not landed, its AC4, its "Order of the checks" design item and its other statements about event 5 with an invalid connection ID changed to "no reply" under `strict`, with no mention of counting for the ban, and with the event error kept under `disabled`.                                                  |
 | T10 | TODO   | Final recheck and acceptance review              | M1 and M2 after the last production change, naming the commit.                                                  |
 
-Strategy: progressive, one pull request, in the order above. T4 goes before T5 so that the tracker
+Strategy: progressive, in the order above, in two pull requests (D10): T1 with the answers of
+2026-12-30 first, then T2 to T10 on a branch cut from `develop` after the first one is merged. T4 goes before T5 so that the tracker
 never replies without limit to forged sources between two commits. T5 and T6 are one commit: the
 application imports `BanService`, `PublicationOrder` and `reset_bans` from the two UDP packages and passes
 `ban_service` on (`src/bootstrap/jobs/udp_tracker_server.rs`, `src/container.rs`), so the workspace does
@@ -338,7 +365,7 @@ not compile with T5 alone, and the pre-commit hook builds it.
 
 | Task   | Coherent change set                              | Commit policy                                        |
 | ------ | ------------------------------------------------ | ---------------------------------------------------- |
-| T1     | ADR                                              | Commit after maintainer review.                      |
+| T1     | ADR                                              | Commit, then review in its own pull request (D10).   |
 | T2, T3 | Red contract tests and reproduction evidence     | Commit after focused validation and design review.   |
 | T4     | Invalid-ID answer and log level                  | Commit after focused validation and required review. |
 | T5, T6 | Ban, its cleanup job and its wiring removed      | Commit after focused validation and required review. |
@@ -358,7 +385,7 @@ affected scope, and sign every commit with GPG.
 - [x] Folder-style spec drafted in `docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -386,6 +413,7 @@ affected scope, and sign every commit with GPG.
 - 2026-12-17 11:53 UTC - Claude Code (Claude Opus 5.5) - The maintainer confirmed the two limits of D2 on 2026-12-17, in the Claude Code session of this issue: it applies only under `strict` validation, and only to requests that the parser accepts.
 - 2026-12-17 11:53 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 7 (`da2ce7`, four findings, none blocking, all valid; the maintainer approved this extra round in the same session): the metrics-disabled test waits for something that shows the error event was handled, which the round 6 text got wrong; the processor test is in the list of tests that change; the ADR changes use the forms of ADR 20261211161701; the document list is completed.
 - 2026-12-22 17:48 UTC - Claude Code (Claude Opus 5.6) - PR #3297, review round 8 (`da2ce7`, one finding, not blocking, valid; the maintainer approved this extra round on 2026-12-22 in the same session): the example request for the processor test is an announce with `port` `0`, because the scrape that the round 7 text gave gets zeroed statistics and not an error.
+- 2026-12-30 10:40 UTC - Claude Code (Claude Fable 5.2) - Compared the spec with `develop` at `0da9fb502`: the design still matches the code, and #3205 has not landed. The maintainer answered five questions on 2026-12-30, in the Claude Code session that implements this issue, recorded as D7 to D11 in "Decisions of 2026-12-30": the release-note text goes in the migration guide; the drop of the response counters is accepted and documented; `connection_id_validation` stays global here and a follow-up issue moves it to each listener before 4.0.0; the ADR gets its own pull request and the implementation branch is cut after it is merged; the banned share of the demo's traffic is not measured. Cases A12 and A13 of the EPIC are added to T9 and AC9.
 
 ## Acceptance Criteria
 
@@ -395,9 +423,9 @@ affected scope, and sign every commit with GPG.
 - [ ] AC4: The tracker keeps no state per source address for invalid connection IDs.
 - [ ] AC5: No ban service, ban event, ban job or ban setting, and no code that updates a ban metric, remains in the code, the default configuration files, the skills or the documentation. The exceptions are: the ADRs, issue specs, resolved question records, reports and release notes that record history; the v2 configuration schema; the migration guide and the test that rejects a removed key (AC6); and the four API v1 statistics of D5.
 - [ ] AC6: A configuration file that still has a removed key is rejected with an error that names the key, and the migration guide says what to do.
-- [ ] AC7: `/stats` and `/metrics` still return the four ban statistics, in JSON and Prometheus text, with their names and types and value `0`; their help text and the API documentation say why they are `0` and that they are removed in API v2; the release notes say so; EPIC #144 lists their removal.
+- [ ] AC7: `/stats` and `/metrics` still return the four ban statistics, in JSON and Prometheus text, with their names and types and value `0`; their help text and the API documentation say why they are `0` and that they are removed in API v2; the migration guide has the section from which the release notes are written (D7), which says so and names the response counters of D8; EPIC #144 lists their removal.
 - [ ] AC8: The ADR records why the ban was removed and weighs the three directions of the observation; the old banning ADR has the status `Superseded by`, the ADR on client error texts has `Partly superseded by` with the replaced parts named, and each ADR that the scope lists for it has its amendment entry.
-- [ ] AC9: Cases A8 and A1, "Existing Controls" and "Why This Is Needed" of EPIC #2411 no longer count the ban as a protection.
+- [ ] AC9: Cases A8, A12, A13 and A1, "Existing Controls" and "Why This Is Needed" of EPIC #2411 no longer count the ban as a protection.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
