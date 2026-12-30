@@ -45,9 +45,10 @@ To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not ope
   peers.
 - **Announces and scrapes over plain HTTP are not encrypted.** An HTTP tracker listener has no
   TLS unless you add a `tls_config` table ([`http_tracker.rs`][code-http-tracker]).
-- **A private tracker has no UDP.** With `private = true` and at least one `[[udp_trackers]]`
-  section the tracker refuses to start, because the UDP tracker does not check keys
-  ([`validator.rs`][code-validator]).
+- **A private tracker has no UDP.** The UDP tracker does not check keys. With `private = true` and
+  at least one `[[udp_trackers]]` section the tracker refuses to start
+  ([`validator.rs`][code-validator]). This changed after the commit above, in issue #3405: before,
+  the tracker logged a warning and ran without its UDP trackers.
 - **The health check API has no TLS option** ([finding 11][f11]). Its response includes the
   `public_url` of each service.
 - **Database connections are not protected by default.** The configuration has no TLS setting
