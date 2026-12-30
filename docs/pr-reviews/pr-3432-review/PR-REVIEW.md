@@ -48,9 +48,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Round 1, on the head `test(tracker): [#3405] assert the validation result of every shipped template`: CodeRabbit review 6547322247 (one finding in the review body, no inline thread, valid). The review of `claude[bot]` (6545829214) holds no finding: its body says only that automated review is disabled for forks. The Greptile summary comment (8187806910) holds no finding.
 
+Round 2, on the head `chore: [#3405] merge develop into the private mode branch`: CodeRabbit review 6560579765 (one inline finding, valid).
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3432-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F2 | review-finding:pr-3432-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -67,10 +70,24 @@ Round 1, on the head `test(tracker): [#3405] assert the validation result of eve
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8191180324
 
+### F2 - The security guide gives a later behavior to the commit it describes
+
+- PR number: 3432
+- Source review ID: 6560579765
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#discussion_r5098322777
+- Concern: `docs/security/operator-guide.md` says that it describes `develop` at commit `51cbcb139`. At that commit a private tracker with UDP trackers logs a warning and continues without them, but the guide says that it refuses to start. Mark the rejection as a later change, or update the described commit.
+- Solution: The bullet says that the behavior changed after that commit, in issue #3405, and what the tracker did before. The described commit stays, because the other statements of the guide were not checked against a later one.
+- Current-tree verification: `git show 51cbcb139:src/app.rs | grep -n 'private mode'` prints the warning at line 565; `grep -c 'This changed after the commit above, in issue #3405' docs/security/operator-guide.md` prints `1`.
+- Resolution reference: docs(security): [#3405] say when private mode with UDP trackers became an error
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#discussion_r5098373758
+
 ## Processing Log
 
 - 2026-12-29 15:47 UTC - Started audit before the first reply. Review 6547322247 by `coderabbitai[bot]` has one finding in its body (F1), valid.
 - 2026-12-29 15:51 UTC - After the push of the fix, replied to F1 in the pull request conversation. It has no thread to resolve.
+- 2026-12-30 13:09 UTC - Review 6560579765 by `coderabbitai[bot]` has one inline finding (F2), valid. After the push of the fix, replied in its thread and resolved it.
 
 ## Completion Rules
 
