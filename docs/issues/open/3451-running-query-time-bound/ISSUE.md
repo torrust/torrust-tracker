@@ -555,7 +555,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 M4 uses a row lock, not a table lock. The writer reads the row of the torrent before it writes it
 (`packages/tracker-core/src/statistics/persisted/downloads.rs`), so under a table lock the read times out and the write
 never runs. A second session that holds the row with `SELECT ... FOR UPDATE` in an open transaction lets the read answer
-and holds only the `UPDATE`. The row must exist, so the torrent needs a persisted count before the lock.
+and holds only the `UPDATE`. The row must exist, so the torrent needs a persisted count before the lock. Before the
+deadline passes, check on the database server that the `UPDATE` is waiting (the process list on MySQL,
+`pg_stat_activity` on PostgreSQL), so the scenario is known to hold a write.
 
 ### Disposable Verification Scripts
 
