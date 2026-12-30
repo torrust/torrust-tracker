@@ -6,7 +6,7 @@ epic: null
 github-issue: 3460
 spec-path: docs/issues/open/3460-rust-container-entry-point/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-30 22:55"
+last-updated-utc: "2026-12-30 23:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -304,6 +304,7 @@ where it can and as manual scenarios always. The close-out runs all of them by h
   it.
 - 2026-12-30 22:55 UTC - Claude Code (Claude Fable 5.2) - Updated the branch to `develop`, where #3125 is
   merged and closed since 2026-12-30, and changed the lines that said it lands first.
+- 2026-12-30 23:00 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3461.
 
 ## Acceptance Criteria
 
@@ -380,7 +381,7 @@ where it can and as manual scenarios always. The close-out runs all of them by h
   done), #3387 (the `USER_ID` check; lands first), #2766 (the daemon's JSON logs), #2107 (the
   entry script refactor plan), #3124 (a shared crate for the output contract), #2387 (the lifecycle
   logging convention; its SI-22 adds `run_id`), #2770 (the close-out of EPIC #2758)
-- Related PRs: #3383 (the specification of #3125)
+- Related PRs: #3461 (this specification), #3383 (the specification of #3125)
 - Related ADRs: `docs/adrs/20260519000000_define_global_cli_output_contract.md`,
   `docs/adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md`,
   `docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md`
