@@ -122,6 +122,8 @@ pub fn run() -> anyhow::Result<()> {
     // More E2E tests could be added here in the future.
     // For example: `cargo test ...` for only E2E tests, using this shared test env.
 
+    tracker_container.restart();
+
     tracker_container.stop();
 
     tracker_container.remove();

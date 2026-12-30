@@ -84,6 +84,7 @@ mod tests {
     use testcontainers::runners::AsyncRunner;
     use testcontainers::{ContainerAsync, GenericImage, ImageExt};
     use torrust_tracker_configuration::v3_0_0::core::Core;
+    use torrust_tracker_configuration::v3_0_0::database::tls::TlsMode;
     use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database as ConfigurationDatabase};
 
     use super::Postgres;
@@ -167,6 +168,7 @@ mod tests {
                 user: postgres_configuration.db_user.clone(),
                 password: SecretString::from(postgres_configuration.db_password.clone()),
                 database: postgres_configuration.database.clone(),
+                tls: TlsMode::Preferred.into(),
             })),
             ..Core::default()
         }

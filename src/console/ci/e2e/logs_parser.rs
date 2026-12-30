@@ -126,6 +126,19 @@ impl RunningServices {
     }
 }
 
+/// The lines of a log text that are not a JSON object.
+///
+/// The global CLI output contract allows nothing but NDJSON on the daemon's stderr, so this is
+/// strict, unlike [`RunningServices::parse_from_logs`]: a line that a log collector prefixed is
+/// returned too. Blank lines are ignored.
+#[must_use]
+pub fn non_json_lines(logs: &str) -> Vec<&str> {
+    logs.lines()
+        .filter(|line| !line.trim().is_empty())
+        .filter(|line| !serde_json::from_str::<Value>(line).is_ok_and(|value| value.is_object()))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -243,6 +256,73 @@ mod tests {
         let running_services = RunningServices::parse_from_logs(&logs);
 
         assert_eq!(running_services.udp_trackers, vec!["127.0.0.1:6868", "127.0.0.1:6969"]);
+    }
+
+    #[test]
+    fn it_should_find_no_non_json_line_when_every_line_is_a_record() {
+        // Arrange
+        let logs = format!(
+            "{}\n\n{}\n",
+            record("INFO", "UDP TRACKER", "Started on: udp://0.0.0.0:6969"),
+            record("INFO", "HTTP TRACKER", "Started on: http://0.0.0.0:7070")
+        );
+
+        // Act
+        let lines = non_json_lines(&logs);
+
+        // Assert
+        assert_eq!(lines, Vec::<&str>::new());
+    }
+
+    #[test]
+    fn it_should_find_the_lines_of_a_shell_trace() {
+        // Arrange
+        let logs = format!(
+            "+ exec /bin/su-exec torrust /usr/bin/torrust-tracker\n{}\n",
+            record("INFO", "UDP TRACKER", "Started on: udp://0.0.0.0:6969")
+        );
+
+        // Act
+        let lines = non_json_lines(&logs);
+
+        // Assert
+        assert_eq!(lines, vec!["+ exec /bin/su-exec torrust /usr/bin/torrust-tracker"]);
+    }
+
+    #[test]
+    fn it_should_not_accept_a_record_that_a_log_collector_prefixed_as_a_json_line() {
+        // Arrange
+        let logs = r#"tracker  | {"level":"INFO"}"#;
+
+        // Act
+        let lines = non_json_lines(logs);
+
+        // Assert
+        assert_eq!(lines, vec![logs]);
+    }
+
+    #[test]
+    fn it_should_not_accept_json_that_is_not_an_object_as_a_json_line() {
+        // Arrange
+        let logs = "[1,2]\n\"text\"";
+
+        // Act
+        let lines = non_json_lines(logs);
+
+        // Assert
+        assert_eq!(lines, vec!["[1,2]", "\"text\""]);
+    }
+
+    #[test]
+    fn it_should_find_no_non_json_line_in_empty_logs() {
+        // Arrange
+        let logs = "  \n";
+
+        // Act
+        let lines = non_json_lines(logs);
+
+        // Assert
+        assert_eq!(lines, Vec::<&str>::new());
     }
 
     #[test]

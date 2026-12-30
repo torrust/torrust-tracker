@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: enhancement
-status: planned
+status: in-review
 priority: p2
 epic: 3286
 github-issue: 3357
 spec-path: docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md
-branch: "3357-3286-tls-1-3-default-minimum-version-spec"
-related-pr: 3363
-last-updated-utc: "2026-12-28 14:07"
+branch: "3357-3286-tls-1-3-default-minimum-version"
+related-pr: 3396
+last-updated-utc: "2026-12-28 18:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -280,13 +280,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO   | Add `min_tls_version` to `TlsConfig` | The enum, the default `"1.3"`, parsing of `"1.2"` and `"1.3"`, rejection of other values. Unit tests in the configuration package, including one that sets the field of the REST API with an environment override and one that records what the indexed override of an HTTP tracker does (D1). Every `TlsConfig { .. }` literal in the workspace compiles. Depends on: nothing. |
-| T2  | TODO   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
-| T3  | TODO   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
-| T4  | TODO   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
-| T5  | TODO   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
-| T6  | TODO   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
-| T7  | TODO   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
+| T1  | DONE   | Add `min_tls_version` to `TlsConfig` | The enum, the default `"1.3"`, parsing of `"1.2"` and `"1.3"`, rejection of other values. Unit tests in the configuration package, including one that sets the field of the REST API with an environment override and one that records what the indexed override of an HTTP tracker does (D1). Every `TlsConfig { .. }` literal in the workspace compiles. Depends on: nothing. |
+| T2  | DONE   | Build the final `rustls` configuration in first-party code, behaviour unchanged | `make_rust_tls` follows D2 but still enables both versions. The `rustls` dependency is added with `std` and `tls12`. Existing tests pass; a new test checks the ALPN protocols of the returned configuration. Depends on: nothing. |
+| T3  | DONE   | Handshake tests | `packages/axum-server/tests/tls_minimum_version.rs` with the matrix of AC2 to AC4. The "TLS 1.2 refused by default" case fails at this point; that failure is the runtime baseline the audit did not have. Record it in the progress log. Depends on: T1, T2. |
+| T4  | DONE   | Apply `min_tls_version` | `make_rust_tls` passes the versions of D2. All tests of T3 pass. Depends on: T3. |
+| T5  | DONE   | Startup warning | D3: logged by the two bootstrap jobs, with `service_role` and `instance_index` as event fields. The same pull request adds the warning to `docs/logging.md`: the list of warnings a clean run may log, and "Changes in 4.0.0". Depends on: T4. |
+| T6  | DONE   | Documentation and ADR | The TLS section of `packages/configuration/src/v3_0_0/mod.rs`, the field's doc comment, the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, `packages/configuration/docs/migrate-v2-to-v3.md` (a new step: TLS 1.2 is refused by default, how to allow it, the reverse-proxy case), and the ADR. Depends on: T4. |
+| T7  | DONE   | Manual verification | Scenarios M1 to M4, recorded in `manual-verification-evidence.md`. Depends on: T5. |
 | T8  | DONE   | Link the issue from the audit EPIC | Finding 03 status line and the EPIC findings table name the issue. Done in the spec pull request, as soon as the issue number exists. |
 
 ## Commit Points
@@ -312,14 +312,14 @@ increment (prose-first Arrange-Act-Assert comparison), recorded in the progress 
 - [x] Folder-style spec drafted in `docs/issues/open/3357-3286-tls-1-3-default-minimum-version/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [x] Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -384,34 +384,122 @@ the model that produced them.
   an HTTP tracker can also get the setting from `TORRUST_TRACKER_CONFIG_TOML`, and that only the per-value
   override is unavailable for it. The finding is F18 of the same record. - #3363
 
+- 2026-12-28 17:10 UTC - Claude Code (Claude Fable 5.2) - The specification pull request #3363 was merged on 2026-12-28 17:05 UTC.
+  T1 done on the implementation branch: `MinTlsVersion` and the `min_tls_version` field, with unit tests written
+  first (they failed to compile without the type). The two points D1 left as "not run" were run with
+  `cargo test -p torrust-tracker-configuration` (stable Rust toolchain, 185 tests pass): from the environment an
+  unquoted `1.2` is refused as a float and the error names both valid values, the quoted form `"1.2"` works for
+  the REST API, and the indexed override of an HTTP tracker fails to load with "found map, expected a sequence".
+  Test design review: each test has one act and asserts only what the type decides; the three override tests
+  sit with the other override tests of the schema module, because the loader and not the type decides them.
+
+- 2026-12-28 17:13 UTC - Claude Code (Claude Fable 5.2) - T2 done: `make_rust_tls` builds the final `rustls` configuration as D2
+  says, still with both versions. D2 compiled as written with `rustls` 0.23.49 (the latest stable release;
+  0.24 is a development version) and no deprecation warning. `packages/axum-server` declares `rustls` with
+  `std` and `tls12`. The new ALPN test passes, and it failed when the copy of the ALPN protocols was replaced
+  by an empty list (mutation run, then restored). `cargo test` of the four Axum server packages passes (stable
+  Rust toolchain), and `cargo machete` reports no unused dependency.
+
+- 2026-12-28 17:17 UTC - Claude Code (Claude Fable 5.2) - T3, the runtime baseline the audit did not have. With the code of T2
+  (both versions enabled) `cargo test -p torrust-tracker-axum-server --test tls_minimum_version` (rustc 1.100.1)
+  ran 6 tests: 5 passed and `it_should_refuse_a_tls_1_2_client_with_the_protocol_version_alert_by_default`
+  failed with `left: Ok(TLSv1_2)`, `right: Err(AlertReceived(ProtocolVersion))`. So before this change a
+  listener built by `make_rust_tls` completed a handshake with a client that offers only TLS 1.2.
+- 2026-12-28 17:17 UTC - Claude Code (Claude Fable 5.2) - T4 done: `make_rust_tls` passes the versions of `min_tls_version`. The same 6
+  tests pass. `cargo test --workspace` passes (stable Rust toolchain, 5470 passed, 0 failed, 5 ignored),
+  with no change to an existing HTTPS test. Test design review after the first passing test and after the
+  matrix: every test starts its own listener behind a guard, has one handshake as its act, and compares the
+  whole outcome (the negotiated version, or the `rustls` error the client got) with one expected value; the
+  three `"1.2"` cases are one test with three cases because only the client's offer changes. The ALPN test stays
+  in the same file: it asserts on the configuration and needs no listener.
+
+- 2026-12-28 17:20 UTC - Claude Code (Claude Fable 5.2) - T5 done. The shared place D3 asks for is the new module
+  `src/bootstrap/jobs/min_tls_version.rs`: it holds the message and the decision (`allows_tls_1_2`, with two
+  unit tests), and each job writes its own `tracing::warn!` because the target of a log line must be a
+  constant at the call site. The line also carries `min_tls_version` as a field. The targets are the ones the
+  two services log under today (`HTTP TRACKER` and `API`). `docs/logging.md` has the warning in the list of
+  allowed warnings and in "Changes in 4.0.0". The line itself is checked in the manual scenarios (AC7): the
+  tracker package has no public helper that captures log lines in tests, and none was built.
+
+- 2026-12-28 17:25 UTC - Claude Code (Claude Fable 5.2) - T7 done: M1 to M4 were run against the debug build of the tracker and
+  are recorded in `manual-verification-evidence.md`. All four gave the expected result. Two attempts to
+  restart the tracker on the same ports within a minute failed to bind the HTTP tracker listener; the
+  evidence file records them, the scenario was run on other ports, and the bind is outside this issue.
+
+- 2026-12-28 17:33 UTC - Claude Code (Claude Fable 5.2) - T6 done: the operator documentation (configuration crate, REST API server
+  crate, `docs/containers.md`, step 13 of the migration guide) and the ADR
+  `docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md`. The list of clients that need
+  `"1.2"` uses only rows of the evidence file whose source was read, so it leaves out the Java 8 clients.
+  Completion review: no retrospective is needed. The design of D1 to D4 was implemented as specified, and the
+  points the specification marked as not run were run and matched it. The differences are small and are in
+  the entries above: the shared place of D3 holds the message and the decision while each job writes its own
+  log call, the warning also carries `min_tls_version`, and the environment form that works for the REST API
+  is the quoted one. The Acceptance Verification table has the evidence of each criterion; the criteria
+  themselves are left unticked for the reviewer.
+
+- 2026-12-28 17:39 UTC - Claude Code (Claude Fable 5.2) - Independent task review, round 1 (`agent-replies/task-reviewer-t7-r1.json`,
+  a general-purpose agent that followed the `review-task` skill): `REVIEW_PASSED`, with four minor findings
+  and one nit, all applied. (1) The ADR now records the difference from RFC 9325, as the Risks section says.
+  (2) The evidence file records the third failed start and says where the bind failure was reported. (3) The
+  frontmatter has the implementation branch and `in-review`; `related-pr` gets the implementation pull request
+  when it has a number. (4) Correction of the T2 entry: plain `cargo machete` does report unused dependencies,
+  in three packages this change does not touch (`invalid-connection-id-client` under `docs/issues/closed/`,
+  `torrust-tracker-e2e-tools` and `torrust-tracker-hung-component-tracker`); it reports none for
+  `torrust-tracker-axum-server`, and the pre-commit hook, which runs its own form of the check, passed on
+  every commit. The reviewer counted 5472 passing tests in the workspace: the 5470 of the T4 entry was before
+  T5 added two. (5) The prose-first Arrange-Act-Assert comparison the `write-unit-test` skill asks for was
+  done only now, after the commits and not before them: one sentence each for Arrange, Act and Assert of
+  every new test, compared with its code. It changed nothing; the earlier "test design review" notes were a
+  shorter check and not that comparison. The reviewer ticked AC1 to AC11 and four workflow checkpoints.
+
+- 2026-12-28 17:44 UTC - Claude Code (Claude Fable 5.2) - `./contrib/dev-tools/git/hooks/pre-push.sh` passed on the branch before the
+  first push (6 steps, 2 min 32 s: the nightly format, check and documentation steps, the packaging check and
+  all tests on the stable toolchain). The pre-commit hook, which runs `linter all`, passed on every commit.
+
+- 2026-12-28 17:45 UTC - Claude Code (Claude Fable 5.2) - Edited two evidence lines of the reviewer's reply file
+  `agent-replies/task-reviewer-t7-r1.json`: they named commits of this branch by id, which a rebase changes,
+  and now name them by their commit subject. Nothing else in the reply was changed.
+
+- 2026-12-28 17:48 UTC - Claude Code (Claude Fable 5.2) - Opened the implementation pull request #3396. The frontmatter's
+  `related-pr` now names it; the specification pull request was #3363. - #3396
+
+- 2026-12-28 18:38 UTC - Claude Code (Claude Fable 5.2) - The failed bind of the manual run is now the bug issue #3403, which
+  another session filed after the maintainer decided on 2026-12-28, in this session, that it is filed. The
+  evidence file names it. On pull request #3396 so far: a review by `greptile-apps[bot]` with no finding, and
+  a notice by `coderabbitai[bot]` that its review limit was reached. - #3403
+- 2026-12-29 12:56 UTC - Claude Code (Claude Sonnet 5.6) - The `Test (Docker) (release)` check of #3396 failed on two tests of
+  `tls_minimum_version`: they built the certificate path from `CARGO_MANIFEST_DIR` at compile time, and the container
+  runs the tests from another directory than the one it builds them in. The test now uses a path relative to the package
+  directory. `docker build --target release` then passed locally with 2743 tests passed, 0 skipped.
+
 ## Acceptance Criteria
 
-- [ ] AC1: A `tls_config` without `min_tls_version` means TLS 1.3. `"1.2"` and `"1.3"` are accepted. Any other
+- [x] AC1: A `tls_config` without `min_tls_version` means TLS 1.3. `"1.2"` and `"1.3"` are accepted. Any other
       value (for example `"1.1"`, `"1.4"`, `"tls1.2"` or the float `1.2`) is a configuration error that names
       the valid values.
-- [ ] AC2: With the default, a client that offers only TLS 1.2 is refused during the handshake with the
+- [x] AC2: With the default, a client that offers only TLS 1.2 is refused during the handshake with the
       `protocol_version` alert, and a client that offers TLS 1.3 connects.
-- [ ] AC3: With `min_tls_version = "1.2"`, a client that offers only TLS 1.2 connects and the negotiated version
+- [x] AC3: With `min_tls_version = "1.2"`, a client that offers only TLS 1.2 connects and the negotiated version
       is TLS 1.2.
-- [ ] AC4: With `min_tls_version = "1.2"`, a client that offers TLS 1.2 and 1.3 negotiates TLS 1.3.
-- [ ] AC5: AC2 and AC3 hold for the HTTP tracker and for the REST API of a running tracker.
-- [ ] AC6: The TLS configuration still offers the ALPN protocols `h2` and `http/1.1`, and the existing HTTPS
+- [x] AC4: With `min_tls_version = "1.2"`, a client that offers TLS 1.2 and 1.3 negotiates TLS 1.3.
+- [x] AC5: AC2 and AC3 hold for the HTTP tracker and for the REST API of a running tracker.
+- [x] AC6: The TLS configuration still offers the ALPN protocols `h2` and `http/1.1`, and the existing HTTPS
       tests of the workspace pass unchanged.
-- [ ] AC7: A listener that allows TLS 1.2 logs one warning at startup that says so and carries the event fields
+- [x] AC7: A listener that allows TLS 1.2 logs one warning at startup that says so and carries the event fields
       `service_role` and `instance_index` of that listener, so the warnings of two listeners can be told apart.
       A listener with the default logs no such warning.
-- [ ] AC8: `packages/axum-server` declares its own `rustls` dependency with the `tls12` feature and no provider
+- [x] AC8: `packages/axum-server` declares its own `rustls` dependency with the `tls12` feature and no provider
       feature.
-- [ ] AC9: The documentation says that TLS 1.2 clients are refused by default, how to allow them per listener,
+- [x] AC9: The documentation says that TLS 1.2 clients are refused by default, how to allow them per listener,
       which clients need it (from the evidence file), and what to do behind a reverse proxy. The migration guide
       has the same as an upgrade step.
-- [ ] AC10: An ADR records the decision.
-- [ ] AC11: Finding 03 and the findings table of the audit EPIC link the GitHub issue.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC10: An ADR records the decision.
+- [x] AC11: Finding 03 and the findings table of the audit EPIC link the GitHub issue.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -455,10 +543,10 @@ REST API, with a self-signed certificate. Record the `openssl version` used.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | HTTP tracker, default, TLS 1.2 client | `openssl s_client -connect 127.0.0.1:<http port> -tls1_2 </dev/null` | The handshake fails with a `protocol version` alert | TODO | `manual-verification-evidence.md` section V1 |
-| M2  | HTTP tracker and REST API, default, TLS 1.3 client | `openssl s_client ... -tls1_3 </dev/null` on both ports, and one announce with `curl --tlsv1.3 -k` | `Protocol: TLSv1.3` on both; the announce is answered; no TLS 1.2 warning in the tracker log | TODO | `manual-verification-evidence.md` section V2 |
-| M3  | REST API, default, TLS 1.2 client | `curl --tls-max 1.2 -k https://127.0.0.1:<api port>/api/health_check` | curl reports a TLS alert; no HTTP response | TODO | `manual-verification-evidence.md` section V3 |
-| M4  | Both listeners with `min_tls_version = "1.2"` | Restart with the setting on both `tls_config` tables; repeat M1 and M3 | Both connect with TLS 1.2; the tracker log has one warning per listener, and each warning carries the `service_role` and `instance_index` of its listener (AC7) | TODO | `manual-verification-evidence.md` section V4 |
+| M1  | HTTP tracker, default, TLS 1.2 client | `openssl s_client -connect 127.0.0.1:<http port> -tls1_2 </dev/null` | The handshake fails with a `protocol version` alert | DONE | `manual-verification-evidence.md` section V1 |
+| M2  | HTTP tracker and REST API, default, TLS 1.3 client | `openssl s_client ... -tls1_3 </dev/null` on both ports, and one announce with `curl --tlsv1.3 -k` | `Protocol: TLSv1.3` on both; the announce is answered; no TLS 1.2 warning in the tracker log | DONE | `manual-verification-evidence.md` section V2 |
+| M3  | REST API, default, TLS 1.2 client | `curl --tls-max 1.2 -k https://127.0.0.1:<api port>/api/health_check` | curl reports a TLS alert; no HTTP response | DONE | `manual-verification-evidence.md` section V3 |
+| M4  | Both listeners with `min_tls_version = "1.2"` | Restart with the setting on both `tls_config` tables; repeat M1 and M3 | Both connect with TLS 1.2; the tracker log has one warning per listener, and each warning carries the `service_role` and `instance_index` of its listener (AC7) | DONE | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
@@ -477,16 +565,16 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO | |
-| AC2   | TODO | |
-| AC3   | TODO | |
-| AC4   | TODO | |
-| AC5   | TODO | |
-| AC6   | TODO | |
-| AC7   | TODO | |
-| AC8   | TODO | |
-| AC9   | TODO | |
-| AC10  | TODO | |
+| AC1   | DONE | Unit tests in `packages/configuration/src/v3_0_0/tls.rs` (default, the two accepted values, six refused values with both valid values named, round trip) and the three override tests in `packages/configuration/src/v3_0_0/mod.rs`. `cargo test -p torrust-tracker-configuration`: 185 passed. |
+| AC2   | DONE | `it_should_refuse_a_tls_1_2_client_with_the_protocol_version_alert_by_default` and `it_should_accept_a_tls_1_3_client_by_default` in `packages/axum-server/tests/tls_minimum_version.rs`. The first one failed before T4 (progress log). |
+| AC3   | DONE | Case `a_client_that_offers_only_tls_1_2` of `it_should_negotiate_the_newest_version_the_client_offers_when_tls_1_2_is_allowed`, same file. |
+| AC4   | DONE | Case `a_client_that_offers_both_versions` of the same test. |
+| AC5   | DONE | Manual scenarios M1 to M4, sections V1 to V4 of `manual-verification-evidence.md`: both listeners of the running tracker, default and `"1.2"`. |
+| AC6   | DONE | `it_should_offer_http2_and_then_http1_1_as_alpn_protocols`, same test file (it failed under a mutation, progress log). `cargo test --workspace`: 5470 passed, 0 failed, no existing test changed except three `TlsConfig` literals that gained `..TlsConfig::default()`. |
+| AC7   | DONE | Section V4 of `manual-verification-evidence.md` shows the two `WARN` records with `service_role`, `instance_index` and `min_tls_version`; section V2 shows no `WARN` with the default. Unit tests of `allows_tls_1_2` in `src/bootstrap/jobs/min_tls_version.rs`. |
+| AC8   | DONE | `packages/axum-server/Cargo.toml`: `rustls = { version = "0.23", default-features = false, features = [ "std", "tls12" ] }` under `[dependencies]`. |
+| AC9   | DONE | Section "Minimum TLS version" of the configuration crate documentation (`packages/configuration/src/v3_0_0/mod.rs`), the "Setup SSL" section of `packages/axum-rest-api-server/src/lib.rs`, `docs/containers.md`, and step 13 of `packages/configuration/docs/migrate-v2-to-v3.md`. |
+| AC10  | DONE | `docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md`, registered in `docs/adrs/index.md`. |
 | AC11  | DONE | Finding 03 (status line and the line below the sources note) and row 03 of the EPIC findings table name #3357; the EPIC subissue list links this specification. |
 
 ## Risks and Trade-offs
@@ -518,7 +606,7 @@ After implementation, compare the result with this specification. Record
 invalidated assumptions, material design changes, unexpected validation
 findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed` (see the progress-log entry of 2026-12-28 that starts with "T6 done")
 - If needed, create `implementation-retrospective.md` from the repository
   template at `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue
   specification's directory.

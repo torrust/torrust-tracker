@@ -6,7 +6,7 @@ epic: null
 github-issue: 2758
 spec-path: docs/issues/open/2758-cli-output-contract-tools-migration/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-28 11:38"
+last-updated-utc: "2026-12-29 11:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -170,6 +170,7 @@ consumes the old behavior (named in its spec). No issue edits the ADR table exce
 - 2026-12-02 13:10 UTC - Claude Code (Sonnet 5.5) - Issue 7 (#2766) is done: its spec moved to `docs/issues/closed/` (PRs #3081, #3083, #3103, #3114, #3127, #3135). M3 (container) failed because of the entry script trace (#3125) and AC8 has partial evidence; follow-ups #3122, #3124 and #3125.
 - 2026-12-02 18:03 UTC - Claude Code (Claude Opus 5.5) - Synced the EPIC after issue 7: the maintainer added #3122 (row 14) and #3125 (row 15, a bug, next in the schedule), kept #3124 outside the EPIC, and the status is now `in-progress`. The GitHub sub-issue links of #3004, #3006, #3122 and #3125 are pending the maintainer (the bot gets 404).
 - 2026-12-28 11:38 UTC - Claude Code (Claude Fable 5.2) - Issue 15 (#3125): spec written; the maintainer chose to remove `set -x` (the trace stays available with `--entrypoint /bin/sh ... -x`). The entry script's own events and errors as JSON records are a separate issue, still to be filed.
+- 2026-12-29 11:02 UTC - Claude Code (Claude Sonnet 5.6) - Issue 15 (#3125): implemented; the entry script writes no trace and the e2e runner fails on any tracker container stderr line that is not a JSON object, which issue 10 (#2769) can rely on.
 
 ## Acceptance Criteria
 

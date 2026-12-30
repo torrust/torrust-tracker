@@ -4,7 +4,7 @@ use rand::RngExt;
 use rand::distr::Alphanumeric;
 
 use super::docker::{RunOptions, RunningContainer};
-use super::logs_parser::RunningServices;
+use super::logs_parser::{RunningServices, non_json_lines};
 use crate::console::ci::e2e::docker::Docker;
 
 #[derive(Debug)]
@@ -51,6 +51,28 @@ impl TrackerContainer {
 
         let container = Docker::run(&self.image, &self.name, options).expect("A tracker local docker image should be running");
 
+        self.running = Some(container);
+
+        self.wait_until_healthy_with_clean_logs();
+    }
+
+    /// Restarts the running container, so that the entry script runs a second time on the same
+    /// file system, as it does under a restart policy.
+    ///
+    /// # Panics
+    ///
+    /// Will panic if the container is not running or can't be restarted.
+    pub fn restart(&self) {
+        let container = self.running.as_ref().expect("Container should be running to restart it");
+
+        tracing::info!("Restarting docker tracker container: {} ...", self.name);
+
+        Docker::restart(container).expect("Container should be restarted");
+
+        self.wait_until_healthy_with_clean_logs();
+    }
+
+    fn wait_until_healthy_with_clean_logs(&self) {
         tracing::info!("Waiting for the container {} to be healthy ...", self.name);
 
         let is_healthy = Docker::wait_until_is_healthy(&self.name, Duration::from_secs(10));
@@ -59,9 +81,7 @@ impl TrackerContainer {
 
         tracing::info!("Container {} is healthy ...", &self.name);
 
-        self.running = Some(container);
-
-        self.assert_there_are_no_panics_in_logs();
+        self.assert_logs_are_clean();
     }
 
     /// # Panics
@@ -86,7 +106,7 @@ impl TrackerContainer {
 
                 Docker::stop(container).expect("Container should be stopped");
 
-                self.assert_there_are_no_panics_in_logs();
+                self.assert_logs_are_clean();
             }
             None => {
                 if Docker::is_container_running(&self.name) {
@@ -118,10 +138,20 @@ impl TrackerContainer {
         format!("{prefix}{rand_string}")
     }
 
-    fn assert_there_are_no_panics_in_logs(&self) {
+    /// No panic record, and nothing but JSON lines on the container's stderr.
+    fn assert_logs_are_clean(&self) {
         let logs = Docker::logs(&self.name).expect("Logs should be captured from running container");
 
-        assert!(!logs_hold_a_panic(&logs), "{}", format!("Panics found is logs:\n{logs}"));
+        assert!(!logs_hold_a_panic(&logs), "Panics found is logs:\n{logs}");
+
+        let lines = non_json_lines(&logs);
+
+        assert!(
+            lines.is_empty(),
+            "The container wrote {} lines on stderr that are not JSON objects:\n{}",
+            lines.len(),
+            lines.join("\n")
+        );
     }
 }
 

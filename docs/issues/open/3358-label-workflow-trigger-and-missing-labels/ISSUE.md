@@ -9,7 +9,7 @@ github-issue: 3358
 spec-path: docs/issues/open/3358-label-workflow-trigger-and-missing-labels/ISSUE.md
 branch: "3358-label-workflow-trigger-and-missing-labels-spec"
 related-pr: 3359
-last-updated-utc: "2026-12-25 13:24"
+last-updated-utc: "2026-12-29 09:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -20,7 +20,7 @@ semantic-links:
     - .github/workflows/labels.yaml
     - .claude/skills/create-issue/SKILL.md
     - docs/issues/open/2495-set-explicit-ci-workflow-permissions/ISSUE.md
-    - docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
+    - docs/issues/closed/3312-2003-record-working-rules-in-guidance/ISSUE.md
 ---
 
 <!-- skill-link: create-issue -->

@@ -4,13 +4,13 @@ description: Check the self-hosted CI runner (load, memory, disk, Docker cleanup
 metadata:
   author: torrust
   version: "1.0"
-semantic-links:
-  related-artifacts:
-    - docs/self-hosted-runner.md
-    - docs/self-hosted-runner-reports/README.md
-    - docs/templates/RUNNER-HEALTH-REPORT.md
-    - .claude/skills/create-feature-branch/SKILL.md
-    - .claude/skills/open-pull-request/SKILL.md
+  semantic-links:
+    related-artifacts:
+      - docs/self-hosted-runner.md
+      - docs/self-hosted-runner-reports/README.md
+      - docs/templates/RUNNER-HEALTH-REPORT.md
+      - .claude/skills/create-feature-branch/SKILL.md
+      - .claude/skills/open-pull-request/SKILL.md
 ---
 
 # Check Runner Health

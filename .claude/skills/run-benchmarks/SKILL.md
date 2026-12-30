@@ -1,19 +1,19 @@
 ---
 name: run-benchmarks
 description: Choose, run and record benchmarks (Criterion, persistence, aquatic UDP load test) with before-and-after numbers. Use when a change touches hot code or an issue needs performance evidence.
-semantic-links:
-  skill-links:
-    - create-issue
-    - write-unit-test
-  related-artifacts:
-    - docs/benchmarking.md
-    - docs/profiling.md
-    - docs/issues/closed/2458-inject-udp-cookie-cipher/performance-evidence.md
-    - contrib/dev-tools/benches/run-benches.sh
-    - share/default/config/tracker.udp.benchmarking.toml
 metadata:
   author: torrust
   version: "1.0"
+  semantic-links:
+    skill-links:
+      - create-issue
+      - write-unit-test
+    related-artifacts:
+      - docs/benchmarking.md
+      - docs/profiling.md
+      - docs/issues/closed/2458-inject-udp-cookie-cipher/performance-evidence.md
+      - contrib/dev-tools/benches/run-benches.sh
+      - share/default/config/tracker.udp.benchmarking.toml
 ---
 
 # Running Benchmarks

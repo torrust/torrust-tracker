@@ -1,6 +1,13 @@
+// adr: docs/adrs/20261228173119_require_tls_1_3_by_default_on_the_tls_listeners.md
+// issue: #3357
+//! The TLS configuration of the HTTP listeners: certificate, key and accepted protocol versions.
+use std::sync::Arc;
+
 use axum_server::tls_rustls::RustlsConfig;
+use rustls::version::{TLS12, TLS13};
+use rustls::{ServerConfig, SupportedProtocolVersion};
 use thiserror::Error;
-use torrust_tracker_configuration::v3_0_0::tls::TlsConfig;
+use torrust_tracker_configuration::v3_0_0::tls::{MinTlsVersion, TlsConfig};
 use tracing::instrument;
 
 /// Error returned by the Bootstrap Process.
@@ -21,12 +28,23 @@ pub enum Error {
     },
 }
 
-#[instrument(skip(tls_config))]
+/// Loads the certificate and the key of `tls_config` and builds the TLS configuration of a listener.
+///
+/// The PEM files are loaded by `axum-server`, as before. The configuration it returns cannot be
+/// changed afterwards, because `rustls` fixes the protocol versions when a configuration is built.
+/// So this function builds a second configuration with the protocol versions that
+/// `min_tls_version` allows (TLS 1.3 only by default, TLS 1.2 as well when it is `"1.2"`), and takes
+/// everything else from the first one: the crypto provider, the certificate and its key, and the
+/// ALPN protocols.
+///
+/// This is the one place where the tracker builds a `rustls` server configuration.
+///
 /// # Errors
 ///
 /// Returns [`Error::MissingTlsConfig`] when the certificate or key path does
 /// not exist, and [`Error::BadTlsConfig`] when loading invalid PEM files
-/// fails.
+/// fails or the crypto provider has no cipher suite for the protocol versions.
+#[instrument(skip(tls_config))]
 pub async fn make_rust_tls(tls_config: &TlsConfig) -> Result<RustlsConfig, Error> {
     let cert = tls_config.ssl_cert_path.clone();
     let key = tls_config.ssl_key_path.clone();
@@ -38,9 +56,42 @@ pub async fn make_rust_tls(tls_config: &TlsConfig) -> Result<RustlsConfig, Error
     tracing::info!("Using https: cert path: {cert}.");
     tracing::info!("Using https: key path: {key}.");
 
-    RustlsConfig::from_pem_file(cert, key)
+    let base = RustlsConfig::from_pem_file(cert, key)
         .await
-        .map_err(|err| Error::BadTlsConfig { source: Box::new(err) })
+        .map_err(|err| Error::BadTlsConfig { source: Box::new(err) })?
+        .get_inner();
+
+    let server_config = with_protocol_versions(&base, protocol_versions(tls_config.min_tls_version))
+        .map_err(|err| Error::BadTlsConfig { source: Box::new(err) })?;
+
+    Ok(RustlsConfig::from_config(Arc::new(server_config)))
+}
+
+/// The protocol versions a listener accepts for a minimum TLS version.
+fn protocol_versions(min_tls_version: MinTlsVersion) -> &'static [&'static SupportedProtocolVersion] {
+    static TLS_1_3_ONLY: [&SupportedProtocolVersion; 1] = [&TLS13];
+    static TLS_1_3_AND_1_2: [&SupportedProtocolVersion; 2] = [&TLS13, &TLS12];
+
+    match min_tls_version {
+        MinTlsVersion::V1_3 => &TLS_1_3_ONLY,
+        MinTlsVersion::V1_2 => &TLS_1_3_AND_1_2,
+    }
+}
+
+/// Builds a server configuration that equals `base` except for its protocol versions.
+fn with_protocol_versions(
+    base: &ServerConfig,
+    versions: &[&'static SupportedProtocolVersion],
+) -> Result<ServerConfig, rustls::Error> {
+    let mut server_config = ServerConfig::builder_with_provider(base.crypto_provider().clone())
+        .with_protocol_versions(versions)?
+        .with_no_client_auth()
+        .with_cert_resolver(base.cert_resolver.clone());
+
+    // The builder leaves the ALPN protocols empty.
+    server_config.alpn_protocols.clone_from(&base.alpn_protocols);
+
+    Ok(server_config)
 }
 
 #[cfg(test)]
@@ -111,6 +162,7 @@ mod tests {
         let err = make_rust_tls(&TlsConfig {
             ssl_cert_path: utf8_path(&cert_file),
             ssl_key_path: utf8_path(&key_file),
+            ..TlsConfig::default()
         })
         .await
         .expect_err("bad_cert_and_key_files");
@@ -155,6 +207,7 @@ mod tests {
         let err = make_rust_tls(&TlsConfig {
             ssl_cert_path: Utf8PathBuf::from(""),
             ssl_key_path: Utf8PathBuf::from(""),
+            ..TlsConfig::default()
         })
         .await
         .expect_err("missing_config");

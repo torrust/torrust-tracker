@@ -1,0 +1,2 @@
+# A separate Cargo workspace with no committed lock: `cargo machete --with-metadata` writes one.
+Cargo.lock

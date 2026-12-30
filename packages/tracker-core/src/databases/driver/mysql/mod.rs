@@ -100,6 +100,7 @@ mod tests {
     use testcontainers::runners::AsyncRunner;
     use testcontainers::{ContainerAsync, GenericImage, ImageExt};
     use torrust_tracker_configuration::v3_0_0::core::Core;
+    use torrust_tracker_configuration::v3_0_0::database::tls::TlsMode;
     use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database as ConfigurationDatabase};
 
     use super::Mysql;
@@ -186,6 +187,7 @@ mod tests {
                 user: mysql_configuration.db_user.clone(),
                 password: SecretString::from(mysql_configuration.db_root_password.clone()),
                 database: mysql_configuration.database.clone(),
+                tls: TlsMode::Preferred.into(),
             })),
             ..Core::default()
         }
