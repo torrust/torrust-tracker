@@ -25,8 +25,8 @@ use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
 use torrust_server_lib::registar::ServiceRegistrationForm;
-use torrust_tracker_axum_rest_api_server::Version;
 use torrust_tracker_axum_rest_api_server::server::{ApiServer, Launcher};
+use torrust_tracker_axum_rest_api_server::{API_LOG_TARGET, Version};
 use torrust_tracker_axum_server::tls::make_rust_tls;
 use torrust_tracker_configuration::v3_0_0::tracker_api::AccessTokens;
 use torrust_tracker_primitives::RuntimeServiceMetadata;
@@ -34,6 +34,7 @@ use torrust_tracker_rest_api_runtime_adapter::v1::container::TrackerHttpApiCoreC
 use tracing::instrument;
 
 use crate::bootstrap::jobs::manager::{ComponentResult, TokenAwareServerTask};
+use crate::bootstrap::jobs::min_tls_version::{TLS_1_2_ALLOWED_WARNING, allows_tls_1_2};
 use crate::bootstrap::jobs::token_aware_server::supervise_token_aware_server;
 
 #[derive(Debug, thiserror::Error)]
@@ -87,7 +88,19 @@ pub async fn start_job(
     let bind_to = http_api_container.http_api_config.bind_address;
 
     let tls = if let Some(tls_config) = &http_api_container.http_api_config.tls_config {
-        Some(make_rust_tls(tls_config).await.map_err(|source| Error::Tls { source })?)
+        let tls = make_rust_tls(tls_config).await.map_err(|source| Error::Tls { source })?;
+
+        if allows_tls_1_2(tls_config) {
+            tracing::warn!(
+                target: API_LOG_TARGET,
+                service_role = metadata.service_role().as_str(),
+                instance_index = metadata.configuration_instance_id().instance_index(),
+                min_tls_version = %tls_config.min_tls_version,
+                "{TLS_1_2_ALLOWED_WARNING}"
+            );
+        }
+
+        Some(tls)
     } else {
         None
     };

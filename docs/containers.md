@@ -702,6 +702,38 @@ ssl_key_path = "/var/lib/torrust/tracker/tls/localhost.key"
 
 > NOTE: you can enable it independently for each HTTP tracker or the API.
 
+A listener with a `tls_config` accepts **TLS 1.3 only** by default: a client that offers only TLS 1.2 is refused
+during the handshake. To accept TLS 1.2 clients as well, add `min_tls_version = "1.2"` to the `tls_config` of
+that listener:
+
+```toml
+[http_trackers.tls_config]
+ssl_cert_path = "/var/lib/torrust/tracker/tls/localhost.crt"
+ssl_key_path = "/var/lib/torrust/tracker/tls/localhost.key"
+min_tls_version = "1.2" # optional; the default is "1.3"
+```
+
+The tracker then logs a warning at startup for that listener, because a TLS 1.2 connection cannot use
+post-quantum key exchange. Known clients that need it are the official Windows builds of aria2, clients that use
+the Windows system TLS on Windows 10 or Windows Server 2016 and 2019, clients linked against OpenSSL older than
+1.1.1 (the system OpenSSL of Ubuntu 16.04, Debian 8 and 9, and CentOS 7) and libtorrent 1.2 built with Boost
+older than 1.64.
+
+If a reverse proxy in front of the tracker terminates TLS and talks plain HTTP to the container, this option
+changes nothing: the proxy decides which TLS versions clients may use. If the proxy talks TLS to the tracker,
+make the proxy offer TLS 1.3 to its upstream before you allow TLS 1.2 (nginx older than 1.23.4 needs
+`proxy_ssl_protocols TLSv1.2 TLSv1.3;`).
+
+In a container the API option can also be set with an environment variable. The value keeps its double quotes,
+because a bare `1.2` is read as a number and refused:
+
+```sh
+--env TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API__TLS_CONFIG__MIN_TLS_VERSION='"1.2"'
+```
+
+An HTTP tracker has no such variable, because an override cannot address an item of the `http_trackers` list:
+set the option in `tracker.toml` or in `TORRUST_TRACKER_CONFIG_TOML`.
+
 If you enable the SSL certificate for the API, for example, you can load the API with this URL:
 
 ```sh
