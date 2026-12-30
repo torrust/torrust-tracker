@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-clippy-allow-reasons-fixture"
 related-pr: 3428
-last-updated-utc: "2026-12-30 17:57"
+last-updated-utc: "2026-12-30 18:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -549,6 +549,7 @@ GPG.
 - 2026-12-30 17:40 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - PR #3428 was merged on 2026-12-30 at 17:39 UTC, which closed the GitHub issue. The macOS build job of its last head got no runner; that job does not compile tests. The implementation retrospective is written. The acceptance criteria wait for the independent review.
 - 2026-12-30 17:47 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The first acceptance review failed on AC4 (`agent-replies/task-reviewer-pr3428-r1.json`): the tests of `clippy-allow-reasons` reported a failed `git` command, but not a failed run of the validator. Every assertion about a run now shows the command, the exit status and the output (section R17), and the evidence names four failed rounds whose logs do not have `File exists`. A second review follows.
 - 2026-12-30 17:57 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The second acceptance review passed (`agent-replies/task-reviewer-pr3428-r2.json`). The specification moved to `docs/issues/closed/`.
+- 2026-12-30 18:53 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test change for AC4 and approved it and the opening of the close-out pull request on 2026-12-30 in the session ("Approve, open the PR").
 
 ## Acceptance Criteria
 
