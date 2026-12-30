@@ -62,10 +62,15 @@ not a property of the pull request alone: two tokens can read different values a
 On 2026-12-29 pull request #3394, which changed a file under `.github/workflows/`, read `blocked` to
 a contributor token with only the `public_repo` scope, and `unstable` to an anonymous read and to a
 maintainer's account. Pull request #3367, which also changed a workflow file, read `BLOCKED` to its
-author's token with every check passing, and the maintainer merge tool merged it with no error. The
-likely reason is that the contributor token has no `workflow` scope, which GitHub requires to merge a
-change to a workflow file. GitHub does not document this effect on the merge state, and not every pull
-request that changes a workflow file reads `blocked` to such a token.
+author's token with every check passing, and the maintainer merge tool merged it with no error.
+
+The likely reason is that the contributor token has no `workflow` scope. According to
+[GitHub's documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps),
+a token needs that scope to add or update a workflow file, unless the same file with the same contents
+is already on another branch of the repository. GitHub does not document that the merge state then
+reads `blocked`, but the reads fit, including the exception: a Dependabot pull request that changes
+workflow files read `unstable` to the same token while its branch was in this repository, and
+`blocked` after the branch was deleted.
 
 `BLOCKED` alone does not predict that the maintainer merge tool is refused, because the tool pushes a
 signed merge commit and does not use the merge API. It is not a reason to ask for an approval or to
@@ -76,13 +81,14 @@ Two other things look related to a blocked merge and do not gate it:
 
 - **The automatic review request for the maintainers team.** [`.github/CODEOWNERS`](../.github/CODEOWNERS)
   assigns the files under `.github/` to `@torrust/maintainers`, so GitHub requests that team's review
-  on every pull request that changes one of them. Ruleset 87085 does not require a review from code
-  owners (`require_code_owner_review` is `false`).
+  on every pull request that changes one of them, once it is not a draft. Ruleset 87085 does not
+  require a review from code owners (`require_code_owner_review` is `false`).
 - **The extra approval for unattributed changes.** Ruleset 87085 has
   `require_extra_approval_for_unattributed_changes` set to `true`, which is GitHub's default. According
   to [GitHub's documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets),
   it adds one approval to a pull request that Copilot opens under its own identity, and it has no
-  effect when the ruleset requires zero approvals, as this one does.
+  effect when the ruleset requires zero approvals, as this one does. The feature was in public preview
+  on 2026-12-30, so it can change.
 
 ## Checking for Drift
 
