@@ -9,7 +9,7 @@ github-issue: 3450
 spec-path: docs/issues/open/3450-per-listener-connection-id-validation/ISSUE.md
 branch: "3450-per-listener-connection-id-validation-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 17:47"
+last-updated-utc: "2026-12-30 18:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -279,6 +279,7 @@ entry that names the one it corrects.
 
 - 2026-12-30 17:04 UTC - Claude Code (Claude Fable 5.2) - Drafted this specification from a read of `develop` at `7b94e011a`. The maintainer decided the move and the ADR on 2026-12-30 in the Claude Code session that implements #3295, and gave the answers D1 to D7 on 2026-12-30 in the Claude Code session that drafted this specification. No GitHub issue exists yet.
 - 2026-12-30 17:47 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft on 2026-12-30 in the Claude Code session that drafted it. Created issue #3450 with `gh-bot api --method POST repos/torrust/torrust-tracker/issues`; GitHub stored no issue type (the output was `type: none`), so a maintainer has to set the type `Task`. Moved the specification to `docs/issues/open/3450-per-listener-connection-id-validation/`. A spec-only pull request comes first, on the branch `3450-per-listener-connection-id-validation-spec`.
+- 2026-12-30 18:06 UTC - Claude Code (Claude Fable 5.2) - PR #3453, review round 1 (`coderabbitai[bot]`, three Minor findings, all valid): the related artifacts no longer name `udp_tracker_server.rs`, which T3 deletes; T8 and AC9 also cover the control row "UDP connection-ID validation" of EPIC #2411; the two-listener test asserts that the `strict` listener sends no datagram, after it waits for the error counter.
 
 ## Acceptance Criteria
 
@@ -325,8 +326,9 @@ Tests to add or move:
 - Main application (`tests/`, T5): one tracker with two UDP listeners, one `strict` and one
   `disabled`. An announce with an invalid connection ID sent to the `disabled` listener gets an
   announce response; the same request sent to the `strict` listener gets what #3295 defines for
-  `strict`. If that is "no reply", the test waits for the error counter of the `strict` listener
-  instead of a fixed time.
+  `strict`. If that is "no reply", the test first waits for the error counter of the `strict`
+  listener, so it knows that the request was handled, and then asserts that the socket receives no
+  datagram within a bounded interval. The counter alone does not show that no reply was sent.
 - The tests that only build a `UdpTrackerServer` value to pass a policy are rewritten to build a
   `UdpTracker` value, with the same assertions.
 
