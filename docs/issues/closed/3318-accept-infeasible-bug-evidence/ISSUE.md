@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: null
 github-issue: 3318
-spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
+spec-path: docs/issues/closed/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence"
 related-pr: 3375
-last-updated-utc: "2026-12-28 10:45"
+last-updated-utc: "2026-12-29 09:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -293,8 +293,8 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification (the independent reviewers are
       named in [Agents and Artifacts](../../../agents/orchestration.md#agents-and-artifacts))
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -315,6 +315,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-28 10:36 UTC - Claude Code (Claude Fable 5.2) - Review of da2ce7 on pull request #3375 (its audit record is `docs/pr-reviews/pr-3375-review/PR-REVIEW.md`). The maintainer decided on 2026-12-28, in the session with the implementer, to add the reviewer's suggestion to this pull request: the record of an acceptance given outside GitHub quotes the question and the answer (D17, point 4, AC14, a third variant of M4). This changes a recorded decision of a merged specification in the implementation pull request; the question he answered named the pull request. The other findings change wording only: the review checklist keeps the evidence of a bug row, and `implement-task` asks for the acceptance when a row is `BLOCKED`.
 - 2026-12-28 10:41 UTC - Claude Code (Claude Fable 5.2) - The scenarios ran a sixth time, on the text with the changes for the review of pull request #3375, with a new session for the third variant of M4 (a record given in a session without the quoted words): all as expected ([evidence](manual-verification-evidence.md)). The first session of that variant noted that `review-task` said "the maintainer's quoted words" where `fix-bug` says the question and the answer; `review-task` now uses the same words, and the three sessions of M4 were repeated on that text. AC14 is not ticked: the task reviewer checks it.
 - 2026-12-28 10:45 UTC - Claude Code (Claude Fable 5.2) - Task review round 3 ([reply](agent-replies/task-reviewer-t6-r3.json)), on the commits made for the review of pull request #3375: `REVIEW_PASSED`, AC14 passes and AC1 to AC13 still hold. Its three findings on the evidence file and the one on the retrospective are corrected; its other finding, that the audit record of #3375 is cited before it exists on the branch, is met by the commit that adds the record.
+- 2026-12-29 09:42 UTC - Claude Code (Claude Opus 5.6) - Pull request #3375 merged on 2026-12-29 at 09:40:17 UTC, which closed the issue. The spec is archived in `docs/issues/closed/`. The seven follow-up findings of pull request #3320 (F30 to F36) are `FIXED` in [its audit record](../../../pr-reviews/pr-3320-review/PR-REVIEW.md).
 
 ## Acceptance Criteria
 

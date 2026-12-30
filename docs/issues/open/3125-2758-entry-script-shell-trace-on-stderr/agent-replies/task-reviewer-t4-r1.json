@@ -1,0 +1,55 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-sonnet-5-6",
+  "subject": "t4",
+  "round": 1,
+  "created-utc": "2026-12-29 11:05",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. The removal of set -x, the strict e2e check, its unit tests and the documented sh -x command work (AC2 and AC3 pass, linter and tests green). AC1 and AC4 fail: a restarted container with the default configuration writes a plain text line on stderr, and the docs now say or imply it cannot happen.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "share/container/entry_script_sh (adduser line)",
+      "description": "AC1 FAIL. With the default configuration, `docker stop` then `docker start` of the same container (any restart, including a restart policy) writes `adduser: user 'torrust' in use` on stderr, among the JSON records. The adduser line predates this branch; the e2e runner and V2 only cover a first start. Remediation (recommended): skip adduser when the user exists, for example `id torrust >/dev/null 2>&1 || adduser ...`, which keeps real adduser errors visible, then record a restart recheck. Alternative: the maintainer narrows AC1 and the Goal to a first start and a follow-up issue is filed; the spec's Out of Scope already mentions raw errors of the tools the script calls."
+    },
+    {
+      "severity": "Major",
+      "location": "docs/logging.md (Run the built binary paragraph); docs/containers.md, Debugging the Entry Script",
+      "description": "AC4 FAIL. logging.md drops the container from the streams that can hold non-JSON lines, and containers.md says stderr holds only JSON records on a normal start. Both are untrue after a restart, and also with a read-only mounted tracker.toml (`chown:` and `chmod: ... Read-only file system`). If the script is not changed for the restart case, keep the `jq -cR 'fromjson?'` advice for containers and word the containers.md claim to match. The read-only mount is a tool error outside the default configuration and can go to the follow-up issue about the script's own output."
+    },
+    {
+      "severity": "Minor",
+      "location": "ISSUE.md, Workflow Checkpoints and Implementation Completion Review",
+      "description": "'Implementation completion review recorded' was ticked while the Acceptance Verification table was all TODO and the acceptance criteria not re-reviewed, which that section requires. Re-review AC1 and AC4 after the remediation and only then treat the checkpoint as met. The frontmatter still says `status: planned`; set it to the in-progress value."
+    },
+    {
+      "severity": "Nit",
+      "location": "project-words.txt (trecho)",
+      "description": "`trecho` is not a term: it is two interleaved trace writes (`tr` and `echo`) in evidence/t1-e2e-red.txt. Prefer keeping it out of the global dictionary, for example with a cspell ignore scoped to the raw capture."
+    }
+  ],
+  "questions": [
+    "A restarted container writes `adduser: user 'torrust' in use` on stderr. Should this issue fix it (recommended, one line in the entry script), or should AC1 and the Goal be narrowed to a first start with a follow-up issue?"
+  ],
+  "evidence": [
+    "git diff torrust/develop...HEAD: 4 commits, 13 files; scope matches the spec; commits signed (%G? = U).",
+    "linter all: exit 0; no untracked files afterwards.",
+    "cargo test -p torrust-tracker --lib console::ci::e2e: 41 passed, 0 failed.",
+    "e2e_tests_runner --tracker-image torrust-tracker-3125:before: exit 101, 'wrote 82 lines on stderr that are not JSON objects' and lists them. With :after: exit 0.",
+    "docker run of :after with USER_ID: first start stdout 0 lines, stderr 54 lines, 54 JSON. After docker stop and docker start: stderr 165 lines, 164 JSON; the other is `adduser: user 'torrust' in use`.",
+    "Documented command with -it on :after (under script): 66 trace lines then 54 JSON records; detached without -it: 66 trace, 50 JSON.",
+    "docker run of :after with tracker.toml mounted read-only: `chown:` and `chmod:` 'Read-only file system' lines.",
+    "git grep for set -x, xtrace and #3125 outside issue specs and PR reviews: no stale reference.",
+    "AC1: FAIL (restart, see findings).",
+    "AC2: PASS (red 101 on before, green 0 on after, unit tests).",
+    "AC3: PASS (documented command run on the fixed image).",
+    "AC4: FAIL (the docs no longer warn about a line that still appears in containers).",
+    "linter all exits 0: PASS.",
+    "Relevant tests pass: PASS.",
+    "Manual scenarios M1-M3 recorded in manual-verification-evidence.md, reproduction and recheck rows DONE: PASS.",
+    "Acceptance criteria re-reviewed after implementation: PENDING (AC1 and AC4 fail). Pre-push checks: not run by this review.",
+    "Function length, nesting and test design: no violation; the five new tests each name one behaviour with visible Arrange, Act, Assert.",
+    "Completion review: the progress log says why no retrospective was needed."
+  ]
+}

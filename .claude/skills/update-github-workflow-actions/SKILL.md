@@ -4,15 +4,15 @@ description: Update the GitHub Actions that workflows use and keep the Torrust o
 metadata:
   author: torrust
   version: "1.1"
-semantic-links:
-  skill-links:
-    - update-dependencies
-  related-artifacts:
-    - .github/dependabot.yaml
-    - .github/workflows/
-    - .claude/skills/update-dependencies/SKILL.md
-    - docs/templates/GITHUB-WORKFLOW-ACTIONS-UPDATE-PR.md
-    - docs/skills/semantic-skill-link-convention.md
+  semantic-links:
+    skill-links:
+      - update-dependencies
+    related-artifacts:
+      - .github/dependabot.yaml
+      - .github/workflows/
+      - .claude/skills/update-dependencies/SKILL.md
+      - docs/templates/GITHUB-WORKFLOW-ACTIONS-UPDATE-PR.md
+      - docs/skills/semantic-skill-link-convention.md
 ---
 
 # Updating GitHub Workflow Actions

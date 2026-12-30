@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: 2003
 github-issue: 3312
-spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
+spec-path: docs/issues/closed/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-working-rules-review-process"
 related-pr: 3373
-last-updated-utc: "2026-12-28 10:40"
+last-updated-utc: "2026-12-29 09:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -188,8 +188,8 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -217,6 +217,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-25 20:09 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3373 for group C, the last of the three implementation pull requests. The pre-push checks passed on its first push.
 - 2026-12-28 10:26 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the findings of da2ce7's review 6514332254 of #3373. `process-pr-review`: step 7 says how to answer a thread that holds several findings, step 9 puts the audit commit after the resolution of the threads, and the `ACK` command accepts an empty body. The specification of #2982 follows D6 in every passage. The acceptance criteria are unticked again, because only a reviewer ticks them; the evidence table stays. Coordination says how C1 and C5 meet #2362 and #2503.
 - 2026-12-28 10:39 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the four findings of da2ce7's post-merge review 6514393413 of #3349 in #3373, as the maintainer approved in the session chat on 2026-12-28. B1 has two more exceptions, an urgent security patch and a vulnerability that is not public yet. `implement-task` does not accept a merged draft without an issue. The `orchestrator` and `implementer` agents and `docs/agents/orchestration.md` ask for a merged specification. `create-feature-branch` does not ask a spec-only branch for a specification in `open/`. The searches of group B ran again, now also in `docs/security/`.
+- 2026-12-29 09:32 UTC - AI assistant (Claude Code, Claude Sonnet 5.6) - Pull request #3373 (group C) was merged on 2026-12-29 at 09:31 UTC, which closed issue #3312. Archived the specification to `docs/issues/closed/`. The acceptance criteria and the checkpoint of the reviewer stay unticked, because only a reviewer ticks them.
 
 ## Acceptance Criteria
 

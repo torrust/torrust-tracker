@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: 3194
 github-issue: 3399
-spec-path: docs/issues/open/3399-3194-specs-docker-security-overhaul/ISSUE.md
+spec-path: docs/issues/closed/3399-3194-specs-docker-security-overhaul/ISSUE.md
 branch: "3399-batch-5-docker-security-specs"
 related-pr: 3402
-last-updated-utc: "2026-12-28 20:43"
+last-updated-utc: "2026-12-29 13:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -105,7 +105,7 @@ Not applicable (documentation only).
 - [x] Automatic verification completed
 - [x] Manual verification executed and recorded in `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Reviewer validated acceptance criteria
+- [x] Reviewer validated acceptance criteria (the maintainer reviewed the diff of PR #3402 and posted the [ACK of its head](https://github.com/torrust/torrust-tracker/pull/3402#issuecomment-8181307675))
 
 ### Progress Log
 
@@ -115,17 +115,18 @@ Not applicable (documentation only).
 - 2026-12-28 20:27 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Correction of the times of the first two entries above, which were written without reading a clock and are kept as they were written (the log is append-only; the first version of the 20:19 entry replaced them in place, which review 6536043435 found): #3399 was created at 18:00:38 UTC, the three copied specs were committed at 18:07:12 UTC and PR #3402 was created at 18:11:21 UTC (GitHub and `git log`). The same wrong time 12:00 UTC was in the entry of each of the specs of #1457, #1458 and #1461 and in `last-updated-utc` of the four specs and of the evidence file; the frontmatter values were corrected, and each entry is corrected by a new entry in its own log.
 - 2026-12-28 20:35 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Review rounds of PR #3402: set `last-updated-utc` of the three copied specs from the clock at this edit (it had kept the time of the copy), and repeated the ordered comparison of V2 without `diff -B`, so that blank-line changes show.
 - 2026-12-28 20:43 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - `last-updated-utc` of this spec, of the three copied specs and of the evidence file is the time of the last edit of each file, from the clock; the entry of 20:27 UTC above said the copied specs were corrected to 18:07, the time of the copy, which was not the rule.
+- 2026-12-29 13:08 UTC - AI assistant (Claude Code, Claude Opus 5.6) - PR #3402 merged by the maintainer at 2026-12-29 13:01 UTC (merge `4e92cc03c`), after they said in the session of this sub-issue that they had reviewed the diff, and posted the `ACK` of its head (2026-12-29 09:42 UTC). On their word in the same session, #3399 was linked under #3194 and its type set to Task with the maintainer's account (2026-12-29). Checked the merged `develop` (V4 of the evidence file), ticked the acceptance criteria on the basis of the maintainer's review, set the status to `done` and moved the folder to `docs/issues/closed/`. No retrospective file: see the Implementation Completion Review.
 
 ## Acceptance Criteria
 
-- [ ] AC1: `docs/issues/open/` has `1457-docker-security-overhaul/EPIC.md`, `1458-1457-create-secure-credentials-guide/ISSUE.md`
+- [x] AC1: `docs/issues/open/` has `1457-docker-security-overhaul/EPIC.md`, `1458-1457-create-secure-credentials-guide/ISSUE.md`
   and `1461-1457-implement-image-signing/ISSUE.md`; the EPIC lists all five children of #1457.
-- [ ] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue; `epic: 1457` in the two
+- [x] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue; `epic: 1457` in the two
   children.
-- [ ] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
-- [ ] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
-- [ ] `linter all` exits with code `0`
-- [ ] Manual verification is executed and documented in `manual-verification-evidence.md`
+- [x] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
+- [x] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
+- [x] `linter all` exits with code `0`
+- [x] Manual verification is executed and documented in `manual-verification-evidence.md`
 
 ## Verification Plan
 
@@ -150,9 +151,9 @@ runs on the pull request branch before the merge. No exception to the template's
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1 | DONE | `manual-verification-evidence.md` V1 |
-| AC2 | DONE | `manual-verification-evidence.md` V1 |
-| AC3 | DONE | `manual-verification-evidence.md` V2 |
+| AC1 | DONE | `manual-verification-evidence.md` V1 and V4 |
+| AC2 | DONE | `manual-verification-evidence.md` V1 and V4 |
+| AC3 | DONE | `manual-verification-evidence.md` V2 and V4 |
 | AC4 | DONE | `manual-verification-evidence.md` V3 |
 
 ## Risks and Trade-offs
@@ -162,12 +163,14 @@ runs on the pull request branch before the merge. No exception to the template's
 
 ## Implementation Completion Review
 
-To be recorded after the pull request is merged, from the evidence of this batch: compare the merged specs with the
-issues, and list any deviation from the plan (for example a formatting change the linters forced, as in #1461). An
-`implementation-retrospective.md` is created only for a reusable lesson, a material design change or a meaningful
-deviation from the plan; otherwise a progress-log entry says why none was needed.
+- The merged specs match the issues (V4 of the evidence file). The only deviation from an exact copy is the three
+  formatting lines of #1461 that `linter markdown` required.
+- No `implementation-retrospective.md`: the design and the plan did not change. The review of PR #3402 found mistakes in
+  the records of this batch (log times written without reading a clock, a copy check that could not see added lines), and
+  its [audit](../../../pr-reviews/pr-3402-review/PR-REVIEW.md) holds each one with its correction.
 
 ## References
 
 - Parent EPIC: #3194
 - Related issues: #1457, #1458, #1461, #1459, #1460, #1463
+- Related PRs: #3402 (merged 2026-12-29 13:01 UTC)

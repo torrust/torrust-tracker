@@ -126,6 +126,7 @@ RAII
 RDWR
 REUSEPORT
 RPIT
+RSASSA
 RUSTDOCFLAGS
 RUSTFLAGS
 RUSTSEC
@@ -702,6 +703,7 @@ torrust
 torrustracker
 tostring
 trackerid
+trecho
 triaging
 trivy
 trivy-action

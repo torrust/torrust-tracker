@@ -290,6 +290,7 @@ mod http {
         http_tracker_config.tls_config = Some(TlsConfig {
             ssl_cert_path: "tests/fixtures/https-health-check-cert.pem".into(),
             ssl_key_path: "tests/fixtures/https-health-check-key.pem".into(),
+            ..TlsConfig::default()
         });
 
         let service =
