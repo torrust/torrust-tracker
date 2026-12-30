@@ -2,21 +2,21 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p2
 epic: null
 github-issue: 3413
-spec-path: docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
+spec-path: docs/issues/closed/3413-udp-receive-loop-windows-icmp-receive-errors/ISSUE.md
 branch: "3413-udp-receive-loop-windows-icmp-receive-errors"
 related-pr: 3433
-last-updated-utc: "2026-12-29 14:25"
+last-updated-utc: "2026-12-30 13:37"
 semantic-links:
   skill-links:
     - create-issue
   related-artifacts:
     - .claude/skills/fix-bug/SKILL.md
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/open/3413-udp-receive-loop-windows-icmp-receive-errors/manual-verification-evidence.md
+    - docs/issues/closed/3413-udp-receive-loop-windows-icmp-receive-errors/manual-verification-evidence.md
     - packages/udp-server/src/server/launcher.rs
     - packages/udp-server/docs/adrs/20261215114822_treat_per_datagram_udp_receive_errors_as_dropped_datagrams.md
 ---
@@ -126,7 +126,7 @@ Use Conventional Commit messages scoped to `udp-server`, and sign every commit w
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -137,6 +137,7 @@ The log is append-only: never change or delete an entry.
 - 2026-12-29 09:38 UTC - Contributor (Claude Opus 4.8) - Opened spec-only PR #3414 against `develop`. Addressed a CodeRabbit minor finding by creating the issue-local `manual-verification-evidence.md` that the Bug-Fix Process referenced: it records the reproduction attempt as infeasible (the #3366 Windows probe could not provoke `WSAENETRESET` on either socket mode) with the probe output as substitute evidence (V3 `DONE`; V1/V2 pending implementation). Greptile reviewed 5/5 with no findings. - https://github.com/torrust/torrust-tracker/pull/3414
 - 2026-12-29 14:05 UTC - Contributor (Claude Opus 4.8) - Spec-only PR #3414 merged into `develop` (maintainer ACKed head `0a40215`). Implemented the fix on branch `3413-udp-receive-loop-windows-icmp-receive-errors` cut from the merged `develop`: T1 added three red classifier unit tests (3 failed, 22 passed), T2 extended `is_per_datagram_receive_error` with named `WSAENETRESET`/`WSAENETUNREACH`/`WSAEHOSTUNREACH` constants matched by raw OS code and turned them green (25 passed; full package lib suite 246 passed), T3 amended ADR `20261215114822_...` in place (Agreement + Amendments), T4 filled V1/V2 in `manual-verification-evidence.md`. Maintainer set issue #3413's GitHub type to `Bug`. - this spec
 - 2026-12-29 14:25 UTC - Contributor (Claude Opus 4.8) - Pushed the four implementation commits to the fork and opened implementation PR #3433 against `develop` (`Closes #3413`). The pre-push full test suite passed (107s). Starting the review loop. - https://github.com/torrust/torrust-tracker/pull/3433
+- 2026-12-30 13:37 UTC - Contributor (Claude Opus 4.8) - Implementation PR #3433 merged into `develop` (merge commit `c0ba34038`). The review loop addressed five findings F1-F5 (all threads resolved); the production code and tests were stable from the first push, F1/F2 corrected the ADR's Windows coverage claim, and F3-F5 concerned only the PR-review audit record. Archived this spec from `docs/issues/open/` to `docs/issues/closed/` and set `status: done`, the closed `spec-path`, and the moved `related-artifacts` path. - https://github.com/torrust/torrust-tracker/pull/3433
 
 ## Acceptance Criteria
 
