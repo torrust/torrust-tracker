@@ -30,8 +30,8 @@ V1 to V6 ran on the finished code:
 - Artifact under test: the `torrust-tracker` binary (debug profile) built from the implementation
   branch, rebased on `develop` at `51cbcb139071f721811b0c1ec02a6142a320aff2`, with the commit
   "fix(configuration): hide a secret in a table written as another type" as its last one.
-  `Cargo.lock` has `figment` 0.11.0. The later commits change only this issue folder. An earlier run
-  of V1 to V4, before that commit and the rebase, had the same results and is not recorded here.
+  `Cargo.lock` has `figment` 0.11.0. Of the later commits, only the ones of T8 change code; V7 ran on
+  them. An earlier run of V1 to V4, before that commit and the rebase, had the same results and is not recorded here.
 - Operating system / environment: the same machine and toolchain as V0.
 - Prerequisites and setup performed: `cargo build -q --bin torrust-tracker`. The secrets are test
   values made up for these runs. They ran one after another. All of them but V4 use this base
@@ -285,6 +285,48 @@ The last line of the output:
 
 The error names `core.database.driver.mysql`. The value is absent. Before the fix, the unit test of
 this case failed because the error showed the value.
+
+### V7 - A wrong value in `core.database.tls`
+
+#### Process
+
+On 2026-12-30, on the branch rebased onto a `develop` that has `core.database.tls` (PR #3393), with
+the change of T8.
+
+1. Built the tracker with `cargo build`.
+2. Set `TORRUST_TRACKER_CONFIG_TOML` to a complete configuration for `mysql` with the password
+   `TestDbPassword01`, and one of these in the database table:
+
+   ```toml
+   # Run A
+   tls = { mode = "verify-full" }
+   # Run B
+   tls = { mode = { required = "TestPasswordInTheTlsMode01" } }
+   ```
+
+   Run A wrote it as a `[core.database.tls]` table, which is the same value.
+
+3. Ran `./target/debug/torrust-tracker` for each one, at 12:27 UTC, with the output in a file. Both
+   ended with exit code 2.
+4. Counted the lines with `TestDbPassword01` or `TestPasswordInTheTlsMode01`: `0` in both files.
+
+#### Observed Result
+
+The error in the last line of run A:
+
+```text
+Failed processing the configuration: unknown variant: found `verify-full`, expected `one of `disabled`, `preferred`, `required`, `verify_ca`, `verify_full`` for key \"core\" > \"database\" > \"tls\" > \"mode\"\n  from TOML source string (profile \"default\", key \"default.core.database.tls.mode\")
+```
+
+The error in the last line of run B:
+
+```text
+Failed processing the configuration: invalid type: found a value that is not shown because the option is a secret, expected unit for key \"core\" > \"database\" > \"tls\" > \"mode\" > \"required\"\n  from TOML source string (profile \"default\", key \"default.core.database.tls.mode.required\")
+```
+
+#### Conclusion
+
+A mistyped mode is shown with the valid ones. A table written in its place is hidden.
 
 ## Failures and Follow-up
 

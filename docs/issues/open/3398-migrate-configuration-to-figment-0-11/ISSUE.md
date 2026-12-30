@@ -9,7 +9,7 @@ github-issue: 3398
 spec-path: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
 branch: "3398-migrate-configuration-to-figment-0-11"
 related-pr: 3425
-last-updated-utc: "2026-12-29 12:32"
+last-updated-utc: "2026-12-30 12:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -194,6 +194,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T5  | DONE   | Pin the loading behavior that changed             | Tests: `[ ]` and surrounding whitespace in an override; an access-token label with a dot; a mandatory option that is missing; a TOML 1.1 construct loads.                |
 | T6  | DONE   | Documentation and evidence                        | Module docs of `secret_options.rs`; user docs that quote an error; `manual-verification-evidence.md`.                                                                    |
 | T7  | DONE   | Cover the shapes the task review found            | Red tests first. The rule of the paths, and a clearer text in place of the value.                                                                                        |
+| T8  | DONE   | Keep the errors of `core.database.tls` readable   | Red tests first. `tls`, `tls.mode` and `tls.ca_cert_path` are named as options that are not secrets; anything else below `tls` stays hidden.                              |
 
 Note for T1: the test case `a_boolean_access_token` uses `true` as the secret value and fails on
 0.11 because `Debug` now prints `emitted: Some(true)`. That text is provider metadata, not the
@@ -203,7 +204,7 @@ hold the value. Every other case uses a value that provider metadata cannot cont
 assertions on the full `Display` and the full `Debug`.
 
 Note for T5: PR #3393 adds `core.database.tls` (a mode and a certificate path, no secret). If it
-merges first, check that its errors stay readable under the rule of T3.
+merges first, check that its errors stay readable under the rule of T3. It merged first: see T8.
 
 ## Commit Points
 
@@ -252,6 +253,7 @@ increment recorded in the progress log.
 - 2026-12-29 12:32 UTC - Claude Code (Claude Opus 5.6) - PR #3395 was merged on 2026-12-29 at 12:09 UTC, so `develop` requires `"0.10"`. Rebased on it; this issue lifts the pin, and `Cargo.lock` starts from the one of that PR. All manual scenarios were run again on the rebased binary. For PR #3393: an error about `core.database.tls`, or about an option below it, hides the value until `secret_options.rs` names them.
 - 2026-12-29 12:38 UTC - Claude Code (Claude Opus 5.6) - The second task review (`agent-replies/task-reviewer-t6-r2.json`) passed, with AC1 to AC9 verified. Its two small findings are done: a comment on the empty path in `secret_options.rs`, and the retrospective, because T7 changed the design. This replaces the 12:15 entry that said none was needed.
 - 2026-12-29 12:44 UTC - Claude Code (Claude Opus 5.6) - The pre-push checks passed. Opened the implementation PR #3425. The spec-only PR was #3400.
+- 2026-12-30 12:30 UTC - Claude Code (Claude Opus 5.6) - The branch conflicted with `develop` in `Cargo.lock`, so it was rebased; the lock file starts from the one of `develop`, with `cargo update -p figment`. Two merged pull requests also needed a change that is not a text conflict. PR #3393 added `core.database.tls`: a mistyped mode was reported as a hidden secret, so T8 names its options (three new cases failed before the fix; a fourth, a table written in the mode, stays hidden and fails when the rule shows what is below a named option). PR #3396 added a test that expects the upper-case key `HTTP_TRACKERS` in an error about a table; `figment` 0.11 writes the key as `http_trackers` and names the environment source on its own line, so the test now checks both. The new scenario is M7. T8 has not had an independent task review.
 
 ## Acceptance Criteria
 
@@ -298,6 +300,7 @@ Each scenario starts the tracker binary with a complete configuration in
 | M4  | Valid configuration with one override            | `TORRUST_TRACKER_CONFIG_OVERRIDE_HEALTH_CHECK_API__BIND_ADDRESS=127.0.0.1:1399 cargo run` with the default development configuration, then `curl -i http://127.0.0.1:1399/health_check` | The tracker starts; the health check API answers `200` on port 1399, the overridden address | DONE   | `manual-verification-evidence.md` section V4 |
 | M5  | `http_api` written as a token | `cargo run` with `TORRUST_TRACKER_CONFIG_OVERRIDE_HTTP_API=TestTokenAsTheWholeTable01` | Start fails; the error names `http_api`; the string is absent | DONE   | `manual-verification-evidence.md` section V5 |
 | M6  | A table in `core.database.driver` | `cargo run` with `driver = { mysql = "TestPasswordInTheDriver01" }` | Start fails; the error names the path; the string is absent | DONE   | `manual-verification-evidence.md` section V6 |
+| M7  | A wrong value in `core.database.tls` | `cargo run` with `mode = "verify-full"`, and with `mode = { required = "TestPasswordInTheTlsMode01" }` | Start fails; the first error shows `verify-full` and the valid modes; the string of the second is absent | DONE   | `manual-verification-evidence.md` section V7 |
 
 ### Disposable Verification Scripts
 
@@ -321,7 +324,8 @@ None planned.
 
 - **A redaction that is too wide hides useful errors.** Treating everything below `core.database`
   that the schema does not name as secret can hide a harmless value. Mitigation: AC5, and the
-  schema's own fields (`driver`, `host`, `port`, `user`, `database`, `path`) keep their errors.
+  schema's own fields (`driver`, `host`, `port`, `user`, `database`, `path`, `tls` and the two
+  options of `tls`) keep their errors.
 - **The error text changes for users.** Scripts or documentation that match the old
   `for key "default.core..."` text stop matching. Mitigation: T6 updates the documentation; the PR
   description says so.
