@@ -162,7 +162,9 @@ default with a per-instance override; and a custom error for a moved key.
   `packages/configuration/src/v3_0_0/mod.rs`, `docs/logging.md`, `docs/security/operator-guide.md`
   (it links `udp_tracker_server.rs`), `docs/architecture/` where it says that the option is global,
   and `.claude/skills/manual-torrent-cleanup-e2e/SKILL.md`.
-- EPIC #2411: its sub-issue row for case A10 names this issue as a dependency.
+- EPIC #2411: its sub-issue row for case A10 names this issue as a dependency, and the
+  `Configuration` cell of its control row "UDP connection-ID validation" names the per-listener
+  key instead of `udp_tracker_server.connection_id_validation`.
 
 ### Out of Scope
 
@@ -221,7 +223,7 @@ T3 and T4 are one commit.
 | T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
 | T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` and `manual-torrent-cleanup-e2e`; every default file still loads. Depends on T3.                                                                                                                         |
 | T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, `docs/architecture/`; a search of the tree finds the old section only in history. Depends on T3. |
-| T8  | TODO   | Update EPIC #2411                                 | The A10 sub-issue row names this issue as merged before it.                                                                                                                                                                                          |
+| T8  | TODO   | Update EPIC #2411                                 | The A10 sub-issue row names this issue as merged before it. The control row "UDP connection-ID validation" names the key of each `[[udp_trackers]]` item and the place of its default, not `udp_tracker_server.connection_id_validation`.             |
 | T9  | TODO   | Manual verification and completion review         | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria reviewed; the completion review recorded.                                                                                                                                |
 
 ## Commit Points
@@ -291,7 +293,7 @@ unticked.
 - [ ] AC6: Every file in `share/default/config/` has the key under `[[udp_trackers]]`, has no `[udp_tracker_server]` section, and loads.
 - [ ] AC7: The migration guide shows the key under `[[udp_trackers]]` in its table, its step, its full example and its checklist, says what to do with a file that has `[udp_tracker_server]`, and says that the option has no environment override.
 - [ ] AC8: `git grep -n "udp_tracker_server\b"`, without the matches of longer names such as `udp_tracker_server_errors_total`, finds the section or the struct only in ADRs, closed issue specifications, review records, evidence files, and the text of the migration guide and of this issue that describes the removed section.
-- [ ] AC9: EPIC #2411 names this issue as a dependency of its sub-issue for case A10.
+- [ ] AC9: EPIC #2411 names this issue as a dependency of its sub-issue for case A10, and its control row "UDP connection-ID validation" names the per-listener key.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
