@@ -4,7 +4,7 @@ semantic-links:
     - handle-secrets
     - review-task
   related-artifacts:
-    - docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
+    - docs/issues/closed/3398-migrate-configuration-to-figment-0-11/ISSUE.md
     - packages/configuration/src/secret_options.rs
 ---
 

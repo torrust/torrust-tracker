@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: null
 github-issue: 3398
-spec-path: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
+spec-path: docs/issues/closed/3398-migrate-configuration-to-figment-0-11/ISSUE.md
 branch: "3398-migrate-configuration-to-figment-0-11"
 related-pr: 3425
-last-updated-utc: "2026-12-30 12:30"
+last-updated-utc: "2026-12-30 16:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,7 +23,7 @@ semantic-links:
     - packages/configuration/src/v2_0_0/mod.rs
     - .claude/skills/create-issue/SKILL.md
     - .claude/skills/update-dependencies/SKILL.md
-    - docs/issues/open/3398-migrate-configuration-to-figment-0-11/manual-verification-evidence.md
+    - docs/issues/closed/3398-migrate-configuration-to-figment-0-11/manual-verification-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -237,8 +237,8 @@ increment recorded in the progress log.
 - [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -254,6 +254,7 @@ increment recorded in the progress log.
 - 2026-12-29 12:38 UTC - Claude Code (Claude Opus 5.6) - The second task review (`agent-replies/task-reviewer-t6-r2.json`) passed, with AC1 to AC9 verified. Its two small findings are done: a comment on the empty path in `secret_options.rs`, and the retrospective, because T7 changed the design. This replaces the 12:15 entry that said none was needed.
 - 2026-12-29 12:44 UTC - Claude Code (Claude Opus 5.6) - The pre-push checks passed. Opened the implementation PR #3425. The spec-only PR was #3400.
 - 2026-12-30 12:30 UTC - Claude Code (Claude Opus 5.6) - The branch conflicted with `develop` in `Cargo.lock`, so it was rebased; the lock file starts from the one of `develop`, with `cargo update -p figment`. Two merged pull requests also needed a change that is not a text conflict. PR #3393 added `core.database.tls`: a mistyped mode was reported as a hidden secret, so T8 names its options (three new cases failed before the fix; a fourth, a table written in the mode, stays hidden and fails when the rule shows what is below a named option). PR #3396 added a test that expects the upper-case key `HTTP_TRACKERS` in an error about a table; `figment` 0.11 writes the key as `http_trackers` and names the environment source on its own line, so the test now checks both. The new scenario is M7. T8 has not had an independent task review.
+- 2026-12-30 16:19 UTC - Claude Code (Claude Opus 5.6) - The maintainer merged PR #3425 into `develop` on 2026-12-30 at 16:19 UTC, and GitHub closed the issue. Its reviews had no findings, so it has no review audit record. Archived the specification to `docs/issues/closed/`.
 
 ## Acceptance Criteria
 
