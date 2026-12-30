@@ -132,7 +132,8 @@ a documented compatibility or security reason.
   it there became that the server refuses that form, because a URL, with its query, is written to
   proxy, browser and server logs. The request log still masks the parameter, since an old client
   sends it. This removes an accepted input of API v1, an exception to "v1 stays additive-only"
-  decided by the maintainer on 2026-12-10; no status or body shape changes.
+  decided by the maintainer on 2026-12-10. The refusal uses the status and body shape of every v1
+  authentication failure; a duplicated `token` parameter no longer answers `400`.
 
 ## References
 
