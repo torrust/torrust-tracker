@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
-last-updated-utc: "2026-12-29 12:21"
+issue-spec: docs/issues/closed/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
+last-updated-utc: "2026-12-30 12:24"
 ---
 
 # Manual Verification Evidence
