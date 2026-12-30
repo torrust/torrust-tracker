@@ -1,0 +1,135 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3444 Review Audit
+
+Source: pull-request reviews and inline review threads for <https://github.com/torrust/torrust-tracker/pull/3444>.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- Read `isResolved` first: a resolved thread is never `OPEN`. GitHub also returns
+  `viewerCanResolve=false` for a thread that is already resolved, so consult `viewerCanResolve` only
+  while `isResolved` is `false`.
+- When the current identity cannot resolve an unresolved thread (`isResolved` and `viewerCanResolve`
+  are both `false`), keep the disposition established from the current tree and record
+  `Thread state=OPEN`. The reviewer or PR author resolves it; permission says nothing about whether
+  the concern was fixed.
+
+## Findings
+
+All four findings come from the review of `coderabbitai[bot]` on the first pushed commit. The reviews of
+other accounts on this pull request are listed in the Processing Log.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | `review-finding:pr-3444-f1` | `coderabbitai[bot]` | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F2 | `review-finding:pr-3444-f2` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | `review-finding:pr-3444-f3` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | `review-finding:pr-3444-f4` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+
+## Finding Details
+
+### F1 - Use stable issue references in the ADR frontmatter
+
+- PR number: 3444
+- Source review ID: 6561793239
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099261880>
+- Concern: The frontmatter of the new ADR listed the paths of the #3295 specification, its research file and the EPIC #2411 specification, which change when an issue is archived. The convention asks for `issue #NNNN` for issue specs.
+- Solution: Valid. `docs/skills/semantic-skill-link-convention.md` says "Use `issue #NNNN` for issue specs (paths can change when moved to `closed/`)". Removed the three paths; `issue #3295` and `issue #2411` were already listed and cover them, the research file included, because it lives in the folder of #3295.
+- Current-tree verification: `grep -c "docs/issues/" docs/adrs/20261230142741_remove_the_udp_ip_ban_and_ignore_requests_with_an_invalid_connection_id.md` on the frontmatter block (lines 1 to 14) finds no path; `"issue #3295"`, `"issue #2411"` and `"issue #1096"` are listed.
+- Resolution reference: `docs(adrs): [#3295] name the issues, not their spec paths, in the frontmatter of the ban removal ADR`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099375143>
+
+### F2 - Do not state that the ban stops replies after the 11th request
+
+- PR number: 3444
+- Source review ID: 6561793239
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099261894>
+- Concern: The ADR said that the 11th request banned the IP and that the ban stopped the error replies after the 11th. The banning listener updates the counter asynchronously, so 11 replies were an observed result, not a bound, as case A13 of EPIC #2411 records.
+- Solution: Valid. The ADR now says that an IP was banned once its counter passed 10, that a listener updated the counter after the error event with no order against the next request, and that the reproduction stopped the replies after the 11th while the code guaranteed no exact number. The same two statements in the #3295 specification ("What the ban does" and "What an invalid connection ID costs today") are corrected in the same commit.
+- Current-tree verification: Read the three changed passages of the ADR ("What the ban did" and the bullet "The error reply reflects traffic") and the two of `docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md`; `handle_event` in `packages/udp-server/src/banning/event/handler.rs` increases the counter from the `UdpError` event, and `should_discard_request` in `packages/udp-server/src/server/launcher.rs` reads it before a request is processed.
+- Resolution reference: `docs(adrs): [#3295] say that 11 replies before the ban were observed, not guaranteed`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099375500>
+
+### F3 - Qualify the claim that the counters show the volume of invalid connection IDs
+
+- PR number: 3444
+- Source review ID: 6561793239
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099261904>
+- Concern: The ADR said that the operator still sees the volume in the error counters. `udp_tracker_server_errors_total` groups by request kind, not by reason, the connection-ID counter leaves out scrapes, and statistics can be disabled per listener, so the invalid-ID scrape volume cannot be read. The reviewer asked for these limits in the ADR and in D8 of the specification.
+- Solution: Valid. Rule 3 of the ADR no longer says that the operator sees the volume; rule 5 has a new point, "What the error counters do not show", with the three limits, and the point on the response counters refers to it. D8 of the specification states the same limits.
+- Current-tree verification: Read rule 3 and rule 5 of the ADR and row D8 of the specification. `update_all_errors_counter` in `packages/udp-server/src/statistics/event/handler/error.rs` adds only the label `request_kind`; `update_connection_id_errors_counter` in the same file counts only `UdpRequestKind::Announce`; `src/bootstrap/jobs/udp_tracker_server.rs` reads `tracker_usage_statistics` of each UDP listener for the statistics listener.
+- Resolution reference: `docs(adrs): [#3295] state what the error counters do not show for an invalid connection ID`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099375929>
+
+### F4 - Preserve the labels of the banned-requests metric, or record the change
+
+- PR number: 3444
+- Source review ID: 6561793239
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099261915>
+- Concern: The banned-requests counter has listener and client address labels. One zero sample without labels satisfies T8 and AC7, but a query filtered by those labels returns no series instead of zero. The reviewer asked to specify and test zero samples for the existing label combinations, or to record the label change explicitly.
+- Solution: Valid; the second option is taken. The specification ("Decisions of 2026-12-30", T8 and AC7) and rule 5 of the ADR now say that each ban family reports one sample without labels, value `0`, that a query by label returns no series, as it already does on a tracker that has banned nothing, and that T8 tests that sample. Zero samples for every earlier label combination are not kept, because the client-side labels cannot be listed in advance and the families are removed in API v2. The specification marks this as part of D5 for the maintainer to confirm in this pull request.
+- Current-tree verification: `From<ConnectionContext> for LabelSet` in `packages/udp-core/src/event.rs` gives the banned-requests counter the binding labels of the listener and `client_address_ip_family` and `client_address_ip_type`; `update_metric_for_banned_ips_total` in `packages/udp-server/src/banning/event/handler.rs` sets the gauge with `LabelSet::default()`. Read the changed passages of the specification and the ADR.
+- Resolution reference: `docs(issues): [#3295] specify the labels of the ban metrics that stay at zero`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099376316>
+
+## Processing Log
+
+- 2026-12-30 14:48 UTC - Started audit. Review 6561793239 by `coderabbitai[bot]`, on the commit that added the ADR, holds four inline findings, F1 to F4; its body lists the same four and has no other request. The comment 8224303089 by `greptile-apps[bot]` is a summary with no finding, and the comment 8224251237 by `coderabbitai[bot]` is a review-limit notice with no finding. Review 6561754005 by `claude[bot]`, on the same commit, has no inline comment and is not processed in this record; it is left for the maintainer to decide. The four fixes, one commit each, were pushed before this entry. Replied to F1 to F4 on their threads and resolved the four threads.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
