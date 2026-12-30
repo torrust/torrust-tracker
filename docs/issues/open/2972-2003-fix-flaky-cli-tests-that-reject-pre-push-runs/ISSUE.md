@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-clippy-allow-reasons-fixture"
 related-pr: 3428
-last-updated-utc: "2026-12-29 13:36"
+last-updated-utc: "2026-12-30 17:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -512,11 +512,11 @@ GPG.
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
@@ -546,6 +546,7 @@ GPG.
 - 2026-12-28 19:07 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - PR #3372 was merged on 2026-12-28, and the maintainer said to start the second pull request in the session ("Start PR 2"). A failed fixture of `clippy-allow-reasons` now says what failed (T13), the design review is recorded (T14), and each fixture has its own folder from `tempfile` (T15). The loop after the fix had no failure in 24,725 rounds. T13 and T15 stay open until the maintainer has reviewed the test changes.
 - 2026-12-29 13:30 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test changes of F4 and approved them and the opening of the second pull request on 2026-12-29 in the session ("Approve, open PR 2"). T13 and T15 are done. The branch was rebased on `develop`, and `linter all`, `cargo machete --with-metadata` and the pre-push hook pass on it, so M6 is done (section V6). T17 stays open for the review of the acceptance criteria.
 - 2026-12-29 13:36 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Opened PR #3428, the second and last implementation pull request (F4).
+- 2026-12-30 17:40 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - PR #3428 was merged on 2026-12-30 at 17:39 UTC, which closed the GitHub issue. The macOS build job of its last head got no runner; that job does not compile tests. The implementation retrospective is written. The acceptance criteria wait for the independent review.
 
 ## Acceptance Criteria
 
@@ -679,7 +680,7 @@ After implementation, compare the result with this specification. Record
 invalidated assumptions, material design changes, unexpected validation
 findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: [implementation-retrospective.md](implementation-retrospective.md)
 - If needed, create `implementation-retrospective.md` from the repository
   template at `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue
   specification's directory.
