@@ -61,6 +61,7 @@ other accounts on this pull request are listed in the Processing Log.
 | F8 | `review-finding:pr-3444-f8` | `coderabbitai[bot]` | Minor | link-integrity | RE_RAISE_OF:F1 | FIXED | RESOLVED |
 | F9 | `review-finding:pr-3444-f9` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F10 | `review-finding:pr-3444-f10` | `coderabbitai[bot]` | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | `review-finding:pr-3444-f11` | `coderabbitai[bot]` | Minor (inferred) | other | ORIGINAL | NO_ACTION | RESOLVED |
 
 ## Finding Details
 
@@ -194,6 +195,19 @@ other accounts on this pull request are listed in the Processing Log.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099810488>
 
+### F11 - The audit validation was not shown as run
+
+- PR number: 3444
+- Source review ID: 6562449734
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3444#pullrequestreview-6562449734>
+- Concern: A reply on the thread of F10 (<https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099817281>), submitted as its own review. The reviewer verified that the audit and the reply to F6 now describe the label change as a proposal, and said that the audit validation was unverified: it should be run after the reply URL is recorded.
+- Solution: No change to the tree. The validation is a step of the review workflow and had been run before the record of round 3 was committed, with the reply URL of F10 in it; the record was pushed a few minutes after the reviewer's reply. The reply states the result, and the `Processing Log` records it.
+- Current-tree verification: `validate-audit-record.py --pr-number 3444 --base torrust/develop` reported `{"status": "ok", "rows": 10, "log_entries": 5, "failures": 0}` before the commit `docs(pr-reviews): [#3295] record review round 3 of PR 3444`, and reports `"status": "ok"` again with this entry.
+- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099910531>
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3444#discussion_r5099910531>
+
 ## Processing Log
 
 - 2026-12-30 14:48 UTC - Started audit. Review 6561793239 by `coderabbitai[bot]`, on the commit that added the ADR, holds four inline findings, F1 to F4; its body lists the same four and has no other request. The comment 8224303089 by `greptile-apps[bot]` is a summary with no finding, and the comment 8224251237 by `coderabbitai[bot]` is a review-limit notice with no finding. Review 6561754005 by `claude[bot]`, on the same commit, has no inline comment and is not processed in this record; it is left for the maintainer to decide. The four fixes, one commit each, were pushed before this entry. Replied to F1 to F4 on their threads and resolved the four threads.
@@ -201,6 +215,7 @@ other accounts on this pull request are listed in the Processing Log.
 - 2026-12-30 15:09 UTC - Correction of two mistakes in this record. The entry above is dated 15:08 UTC but was written at 15:01 UTC. A first correction, committed at 15:02 UTC and dated 15:04 UTC, was itself mis-dated and out of order; this entry replaces it. The first commit of this round's record also gave F5 and F6 the reviewer's reply comment as `Source URL`; the validator rejected it, because a reply to a finding is always attached to the first comment of its thread. `Source URL` of F5 and F6 is now the submitted review, and `Concern` names the reply comment.
 - 2026-12-30 15:20 UTC - The entry of 15:09 UTC replaced an earlier correction instead of following it. That earlier entry cannot be put back in its place: its date, 15:04 UTC, was wrong (it was written at 15:02 UTC) and lies before the entry of 15:08 UTC, so the entries would be out of order. Its full text is kept here instead. It was dated "2026-12-30 15:04 UTC" and said: "Correction: the entry above is dated 15:08 UTC but was written at 15:01 UTC. The first commit of this round's record also gave F5 and F6 the reviewer's reply comment as `Source URL`; the validator rejected it, because a reply to a finding is always attached to the first comment of its thread. `Source URL` of F5 and F6 is now the submitted review, and `Concern` names the reply comment."
 - 2026-12-30 15:25 UTC - Review 6562317344 by `greptile-apps[bot]` holds one inline finding, F7, and review 6562344934 by `coderabbitai[bot]` holds three, F8 to F10; both are on the commit that dated the correction. The four fixes, one commit each, were pushed before this entry; the entry of 15:20 UTC above is the fix of F7. Replied to F7 to F10 on their threads and edited the reply to F6, as F10 asked. `coderabbitai[bot]` resolved the thread of F8 after the reply; resolved the other three.
+- 2026-12-30 15:35 UTC - Two replies on resolved threads arrived on the commit before the record of round 3. Review 6562446154 by `greptile-apps[bot]`, on the thread of F7, confirms the fix and asks for nothing. Review 6562449734 by `coderabbitai[bot]`, on the thread of F10, confirms the fix and says that the audit validation was unverified: F11. The validation had been run before the record of round 3 was committed and reported `ok` with 10 rows and 5 log entries; replied with that result. No file other than this record changes.
 
 ## Completion Rules
 
