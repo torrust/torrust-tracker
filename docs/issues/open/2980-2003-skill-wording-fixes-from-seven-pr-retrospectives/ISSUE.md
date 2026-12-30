@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-30 19:02"
+last-updated-utc: "2026-12-30 21:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -234,7 +234,7 @@ Recommendation: Option B. It is what "Other rewrites" already asks for after a h
 
 **2. When append-only starts to bind.** At the commit, or at the push. Recommendation: at the push that publishes the entry. Until then nobody else has read it, and the author may correct it in place.
 
-**3. When the check runs.** Before each commit, or before each push as today. Recommendation: before each push, after the commit, with no change to when it runs. A run before the commit misses a log that is a new file, as the table in Background shows. With part 2, a check that runs before every push finds the id while the entry can still be edited freely, so the conflict appears only when the check was skipped, as on PR #3298. The new text says this reason. This is prevention, and it does not replace part 1: it cannot repair an entry that is already pushed, and a later history rewrite can make old entries wrong.
+**3. When the check runs.** Before each commit, or before each push as today. Recommendation: before each push, after the commit, with no change to when it runs. A run before the commit misses a log that is a new file, as the table in Background shows. With part 2, a check that runs before every push finds the id while the entry can still be edited freely, so the conflict appears mostly when the check was skipped, as on PR #3298. The new text says this reason. The check has a limit: it skips an id that does not resolve in the clone, for example an old id in a fresh clone after a rebase. A run before every push therefore does not find every id, and the separate check of unresolved references, which `open-pull-request` already asks for after its snippet, stays required. This is prevention, and it does not replace part 1: it cannot repair an entry that is already pushed, and a later history rewrite can make old entries wrong.
 
 **4. Which logs the rule covers.** Only the Processing Log of an audit, or every append-only log of a pull request. Recommendation: every one: Processing Logs, the progress logs of issue and EPIC specifications, and the legacy `agent-review-reports.md`. The check scans every changed file, so the same conflict exists in each.
 
