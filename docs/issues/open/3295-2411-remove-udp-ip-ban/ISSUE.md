@@ -9,7 +9,7 @@ github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-adr"
 related-pr: null
-last-updated-utc: "2026-12-30 10:40"
+last-updated-utc: "2026-12-30 14:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,6 +23,7 @@ semantic-links:
     - packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md
     - docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md
     - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
+    - docs/adrs/20261230142741_remove_the_udp_ip_ban_and_ignore_requests_with_an_invalid_connection_id.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -197,7 +198,7 @@ matched the code, and #3205 had not landed.
 | D7  | Where the release notes of AC7 are recorded, because the repository has no release-notes file and writes them when a release is tagged | A section of `packages/configuration/docs/migrate-v2-to-v3.md` records the three changes an operator sees: the two removed keys, the four ban statistics at `0`, and no reply to an invalid connection ID under `strict`. The release notes are written from that section. A release-notes file, a changelog and a release roadmap are the work of a separate EPIC, not of this issue. |
 | D8  | The response counters | Accept the change and document it. Under `strict` no reply is sent, so no `UdpResponseSent` event is published and `udp_tracker_server_responses_sent_total` (label `result="error"`) no longer counts these requests; the `/stats` fields `udp4_responses` and `udp6_responses` are lower by the same amount. The values are right: they count replies that were sent. The difference stays visible in `udp_tracker_server_errors_total`. The ADR and the migration guide say so. Rejected: counting a reply that is not sent, and a new counter for ignored requests, which belongs to the work on refusal counters. |
 | D9  | Whether `connection_id_validation` stays global | It stays global in this issue. The shared ban service was the only reason, so the ADR says that the reason is gone, and a follow-up issue moves the setting to each UDP listener before 4.0.0, because that is a breaking configuration change. The same follow-up records, in its own ADR, the rule the maintainer gave: prefer configuration per instance over global configuration, unless the value must be the same for all instances. This issue only removes the mentions of the ban from the documentation of the setting. |
-| D10 | When the ADR is reviewed | The ADR gets its own pull request, before the implementation, so that other contributors can review the decision. It holds these answers, the ADR (T1) and the status lines and amendments of the ADRs that T1 names. The implementation branch is cut from `develop` after that pull request is merged. This replaces "one pull request" in the strategy below. |
+| D10 | When the ADR is reviewed | The ADR gets its own pull request, before the implementation, so that other contributors can review the decision. It holds these answers, the ADR (T1) and the two status lines that T1 names (`Superseded by` and `Partly superseded by`). The amendments in place of the other ADRs stay in T9, because they correct statements about the code, which are true until the implementation removes the ban. The implementation branch is cut from `develop` after that pull request is merged. This replaces "one pull request" in the strategy below. |
 | D11 | The share of the demo's UDP traffic that the ban drops | Not measured, and the maintainer does not consider it important: the demo is down, and if more requests reach the parser after the removal, an operator resizes the server. The ADR records that it was not measured. |
 
 Two points from the same comparison need no decision:
@@ -343,7 +344,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                             | Notes / Expected Output                                                                                         |
 | --- | ------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR gets the status `Superseded by`. The three directions of the observation weighed; the ADR on client error texts (20261125175726) gets the status `Partly superseded by`, with the parts listed in the scope; the points of the design and ownership review stated. D8, D9 and D11 recorded. Delivered in its own pull request (D10), with a line that says issue #3295 implements it. |
+| T1  | DONE   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR gets the status `Superseded by`. The three directions of the observation weighed; the ADR on client error texts (20261125175726) gets the status `Partly superseded by`, with the parts listed in the scope; the points of the design and ownership review stated. D8, D9 and D11 recorded. Delivered in its own pull request (D10), with a line that says issue #3295 implements it. |
 | T2  | TODO   | Reproduce the lockout on current `develop`       | M1 run before any change; output in `manual-verification-evidence.md`.                                          |
 | T3  | TODO   | Add the contract tests                           | The tests of the strategy; the lockout test is red on current code.                                             |
 | T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | Under `strict`, no reply and the `debug` level; under `disabled`, still processed and answered. Both error counters count as before, also when no reply is sent. If #3205 has landed, a `udp-server` contract test for event 5 with an invalid ID expects no reply under `strict` and the event error under `disabled`; the `udp-core` test of #3205 still expects the connection-ID error. The existing tests that change are listed in the test strategy; the workspace tests pass without the ban tests. |
@@ -414,6 +415,7 @@ affected scope, and sign every commit with GPG.
 - 2026-12-17 11:53 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 7 (`da2ce7`, four findings, none blocking, all valid; the maintainer approved this extra round in the same session): the metrics-disabled test waits for something that shows the error event was handled, which the round 6 text got wrong; the processor test is in the list of tests that change; the ADR changes use the forms of ADR 20261211161701; the document list is completed.
 - 2026-12-22 17:48 UTC - Claude Code (Claude Opus 5.6) - PR #3297, review round 8 (`da2ce7`, one finding, not blocking, valid; the maintainer approved this extra round on 2026-12-22 in the same session): the example request for the processor test is an announce with `port` `0`, because the scrape that the round 7 text gave gets zeroed statistics and not an error.
 - 2026-12-30 10:40 UTC - Claude Code (Claude Fable 5.2) - Compared the spec with `develop` at `0da9fb502`: the design still matches the code, and #3205 has not landed. The maintainer answered five questions on 2026-12-30, in the Claude Code session that implements this issue, recorded as D7 to D11 in "Decisions of 2026-12-30": the release-note text goes in the migration guide; the drop of the response counters is accepted and documented; `connection_id_validation` stays global here and a follow-up issue moves it to each listener before 4.0.0; the ADR gets its own pull request and the implementation branch is cut after it is merged; the banned share of the demo's traffic is not measured. Cases A12 and A13 of the EPIC are added to T9 and AC9.
+- 2026-12-30 14:30 UTC - Claude Code (Claude Fable 5.2) - T1 done: wrote the ADR `docs/adrs/20261230142741_remove_the_udp_ip_ban_and_ignore_requests_with_an_invalid_connection_id.md`, registered it in the index, and added the status `Superseded by` to the exact-IP-counters ADR of `udp-core` and `Partly superseded by` to the ADR on client error texts. The ADR says that this issue implements it and that the code still has the ban until then.
 
 ## Acceptance Criteria
 
