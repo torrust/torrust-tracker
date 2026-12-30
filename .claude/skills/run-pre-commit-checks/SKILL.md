@@ -89,9 +89,21 @@ The script runs these steps in order:
 8. `cargo machete --with-metadata` - unused dependency check
 9. `cargo deny check bans` - workspace layer-boundary dependency check
 10. `cargo +nightly fmt --all -- --check` - nightly Rust formatting check
-11. `linter all` - all linters (markdown, lychee local links, YAML, TOML, clippy, rustfmt, shellcheck, cspell)
+11. `linter all` - all linters (markdown, lychee local links, YAML, TOML, clippy, rustfmt, shellcheck, cspell).
+    `linter` is the torrust-linting binary on `PATH`; install it with the
+    [`install-linter`](../install-linter/SKILL.md) skill
 12. `./contrib/dev-tools/checks/lint-containerfile.sh` - hadolint check of the `Containerfile`
 13. `cargo test --doc --workspace` - documentation tests
+
+The steps that check staged content read it through `git` (`git diff --cached`,
+`git show :<path>`), which reads the index that `GIT_INDEX_FILE` names when it is set. For
+`git commit --all` and `git commit --only <paths>`, Git runs the hook with `GIT_INDEX_FILE`
+naming the index it prepared for that commit, not `.git/index`, so a check that drops the
+variable checks other content than the commit records. A check added to the hook that starts
+`git` keeps `GIT_INDEX_FILE`: when it clears the variables that point `git` at another repository
+(`GIT_DIR`, `GIT_WORK_TREE`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`,
+`GIT_COMMON_DIR`), as the frontmatter and agent-reply validators do, it leaves `GIT_INDEX_FILE`
+set.
 
 If the formatter changes the dictionary, the hook exits non-zero before the verification steps.
 Stage `project-words.txt` and retry the commit. Run the formatter independently with:
@@ -103,9 +115,12 @@ Stage `project-words.txt` and retry the commit. Run the formatter independently 
 This is an interim action related to EPIC #2003 and may be replaced or refactored after its
 automation design decision.
 
-When scripting the gate before a commit, test the hook's own exit code. Never pipe it into
-`tail`, `grep`, or another filter inside an `&&` chain: the pipeline returns the filter's status,
-so a failing gate still lets the commit run.
+When the hook is not installed, the script is the only gate before a commit; when it is
+installed, `git commit` runs every check itself, so do not run the script first (see the note
+under [Git Hook (Recommended Setup)](#git-hook-recommended-setup)). When scripting the gate
+without the hook, test the script's own exit code. Never pipe it into `tail`, `grep`, or another
+filter inside an `&&` chain: the pipeline returns the filter's status, so a failing gate still
+lets the commit run.
 
 ```bash
 ./contrib/dev-tools/git/hooks/pre-commit.sh > .tmp/pre-commit.log 2>&1; rc=$?
@@ -157,7 +172,7 @@ Because `.tmp/` is workspace-local, clean stale `pre-commit-*.log` files periodi
 
 Check ownership is intentionally split by gate:
 
-- Pre-commit: fast local gate (the nine ordered checks above, including staged frontmatter,
+- Pre-commit: fast local gate (the ordered checks above, including staged frontmatter,
   dependency, formatting, lint, Containerfile, and documentation-test checks)
 - Pre-push: nightly toolchain checks + workspace packaging check + full stable test suite (no duplicates of
   pre-commit; no E2E)
@@ -191,10 +206,10 @@ Verify these by hand before committing:
 
 ## Before Opening a PR (Recommended)
 
-```bash
-cargo +nightly doc --no-deps --bins --examples --workspace --all-features
-cargo +nightly doc --no-deps --lib --workspace --all-features
-```
+Build the documentation before opening a PR with the two documentation-build steps that the
+[`run-pre-push-checks`](../run-pre-push-checks/SKILL.md#automated-checks) skill lists. The full
+commands are the two documentation steps in the `STEPS` array of
+`contrib/dev-tools/git/hooks/pre-push.sh`; the hook runs them before every push when installed.
 
 ## Troubleshooting Output Modes
 

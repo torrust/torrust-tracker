@@ -7,6 +7,7 @@ Addy
 Agentic
 Aideq
 Arvid
+Asio
 Avicora
 Azureus
 Beránek
@@ -20,7 +21,9 @@ Buildx
 CALLSITE
 CDLA
 CISA
+CLOEXEC
 CNSA
+CURLOPT
 Celano
 Cinstrument
 Cockburn
@@ -37,9 +40,11 @@ Dijke
 Dmqcd
 Dockerfiles
 EADDRINUSE
+ECDH
 EINTR
 EINVAL
 ESRCH
+ESTAB
 ETIMEDOUT
 Eray
 Errno
@@ -49,6 +54,8 @@ Freebox
 Frigyes
 Frostegård
 GHSA
+GNUTLS
+GODEBUG
 Garnham
 Gibibytes
 Gloaguen
@@ -66,6 +73,7 @@ IPV6
 Icelake
 Intermodal
 Irwe
+JSSE
 Jakub
 Javohir
 Joakim
@@ -85,10 +93,12 @@ MSRV
 Mbps
 Mebibytes
 Multiscrape
+NETLINK
 NOASSERTION
 NOCTTY
 NOGLOB
 NOSYSTEM
+NOWAIT
 Naim
 Naur
 Norberg
@@ -98,13 +108,19 @@ Osmani
 PATHSPECS
 PEERFLAG
 PGID
+PGSSLCERT
+PGSSLKEY
+PGSSLMODE
+PGSSLROOTCERT
 PRRT
 PUID
 Pando
+Pcvf
 Publishability
 QJSF
 QUIC
 Quickstart
+Qwen
 RAII
 RDWR
 REUSEPORT
@@ -125,7 +141,9 @@ SIEM
 SIGABRT
 SIGUSR
 SLSA
+SSLVERSION
 SUBSESSIONS
+Schannel
 Seedable
 Shareaza
 Shor
@@ -136,9 +154,11 @@ Swatinem
 Swiftbit
 Sylvain
 Symfony
+TARGETARCH
 TSIG
 Tebibytes
 Tera
+Tixati
 Torrentstorm
 Trackon
 Trixie
@@ -154,11 +174,15 @@ Vuze
 WEBUI
 WHATWG
 WSAECONNRESET
+WSAEHOSTUNREACH
 WSAEMSGSIZE
+WSAENETRESET
+WSAENETUNREACH
 Weidendorfer
 Werror
 Winsock
 XBTT
+XTRACEFD
 Xacrimon
 Xdebug
 Xeon
@@ -187,6 +211,7 @@ appuser
 aquasec
 aquasecurity
 argjson
+armv
 artefacts
 arvidn
 asdh
@@ -227,6 +252,7 @@ cdylib
 certbot
 cgbosse
 chihaya
+chowned
 chrono
 ciphertext
 clippy
@@ -235,6 +261,7 @@ cmdline
 codecov
 codegen
 codepoints
+coderabbit
 coderabbitai
 colour
 colours
@@ -276,6 +303,7 @@ dotall
 downloadedi
 dpkg
 dport
+drwxrws
 dtolnay
 dylib
 elif
@@ -290,8 +318,10 @@ erdgeist
 esac
 evente
 eventfd
+exitcode
 exploitability
 factsheet
+fallocate
 fastrand
 fdbased
 fdget
@@ -329,6 +359,7 @@ gnutimeout
 goaway
 gpgsign
 grantpt
+graviola
 gzprintf
 gzvprintf
 gzwrite
@@ -367,6 +398,7 @@ inlines
 inodes
 insens
 intervali
+inuse
 io_uring
 isready
 issuecomment
@@ -396,6 +428,7 @@ libgomp
 libheif
 libhwloc
 libraw
+libsecret
 libsqlite
 libstdc
 libtorrent
@@ -416,6 +449,7 @@ microbenchmarks
 middlebox
 middlewares
 millis
+minisign
 miniz
 miniz_oxide
 misrecord
@@ -485,6 +519,7 @@ parseable
 pathlib
 pathonly
 pathspecs
+pbxproj
 peekable
 peerkey
 peerlist
@@ -492,6 +527,7 @@ peersld
 peerslee
 penalise
 pessimize
+pgpass
 pgrep
 pids
 pinentry
@@ -508,6 +544,7 @@ promtool
 proot
 proptest
 proto
+psql
 ptsname
 pullrequestreview
 pushmirrors
@@ -517,6 +554,7 @@ qbittorrent
 qstr
 quickcheck
 randomised
+rcgen
 readelf
 readlink
 realpath
@@ -552,6 +590,7 @@ reuseaddr
 rfind
 ringbuf
 ringsize
+riscv
 rlib
 rmem
 rngs
@@ -563,6 +602,7 @@ rsplit
 rstest
 rstrip
 rtorrent
+rtrimstr
 rusqlite
 rustc
 rustdoc
@@ -570,6 +610,7 @@ rustfmt
 rustix
 rustlib
 rustup
+rwxrws
 rwxrwxr
 samv
 sarif
@@ -577,6 +618,7 @@ savepath
 scanf
 sccache
 schemars
+secp
 sendmsg
 sendto
 serde
@@ -632,6 +674,7 @@ sysstat
 taiki
 taplo
 taskkill
+tcpdump
 tdelete
 tdyne
 tempfile
@@ -663,6 +706,8 @@ tslconfig
 ttwu
 typenum
 udpv
+uidbug
+uids
 ulnp
 unconfigured
 underflows
@@ -677,15 +722,19 @@ unparked
 unpushed
 unreaped
 unrecognised
+unrecordable
 unredacted
 unrepresentable
 unreproduced
 unresolve
 unreviewed
+unrun
 unseparated
 unspawned
 unstarted
 unsync
+untampered
+untick
 unticked
 untuple
 unvalidated
@@ -716,6 +765,7 @@ wordexp
 worktree
 worktrees
 writeln
+xtrace
 xxxxxxxxxxxxxxxxxxxxd
 yyyyyyyyyyyyyyyyyyyyd
 zerocopy

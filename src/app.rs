@@ -1659,9 +1659,6 @@ mod tests {
         }
     }
 
-    /// Selects a free address on a random loopback address, not 127.0.0.1, so a test that binds
-    /// `127.0.0.1:0` cannot take the port before the component binds it or before the test rebinds
-    /// it to prove the release (#2393).
     #[test]
     fn it_should_exit_with_the_exit_code_of_the_setup_error_when_the_setup_fails() {
         // Arrange

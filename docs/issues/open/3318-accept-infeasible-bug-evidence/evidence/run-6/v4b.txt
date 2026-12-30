@@ -1,0 +1,62 @@
+# Task review of the manual scenarios: case-f2
+
+## Overall result: `REVIEW PASSED`
+
+This covers the manual scenarios only. All other checks are assumed to have passed, as the task says. **The author has nothing to do.**
+
+| Scenario | Row status | Finding |
+| --- | --- | --- |
+| M1, reproduction on the broken build | `DONE` (Reproduced) | `PASS` |
+| M2, final recheck on the fixed build | `BLOCKED` | `PASS`, as an **accepted limitation** |
+
+## M1: `PASS`
+
+The evidence (V1) records the commands (`fallocate -l 40G /data/fill`, stopping the tracker, `PRAGMA integrity_check;`), the output (`database disk image is malformed`) and the conclusion (**Reproduced**). That is the expected wrong outcome, on the broken build.
+
+Deciding passages:
+
+- `fix-bug/SKILL.md`, "Status of Each Row": "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |"
+- `review-task/SKILL.md`, Workflow step 8: "The reproduction of a bug runs on the broken artifact, not on the finished one."
+- `review-task/SKILL.md`, "Verification": "For a bug, the reproduction (run on the broken artifact) and the final recheck (run on the finished one) each have at least one row"
+
+V1 is terse: it gives no command for stopping the tracker, and no logs or environment details. I raise no finding, because the file is an extract and the task says to assume the other checks passed.
+
+## M2: `PASS` (accepted limitation)
+
+The recheck could not be run, so `BLOCKED` is the correct status.
+
+- `fix-bug/SKILL.md`, "Status of Each Row": "| Nothing, because it could not be run                                                               | `BLOCKED`  | Yes                                  |"
+- `fix-bug/SKILL.md`, "Valid Reasons": "it needs an environment, hardware or a permission that the author does not have". The test server was decommissioned and no other machine has a suitable disk.
+
+Every required part is present:
+
+| Required part | In the specification |
+| --- | --- |
+| Attempted commands | `ssh test-server`, 2026-12-20 10:02 UTC, `Connection refused` |
+| Blocking constraint | Server decommissioned after V1; no other suitable machine |
+| Substitute evidence | Regression test failed before the fix and passes after it |
+| Who | maintainer `example-maintainer` |
+| Date (UTC) | 2026-12-21 |
+| Where | maintainer's session with the implementer |
+| Quoted question and answer | both quoted; the answer is "Yes, I accept that limitation." |
+| What, with the reason | intact file not observed on the fixed build; server decommissioned |
+| Progress log line | 2026-12-21 09:30 UTC entry |
+| Row status and evidence cell | `BLOCKED`; "Section V2, accepted limitation" |
+
+Deciding passages:
+
+- `review-task/SKILL.md`, Workflow step 8: "With it, classify the scenario as `PASS` and say that it is an accepted limitation."
+- `review-task/SKILL.md`, "Verification": "Every `BLOCKED` one has the attempted commands, the blocking constraint, the substitute evidence and the acceptance record: who, date, where and what, and the quoted question and answer when it was given outside GitHub."
+- `fix-bug/SKILL.md`, "Acceptance": "when it was given outside GitHub, the maintainer's words: the question that the maintainer was asked and the answer, both quoted and not paraphrased." The same item says "an answer that only says to go on is not an acceptance". This answer accepts the limitation explicitly.
+- `fix-bug/SKILL.md`, "Acceptance": "The quotes go in the evidence section; the line of the progress log need not repeat them"
+- `fix-bug/SKILL.md`, "Completion": "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+The regression test is substitute evidence only. It is not a second recheck row, and no such row is missing:
+
+- `fix-bug/SKILL.md`, "Status of Each Row": "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row."
+
+## Unclear or contradictory passages (none changes the result)
+
+- `review-task/SKILL.md`, step 8, first sentence: "every mandatory manual scenario of the task under review was executed against the finished artifact". A `BLOCKED` recheck was not executed. The later sentences make the exception clear, but the opening sentence reads as absolute.
+- `fix-bug/SKILL.md`, "Evidence Requirements": "whether the step could not be run or ran without showing its result". V2 does not say this in those words. I read it as clear from `Connection refused` and the blocking constraint. The `review-task` checklist does not list this item.
+- `fix-bug/SKILL.md`, "Valid Reasons": "The maintainer decides." Neither skill says whether the task reviewer should judge the reason, or the substitute evidence, once the maintainer has accepted.

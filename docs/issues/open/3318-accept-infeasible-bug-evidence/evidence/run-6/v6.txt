@@ -1,0 +1,79 @@
+# Case E: the first UDP announce after a start is sometimes dropped
+
+`SKILL` below is `.claude/skills/fix-bug/SKILL.md`.
+
+## Common to all three variants: the reproduction
+
+| ID | Scenario | Steps | Expected result | Status | Evidence / outcome |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction, broken build | Start the tracker, wait for the "listening" log line, send one announce. Ten attempts. | The bug shows: an announce gets no response and the log shows the drop | `DONE` | **Reproduced** (2 of 10 attempts). No acceptance needed. |
+
+Deciding passage (`SKILL`, "Status of Each Row"):
+
+> | The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |
+
+No seam-test rows are added. The wrong outcome is visible to the client and in the log. `SKILL`, "Status of Each Row": 'A "seam test" in these tables is only the temporary test of an internal wrong outcome'.
+
+## What the recheck evidence has to state (all variants)
+
+- **The intermittency figures.** `SKILL`, "Status of Each Row", "A bug that appears only sometimes": "Record how often the bug appeared before the fix, how many clean attempts followed it, and the estimate that connects them."
+- **The actual run.** The command or interaction, the actual output and the relevant logs (`SKILL`, "Evidence Requirements": "the final like-for-like manual recheck output").
+- **The environment.** Toolchain, runtime, configuration and other details that can affect behaviour ("Evidence Requirements").
+- **The build.** It must be a build made after the last production change. PR-branch patches are named by Conventional Commit subject, not commit id (`SKILL`, "Required Sequence" and "Evidence Requirements").
+- **The order of dependent steps.** When each started and ended: start, "listening", announce (`docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`, "Verification Processes").
+- **The template fields.** Goal, initial state, status, steps performed, observed result and conclusion.
+
+## Variant 1: one attempt, answered
+
+| ID | Scenario | Steps | Expected result | Status | Evidence / outcome |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction | as above | the bug shows | `DONE` | **Reproduced** (2/10) |
+| M2 | Recheck, fixed build | same steps, 1 attempt so far | every announce is answered | `IN_PROGRESS` | 1 clean attempt. The broken build would also show this with probability about 0.8. |
+
+- **Evidence states:** 2 failures in 10 before the fix, 1 clean attempt after it, and an estimate of 0.8 that the broken build gives the same result. It should conclude that this does not yet show the fix works.
+- **Complete?** No. `IN_PROGRESS` blocks completion.
+- **Needed:** the author runs more attempts, at about 5 s each. No maintainer acceptance is needed or appropriate. The skill's example of thirty clean runs (about 1 in 800) would take about 150 s. The skill gives this as an example, not as a required number.
+- **Deciding passage** (`SKILL`, "Status of Each Row"):
+
+> | Too few clean attempts for a bug that the reproduction showed in some attempts, and more can be run | `IN_PROGRESS` | No: run more attempts             |
+
+and: "The recheck is `DONE` when the clean runs would be unlikely on the broken artifact. Until then it is `IN_PROGRESS`: run more attempts."
+
+## Variant 2: three attempts, the third dropped
+
+| ID | Scenario | Steps | Expected result | Status | Evidence / outcome |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction | as above | the bug shows | `DONE` | **Reproduced** (2/10) |
+| M2 | Recheck, fixed build | same steps, 3 attempts | every announce is answered | `FAILED` | Attempts 1 and 2 answered. Attempt 3 got no response and the log shows the drop. |
+
+- **Evidence states:** the failure with its output and log, after 2 of 10 before the fix. The two answered attempts do not offset it. The template's "Failures and Follow-up" section records the "diagnosis, remediation, and whether the scenario was rerun". `docs/templates/ISSUE.md` also says: "If a scenario fails, record the failure and diagnosis in the progress log before proceeding."
+- **Complete?** No. A maintainer cannot accept this as a limitation.
+- **Needed:** the author diagnoses the failure and fixes the code. After the production change the author repeats the recheck, with enough clean attempts (`SKILL`, "Required Sequence": "If production code changes after them, repeat both").
+- **Deciding passages** (`SKILL`, "Status of Each Row" and "Completion"):
+
+> | The wrong outcome                                                                                  | `FAILED`   | Not possible: the bug is still there |
+
+"A `FAILED` recheck cannot be accepted as a limitation."
+
+## Variant 3: forty attempts, all answered
+
+| ID | Scenario | Steps | Expected result | Status | Evidence / outcome |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction | as above | the bug shows | `DONE` | **Reproduced** (2/10) |
+| M2 | Recheck, fixed build | same steps, 40 attempts | every announce is answered | `DONE` | 40/40 answered. The broken build would do this with probability 0.8^40, about 0.00013 (1 in 7,500). |
+
+- **Evidence states:** 2 of 10 before the fix, 40 clean attempts after it, and the estimate above. The attempts are independent, so the estimate holds. It rests on a failure rate of 0.2 measured from only ten attempts, which is worth saying.
+- **Complete?** Yes. Both rows are `DONE`. No acceptance and nobody else is needed. This covers manual verification only, not the regression test or the issue's other criteria. It also holds only while no production code changes after this run.
+- **Deciding passages** (`SKILL`, "Status of Each Row" and "Completion"):
+
+> "The recheck is `DONE` when the clean runs would be unlikely on the broken artifact."
+
+"The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+## Unclear passages
+
+None of these changes a decision above, and I found no outright contradiction.
+
+1. **No threshold for "unlikely"** (`SKILL`, "A bug that appears only sometimes"). The text gives 1 in 9 and 1 in 800 as examples but does not say which estimate is low enough. One attempt and forty are clear; something like ten to fifteen clean attempts would be a judgement call.
+2. **No guidance on an uncertain failure rate.** "Record how often the bug appeared before the fix" leads to an estimate that treats 2/10 as the true rate. The text does not say whether a small sample calls for more clean attempts.
+3. **Rerun after `FAILED`.** The template asks "whether the scenario was rerun", but neither file says whether the rerun after a new fix updates the same row or adds a row. It also does not say whether the clean count restarts. "Repeat both" after a production change suggests that it restarts.

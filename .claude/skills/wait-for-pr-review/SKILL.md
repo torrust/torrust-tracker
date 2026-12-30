@@ -3,7 +3,7 @@ name: wait-for-pr-review
 description: Wait for reviews from any reviewer with a deterministic Rust poller that spends no tokens, then run the review loop. Use when waiting for a review of an opened or updated PR.
 metadata:
   author: torrust
-  version: "1.5"
+  version: "1.7"
   semantic-links:
     related-artifacts:
       - .claude/skills/wait-for-pr-review/tool/Cargo.toml
@@ -230,10 +230,13 @@ them first:
    [Review-Service Check Runs](../watch-pull-request-checks/SKILL.md#review-service-check-runs),
    which leaves out review services' own check runs; `gh pr checks <PR> --watch --fail-fast`, as
    [`watch-pull-request-checks`](../watch-pull-request-checks/SKILL.md) describes, also waits for
-   them. Both spend no tokens while they wait.
-2. If no check starts and the runs say `action_required`, a maintainer has to approve them (see
-   "When Checks Never Start" in that skill). Ask for it and wait; this is not a failure and does not
-   count toward the check limit.
+   them. Both spend no tokens while they wait. A loop that is still running follows a new push, because
+   it reads the head on every pass: do not start a second one, which writes the same files.
+2. If no check starts and the runs say `action_required`, a maintainer has to approve them; the
+   author cannot (see "When Checks Never Start" in that skill). Do not stop the loop for it and do
+   not ask: keep the check wait and the poller running, and tell the contributor once per head
+   commit, after a few minutes, which commit waits. This is not a failure and does not count toward
+   the check limit.
 3. If a check failed, first see whether it is a workflow check: a review service's own check run
    (no workflow) is not a failure, even though `--watch --fail-fast` stops on it (see
    [Review-Service Check Runs](../watch-pull-request-checks/SKILL.md#review-service-check-runs)).
@@ -273,8 +276,18 @@ distinct reviews in the audit record
 (`docs/pr-reviews/pr-<PR_NUMBER>-review/PR-REVIEW.md`) that have at least one `FIXED` finding. A
 restarted session, or a different agent or harness taking over the pull request, therefore resumes
 with the right count instead of starting at zero. When asking, say how many rounds ran, which
-findings keep coming back, and what you suggest. The contributor can raise the limit for that pull
-request; record the new limit in the pull request conversation.
+findings keep coming back, and what you suggest.
+
+The contributor can raise either limit for that pull request. Git is the source of truth
+(`AGENTS.md`, policy 9), so record the new limit in the repository before the work it allows:
+append an entry to the Processing Log of the audit record with the new limit, the date and time from
+`date -u`, where it was given (`session chat`, or the URL of a comment the contributor wrote) and the
+contributor's words, not your paraphrase. If the pull request has no audit record yet, which can
+happen at the failed-check limit, append the entry to the progress log of its issue spec; without a
+spec, create the audit record from the template for it. Push the entry with the next fix. When no fix
+follows, for example when you only re-run jobs that failed for a cause outside the change, commit the
+entry on its own and push it first; that push starts the checks again, so no separate re-run is needed.
+A comment in the pull request conversation is optional and never the source.
 
 ## A Review a Maintainer Requested
 

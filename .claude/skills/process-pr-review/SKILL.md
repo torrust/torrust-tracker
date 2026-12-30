@@ -3,7 +3,7 @@ name: process-pr-review
 description: "Process every pull-request review finding, from any reviewer, person or bot: fix, reply, record. Use when addressing PR review feedback, even after merge or on a replaced PR."
 metadata:
   author: torrust
-  version: "1.13"
+  version: "1.17"
   semantic-links:
     related-artifacts:
       - docs/issues/closed/2219-2003-unify-pr-review-processing/ISSUE.md
@@ -13,6 +13,7 @@ metadata:
       - .claude/skills/resolve-review-threads/SKILL.md
       - .claude/skills/wait-for-pr-review/SKILL.md
       - .claude/skills/process-pr-review/scripts/validate-audit-record.py
+      - contrib/dev-tools/git/github-merge.py
 ---
 
 # Processing Pull-Request Reviews
@@ -55,9 +56,25 @@ reply or a fix arrives, before the first reply. If a reply was already posted
 without it, create the record now from the template and log the late start in the Processing Log.
 A row's reply URL exists only after replying: create the record, reply, then fill in the reply URLs.
 
+After you create the record and before you push it, add this sentence, with the record's real path, to
+the description of the pull request that carries the record. For a follow-up after a merge, that is the
+follow-up, not the merged pull request: its record is pushed before it is opened, so open it with the
+sentence in the description. If the record is already pushed to an open pull request, add the sentence
+before the next push. It tells an automated scope check why the file is in the diff (on trial,
+issue #3339):
+
+> The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
+
+If CodeRabbit's "Out of Scope Changes" check fails because of the record, keep the file, give the flag its
+own row and answer `NO_ACTION`, because this skill requires the file. If the description did not have the
+sentence, add it before the next push. If it did, do not reword it, and tell the maintainer, because that
+flag can end the trial. A finding about what the record says is processed like any other.
+
 1. **Fetch the source of truth.** Use `fetch-review-threads`' GitHub CLI-backed Rust tool to
    collect all threads, including resolved and outdated threads. Also fetch each
-   submitted review and its review-specific comments by review ID. REST comment
+   submitted review and its review-specific comments by review ID, and process every review
+   except those that carry only your own thread replies, as the review loop does
+   ([`wait-for-pr-review`](../wait-for-pr-review/SKILL.md#the-review-loop), step 1). REST comment
    responses are supplementary: GraphQL thread data is authoritative for thread
    identity and resolution state.
 2. **Record the reviewer and normalize.** Record the GitHub login of each finding's
@@ -65,7 +82,9 @@ A row's reply URL exists only after replying: create the record, reply, then fil
    `unknown` when GitHub shows no author. The author is the account of the comment or
    review body the finding comes from, as GitHub shows it: an inline Copilot comment
    is `Copilot`, a finding in its review body is `copilot-pull-request-reviewer[bot]`.
-   Split each review body into
+   Read every review body and every inline comment in full, and do not shorten the
+   bodies when you list them: one inline comment can hold several findings, for
+   example one under each bold title. Split each review body and each inline comment into
    one row per independently actionable assertion; do not make a row for a summary
    or verdict that contains no request. Preserve the source review ID and URL.
    Treat Copilot's collapsed `Suppressed comments` as findings only when their
@@ -100,13 +119,38 @@ A row's reply URL exists only after replying: create the record, reply, then fil
 6. **Implement and validate fixes.** Make each independent fix in its own GPG
    signed Conventional Commit after focused validation. Cite the unique commit
    subject, not a branch SHA, because the branch can be rebased.
-7. **Reply before resolving.** For each resolvable inline thread, reply with the
-   disposition, current-tree verification, and resolution reference, then use
-   `resolve-review-threads` to resolve it. If a code or documentation change fixed
-   the concern, record `Disposition=FIXED` and `Thread state=RESOLVED` even when
-   GitHub marks the original thread outdated after the push. For a duplicate,
-   superseded, or no-change thread, reply exactly `Superseded by <FindingId>:
-<reason>.`, record `Disposition=NO_ACTION` and `Thread state=SUPERSEDED`, then
+
+   Before the push, look for an `ACK` on the current head. The merge tool reads the comments and
+   the review bodies, so list both:
+
+   ```bash
+   head=$(gh api repos/torrust/torrust-tracker/pulls/<PR_NUMBER> --jq '.head.sha')
+   for list in issues/<PR_NUMBER>/comments pulls/<PR_NUMBER>/reviews; do
+     gh api "repos/torrust/torrust-tracker/$list?per_page=100" --paginate --jq '
+       .[] | .user.login as $author | (.body // "") | split("\n")[]
+       | select(contains("ACK") and contains("'"${head:0:6}"'"))
+       | select((startswith("> ") or startswith("    ")) | not)
+       | "\($author): \(.)"'
+   done
+   ```
+
+   If it lists an `ACK`, push anyway, and tell the maintainer that the push makes it stale (see step 9).
+   An agent that runs the round for another session names the stale `ACK` in its report instead.
+
+   After each push, recheck the pull request body against the branch diff and commit history, as
+   [Post-creation Validation](../open-pull-request/SKILL.md#post-creation-validation)
+   requires, including the body of an already-open pull request that carries an
+   approved follow-up; the maintainer merge tool copies the body into the merge commit. After an
+   edit of the body without a push, read it back from GitHub too.
+7. **Reply before resolving.** Reply once the fixes are pushed, as the review loop does
+   ([`wait-for-pr-review`](../wait-for-pr-review/SKILL.md#the-review-loop), step 2). For each
+   resolvable inline thread, reply with the disposition, current-tree verification, and
+   resolution reference, then use `resolve-review-threads` to resolve it. If a code
+   or documentation change fixed the concern, record `Disposition=FIXED` and
+   `Thread state=RESOLVED` even when GitHub marks the original thread outdated
+   after the push. For a duplicate, superseded, or no-change thread, reply exactly
+   `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+   `Thread state=SUPERSEDED`, then
    resolve it. In a post-merge review, record `NO_ACTION` only when the
    maintainer has approved declining the follow-up work. Read `isResolved`
    first: a resolved thread is never `OPEN`, and GitHub also returns
@@ -117,6 +161,12 @@ A row's reply URL exists only after replying: create the record, reply, then fil
    `NO_ACTION`, `SUPERSEDED`, or `FOLLOW_UP`), set only `Thread state=OPEN`, and
    leave the resolution to the reviewer or PR author. Permission says nothing
    about whether the concern was fixed. A general PR comment never replaces the per-thread reply.
+
+   When one thread holds several findings, post one reply that answers each finding by its ID,
+   with its own disposition, verification and resolution reference, and cite that reply in the row
+   of each. Inside it, the line of a finding without a change has the `Superseded by` form. Resolve
+   the thread when every finding in it is answered. When the comment starts with a `[<Severity>]`
+   bracket, every row from it has that severity, because the validator compares them.
 8. **Consolidate review bodies.** A PR conversation response may cover multiple
    review rounds only when it names every review ID and every finding ID with its
    disposition and resolution reference. Store its durable URL in each related
@@ -125,11 +175,16 @@ A row's reply URL exists only after replying: create the record, reply, then fil
    [Validation Script](#validation-script)) and fix every reported failure. Refresh GraphQL
    thread data and show no unresolved
    actionable thread. Update the audit progressively and commit it separately
-   from product fixes.
+   from product fixes. The order of a round is: push the fixes, reply, resolve the threads (step 7),
+   then commit the audit record. It holds the reply URLs and the thread states that GitHub shows after
+   the resolution. Push it at once, also when that push holds nothing else. So a round with fixes has two pushes:
+   the fixes, which the replies cite, and then the audit record, which cites the replies. Look for an
+   `ACK` before this push too, with the command of step 6.
    An audit commit pushed after a reviewer's `ACK` makes that `ACK` stale (see
    [An ACK Names One Commit](../merge-pull-request/SKILL.md#an-ack-names-one-commit)).
    Keep the commit and tell the maintainer that the head needs new `ACK`s. Never
-   rewrite history or hold back the audit record to protect an `ACK`.
+   rewrite history to protect an `ACK`, and never hold back the audit record or any other commit
+   that belongs in the pull request for that reason.
 
 ## Statements in Your Own Records
 
@@ -144,6 +199,12 @@ lands, follow these rules:
 - **State only what ran.** A Solution, a reply, or a commit body describes the commands that ran
   and their output. Do not add interpretation the output cannot show, and do not describe a check
   that the evidence does not name.
+- **Do not prove that text is gone with a search that the record itself matches.** The audit record
+  usually quotes the removed text, so a search of the whole repository finds it there once the record
+  is committed. Check the file that had the text, or exclude `docs/pr-reviews/` from the search and
+  say so.
+- **Check text that a script wrote** before you commit or post it. Search it for unfilled
+  placeholders, such as `{now}` or `<PR_NUMBER>`, and read the changed lines in `git diff`.
 - **Sweep for the same mistake.** When a finding corrects one of your own statements, search all
   your records on the branch, and your open replies, for other instances of the same mistake, and
   fix them in the same round.
@@ -303,15 +364,19 @@ python3 .claude/skills/process-pr-review/scripts/validate-audit-record.py \
 It fetches review comments with `gh` unless `--comments-file` is given; it always needs `gh` to list
 pull-request commits, so a run is not offline even with `--comments-file`. It merges the repo-level
 comment listing with each review's own comment listing, because a reply can be visible on its review
-before it appears in the repo-level listing. It accepts a `Resolution reference` commit subject
-from three sources: the commits of the audited pull request, the commits of every pull request in
-a `Follow-up PR URL` field (both fetched with `gh api repos/<owner>/<repo>/pulls/<n>/commits`,
-which works after merge), and `<base>..HEAD` for commits not pushed yet (`--base` defaults to
-`develop`). Because the pull-request commit lists decide for pushed fixes, the result does not
-depend on how recent a local `develop` is. A failed commit listing exits 2 and names the endpoint;
-it never falls back to `<base>..HEAD`. It checks every row whose finding
-ID is audit-local (`F1`) or reviewer-provided (`OPS-001`: uppercase letters and digits in
-hyphen-separated groups). It fails when:
+before it appears in the repo-level listing. A comments file is a snapshot, and every reply a row
+cites is looked up in it, so capture the file after the last of those replies is posted: a capture
+taken before the replies reports them as missing. The default `--audit-file` path and the
+`<base>..HEAD` range both resolve against the working directory, and no option points `git log` at
+another checkout, so run the script from the root of the checkout whose `HEAD` carries the audited
+branch. It accepts a `Resolution reference` commit subject from three sources: the commits of the
+audited pull request, the commits of every pull request in a `Follow-up PR URL` field (both fetched
+with `gh api repos/<owner>/<repo>/pulls/<n>/commits`, which works after merge), and `<base>..HEAD`
+for commits not pushed yet (`--base` defaults to `develop`). Because the pull-request commit lists
+decide for pushed fixes, the result does not depend on how recent a local `develop` is. A failed
+commit listing exits 2 and names the endpoint; it never falls back to `<base>..HEAD`.
+It checks every row whose finding ID is audit-local (`F1`) or reviewer-provided
+(`OPS-001`: uppercase letters and digits in hyphen-separated groups). It fails when:
 
 - the `## Findings` section is missing, or one of its table data rows does not parse as a
   tracking row (for example a padded or lowercase finding ID);
@@ -325,7 +390,10 @@ hyphen-separated groups). It fails when:
 
 Every failure is a claim in the merged record that the bytes contradict, so treat a non-zero exit
 as blocking. The script does not verify prose claims such as `Current-tree verification`
-sentences, nor that a log stamp is later than the commit that carries it; check those by hand.
+sentences, nor that a `Concern` states what its source comment reports, nor that each Processing
+Log stamp is the time of the event it records (see
+[Statements in Your Own Records](#statements-in-your-own-records)) and no later than the commit
+that adds the entry; check those by hand.
 
 The script is a Python prototype. Like the other Python developer tools in this repository, it is
 intended to be migrated to Rust; keep its behaviour as the reference when doing so.
@@ -377,10 +445,14 @@ audit detail before resolving the finding.
 ## Completion Checklist
 
 - [ ] GraphQL data collected for all review threads
-- [ ] Review bodies split into independent findings
+- [ ] Review bodies and inline comments split into independent findings
 - [ ] Re-raises mapped to their original finding before action
+- [ ] The sentence about the audit record is in the description of the pull request that carries the
+      record
 - [ ] Every action verified against the current tree, validated, and committed
 - [ ] `scripts/validate-audit-record.py` exits `0` against the committed audit
+- [ ] The PR-branch commit-id check in [`open-pull-request`](../open-pull-request/SKILL.md)
+      printed nothing before each push that changed the audit
 - [ ] Every resolvable thread replied to before resolution
 - [ ] Every superseded thread has the prescribed reply and audit state
 - [ ] Consolidated responses that cover multiple review rounds name every covered review and

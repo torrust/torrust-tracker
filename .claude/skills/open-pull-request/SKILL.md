@@ -3,7 +3,7 @@ name: open-pull-request
 description: "Open a pull request from a feature branch with the GitHub CLI: fork base and head, title and body conventions, checks after. Use when asked to open a PR or submit a branch for review."
 metadata:
   author: torrust
-  version: "1.4"
+  version: "1.6"
 ---
 
 # Open a Pull Request
@@ -83,22 +83,34 @@ spec, evidence file, or review audit, and before pushing after a rebase:
 ```bash
 UPSTREAM_REMOTE=torrust  # replace if your remote has a different name
 
+(
+git fetch -q "$UPSTREAM_REMOTE" "refs/heads/develop:refs/remotes/$UPSTREAM_REMOTE/develop" || exit 1
 git diff -z --name-only --diff-filter=d "$UPSTREAM_REMOTE/develop"...HEAD |
   xargs -0 -r grep -IohE '\b[0-9a-f]{7,40}\b' | sort -u |
   while read -r token; do
-    git rev-parse -q --verify "$token^{commit}" >/dev/null || continue
+    git rev-parse -q --verify "$token^{commit}" >/dev/null 2>&1 || continue
     git merge-base --is-ancestor "$token" "$UPSTREAM_REMOTE/develop" ||
       echo "PR-branch commit id: $token"
   done
+)
 ```
 
-Empty output means no file the branch changes cites a commit that is not on `develop`. The check
-scans every changed text file, not only the issue folder, so it also covers review audits and
-evidence files. It keeps all-digit tokens, because an abbreviated commit id can be all digits. It
-reports a token only when it resolves to a local commit outside `develop`, so `develop` commits,
-info-hashes, checksums, GitHub review or comment IDs, and decimal values pass without a manual
-read. It skips ids it cannot resolve: commits that exist only on another fork, and ambiguous
-abbreviations. It covers only the worktree; the PR body and review replies are a manual read.
+After a successful fetch, empty output means the current working-tree text of changed files
+yielded no token that resolved to a local commit outside `develop`. Check unresolved references
+separately. The output is the result, not the exit status: when no changed file holds a hexadecimal
+token, `grep` matches nothing and `xargs` exits 123, so a caller that sets `pipefail` sees a failure
+on a clean branch.
+The subshell stops the scan if the fetch fails without closing an interactive shell. On success,
+the fetch updates the remote-tracking ref used by the scan, even when the remote's configured fetch
+mapping excludes `develop`. A stale local copy can put commits that landed on `develop` since the
+last fetch into the diff and report the ids they cite. The check scans every changed text file, not
+only the issue folder, so it also covers review audits and evidence files.
+It keeps all-digit tokens, because an abbreviated commit id can be all digits. It reports a token
+only when it resolves to a local commit outside `develop`, so `develop` commits, info-hashes,
+checksums, GitHub review or comment IDs, and decimal values pass without a manual read. It skips
+ids it cannot resolve: commits that exist only on another fork, ambiguous abbreviations, and tokens
+that name a blob or a tree, whose error message it discards. It covers only the worktree; the PR
+body and review replies are a manual read.
 
 <!-- markdownlint-disable-next-line MD028 -->
 
@@ -120,12 +132,13 @@ These rules apply to every branch and pull request.
   preserved as training material for humans and AI agents. Never propose squashing as a cleanup.
 - **Rebasing** onto `develop` follows [Keeping the branch up to date](#keeping-the-branch-up-to-date).
 - **Other rewrites** of an unmerged pull request's history, such as splitting a commit that mixes
-  independent changes, are allowed but not ideal; agents may do them on their own judgment. Prefer
-  a new commit on top when it achieves the same result, especially during a review round, whose
-  cited commit ids a rewrite invalidates. A rewrite may separate or reorder steps but must keep
-  every one of them, including superseded steps and corrections. After it, confirm the final tree
-  is unchanged unless the rewrite intends a change, and push with `--force-with-lease`. Replace
-  every old commit id in repository artifacts and the PR body with the commit's Conventional Commit
+  independent changes or rewording a commit message that does not describe its diff, are allowed
+  but not ideal; agents may do them on their own judgment. Prefer a new commit on top when it
+  achieves the same result, especially during a review round, whose cited commit ids a rewrite
+  invalidates. A rewrite may separate or reorder steps but must keep every one of them, including
+  superseded steps and corrections. After it, confirm the final tree is unchanged unless the
+  rewrite intends a change, and push with `--force-with-lease`. Replace every old commit id in
+  repository artifacts and the PR body with the commit's Conventional Commit
   subject, not with its new id, which a later rewrite can change too. Review comments cannot be
   edited, so map the ids they cite to commit subjects in the pull request's review audit. Say in
   the PR body that the history was rewritten. Never rewrite `develop`, `main`, or merged history.
@@ -175,7 +188,7 @@ PR body must include:
 - Summary of changes
 - Files/packages touched
 - Validation performed
-- Issue link (see rules below)
+- Issue link, unless the PR is for work without an issue (see [Issue Linking Rules](#issue-linking-rules))
 
 PR body must not include:
 
@@ -190,18 +203,28 @@ Choose the correct keyword based on what the PR contains:
 | PR type                                                                                 | Keyword to use  | Example            |
 | --------------------------------------------------------------------------------------- | --------------- | ------------------ |
 | **Spec-only** — PR contains only the issue spec document, no implementation             | `Related to #N` | `Related to #1780` |
+| **Related** — PR informs the issue or implements part of it, without resolving it       | `Related to #N` | `Related to #1780` |
 | **Implementation** — PR implements the issue (whether or not it also includes the spec) | `Closes #N`     | `Closes #1780`     |
 
-> **Rule:** only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue.
+> **Rule:** only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue. The last
+> implementation PR of an issue does, also when it leaves a known gap, if each known gap is recorded as
+> a follow-up: in a specification that is updated, in a new draft, or in an issue created with its open
+> specification. A gap that only a GitHub comment or an issue body names is not recorded.
 > A spec-only PR does **not** resolve the issue — use `Related to #N` to avoid auto-closing it.
 > Exception: the spec-only PR that records a legacy issue which is already done (the `create-issue` skill, "Legacy
 > Issues") puts the spec in `docs/issues/closed/` and says `Closes #N`, because merging it closes the issue.
+
+A PR for work without an issue, such as a trivial dependency update, has no issue link. When that work is
+a draft specification, the body says that no GitHub issue exists yet, and it says `Related to #N` only for
+the parent EPIC or another related issue, as
+[create-issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue) describes.
 
 The keyword closes the issue wherever it appears in the body, including a sentence that only
 mentions it (for example "the link will change to `Closes #N` later"): the merge tool copies the
 whole body into the merge commit. The branch commit messages land on `develop` too, and GitHub acts
 on a keyword in any of them. A negated mention closes the issue too: the body of PR #2613 said "Does
-not close #2606" and closed #2606 on merge. Do not write a closing keyword followed by an issue
+not close #2606" and closed #2606 on merge. So does an adjective, because `closed` is one of the
+keywords: "see the closed #N spec" closes #N. Do not write a closing keyword followed by an issue
 reference anywhere in the title, the body or a commit message of a PR that must not close that issue;
 write "Related to #N" and describe the remaining work without the keyword. Before creating or editing
 the title or body, and before pushing commits, scan them. The pattern covers the reference forms
@@ -241,9 +264,13 @@ Before writing the PR body, check the diff:
 git diff <upstream-remote>/develop...HEAD --name-only
 ```
 
-- Diff touches only `docs/issues/` → spec-only → use `Related to #N` (`Closes #N` only for the closed spec of a legacy issue that is already done)
+- Diff touches only `docs/issues/` → spec-only → use `Related to #N` (`Closes #N` only for the closed spec of a legacy issue that is already done; a draft without an issue follows the paragraph under the table)
 - Diff touches source code, tests, or other non-spec files → implementation → use `Closes #N`
 - Diff touches both spec and implementation → combined → use `Closes #N`
+
+A `Closes #N` above holds only when the PR fully resolves the issue (see the rule under the table,
+which also covers a known gap recorded as a follow-up): a PR that implements one slice of an issue
+that later PRs finish, or that only informs the issue, uses `Related to #N`.
 
 ## Option A (Preferred): GitHub CLI
 
@@ -273,6 +300,13 @@ When MCP pull request management tools are available, create the PR with:
 - `head`: `<fork-owner>:<branch-name>`
 - Capture and share the resulting PR URL.
 
+## After Opening: Record the PR Number
+
+When the issue spec records the pull request (for example `related-pr`, a slice table or the progress
+log), fill in the number, commit it and push it right after opening the PR, before the reviews and
+the `ACK`. The number does not exist earlier, and a later push makes an `ACK` stale. If the commit was
+left out, push it anyway: never hold it back to protect an `ACK`.
+
 ## After Opening: Run the Review Loop
 
 Opening the pull request does not end the task. Unless the contributor said otherwise, do not stop
@@ -292,7 +326,8 @@ problem with the agent or the harness, not with the code.
 - [ ] PR targets `torrust/torrust-tracker:develop`
 - [ ] Head branch is correct
 - [ ] CI workflows started
-- [ ] Issue linked with the correct keyword (`Related to` for spec-only, `Closes` for implementation; `Closes` also for the closed spec of a legacy issue that is already done)
+- [ ] The issue spec records the PR number, when it has a place for it, and that commit is pushed
+- [ ] Issue linked with the correct keyword (`Related to` for a spec-only PR or one that does not resolve the issue, `Closes` for a PR that resolves it, including the closed spec of a legacy issue that is already done), or the PR is for work without an issue, and the body of a draft specification says that no issue exists yet
 - [ ] Title, body and branch commit messages scanned with the closing-keyword commands from [Issue Linking Rules](#issue-linking-rules); every match is an issue this PR closes
 - [ ] PR body still matches branch diff and commit history after final rebases/edits
 - [ ] The review loop is running (or the contributor said not to run it)

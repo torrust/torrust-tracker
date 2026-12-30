@@ -3,7 +3,7 @@ name: create-feature-branch
 description: Create a feature branch named by the branch conventions. Use when starting work on an issue or creating a new branch.
 metadata:
   author: torrust
-  version: "1.0"
+  version: "1.2"
 ---
 
 # Creating Feature Branches
@@ -26,6 +26,10 @@ conventions.
 
 For a spec-only branch, use `{issue-number}-{short-description}-spec`. Reserve the base
 issue branch name for the later implementation branch so the two phases do not collide.
+
+A draft specification that has no issue yet has no number to start with. Its branch uses a `chore/` form
+with the `-spec` suffix, as
+[create-issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue) describes.
 
 Alternative formats (no tracked issue):
 
@@ -86,7 +90,8 @@ git checkout -b 42-add-peer-expiry-grace-period
 
 Before creating a branch, verify that the issue number (if used) actually exists as an open
 issue in GitHub and has a matching spec in `docs/issues/open/`. This prevents accidentally
-referencing a wrong, closed, or non-existent issue number.
+referencing a wrong, closed, or non-existent issue number. For a spec-only branch, check only the issue:
+the branch is the one that puts the specification there.
 
 > **Note**: The git hooks runner (issue #1843) will eventually automate this check. Until
 > then, verify manually by checking whether `docs/issues/open/` contains a spec file or

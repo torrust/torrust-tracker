@@ -158,6 +158,31 @@ Podman has not pruned it since. Pick one value for a given machine to avoid payi
 `CARGO_BUILD_JOBS` is a standard Cargo setting: outside containers, `CARGO_BUILD_JOBS=4 cargo build` and `CARGO_BUILD_JOBS=4 cargo test` apply the same limit
 to your host builds.
 
+### Pinned Build Tools
+
+The build installs its build tools at fixed versions. `cargo-nextest` and `torrust-cargo-chef` are
+pinned by version in their `cargo binstall` commands. `cargo-binstall` itself is downloaded as a
+release archive of one version, and the build checks the SHA-256 of the archive before unpacking
+it. An archive with other content makes the build fail at `sha256sum -c`.
+
+The version and one checksum per architecture (`x86_64`, `aarch64`) are the `CARGO_BINSTALL_*` build
+arguments at the top of the `Containerfile`. Another architecture fails the build with a message that
+names it; supporting it takes one more checksum argument and one more `case` line in both stages.
+
+To update the `cargo-binstall` pin:
+
+1. Read the latest release and its notes at <https://github.com/cargo-bins/cargo-binstall/releases>.
+2. Download `cargo-binstall-x86_64-unknown-linux-musl.tgz` and
+   `cargo-binstall-aarch64-unknown-linux-musl.tgz` of that release and run `sha256sum` on them.
+   Compare each value with the digest GitHub shows for the asset. Optionally verify the `.sig` files
+   with `minisign` and the release's `minisign.pub`.
+3. Change the three `CARGO_BINSTALL_*` values in the `Containerfile` in one commit.
+4. Build the image, and let the container workflow run on the pull request:
+
+   ```sh
+   docker build --target release --tag torrust-tracker:release --file Containerfile .
+   ```
+
 ### How the Image Is Built
 
 The `Containerfile` builds the tracker twice, and the two builds have different jobs:
@@ -336,10 +361,18 @@ api.example.com {
 }
 ```
 
-> **Tracker configuration required:** set `core.net.on_reverse_proxy = true` in the tracker
-> configuration so it reads the peer IP from the `X-Forwarded-For` header rather than the proxy's
-> TCP connection address. Without this setting, the tracker ignores the forwarded header and
+> **Tracker configuration required:** set `on_reverse_proxy = true` in the
+> `[http_trackers.network]` table of that HTTP tracker in the tracker configuration, so it reads
+> the peer IP from the `X-Forwarded-For` header rather than the proxy's TCP connection address.
+> Without this setting, the tracker ignores the forwarded header and
 > records the proxy's IP as every peer's address.
+>
+> **Before you enable it,** make the HTTP tracker port reachable only from the proxy. With this
+> setting the tracker trusts the `X-Forwarded-For` header of every request and does not check
+> that the request came from the proxy, so a client that reaches the port directly can announce
+> any address as a peer. Do not publish the port on `0.0.0.0`, as the `docker run` examples of
+> this document do for a tracker without a proxy: publish it on a private interface, or do not
+> publish it at all when Caddy reaches `tracker:7070` over the container network.
 
 If Caddy runs in a container, publish both protocols on `443`:
 
@@ -617,6 +650,9 @@ mysql> SELECT host, user FROM mysql.user;
 If the database, user or permissions are not created the reason could be the MySQL container volume can be corrupted. Delete it and start again the containers.
 
 ### SSL Certificates
+
+> For the whole picture (what the tracker protects, what it does not, and the other settings to review), see the
+> [Security Guide for Operators](security/operator-guide.md).
 
 You can use a certificate for localhost. You can create your [localhost certificate](https://letsencrypt.org/docs/certificates-for-localhost/#making-and-trusting-your-own-certificates) and use it in the `storage` folder and the configuration file (`tracker.toml`). For example:
 

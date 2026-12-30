@@ -113,7 +113,7 @@ Formatting rules from `rustfmt.toml`:
 
 ### Rust Clippy Errors
 
-Warnings are **errors** (configured as `-D warnings` in `.cargo/config.toml`).
+Warnings are **errors** (`warnings` is denied in `[workspace.lints.rust]` in `Cargo.toml`).
 Fix the underlying issue — do not `#[allow(...)]` unless truly unavoidable.
 
 Example: unused variable → use `_var` prefix or actually use the value.
@@ -148,7 +148,7 @@ taplo fmt **/*.toml   # Auto-fix TOML formatting
 ### Spell Check Errors (cspell)
 
 For legitimate technical terms not in dictionaries, add them to `project-words.txt` (one per line)
-and run `./contrib/dev-tools/git/format-project-words.sh`. The pre-commit hook runs the formatter
+and run `./contrib/dev-tools/checks/format-project-words.sh`. The pre-commit hook runs the formatter
 automatically and requests restaging if it changes the dictionary.
 
 ### Shell Script Errors (shellcheck)

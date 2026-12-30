@@ -138,7 +138,7 @@ tracing-subscriber = { version = "0", features = [ "json" ] }
 
 [dev-dependencies]
 log = "0.4"
-serde_bencode = "0"
+serde_bencode = "0.2.5"
 tokio = { version = "1", features = [ "test-util" ] }
 torrust-info-hash = "=0.3.0"
 torrust-net-primitives = "0.1.0"

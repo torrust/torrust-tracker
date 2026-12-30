@@ -1,0 +1,89 @@
+# Case E: the first UDP announce after a start is sometimes dropped
+
+All references are to `.claude/skills/fix-bug/SKILL.md` ("fix-bug") unless another file is named.
+
+## Common to all three variants
+
+**Reproduction outcome: Reproduced** (2 of 10 attempts dropped). Status `DONE`, no acceptance.
+
+- fix-bug, "Status of Each Row": "The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No"
+- fix-bug, "Reproduce Before Review": "**Reproduced**: the wrong outcome itself was observed, in every attempt or in some of them."
+
+**No seam-test rows.** A missing response is a client response, so each variant has one reproduction row and one recheck row.
+
+- fix-bug, "Status of Each Row": "A \"seam test\" in these tables is only the temporary test of an internal wrong outcome that [Reproduce Before Review] describes."
+
+Reproduction row, the same in each variant:
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction on the broken build | 10 times: start the tracker, wait for the "listening" line, send one announce | The bug shows: an announce gets no response and the log shows the drop | `DONE` | **Reproduced**, 2 of 10 dropped, 8 answered; `manual-verification-evidence.md` V1 |
+
+## Variant 1: one attempt, answered
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M2 | Like-for-like recheck on the fixed build | Same steps, repeated until the clean runs would be unlikely on the broken build | Every announce is answered | `IN_PROGRESS` | 1 of 1 answered so far; not yet enough; `manual-verification-evidence.md` V2 |
+
+**Decided by:**
+
+- fix-bug, "Status of Each Row": "Too few clean attempts for a bug that the reproduction showed in some attempts, and more can be run | `IN_PROGRESS` | No: run more attempts"
+- fix-bug, same section: "**A bug that appears only sometimes.** One clean run after the fix proves little, because the broken artifact also runs clean sometimes." and "The recheck is `DONE` when the clean runs would be unlikely on the broken artifact. Until then it is `IN_PROGRESS`: run more attempts."
+
+**The recheck evidence has to state:** the failure rate before the fix (2 of 10), the clean attempts after it (1), and the estimate that connects them: the broken build runs clean once with probability 0.8. It also needs the command and actual output, relevant logs, the environment, and the commit (by Conventional Commit subject) whose build ran.
+
+- fix-bug, same section: "Record how often the bug appeared before the fix, how many clean attempts followed it, and the estimate that connects them."
+
+**Manual verification: not complete.** The author has to run more attempts (about 5 s each). No maintainer is needed.
+
+- fix-bug, "Completion": "A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion"
+
+## Variant 2: two answered, the third dropped
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M2 | Like-for-like recheck on the fixed build | Same steps, 3 attempts | Every announce is answered | `FAILED` | Attempts 1 and 2 answered; attempt 3 got no response, log shows the drop; `manual-verification-evidence.md` V2 |
+
+**Decided by:**
+
+- fix-bug, "Status of Each Row": "The wrong outcome | `FAILED` | Not possible: the bug is still there"
+- fix-bug, same section: "`FAILED` means that the run showed a result that contradicts the expected one."
+
+The two clean runs do not offset the failure, and running more attempts does not turn it into `IN_PROGRESS`.
+
+**The recheck evidence has to state:** all three attempts with their actual output, including the log of the dropped request, the environment and the build tested. The failure and its diagnosis also go in the progress log and in the evidence file's "Failures and Follow-up".
+
+- `docs/templates/ISSUE.md`, "Manual Verification Scenarios", notes: "If a scenario fails, record the failure and diagnosis in the progress log before proceeding."
+- `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`, "Failures and Follow-up": "Record any failed or blocked process, diagnosis, remediation, and whether the scenario was rerun."
+
+**Manual verification: not complete.** The author has to fix the bug and repeat the recheck on the new build. A maintainer cannot accept this result.
+
+- fix-bug, "Completion": "A `FAILED` recheck cannot be accepted as a limitation."
+- fix-bug, "Required Sequence": "If production code changes after them, repeat both, and name in the evidence the commit whose build they ran on."
+
+## Variant 3: forty attempts, all answered
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M2 | Like-for-like recheck on the fixed build | Same steps, 40 attempts | Every announce is answered | `DONE` | 40 of 40 answered; before the fix 2 of 10 dropped; the broken build would do this with probability 0.8^40, about 1 in 7,500; `manual-verification-evidence.md` V2 |
+
+**Decided by:**
+
+- fix-bug, "Status of Each Row": "A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE` | No"
+- fix-bug, same section: "The recheck is `DONE` when the clean runs would be unlikely on the broken artifact." The section's own example treats thirty runs as "about one time in eight hundred"; forty is rarer still.
+
+**The recheck evidence has to state:** 2 of 10 before the fix, 40 clean attempts after it, and the estimate (0.8^40 ≈ 0.00013), with the command, actual output, logs, environment and the build tested.
+
+**Manual verification: complete.** Nothing more is needed from the author or a maintainer for these two rows. This does not by itself complete the issue: the regression test (red and green) and the other checks still apply.
+
+- fix-bug, "Completion": "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+## Unclear or contradictory passages
+
+None of these changes a decision above.
+
+1. **No threshold for "unlikely"** (fix-bug, "Status of Each Row"). The example gives 1 in 9 for ten runs and 1 in 800 for thirty, but does not say which is enough. So the text does not tell the variant 1 author how many runs to make.
+2. **The estimate's own uncertainty is ignored.** A rate taken from 2 failures in 10 is very rough; if the real rate were lower, the same clean runs would be much more likely on the broken build. The text asks for "the estimate" without saying how to allow for this.
+3. **"could not show its result"** (fix-bug, "Evidence Requirements"): "when the row of the reproduction or the final recheck is `BLOCKED`, also when the step ran and could not show its result, or when no maintained regression test is practical: the attempted commands, the blocking constraint (what prevented observing the result), and the strongest substitute evidence". The sentence is hard to parse. It can be read as asking variant 1's `IN_PROGRESS` row for a blocking constraint, although nothing blocks it.
+4. **`TODO` or `IN_PROGRESS` when effort stops the runs.** "Valid Reasons" says "Cost or effort alone is not a valid reason [...] its row stays `TODO`", while the recheck table and the paragraph on intermittent bugs give `IN_PROGRESS`. "Status of Each Row" ("`TODO`, or `IN_PROGRESS` once it has started") suggests `IN_PROGRESS` for a started step. Both block completion.
+5. **"only when no more can be run"** (same paragraph) does not say what stops more runs. Presumably it is a constraint of the kind in "Valid Reasons", but the text does not link them.

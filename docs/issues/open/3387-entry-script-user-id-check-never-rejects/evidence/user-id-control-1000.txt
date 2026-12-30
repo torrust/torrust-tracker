@@ -1,0 +1,59 @@
+$ docker run -d --name uidbug-control-1000 -e USER_ID=1000 torrust-tracker-3125:before
+--- state
+status=running exit_code=0
+--- stdout (first 12 lines)
+--- stderr (first 40 lines)
++ '[' -z 1000 ]
++ adduser --disabled-password --shell /bin/sh --uid 1000 torrust
++ mkdir -p /etc/torrust/tracker/
++ chown -R 1000:1000 /var/lib/torrust /var/log/torrust /etc/torrust
++ chmod -R 2770 /var/lib/torrust /var/log/torrust /etc/torrust
++ install_config=/etc/torrust/tracker/tracker.toml
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ '[' -n  ]
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ default_config=/usr/share/torrust/default/config/tracker.container.no-persistence.toml
++ inst /usr/share/torrust/default/config/tracker.container.no-persistence.toml /etc/torrust/tracker/tracker.toml
++ '[' -n /usr/share/torrust/default/config/tracker.container.no-persistence.toml ]
++ '[' -n /etc/torrust/tracker/tracker.toml ]
++ '[' -e /usr/share/torrust/default/config/tracker.container.no-persistence.toml ]
++ '[' '!' -e /etc/torrust/tracker/tracker.toml ]
++ install -D -m 0640 -o torrust -g torrust /usr/share/torrust/default/config/tracker.container.no-persistence.toml /etc/torrust/tracker/tracker.toml
++ '[' -n  ]
++ cmp_lc release runtime
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ echo release
++ tr '[:upper:]' '[:lower:]'
++ clean runtime
++ echo runtime
++ tr -d -c a-zA-Z0-9-
++ to_lc runtime
++ echo runtime
++ tr '[:upper:]' '[:lower:]'
++ '[' release '=' runtime ]
++ cmp_lc release debug
++ clean release
++ echo release
++ tr -d -c a-zA-Z0-9-
++ to_lc release
++ echo release
++ tr '[:upper:]' '[:lower:]'
++ clean debug
++ echo debug
+--- /proc/1/status
+Name:	torrust-tracker
+Uid:	1000	1000	1000	1000
+Gid:	1000	1000	1000	1000
+Groups:	1000 
+--- ps
+PID   USER     GROUP    COMMAND
+    1 torrust  torrust  torrust-tracker
+  129 root     root     ps
+--- /etc/passwd torrust
+torrust:x:1000:1000:Linux User,,,:/home/torrust:/bin/sh
+--- ownership
+-rw-r-----    1 1000     1000          1119 Dec 28 11:35 /etc/torrust/tracker/tracker.toml
+drwxrws---    1 1000     1000          4096 Dec  1 19:52 /var/lib/torrust

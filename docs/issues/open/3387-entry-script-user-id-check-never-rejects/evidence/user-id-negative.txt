@@ -1,0 +1,19 @@
+$ docker run -d --name uidbug-negative -e USER_ID=-5 torrust-tracker-3125:before
+--- state
+status=exited exit_code=1
+--- stdout (first 12 lines)
+--- stderr (first 40 lines)
++ '[' -z -5 ]
++ adduser --disabled-password --shell /bin/sh --uid -5 torrust
+adduser: invalid number '-5'
++ mkdir -p /etc/torrust/tracker/
++ chown -R -5:-5 /var/lib/torrust /var/log/torrust /etc/torrust
+chown: unrecognized option: 5
+BusyBox v1.37.0 (2024-09-26 21:31:42 UTC) multi-call binary.
+
+Usage: chown [-RhLHPcvf]... USER[:[GRP]] FILE...
+
+Change the owner and/or group of FILEs to USER and/or GRP
+
+	-h	Affect symlinks instead of symlink targets
+	-L	Traverse all symlinks to directories

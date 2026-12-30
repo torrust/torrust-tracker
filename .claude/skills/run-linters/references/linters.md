@@ -15,18 +15,21 @@ Install: `cargo install --locked torrust-linting@0.2.0 --bin linter`
 ### clippy
 
 **Tool**: Rust's official linter.  
-**Config**: `.cargo/config.toml` (global `rustflags`)  
+**Config**: `[workspace.lints.rust]` and `[workspace.lints.clippy]` in `Cargo.toml`, inherited by every member crate through `[lints] workspace = true`  
 **Run**: `linter clippy`
 
-Warnings are treated as errors via `-D warnings` in `.cargo/config.toml`.
+Warnings are treated as errors: `[workspace.lints.rust]` denies `warnings`.
 Do not suppress warnings with `#[allow(...)]` unless absolutely necessary.
 
-**Critical flags** (from `.cargo/config.toml`):
+**Critical lint levels** (from `[workspace.lints]` in `Cargo.toml`):
 
-- `-D warnings` — all warnings are errors
-- `-D unused` — unused items are errors
-- `-D rust-2018-idioms` — enforces Rust 2018 idioms
-- `-D future-incompatible`
+- `warnings` — all warnings are errors
+- `unused` — unused items are errors
+- `rust_2018_idioms` — enforces Rust 2018 idioms
+- `future_incompatible`
+- the clippy `all`, `pedantic`, `complexity`, `correctness`, `perf`, `style` and `suspicious` groups
+  are denied; `nursery` is configured as `warn`, but the higher-priority denied `warnings` group
+  makes its warnings errors
 
 ### rustfmt
 
@@ -57,7 +60,7 @@ Key formatting settings:
 **Run**: `linter cspell`
 
 Add technical terms to `project-words.txt` (one per line), then run
-`./contrib/dev-tools/git/format-project-words.sh`. The formatter uses `LC_ALL=C sort -u`;
+`./contrib/dev-tools/checks/format-project-words.sh`. The formatter uses `LC_ALL=C sort -u`;
 the pre-commit hook runs it automatically and requests restaging if it changes the dictionary.
 
 ### lychee (Local Link Checker)

@@ -98,8 +98,9 @@ pub enum KeyError {
 }
 ```
 
-Existing `location` fields and `LocatedError` uses are being removed by EPIC #2912; do not add new
-ones.
+No error type has a `location` field and `torrust-located-error` is no longer used; do not add
+`location` fields, `LocatedError`, `Location::caller()` or `#[track_caller]` to error paths. The
+`source-location-check` repository check enforces this with an empty allow-list.
 
 ## Text Sent to a Client
 

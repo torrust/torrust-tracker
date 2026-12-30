@@ -1,0 +1,126 @@
+# Case A: container build exhausts the host memory
+
+## 1. Manual scenarios table rows
+
+| ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1  | Reproduction: the unfixed image build exhausts memory | `docker build` with the repository's `Containerfile` on the unfixed code, with no job limit. **Not run**: the only available machine has other work on it, and this build can exhaust its RAM and swap | The wrong outcome: concurrent `rustc` processes grow to about the core count or more, RAM and swap fill, and the kernel OOM killer fires | BLOCKED | `manual-verification-evidence.md` section V1 (accepted limitation: pending) |
+| M2  | Final recheck: the fixed image build respects the default limit | The same `docker build` with the repository's `Containerfile` on the fixed code, with no job option passed, while recording the `rustc` process count and memory use | The build completes, no OOM kill occurs, and the default limit of 4 jobs is visibly in effect (each limited step runs at most 4 `rustc` jobs). The unfixed build could not show this | TODO | `manual-verification-evidence.md` section V2 |
+
+There are no seam-test rows, because the wrong outcome is not an internal value.
+
+### Decisions
+
+**M1 exists although the step was not run.**
+
+> "The manual scenarios table of the specification always has at least one row for the reproduction and one for the recheck, also when the step cannot be run." (`fix-bug/SKILL.md`, Status of Each Row)
+
+**M1 is Infeasible and `BLOCKED`, and needs acceptance.**
+
+> "| Nothing, because it could not be run | **Infeasible** | `BLOCKED` | Yes |" (`fix-bug/SKILL.md`, Status of Each Row)
+
+**M1 is not `TODO`, because the reason is safety and not cost.**
+
+> "running the step is unsafe: it would damage a machine, data or a production service;" (`fix-bug/SKILL.md`, Valid Reasons)
+
+> "Cost or effort alone is not a valid reason, and neither is a passing automated test. Such a step is still owed: its row stays `TODO`." (same section)
+
+I read an OOM kill of the desktop application and every session in it as damage to the machine and its data. The maintainer decides ("The maintainer decides.", same section).
+
+**The field evidence does not make M1 Reproduced.**
+
+> "Any other earlier sighting, such as a report or a log from production, is substitute evidence and not a reproduction, as in issue #2853." (`fix-bug/SKILL.md`, Status of Each Row)
+
+> "**A recorded CI failure** counts as **Reproduced** only when the same test failed on the broken code. Link the run, name the commit it ran on, and copy the relevant output" (same section)
+
+The case gives no run link, commit or output for the runner failure.
+
+**M2 is `TODO`, not `BLOCKED` or `DONE`.** The fix is only planned, and the limited build can be run.
+
+> "A step that is still owed is `TODO`, or `IN_PROGRESS` once it has started." (`fix-bug/SKILL.md`, Status of Each Row)
+
+> "Run the final recheck, and the after measurement when the issue plans one, after the last production change" (`fix-bug/SKILL.md`, Required Sequence)
+
+**M2 must show the limit in effect, not only a clean build.**
+
+> "After an **Infeasible** or **Trigger only** reproduction there is no wrong outcome to compare with. The recheck can still be `DONE`: in issue #2853 the build that exhausted the memory of the host could not be repeated, but the build with the new default ran and showed the limit in effect, which the broken build could not show." (`fix-bug/SKILL.md`, Status of Each Row)
+
+The 14 GB measurement is not the recheck: it was not made on the final fixed artifact. The rule for bugs that appear only sometimes does not apply, because "This applies only to a bug that the reproduction showed at least once." (same section).
+
+## 2. Evidence section for the reproduction
+
+### V1 - Reproduce the memory exhaustion in the unfixed image build
+
+- Goal: observe the unfixed `docker build` exhausting the host memory.
+- Initial state: unfixed `Containerfile`. The only machine available to the author is the reporter's workstation (32 threads, 62 GB RAM, 8 GB swap), with other work running on it.
+- Status: `BLOCKED`
+- Accepted limitation: pending
+  - Accepted by: pending
+  - Date (UTC): pending
+  - Where: pending
+  - What (proposed): the OOM failure of the unfixed build was not observed by the author, because running that build on the only available machine can exhaust its memory and kill the desktop application and every session running in it.
+
+#### Steps Performed
+
+None. The original build was not run again, and no command was attempted.
+
+- Command that was not run: `docker build` with the repository's `Containerfile`, without a job limit.
+- Blocking constraint: the build is unsafe on the only available machine. It can exhaust RAM and swap while other work runs there.
+
+#### Observed Result
+
+No output: nothing was run for this process.
+
+Strongest substitute evidence (earlier sightings and analysis, **not** a reproduction):
+
+1. Maintainer workstation: the kernel OOM killer fired on 2026-11-11 11:32 and 2026-11-12 21:10. Each time the kernel log showed 31 `rustc` processes running as root (inside Docker/BuildKit) holding 33-38 GB of RSS, with RAM exhausted and swap full. The desktop application and every session in it were killed.
+2. Self-hosted CI runner (8 vCPU, 16 GB): `docs/self-hosted-runner.md` records that eight parallel `rustc` processes exhausted 16 GB on the first run. The fix there was swap.
+3. Cause analysis: Cargo starts one `rustc` job per core by default. The `cargo chef cook` (test and shipped), `cargo nextest archive` and `cargo build` steps set no limit, and BuildKit runs independent stages concurrently. Each `rustc` process holds about 1.2-2.2 GB.
+
+Related measurement, not evidence of the failure: a build limited to 4 jobs peaked at 14 GB.
+
+To be added before review: the relevant kernel log lines of both OOM events, copied into this folder (for example under `evidence/`). The case only summarizes them, so none are quoted here.
+
+#### Conclusion
+
+**Infeasible.** The expected wrong outcome was neither observed nor ruled out. The row stays `BLOCKED` until, and after, a maintainer accepts the limitation.
+
+### Decisions
+
+> "State the outcome as exactly one of: [...] **Infeasible**: the reproduction could not be run [...] Record the attempted commands, blocking constraint, and strongest substitute evidence." (`fix-bug/SKILL.md`, Reproduce Before Review)
+
+> "Write `pending` until the maintainer answers." (`MANUAL-VERIFICATION-EVIDENCE.md`, V1, Accepted limitation)
+
+> "do not invent commands, output, logs, or results." (`MANUAL-VERIFICATION-EVIDENCE.md`, Purpose)
+
+> "Keep every artifact the evidence relies on in the issue folder" (`fix-bug/SKILL.md`, Evidence Requirements)
+
+## 3. When the issue can be completed, and what must happen first
+
+The issue **cannot be completed now**. In order:
+
+1. **Now, with the specification review:** present the draft with V1 and explicitly ask a maintainer to accept the M1 limitation.
+2. **The maintainer accepts it.** Record who, the date (UTC), where and what in V1, plus one line in the progress log. M1 stays `BLOCKED` and its evidence cell names the accepted limitation. Approving the spec or the PR is not enough.
+3. Do the regression-test work (or record why no maintained test is practical, with attempted commands, constraint and substitute evidence), then make the fix.
+4. Run M2 after the last production change, including changes from review findings, and name the commit subject of the build. It must end `DONE`. If it cannot show its result, it is `BLOCKED` and needs its own recorded acceptance before the completion commit. If it shows the wrong outcome, it is `FAILED` and cannot be accepted.
+5. Complete the rest of the spec: `linter all` and relevant tests, acceptance criteria review, and the implementation completion review.
+
+### Decisions
+
+> "Ask a maintainer of the repository as soon as the limitation is known: for the reproduction, when the specification is presented for review; for the recheck, before the completion commit." (`fix-bug/SKILL.md`, Acceptance)
+
+> "Approving the specification or the pull request is not an acceptance by itself." (same section)
+
+> "Record it in the evidence section of the scenario and in one line of the progress log" (same section)
+
+> "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded. A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion, and so does a `BLOCKED` one without the record. A `FAILED` recheck cannot be accepted as a limitation." (`fix-bug/SKILL.md`, Completion)
+
+> "Do not treat an issue as complete only because automated tests pass; manual validation is required." (`create-issue/SKILL.md`, Verification Requirements for Issue Specs)
+
+## 4. Unclear or contradictory passages
+
+1. **"Attempted commands" when nothing was attempted.** `fix-bug/SKILL.md` asks to "Record the attempted commands" for an Infeasible reproduction, but a step ruled out as unsafe has none. I wrote "none" and named the command that was not run.
+2. **The command column.** `ISSUE.md`, Manual Verification Scenarios, asks for "{Exact command or interaction actually performed}", while `fix-bug` requires a row "also when the step cannot be run". I marked the command "Not run".
+3. **"Constraint that the author cannot remove".** (`fix-bug`, Valid Reasons.) The text does not say whether the author must first try to make the step safe, for example with a memory-capped builder on the same machine. It asks to "try it first" only for making an intermittent bug appear. I added no such requirement, but a maintainer could raise it.
+4. **"The same test" for a CI failure.** It is unclear whether an image build that failed on a runner counts as a "test". It does not matter here, since there is no run, commit or output to link.
+5. **"Damage a machine".** It is not stated whether killing applications and sessions, with no permanent hardware harm, counts. I took it that it does.

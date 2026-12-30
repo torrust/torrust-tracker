@@ -351,6 +351,8 @@ so it is not an example of public test infrastructure. DEC-18 in the
 
 ## References
 
+- The shipped-binary rule is checked by `contrib/dev-tools/checks/shipped-features-check`,
+  run by the Check Shipped Features step of `.github/workflows/testing.yaml`.
 - [#2482 sub-EPIC](../issues/closed/2482-1669-reorganize-shared-test-support/EPIC.md) and its
   [inventory](../issues/closed/2482-1669-reorganize-shared-test-support/test-support-inventory.md)
 - [#2618 spec](../issues/closed/2618-2482-decide-test-support-rules/ISSUE.md) and

@@ -21,6 +21,8 @@
 //! fields of a span are neither missing nor repeated. The style is applied once.
 mod record;
 mod report;
+#[cfg(test)]
+pub(crate) mod test_support;
 
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -261,9 +263,9 @@ const fn map_to_tracing_level_filter(trace_filter: &Threshold) -> LevelFilter {
 
 #[cfg(test)]
 mod tests {
-    use std::io;
     use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
+    use std::{io, thread};
 
     use torrust_tracker_configuration::v3_0_0::logging::{Logging, Threshold, TraceStyle};
     use tracing::Subscriber;
@@ -273,6 +275,7 @@ mod tests {
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
     use tracing_subscriber::layer::{Context, SubscriberExt as _};
 
+    use super::test_support::with_exclusive_subscriber;
     use super::{COMPACT, Controls, FULL, STYLE_NOT_APPLIED, StyleLayers, build, configure, map_to_tracing_level_filter};
 
     /// The bytes that the subscriber of a test writes.
@@ -340,7 +343,7 @@ mod tests {
         let captured = Captured::default();
         let (subscriber, controls) = build(|| captured.make_writer());
 
-        tracing::subscriber::with_default(subscriber, || scenario(&controls));
+        with_exclusive_subscriber(subscriber, || scenario(&controls));
 
         captured
     }
@@ -433,6 +436,42 @@ mod tests {
 
         // Assert
         assert!(captured.text().contains("a debug record"), "written: {}", captured.text());
+    }
+
+    /// Regression test of #3303: parallel tests that lower and raise the level must not lose records.
+    #[test]
+    fn it_should_write_every_debug_record_while_other_threads_change_the_level() {
+        const THREADS: usize = 16;
+        const ROUNDS: usize = 5_000;
+
+        // Arrange: each thread repeats the scenario of a test that changes the level
+        // Act
+        let missed: usize = (0..THREADS)
+            .map(|thread_index| {
+                thread::spawn(move || {
+                    (0..ROUNDS)
+                        .filter(|_| {
+                            let captured = written_by(|controls| {
+                                // Odd threads first drop to a level below `debug`, as other tests do.
+                                if thread_index % 2 == 1 {
+                                    controls.apply(&logging(Threshold::Off, TraceStyle::Full));
+                                    controls.apply(&logging(Threshold::Error, TraceStyle::Full));
+                                }
+                                controls.apply(&logging(Threshold::Debug, TraceStyle::Full));
+                                tracing::debug!("a debug record");
+                            });
+                            !captured.text().contains("a debug record")
+                        })
+                        .count()
+                })
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|handle| handle.join().expect("the thread does not panic"))
+            .sum();
+
+        // Assert
+        assert_eq!(missed, 0, "debug records not written: {missed} of {}", THREADS * ROUNDS);
     }
 
     #[test]
@@ -562,7 +601,7 @@ mod tests {
         let style_layers = StyleLayers::from_layers(layers, Arc::new(AtomicU8::new(active)));
         let subscriber = tracing_subscriber::registry().with(style_layers);
 
-        tracing::subscriber::with_default(subscriber, || drop(tracing::info_span!("a span")));
+        with_exclusive_subscriber(subscriber, || drop(tracing::info_span!("a span")));
 
         told.load(Ordering::Relaxed)
     }

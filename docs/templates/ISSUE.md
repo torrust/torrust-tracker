@@ -77,7 +77,8 @@ For bug work, including work whose metadata or labels do not say `bug`, use
 completed sequence:
 
 - analysis of the defect and local hypothesis;
-- real-artifact reproduction, or infeasibility with attempted commands;
+- real-artifact reproduction, or infeasibility with attempted commands and a `BLOCKED` scenario that
+  needs a maintainer's acceptance (see "Accepted Limitations" in the skill);
 - regression-test boundary selection;
 - red regression-test evidence when feasible;
 - production fix;
@@ -136,15 +137,17 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] Folder-style spec drafted in `docs/issues/drafts/{short-description}/ISSUE.md`
 - [ ] Spec reviewed and approved by user/maintainer
 - [ ] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records the exception of `create-issue` that applies
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Applicable manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Applicable manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md` (for a bug, each reproduction and recheck row is `DONE`, or `BLOCKED` with a recorded accepted limitation)
 - [ ] (Only when a non-applicability record exists) Each record approved by the maintainer and confirmed by the independent reviewer
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+      when reviewers received this folder-style specification (the independent reviewers are
+      named in [Agents and Artifacts](../agents/orchestration.md#agents-and-artifacts))
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -154,15 +157,30 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 agent, for example `GitHub Copilot (Claude Opus 5.5)`, so later reviews can relate outcomes to
 the model that produced them.
 
+The log is append-only: never change or delete an entry. Correct a wrong entry with a new dated entry
+that names the one it corrects.
+
+Spec progress logs follow the rules in "Statements in Your Own Records" of
+`.claude/skills/process-pr-review/SKILL.md`, including when to write an entry about a push, reply
+or resolution and where its time comes from.
+
+Take `last-updated-utc` and the time of an entry from the clock (`date -u`), read right before the
+edit. An entry about an event whose time Git, the command output or GitHub gives takes that time
+instead. A decision given in a session takes `date -u` when it is recorded, and the entry also names
+the date of the decision when that is another day. No time is later than the commit that records it.
+
 - YYYY-MM-DD HH:MM UTC - {Role/Agent (model)} - {Update summary} - {Links to evidence}
 
 ## Acceptance Criteria
+
+A reviewer ticks a criterion once it is verified, for example the task reviewer of the
+`review-task` skill; the author of the work leaves the criteria unticked.
 
 - [ ] AC1: {Behavior/outcome that must be true}
 - [ ] AC2: {Behavior/outcome that must be true}
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
-- [ ] MV: Every scope has passing scenario evidence or approved, independently reviewed non-applicability
+- [ ] MV: Every scope has passing scenario evidence (for a bug, each reproduction and recheck row is `DONE`, or `BLOCKED` with a recorded accepted limitation) or approved, independently reviewed non-applicability
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [ ] Documentation is updated when behavior/workflow changes
 
@@ -215,9 +233,10 @@ Notes:
   `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these
   scenarios. Record actual prerequisites, actions, commands, program output,
   relevant tracker logs, and outcomes there.
-- If execution is impossible, mark the scenario `BLOCKED` until it can run. An infeasible bug
-  reproduction or recheck still follows the infeasibility rule in
-  `.claude/skills/fix-bug/SKILL.md`.
+- If execution is impossible, mark the scenario `BLOCKED` until it can run.
+- For a bug, keep at least one row for the initial reproduction and one for the final recheck, also when a step
+  cannot be run. Their statuses, and the acceptance that a `BLOCKED` one needs, are in the
+  "Accepted Limitations" section of `.claude/skills/fix-bug/SKILL.md`.
 - If a scenario fails, record the failure and diagnosis in the progress log before proceeding.
 
 ### Disposable Verification Scripts

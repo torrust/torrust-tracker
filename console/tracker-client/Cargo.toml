@@ -33,7 +33,7 @@ futures = "0"
 hyper = "1"
 reqwest = { version = "0", features = [ "json" ] }
 serde = { version = "1", features = [ "derive" ] }
-serde_bencode = "0"
+serde_bencode = "0.2.5"
 serde_bytes = "0"
 serde_json = { version = "1", features = [ "preserve_order" ] }
 thiserror = "2"

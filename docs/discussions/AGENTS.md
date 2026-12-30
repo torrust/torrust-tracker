@@ -40,8 +40,9 @@ only that participant's own content. Rounds let several people take part without
 or one author, carrying the whole discussion.
 
 1. **Opening round.** The opening author copies the template, writes the context and the first
-   topics, may add their own positions, and requests review from the decision owner, the owner of
-   the affected issue or EPIC.
+   topics, may add their own positions, adds the discussion's row to the Discussions table of
+   [`docs/index.md`](../index.md#discussions), and requests review from the decision owner, the
+   owner of the affected issue or EPIC.
 2. **Contribution rounds.** Any participant opens a pull request that appends their own position
    entries, and new topics if needed. Participants take turns at their own pace; no round waits for
    another participant to reply.

@@ -6,7 +6,7 @@ epic: null
 github-issue: 3194
 spec-path: docs/issues/open/3194-sync-missing-issue-specs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-09 20:12"
+last-updated-utc: "2026-12-28 18:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -57,6 +57,10 @@ The maintainer decided these in the session of this EPIC; they replace the open 
    would cost too much time. A spec, however old, is a description of something that happened in the past: when work on
    the issue starts, the issue is analysed again and compared with the current code, even if it was opened two days
    ago.
+   "Open spec" is about the content, not the folder: the folder follows the state of the issue, so the spec of an issue
+   that is already done goes to `docs/issues/closed/` (decision 1), also when the issue was closed after the triage
+   (maintainer, 2026-12-25, in the session chat of the coordinator of this EPIC; answers finding F7 of the review record
+   of PR #3346).
 5. **Special cases.**
    - #633 (Roadmap): will become its own document in the repository; it is not yet decided whether it is an EPIC or a
      special document. Its spec only says that, and keeps a link to the issue instead of copying its body.
@@ -121,13 +125,13 @@ session. The sub-issues are created only after the maintainer approves this EPIC
 
 | Order | Issue | Local Spec | Status | Notes |
 | ----- | ----- | ---------- | ------ | ----- |
-| 1 | #3201 - Closed specs for #1775 and #601 | `docs/issues/open/3201-3194-specs-closed-legacy-issues/ISSUE.md` | IN_PROGRESS | The pull request (#3204, merged) closed both issues; the close-out of the sub-issue spec is pending |
-| 2 | #[To be assigned] - Specs for recent bugs and chores (#3124, #2986, #3095, #3069, #3085, #2941, #3058, #2332) | `docs/issues/open/{number}-3194-specs-recent-bugs-and-chores/ISSUE.md` | TODO | Bugs carry the `fix-bug` sections |
-| 3 | #[To be assigned] - Specs for the #2003 children, part 1 (#2969 to #2977) | `docs/issues/open/{number}-3194-specs-2003-children-1/ISSUE.md` | TODO | Adds rows to EPIC #2003 |
-| 4 | #[To be assigned] - Specs for the #2003 and #2278 children, part 2 (#2978 to #2982) | `docs/issues/open/{number}-3194-specs-2003-children-2/ISSUE.md` | TODO | Adds rows to EPIC #2003 and EPIC #2278 |
-| 5 | #[To be assigned] - Specs for the Docker Security Overhaul (#1457, #1458, #1461) | `docs/issues/open/{number}-3194-specs-docker-security-overhaul/ISSUE.md` | TODO | One `EPIC.md` and two `ISSUE.md` |
+| 1 | #3201 - Closed specs for #1775 and #601 | `docs/issues/closed/3201-3194-specs-closed-legacy-issues/ISSUE.md` | DONE | PRs #3204 (closed specs of #1775 and #601) and #3214 (close-out of the #3201 spec) merged; #3201 closed |
+| 2 | #3333 - Specs for recent bugs and chores (#3124, #3069, #3085, #2941, #3058, #2332) | `docs/issues/closed/3333-3194-specs-recent-bugs-and-chores/ISSUE.md` | DONE | PRs #3334 (six copied specs) and #3346 (close-out of the #3333 spec) merged; #3333 closed. #2986 and #3095 were skipped (specs already in `docs/issues/closed/`). #2941 was included (maintainer, 2026-12-22). The specs of #3069 and #3058 moved to `docs/issues/closed/` (decision 4) |
+| 3 | No sub-issue - Specs for the #2003 children, part 1 (#2969 to #2977) | None | DONE | Not needed: PR #3162 (EPIC #2003) added the six specs and rows 27 to 32 of the EPIC #2003 table after the triage |
+| 4 | No sub-issue - Specs for the #2003 and #2278 children, part 2 (#2978 to #2982) | None | DONE | Not needed: PR #3162 added the five specs, rows 33 to 36 of the EPIC #2003 table and row 12 of the EPIC #2278 table |
+| 5 | #[To be assigned] - Specs for the Docker Security Overhaul (#1457, #1458, #1461) | `docs/issues/open/{number}-3194-specs-docker-security-overhaul/ISSUE.md` | IN_PROGRESS | One `EPIC.md` and two `ISSUE.md` |
 | 6 | #[To be assigned] - Specs for benchmarking and profiling (#1372, #909, #1676, #831) | `docs/issues/open/{number}-3194-specs-benchmarking-and-profiling/ISSUE.md` | TODO | #1372 is itself an EPIC on GitHub |
-| 7 | #[To be assigned] - Specs for the old backlog and the special cases (#163, #977, #1166, #1448, #1651, #633, #2429) | `docs/issues/open/{number}-3194-specs-old-backlog/ISSUE.md` | TODO | Decision 5 gives the content of #633 and #2429 |
+| 7 | #[To be assigned] - Specs for the old backlog and the special cases (#163, #977, #1166, #1448, #1651, #633, #2429) | `docs/issues/open/{number}-3194-specs-old-backlog/ISSUE.md` | TODO | Decision 5 gives the content of #633 and #2429. #1166 is skipped: it was closed on 2026-12-24 and its spec is in `docs/issues/closed/` |
 
 ## Delivery Strategy
 
@@ -186,6 +190,9 @@ exception to the template's manual verification rule is claimed.
 - 2026-12-09 16:05 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Excepted #3122 and #3125 in the first sentence of AC1 and scoped AC2 to specs created by this EPIC (findings F41 and F42 of the review record).
 - 2026-12-09 16:41 UTC - AI assistant (Claude Code, Claude Opus 5.5) - The maintainer approved the EPIC (PR #3149 merged) and asked to start batch 1; created issue #3194 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/`.
 - 2026-12-09 20:12 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Batch 1 merged (PR #3204, sub-issue #3201): the closed specs of #1775 and #601 are in `docs/issues/closed/`, and both issues are closed. Row 1 of the Subissues table is IN_PROGRESS until the close-out of the #3201 spec (acceptance review recorded, spec moved to `docs/issues/closed/`).
+- 2026-12-10 09:10 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Batch 1 close-out merged (PR #3214): the #3201 spec is in `docs/issues/closed/` and #3201 is closed. Row 1 of the Subissues table is DONE.
+- 2026-12-25 19:44 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Batch 2 done (sub-issue #3333 closed; PRs #3334 and #3346 merged). Row 2 of the Subissues table is DONE. The maintainer decided that the folder of a copied spec follows the state of the issue (decision 4); the specs of #3069 and #3058, closed as completed after the triage, moved to `docs/issues/closed/`.
+- 2026-12-28 18:00 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Batches 3 and 4 need no work: PR #3162 (merged 2026-12-09) had already added the specs of their eleven issues and the rows of EPIC #2003 and EPIC #2278. The maintainer decided on 2026-12-28, in the session chat of the coordinator of this EPIC, to mark both rows DONE without a sub-issue and to start batch 5. Row 7 notes that #1166 already has its spec.
 
 ## Acceptance Criteria
 
@@ -209,7 +216,7 @@ exception to the template's manual verification rule is claimed.
 | ----- | ---------------------- | -------- |
 | AC1 | TODO | `gh issue list --repo torrust/torrust-tracker --state open --limit 1000 --json number` (a limit above the number of open issues, so the list cannot be truncated) compared with `docs/issues/` folders, recorded at close-out |
 | AC2 | TODO | Batch pull requests |
-| AC3 | TODO | Batch 3 and 4 pull requests |
+| AC3 | TODO | PR #3162, which did the work of batches 3 and 4 |
 | AC4 | TODO | Batch pull request checks |
 | AC5 | TODO | `manual-verification-evidence.md` of each batch |
 | AC6 | TODO | The pull request of this spec |

@@ -179,7 +179,7 @@ on the size of the request head; it becomes a row here when the tracker sets its
 | Limit | Protocols | Value | Where defined | Behavior above the limit | Metric | Reconsider when |
 | ----- | --------- | ----- | ------------- | ------------------------ | ------ | --------------- |
 | Info hashes per scrape (policy limit) | HTTP | 100 | `MAX_SCRAPE_INFO_HASHES` in [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs) | The first 100 `info_hash` parameters are served and the response does not say that some were left out. The info hashes past the limit are not decoded or validated; the syntax of the whole query is still checked. The `TcpScrape` event carries `truncated: true` | None. The event carries the fact and no counter reads it: the maintainer deferred the counter on 2026-12-14 (issue #3163). The name `http_tracker_core_scrapes_truncated_total` is reserved for it | Clients report that the limit is too low: add the counter and make the value a setting, together. A higher value lets one request ask for more work, so raising it is weighed against abuse. Rejecting an over-limit scrape is not planned; it would need client evidence, and a counter at zero would not be enough by itself |
-| Bytes read per datagram (transport limit) | UDP | 1496, which is 74 info hashes per scrape | `MAX_PACKET_SIZE` in [`packages/udp-protocol/src/common.rs`](../../packages/udp-protocol/src/common.rs); `MAX_SCRAPE_INFO_HASHES` in [`packages/udp-protocol/src/request.rs`](../../packages/udp-protocol/src/request.rs) | On Linux the rest of the datagram is not read, for any request type, and a scrape is served with its first 74 info hashes. Other platforms are not verified | None. A longer datagram cannot be told from a full one without a change to the receive path | Clients report missing scrape results, or the receive path is reworked |
+| Bytes read per datagram (transport limit) | UDP | 1496, which is 74 info hashes per scrape | `MAX_PACKET_SIZE` in [`packages/udp-protocol/src/common.rs`](../../packages/udp-protocol/src/common.rs); `MAX_SCRAPE_INFO_HASHES` in [`packages/udp-protocol/src/request.rs`](../../packages/udp-protocol/src/request.rs) | On Linux and macOS the rest of the datagram is not read, for any request type, and a scrape is served with its first 74 info hashes. On Windows the whole datagram is dropped and no reply is sent ([ADR](../../packages/udp-server/docs/adrs/20261215114822_treat_per_datagram_udp_receive_errors_as_dropped_datagrams.md)) | None. On Linux and macOS a longer datagram cannot be told from a full one without a change to the receive path. On Windows the receive error identifies it: the drop is logged at debug level and not counted | Clients report missing scrape results, or the receive path is reworked |
 
 BEP 48 states no maximum for an HTTP scrape, so the 100 is the tracker's own choice. BEP 15 says
 "Up to about 74 torrents can be scraped at once", which describes a capacity and gives no rule;
@@ -331,6 +331,10 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   limit is reconsidered when clients report it is too low, by adding the counter and a setting together. The rule
   that a limit must be registered here does not ask for a metric, so the row still meets it. The core decision and the
   rules are unchanged.
+- 2026-12-28, [issue #3366](https://github.com/torrust/torrust-tracker/issues/3366) (UDP datagram limit on Windows): the UDP row of the "Register of policy limits"
+  described Linux and said that other platforms were not verified. It now names macOS, which cuts a longer datagram as
+  Linux does, and Windows, where the server drops the whole datagram and sends no reply. Its metric cell makes the same
+  distinction. The limit, the core decision and the rules are unchanged.
 
 ## References
 

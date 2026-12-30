@@ -6,9 +6,9 @@ static RUSTLS_CRYPTO_PROVIDER: Once = Once::new();
 
 pub fn install_rustls_crypto_provider() {
     RUSTLS_CRYPTO_PROVIDER.call_once(|| {
-        rustls::crypto::ring::default_provider()
+        rustls::crypto::aws_lc_rs::default_provider()
             .install_default()
-            .expect("ring should be the Rustls crypto provider for integration tests");
+            .expect("aws-lc-rs should be the Rustls crypto provider for integration tests");
     });
 }
 

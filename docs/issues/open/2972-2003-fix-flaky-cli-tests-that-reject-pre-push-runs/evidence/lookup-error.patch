@@ -1,0 +1,20 @@
+diff --git a/.claude/skills/wait-for-pr-review/tool/src/main.rs b/.claude/skills/wait-for-pr-review/tool/src/main.rs
+index e14f15b67..0123c051a 100644
+--- a/.claude/skills/wait-for-pr-review/tool/src/main.rs
++++ b/.claude/skills/wait-for-pr-review/tool/src/main.rs
+@@ -217,7 +217,14 @@ fn report_identity(
+     let login = match lookup.login() {
+         Ok(login) => Some(login),
+         Err(error @ wait_for_pr_review::Error::Interrupted) => return Err(error),
+-        Err(_) => None,
++        Err(error) => {
++            if let Some(log) = std::env::var_os("LOOKUP_ERROR_LOG")
++                && let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(log)
++            {
++                drop(file.write_all(format!("{} {command}: {error}\n", std::process::id()).as_bytes()));
++            }
++            None
++        }
+     };
+ 
+     drop(write_diagnostic(&GhIdentity {

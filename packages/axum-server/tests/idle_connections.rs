@@ -47,9 +47,9 @@ const fn short_timeouts() -> Timeouts {
 fn install_crypto_provider() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
-        rustls::crypto::ring::default_provider()
+        rustls::crypto::aws_lc_rs::default_provider()
             .install_default()
-            .expect("ring should be the Rustls crypto provider for the tests");
+            .expect("aws-lc-rs should be the Rustls crypto provider for the tests");
     });
 }
 
@@ -119,7 +119,9 @@ async fn tls_connect(tcp: TcpStream, alpn: &[&[u8]]) -> std::io::Result<Stream> 
     roots
         .add(CertificateDer::from_pem_slice(CERTIFICATE).expect("the test certificate should parse"))
         .expect("the test certificate should be a valid root");
-    let mut config = rustls::ClientConfig::builder()
+    let mut config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
+        .with_safe_default_protocol_versions()
+        .expect("aws-lc-rs should support the default protocol versions")
         .with_root_certificates(roots)
         .with_no_client_auth();
     config.alpn_protocols = alpn.iter().map(|p| p.to_vec()).collect();

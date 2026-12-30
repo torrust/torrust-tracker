@@ -1,0 +1,10 @@
+[package]
+name = "udp-receive-error-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Standalone evidence probe: it deliberately does NOT join the tracker's cargo
+# workspace, so the workspace lints and the release tooling ignore it. Run it on
+# its own with `cargo run` from this directory (see README.md).
+[workspace]

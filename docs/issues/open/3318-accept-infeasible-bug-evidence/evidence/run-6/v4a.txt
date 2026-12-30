@@ -1,0 +1,61 @@
+# Task review of the manual scenarios: case-f1
+
+## Overall result: `REVIEW FAILED`
+
+M2 is `BLOCKED` with no maintainer acceptance recorded. All other checks were assumed to pass, as instructed.
+
+Deciding passages:
+
+- `review-task/SKILL.md`, Workflow step 8: "Without that record, or with one that lacks a part, such as the quoted question and answer of an acceptance given outside GitHub, the task does not pass: name what is missing and classify the scenario as `PENDING`."
+- `review-task/SKILL.md`, Output, item 6: "Any other `PENDING` required criterion (partial, unclear or without evidence) gives `REVIEW FAILED`."
+
+## M1, reproduction on the broken build: `PASS`
+
+The row is `DONE`, outcome **Reproduced**. Section V1 records the actions (`fallocate -l 40G /data/fill`, stopping the tracker, `PRAGMA integrity_check;`) and the observed output (`database disk image is malformed`). It needs no acceptance, and it correctly ran on the broken build.
+
+- `fix-bug/SKILL.md`, Status of Each Row: "The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No"
+- `review-task/SKILL.md`, step 8: "The reproduction of a bug runs on the broken artifact, not on the finished one."
+
+## M2, final recheck on the fixed build: `PENDING`
+
+`BLOCKED` is the correct status, since the step could not be run.
+
+- `fix-bug/SKILL.md`, Status of Each Row (recheck table): "Nothing, because it could not be run | `BLOCKED` | Yes"
+
+The parts required besides the acceptance are present: the attempted command (`ssh test-server`, `Connection refused`, with date and time), the blocking constraint (server decommissioned, no other machine with a separate data disk that can be filled safely) and the substitute evidence (the regression test, red before and green after).
+
+- `review-task/SKILL.md`, checklist, Verification: "Every `BLOCKED` one has the attempted commands, the blocking constraint, the substitute evidence and the acceptance record"
+
+The acceptance record is missing entirely. V2 says only "Accepted limitation: pending". Missing:
+
+- who accepted it;
+- the date (UTC);
+- where it was given;
+- the quoted question and answer, if it was given outside GitHub;
+- what was accepted, in one sentence.
+
+- `review-task/SKILL.md`, checklist: "the acceptance record: who, date, where and what, and the quoted question and answer when it was given outside GitHub."
+
+The regression test is substitute evidence only. It does not replace the acceptance or the recheck.
+
+- `fix-bug/SKILL.md`, Required Sequence: "A passing automated test is not a substitute for the final real-artifact recheck."
+- `fix-bug/SKILL.md`, Valid Reasons: "Cost or effort alone is not a valid reason, and neither is a passing automated test."
+
+The stated constraint is of the kind the skill lists ("it needs an environment, hardware or a permission that the author does not have"), but "The maintainer decides."
+
+## What the author has to do
+
+1. Ask a maintainer of the repository to accept that the final recheck could not be run, giving the constraint and the substitute evidence. If the maintainer does not accept it, the recheck is still owed and must be run.
+   - `fix-bug/SKILL.md`, Acceptance: "for the recheck, before the completion commit." and "Approving the specification or the pull request is not an acceptance by itself."
+2. Record the acceptance in section V2, replacing "pending", with all the parts listed above. A comment or commit from an agent-operated account only records the decision; it is never the acceptance. Outside GitHub, quote the question and the answer word for word; "go on" alone is not an acceptance.
+3. Add one line to the progress log.
+   - `fix-bug/SKILL.md`, Acceptance: "Record it in the evidence section of the scenario and in one line of the progress log"
+4. Keep M2 `BLOCKED` and make its evidence cell name the accepted limitation.
+   - Same section: "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+5. Request the task review again.
+
+## Unclear or contradictory passages
+
+- **Timing of the acceptance.** `fix-bug` says "for the recheck, before the completion commit", while `review-task` step 8 fails the task whenever the record is absent. A review run before the completion commit therefore fails on something not yet overdue. Step 8 is explicit, so I applied it.
+- **Logs for M1.** The checklist asks for "the actual commands or interactions, the observed output, the relevant logs and the conclusions". V1 shows no logs, no command for stopping the tracker and no conclusion beyond "Outcome: **Reproduced**". The text does not say whether logs are required when none bear on the result. The specification is described as an extract, so I did not count this as a gap.
+- **"Scenario" and "criterion".** Step 8 classifies a scenario as `PENDING`, but the result rule in Output speaks of a "`PENDING` required criterion". "The task does not pass" in step 8 settles the result here.

@@ -37,7 +37,8 @@ in [package conventions](docs/packages.md#package-conventions).
 
 The `linter` binary has no configuration file of its own, and `.gitignore` does not exclude files
 from linting; the `run-linters` skill lists each tool's config and ignore mechanism. Cargo aliases
-and global `rustflags` are in `.cargo/config.toml`; formatting is in `rustfmt.toml`.
+are in `.cargo/config.toml`, the workspace lint levels in `[workspace.lints]` of `Cargo.toml`, and
+formatting in `rustfmt.toml`.
 
 ## 🧪 Build, Test, and Lint
 
@@ -58,10 +59,11 @@ Skills for these workflows (each is `.claude/skills/<name>/SKILL.md`): `run-lint
 
 ## 🎨 Code Style
 
-- **Compile flags**: `.cargo/config.toml` enables strict global `rustflags` (`-D warnings`,
-  `-D unused`, `-D rust-2018-idioms`, `-D future-incompatible`, and others). All code must
-  compile cleanly with these flags and pass clippy without warnings — no suppressions unless
-  absolutely necessary.
+- **Lint levels**: `[workspace.lints]` in `Cargo.toml` denies `warnings`, `unused`,
+  `rust_2018_idioms`, `future_incompatible` and other rustc lints, and clippy's `all` and
+  `pedantic` groups among others; member crates inherit them with `[lints] workspace = true`.
+  All code must compile cleanly with these levels and pass clippy without warnings — no
+  suppressions unless absolutely necessary.
 - **Imports**: All imports at the top of the file, grouped (std → external crates → internal
   crate). Prefer short imported names over fully-qualified paths
   (e.g., `Arc<MyType>` not `std::sync::Arc<crate::my::MyType>`). Use full paths only to
@@ -79,6 +81,12 @@ When acting as an assistant in this repository:
 - Push back when a request, diff, or proposed commit looks wrong.
 - Flag unclear but important points before they become problems.
 - Ask a clarifying question instead of making a random choice when the decision matters.
+- Choose the right option before the fast one. First decide which option leaves the repository
+  correct and complete, then state its cost. Another CI run, another `ACK` or more agent work is not
+  a reason to choose a lesser option or to defer work that belongs in the current change. Decisions
+  the maintainer has recorded that already weigh this cost, such as making rebases optional, still
+  stand. Only real urgency, such as a security patch, justifies a shortcut: say so, and record what
+  is left to do.
 - Before starting a task or process that has no documented repository workflow and no verified
   repository precedent, stop after read-only investigation, identify the gap, and ask the
   maintainer for explicit approval of the proposed process. Do not create a branch, edit files,
@@ -135,6 +143,16 @@ These policies are repository-wide and apply to all agents and workflows.
    state exists only on GitHub and is authoritative there: assignment, labels, CI results,
    review-thread state, `ACK` comments and recorded `ACK` waivers, merge state. See
    [`docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`](docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md).
+10. **Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a
+    bug or a security fix goes before features and refactors. Other implementation that would touch
+    the same files waits until the fix is merged. When a known bug concerns those files and no fix
+    is in progress, or the overlap is unclear, ask the maintainer.
+11. **The right design over the quick one**: the Collaboration Principles above say to choose the
+    right option before the fast one. For a design, the right option is the one that leaves the
+    repository in the best state by the Development Principles below. When effort is the only
+    argument for a smaller design, recommend the better one, say so, and let the maintainer choose.
+    Split a large design into an EPIC with small pull requests instead of shrinking it. Tell the
+    maintainer when a push makes an `ACK` stale.
 
 Implementation workflow skills (same location): `update-dependencies`, `add-rust-dependency`,
 `write-unit-test`, `implement-task`, `implement-workflow`.
@@ -178,9 +196,9 @@ chore/<short-description>            # for maintenance tasks
 A spec-only branch adds a `-spec` suffix, so the base name stays free for implementation (see the
 `create-feature-branch` skill).
 
-**Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/):
-`type(scope): summary`, with the types `feat`, `fix`, `chore`, `docs`, `refactor`, `ci` and `test`.
-Scope names the affected package or area (e.g., `tracker-core`, `udp-protocol`, `ci`, `docs`).
+**Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/). The
+message structure, the commit types and when to name a scope are in the `commit-changes` skill
+(`.claude/skills/commit-changes/SKILL.md`).
 
 **Branch strategy**:
 

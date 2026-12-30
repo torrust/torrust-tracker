@@ -456,7 +456,9 @@ mod tests {
         roots
             .add(rustls::pki_types::CertificateDer::from_pem_slice(TEST_CERTIFICATE).expect("the test certificate should parse"))
             .expect("the test certificate should be a valid root");
-        let client_config = rustls::ClientConfig::builder()
+        let client_config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
+            .with_safe_default_protocol_versions()
+            .expect("aws-lc-rs should support the default protocol versions")
             .with_root_certificates(roots)
             .with_no_client_auth();
         let server_name = rustls::pki_types::ServerName::try_from("127.0.0.1").expect("an IP address is a valid server name");
@@ -613,13 +615,13 @@ mod tests {
     const TEST_CERTIFICATE: &[u8] = include_bytes!("../tests/fixtures/https-health-check-cert.pem");
     static RUSTLS_CRYPTO_PROVIDER: Once = Once::new();
 
-    /// Selects `ring` as the process-level provider: with more than one provider enabled in the
+    /// Selects `aws-lc-rs` as the process-level provider: with more than one provider enabled in the
     /// workspace, Rustls cannot choose one itself.
     fn install_rustls_crypto_provider() {
         RUSTLS_CRYPTO_PROVIDER.call_once(|| {
-            rustls::crypto::ring::default_provider()
+            rustls::crypto::aws_lc_rs::default_provider()
                 .install_default()
-                .expect("ring should be the Rustls crypto provider for the tests");
+                .expect("aws-lc-rs should be the Rustls crypto provider for the tests");
         });
     }
 
