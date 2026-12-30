@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one per inline thread. The two summary comments of `greptile-apps[bot]` have no finding.
+Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one per inline thread. Review 6565024055 of `coderabbitai[bot]` (`COMMENTED`) holds two more, F5 and F6. The summary comment of `greptile-apps[bot]` has no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -54,6 +54,8 @@ Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one 
 | F2 | review-finding:pr-3448-f2 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3448-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3448-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3448-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3448-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -109,10 +111,37 @@ Review 6564242247 of `coderabbitai[bot]` (`COMMENTED`) holds four findings, one 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5101354514
 
+### F5 - The append-only sentences forbid the edits that D6 allows
+
+- PR number: 3448
+- Source review ID: 6565024055
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5101939063
+- Concern: The issue and EPIC templates say to never change an entry, and the agent-report template says that an earlier entry cannot be edited, but D6 allows an edit before the push. A pointer does not limit those sentences.
+- Solution: D6 part 5 and T12 now say that these sentences hold from the push on. The implementation chooses the words.
+- Current-tree verification: Read the Progress Log section of `docs/templates/ISSUE.md` and `docs/templates/EPIC.md` and the opening note of `docs/templates/AGENT-REVIEW-REPORTS.md`, then the changed T12 row.
+- Resolution reference: docs(issues): [#2980] limit the bans on changing a log entry to pushed entries
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5101982919
+
+### F6 - A correction that is not committed passes the check
+
+- PR number: 3448
+- Source review ID: 6565024055
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5101939081
+- Concern: The check reads the working tree, so it can print nothing while the commit to be pushed still holds the id.
+- Solution: The text for the home asks to commit the correction and to run the check again before the push. M6 also searches the committed file.
+- Current-tree verification: The snippet runs `grep` on the files of the working tree; in the scratch clone it printed nothing after an edit that was not committed.
+- Resolution reference: docs(issues): [#2980] ask to commit a log correction before the check runs again
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3448#discussion_r5101983286
+
 ## Processing Log
 
 - 2026-12-30 18:04 UTC - Started audit for review 6564242247. The four fixes are committed, one signed commit per finding.
 - 2026-12-30 18:04 UTC - Pushed the four fixes (head subject `docs(issues): [#2003] say in row 26 that issue 3073 is closed`), updated the description, replied on the threads of F1 to F4 and resolved them as the PR author. The thread list after that shows 4 of 4 resolved.
+- 2026-12-30 19:05 UTC - Round 2: review 6565024055 holds F5 and F6. Both were fixed in signed commits and pushed (head subject `docs(issues): [#2980] ask to commit a log correction before the check runs again`), then answered on their threads and resolved as the PR author. The thread list after that shows 6 of 6 resolved. The introduction of Findings now names both reviews.
 
 Append entries only, each at the end of this section, above `## Completion Rules`. If an entry was
 rewritten in place, restore the prior entries, then append a correction that names the rewritten
