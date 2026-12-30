@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-last-updated-utc: "2026-12-28 10:39"
+issue-spec: docs/issues/closed/3312-2003-record-working-rules-in-guidance/ISSUE.md
+last-updated-utc: "2026-12-29 09:32"
 ---
 
 # Manual Verification Evidence
