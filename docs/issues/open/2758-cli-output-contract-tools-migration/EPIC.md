@@ -6,7 +6,7 @@ epic: null
 github-issue: 2758
 spec-path: docs/issues/open/2758-cli-output-contract-tools-migration/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-30 12:08"
+last-updated-utc: "2026-12-30 12:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -117,7 +117,7 @@ for its predecessors because it shares files with them (`console/tracker-client/
 Issues 12 and 13 were added after the #2768 leftovers, and the maintainer set the order of the remaining work:
 
 - **Schedule:** issue 12 (#3004, a bug) first, then issue 7 (#2766), issue 15 (#3125, a bug), issue 10 (#2769), issue 13 (#3006), issue 14 (#3122), issues 4 (#2763) and 8 (#2767), and issue 11 (#2770) last.
-- **Issues 14 and 15** are follow-ups of issue 7 that the maintainer added on 2026-12-02. Issue 15 is a bug, so it goes next. Issue 14 changes the same files as issue 13, so it runs after it. A third follow-up of issue 7, #3124 (a shared crate for the output contract), stays outside the EPIC.
+- **Issues 14 and 15** are follow-ups of issue 7 that the maintainer added on 2026-12-02. Issue 15 was a bug, so it went first; it is done, and issue 10 (#2769) goes next. Issue 14 changes the same files as issue 13, so it runs after it. A third follow-up of issue 7, #3124 (a shared crate for the output contract), stays outside the EPIC.
 - **Why issue 12 is first:** bugs and security fixes go before other work, and no other implementation overlaps them.
 - **Merge constraint:** issue 13 must merge before issue 11, because both edit the contract ADR.
 - **Precedence:** this order is a schedule the maintainer set (one implementation session at a time, bugs first), not a file dependency. For the issues it lists, it takes precedence over the wave 1 rule that lets wave 1 issues run in parallel.
