@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-29 13:40"
+last-updated-utc: "2026-12-30 17:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -26,6 +26,7 @@ semantic-links:
     - docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md
     - docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
     - docs/issues/closed/3303-flaky-logging-debug-record-test/ISSUE.md
+    - docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
     - docs/issues/open/1840-improve-pr-workflow-performance-epic/EPIC.md
     - docs/issues/closed/2386-1840-self-hosted-runner-minimum-capacity/ISSUE.md
     - docs/issues/closed/2132-add-sigterm-to-main/native-shutdown-test-plan.md
@@ -123,6 +124,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 12 | #3171 - Fix the flaky UDP listener release test | `docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md` | DONE | Bug. `app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` failed 7 of 300 whole-binary runs with `AddrInUse`, never alone. T1 supports, without a direct observation, that a child process of a concurrent `tracker_checker` test holds an inherited copy of the socket for a moment. Fixed in PR 3289: an abandoned startup now returns and logs how its started components stopped, and three tests assert those outcomes instead of rebinding the port. Independent of the other orders. |
 | 13 | #2986 - Replace the fixed listener-start sleep in the tracker-core `TestEnv` | `docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md` | DONE | Task. Removes the 100 ms sleep in `TestEnv::run_jobs`: the listeners subscribe before they are spawned, so buffered events reach them. Proved by a test that publishes right after `started()` and by repeated runs. Linked as a subissue by the maintainer on 2026-12-11. |
 | 14 | #3303 - Fix the flaky `bootstrap::logging` debug-record test | `docs/issues/closed/3303-flaky-logging-debug-record-test/ISSUE.md` | DONE | Bug, found by the repeated runs of order 12. `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` failed 2 of 1000 runs of the lib test binary built with `--workspace --all-features`. The cause is process-global state (rule 5): `tracing` keeps one maximum level per process, and a test that reloads its level can leave a stale one for another test. The order 2 audit (G3) covers the global subscriber and the captured-log buffer, not this level. Gates AC2. Fixed in PR 3309: every test of the lib test binary that installs a subscriber holds one lock; a stress test fails without it, and 2 x 1000 runs of the binary had no failure. Independent of the other orders. |
+| 15 | #3449 - Stop the announce port parity test from binding the default health-check port | `docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md` | TODO | Bug, found on 2026-12-29 by a failed pre-push run. `tests/protocol/announce_port_parity.rs`, added on 2026-12-11 after the order 2 audit, writes a tracker configuration with no `[health_check_api]` section, so its tracker binds the default `127.0.0.1:1313` and the test fails with `AddrInUse` for as long as another process holds that port: another run of the test, a tracker with the default configuration, or the E2E runner, which publishes host port `1313` (order 3). Reproduced on 2026-12-30: 97 of 100 pairs of the binary started at the same time had one failure, and with the default ports held it is the only test of the workspace that fails. Tracked as a sub-issue of this EPIC at the maintainer's decision of 2026-12-30 ("New sub-issue", given in a Claude Code session). Gates AC2. The fix puts the health-check API on port `0` and adds a guard to the shared test fixture. Independent of the other orders. |
 
 ## Delivery Strategy
 
@@ -147,6 +149,11 @@ which runs each test in its own process. Such runs are, for example, the `cargo 
 pre-push hook, of `testing.yaml` and of `deployment.yaml`, which runs on `releases/v*` branches and
 gates publishing, and the `cargo llvm-cov` runs of `coverage.yaml` and `generate_coverage_pr.yaml`. AC2 covers both suites, so order 14 gates it. It is
 independent of every other order.
+Order 15 is a test that binds a default fixed address, `127.0.0.1:1313`, because its configuration
+leaves the health-check API out. It fails for as long as any process on the machine holds that
+port, under nextest and under `cargo test` alike, so it gates AC2. The order 2 audit could not
+find it: the test was added afterwards. It is independent of every other order; order 3 removes
+one of the processes that hold the port, not the defect.
 
 Test isolation rules (apply to every subissue):
 
@@ -400,10 +407,12 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-28 11:09 UTC - Claude Code (Claude Fable 5.2) - Review of PR #3376 by da2ce7. Decisions section: the #2906 decision of 2026-12-25 moved to its place in date order, after the one of 2026-11-26, and the maintainer's decision of 2026-12-28 on the test's own guard added. Risks: the sentence on tests off Linux names the Windows-specific UDP server tests that CI runs.
 - 2026-12-28 19:04 UTC - Claude Code (Claude Sonnet 5.6) - Order 6 (#2906) is DONE: PR #3376 merged and its spec moved to `docs/issues/closed/`. Order 6 no longer holds back the AC2 reruns; a process that holds one of its ports on `0.0.0.0` would still fail the test.
 - 2026-12-29 13:40 UTC - Claude Code (Claude Fable 5.2) - AC1 is DONE again: the maintainer linked order 14 (#3303) as a sub-issue of #2392 on 2026-12-25. The sub-issue list was checked on GitHub on 2026-12-29: it holds the 14 orders of the Subissues table. The AC1 box is ticked by the checker of the links, not by their author.
+- 2026-12-30 17:04 UTC - Claude Code (Claude Fable 5.2) - Added order 15: `tests/protocol/announce_port_parity.rs` binds the default health-check address `127.0.0.1:1313` and fails while another process holds it (found on 2026-12-29, reproduced on 2026-12-30). The maintainer decided on 2026-12-30, in a Claude Code session, with the words "New sub-issue", that the bug is tracked as a sub-issue of this EPIC and not as a standalone issue. Its draft spec is `docs/issues/drafts/2392-test-binds-default-health-check-port/ISSUE.md`. AC1 is TODO again until the GitHub issue exists and is linked; the AC2 evidence says that order 15 gates it. AC4 stays DONE: the test was added after the audit, and the finding is tracked by this subissue.
+- 2026-12-30 17:47 UTC - Claude Code (Claude Fable 5.2) - Order 15 is GitHub issue #3449, created on 2026-12-30 after the maintainer approved its draft ("Approve, create issue", given in a Claude Code session). Its spec moved to `docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md`; the path in the entry before this one was the draft's. AC1 stays TODO until the maintainer links #3449 as a sub-issue of #2392.
 
 ## Acceptance Criteria
 
-- [x] AC1: All required subissues are created and linked, and #1419 is linked as an existing
+- [ ] AC1: All required subissues are created and linked, and #1419 is linked as an existing
   subissue.
 - [ ] AC2: The full nextest suite and the full `cargo test --workspace --all-features` run both run
   repeatedly without failures caused by shared resources.
@@ -418,8 +427,8 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | DONE | GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. The maintainer linked order 14 (#3303) on 2026-12-25; the sub-issue list of #2392 was checked on GitHub on 2026-12-29 and holds all 14 orders. |
-| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that made the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14, fixed in PR #3309. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Order 6 is done (PR #3376). Stays TODO until both suites have been rerun. No subissue owns the reruns yet: #3303 reruns only the `torrust-tracker` lib test binary, and #2906 one integration-test binary. |
+| AC1 | TODO | GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. The maintainer linked order 14 (#3303) on 2026-12-25; the sub-issue list of #2392 was checked on GitHub on 2026-12-29 and holds all 14 orders. Order 15 was added on 2026-12-30: its GitHub issue #3449 was created the same day, and AC1 is TODO until the maintainer links it as a sub-issue. |
+| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that made the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14, fixed in PR #3309. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Order 6 is done (PR #3376). Stays TODO until both suites have been rerun. No subissue owns the reruns yet: #3303 reruns only the `torrust-tracker` lib test binary, and #2906 one integration-test binary. Order 15, found on 2026-12-29, gates AC2 too: until it is done, a rerun fails whenever another process on the machine holds port `1313`. |
 | AC3 | TODO | Orders 3 and 4 `manual-verification-evidence.md` |
 | AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. The inventory does not list the process-wide `tracing` maximum level of order 14 (its finding G3 covers the global subscriber and the captured-log buffer); AC4 stays DONE because order 14 now tracks it. |
 | AC5 | TODO | Documentation PR of Phase 4; no subissue owns it yet |
