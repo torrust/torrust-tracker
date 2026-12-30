@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-30 17:58"
+last-updated-utc: "2026-12-30 18:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -209,7 +209,7 @@ Review steps, written in the skills:
 | `open-pull-request`                      | Say in the pull request body which fragment the pull request adds, or that none is needed.                                                    | Subissue 4    |
 | `review-pr`, `review-task`               | Ask whether the diff changes something a user can see while the specification says that no note is needed. Only a reviewer can judge this.    | Subissue 4    |
 | `cleanup-completed-issues`               | Before archiving, confirm that the fragment exists and that the roadmap row is still right.                                                   | Subissue 5    |
-| `commit-changes`, `open-pull-request`    | Mark a breaking change with `!` and a `BREAKING CHANGE` footer, in the commit and in the pull request title.                                  | Subissue 6    |
+| `commit-changes`, `open-pull-request`    | Mark a breaking change with `!` in the commit subject and in the pull request title, which stays a single line, and with a `BREAKING CHANGE` footer in the commit message only. | Subissue 6    |
 | `release-new-version`                    | Assemble the notes, generate the changelog, and move the roadmap to the next release.                                                         | Subissues 4, 6 |
 
 ## Subissues
