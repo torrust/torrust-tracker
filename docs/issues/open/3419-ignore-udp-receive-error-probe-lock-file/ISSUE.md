@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-review
 priority: p3
 epic: null
 github-issue: 3419
 spec-path: docs/issues/open/3419-ignore-udp-receive-error-probe-lock-file/ISSUE.md
-branch: "3419-ignore-udp-receive-error-probe-lock-file-spec"
-related-pr: 3420
-last-updated-utc: "2026-12-29 10:49"
+branch: "3419-ignore-udp-receive-error-probe-lock-file"
+related-pr: 3423
+last-updated-utc: "2026-12-29 12:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -71,7 +71,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                             | Notes / Expected Output                                                   |
 | --- | ------ | -------------------------------- | ------------------------------------------------------------------------- |
-| T1  | TODO   | Add `.gitignore` to probe folder | `git check-ignore -v` names the new rule for the probe's `Cargo.lock` |
+| T1  | DONE   | Add `.gitignore` to probe folder | `git check-ignore -v` names the new rule for the probe's `Cargo.lock` |
 
 ## Commit Points
 
@@ -86,14 +86,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Folder-style spec drafted in `docs/issues/drafts/`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Committer verified spec progress is up to date before commit
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Committer verified spec progress is up to date before commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -101,13 +101,16 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-29 10:15 UTC - Agent (Claude Sonnet 5.6) - Drafted the spec after reproducing the bug - `manual-verification-evidence.md` V1
 - 2026-12-29 10:45 UTC - Agent (Claude Sonnet 5.6) - Maintainer approved the draft; issue #3419 created and the spec moved to `docs/issues/open/`; spec-only PR first (default)
 - 2026-12-29 10:49 UTC - Agent (Claude Sonnet 5.6) - Opened the spec-only pull request #3420
+- 2026-12-29 11:55 UTC - Agent (Claude Sonnet 5.6) - Added the ignore rule and rechecked (V2); no retrospective: nothing deviated from the plan
+- 2026-12-29 12:02 UTC - Agent (Claude Sonnet 5.6) - Pre-push checks passed and the fix pull request #3423 was opened
+- 2026-12-29 12:21 UTC - Agent (Claude Opus 5.6) - Repeated the AC1 check with the `.gitignore` committed, after a review finding on #3423: `git status --short` prints nothing - `manual-verification-evidence.md` V3
 
 ## Acceptance Criteria
 
-- [ ] AC1: after `cargo machete --with-metadata`, `git status --short` shows no file in the probe folder
-- [ ] `linter all` exits with code `0`
-- [ ] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] AC1: after `cargo machete --with-metadata`, `git status --short` shows no file in the probe folder
+- [x] `linter all` exits with code `0`
+- [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -121,13 +124,13 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps                                                                                 | Expected Result                        | Status | Evidence                                 |
 | --- | -------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ------ | ---------------------------------------- |
-| M1  | Recheck  | Delete the probe's `Cargo.lock`, run `cargo machete --with-metadata`, then `git status --short` | The lock file exists and is not listed | TODO   | `manual-verification-evidence.md` section V2 |
+| M1  | Recheck  | Delete the probe's `Cargo.lock`, run `cargo machete --with-metadata`, then `git status --short` | The lock file exists and is not listed | DONE   | `manual-verification-evidence.md` sections V2 and V3 |
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
+| AC1   | DONE                   | Reviewer recheck 2026-12-29 11:56 UTC: lock file written by `cargo machete --with-metadata`, not listed by `git status --short`; `git check-ignore -v` names the new rule. Repeated 2026-12-29 12:21 UTC with the `.gitignore` committed: `git status --short` prints nothing (`manual-verification-evidence.md` V3) |
 
 ## Risks and Trade-offs
 
@@ -135,7 +138,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: none needed; the fix is the planned one-line ignore rule and nothing deviated from the plan.
 
 ## References
 
