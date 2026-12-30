@@ -21,8 +21,8 @@ It comes from the [cryptography audit][audit] of December 2026. Every statement 
 code, to a finding of that audit, or to one of the audit's [sources][sources] (cited as S1, S2
 and so on).
 
-> **State of this page:** it describes the `develop` branch at commit `51cbcb139` (2026-12-29).
-> Three changes are decided for the next major release (4.0.0) and are **not merged yet**. They
+> **State of this page:** it describes the `develop` branch at commit `494ee26ed` (2026-12-30).
+> Two changes are decided for the next major release (4.0.0) and are **not merged yet**. They
 > are marked "Planned before 4.0.0" and listed in [Planned before 4.0.0](#planned-before-400).
 
 To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not open a public issue.
@@ -49,10 +49,10 @@ To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not ope
   UDP tracker does not support private access ([`src/app.rs`][code-app]).
 - **The health check API has no TLS option** ([finding 11][f11]). Its response includes the
   `public_url` of each service.
-- **Database connections are not protected by default.** The configuration has no TLS setting
-  for MySQL and PostgreSQL. The driver uses TLS only when the server offers it, falls back to
-  plain text, and does not verify the server certificate ([finding 01][f01], S9, S10, S12).
-  SQLite, the default driver, has no network connection.
+- **A database connection is protected only as far as the TLS mode you choose.** For MySQL and
+  PostgreSQL only `verify_full` verifies both the certificate chain and the host name of the server
+  ([database-tls.md](../database-tls.md), [finding 01][f01]). SQLite, the default driver, has no
+  network connection.
 - **The keys of a private tracker are stored as they are** in the database, and they travel in
   the path of the announce URL ([finding 08][f08]). Anyone who can read the database or a backup
   can use every key.
@@ -136,12 +136,11 @@ anyone on the network path can read it.
 ### 4. Protect the Database
 
 - **SQLite:** there is no network connection. Protect the database file and its backups.
-- **MySQL and PostgreSQL, today:** the tracker cannot require or verify TLS
-  ([finding 01][f01]). Treat the connection as readable and changeable by anyone on the network
-  path between the tracker and the database, including the password exchange.
-- **MySQL and PostgreSQL, planned before 4.0.0:** a mandatory TLS `mode` for the database, with
-  no default. `verify_full` is the mode that protects against someone in the middle (S12). See
-  [Planned before 4.0.0](#planned-before-400).
+- **MySQL and PostgreSQL:** set `mode` in the `[core.database.tls]` table. It is mandatory and has
+  no default ([finding 01][f01]). Use `verify_full`: it is the only mode that protects against
+  someone in the middle (S12). `preferred` can fall back to plain text, and `required` encrypts but
+  does not verify the server. The modes, the CA file and worked examples are in
+  [database-tls.md](../database-tls.md).
 - **Private trackers:** the keys are stored as they are, so a leak of the database is a leak of
   the access to the tracker ([finding 08][f08]). That includes its dumps and its backups.
 
@@ -159,14 +158,18 @@ commit this page describes.** The details can change until each change is merged
 
 | Change                                                                                             | What it means for you                                                                                    | Finding           |
 | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------- |
-| The database TLS `mode` becomes mandatory for MySQL and PostgreSQL                                 | The tracker does not start with those drivers until you choose a mode                                    | [finding 01][f01] |
 | TLS 1.3 becomes the default minimum version, with an option to allow TLS 1.2                       | Clients that only speak TLS 1.2 are refused unless you allow them                                        | [finding 03][f03] |
 | The REST API stops accepting the token in the `token` query parameter                              | Only the `Authorization` header works                                                                    | [finding 07][f07] |
 
-A fourth change of the release plan is already merged: the container build installs a fixed
-version of the `cargo-binstall` installer and checks its SHA-256 checksum
-([`Containerfile`][code-containerfile], [finding 10][f10]). It protects the build of the release
-image, and you have nothing to do.
+Two other changes of the release plan are already merged:
+
+- The database TLS `mode` is mandatory for MySQL and PostgreSQL
+  ([Protect the Database](#4-protect-the-database)). An installation that uses one of those drivers
+  must choose a mode before it upgrades
+  ([migration guide](../../packages/configuration/docs/migrate-v2-to-v3.md)).
+- The container build installs a fixed version of the `cargo-binstall` installer and checks its
+  SHA-256 checksum ([`Containerfile`][code-containerfile], [finding 10][f10]). It protects the build
+  of the release image, and you have nothing to do.
 
 ## Known Gaps
 

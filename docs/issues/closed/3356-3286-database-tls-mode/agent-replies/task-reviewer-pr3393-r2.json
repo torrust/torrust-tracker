@@ -1,0 +1,26 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-sonnet-5-6",
+  "subject": "pr3393",
+  "round": 2,
+  "created-utc": "2026-12-30 08:34",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Narrow second round: the criterion 'Documentation is updated when behavior/workflow changes' now passes. The corrected operator guide agrees with the code and docs/database-tls.md, and no other current operator or developer documentation was found saying that database TLS cannot be set. AC1 to AC12 keep the results of round 1 and were not rechecked. All changes reviewed are uncommitted.",
+  "findings": [
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness (EPIC.md 'What Was Found', cryptography-inventory.md row 5, findings/01 'Problem' and 'Where')",
+      "description": "These still describe database connections without a TLS mode, in the present tense. They are the audit's record: the inventory states commit 5664eb176 and finding 01 has the status 'Fix implemented', so they do not fail the criterion. Remediation, optional: say in EPIC.md 'What Was Found' that finding 01 is fixed."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "Documentation is updated when behavior/workflow changes: PASS.",
+    "docs/security/operator-guide.md, 'What the Tracker Does Not Protect', 'Protect the Database' and the merged-changes list: the mandatory mode with no default, the behaviour of verify_full, preferred and required, and the refusal to start match database/tls.rs, databases/tls.rs and docs/database-tls.md.",
+    "The guide now names commit 494ee26ed; `git diff 51cbcb139 494ee26ed` shows no change in packages/axum-server or the REST API packages, so the two remaining planned rows were not merged by then.",
+    "A recursive grep of Markdown, TOML, Rust and YAML files for database TLS statements found no other stale one outside dated audit, issue and PR-review records.",
+    "The finding 01 and EPIC links to the archived specification have the right relative depth; `linter all` exited 0 with the edits of this review.",
+    "Round 1 Minor findings: the Completion Review line is filled, and the progress log of 2026-12-30 08:35 says the test design reviews were not recorded."
+  ]
+}

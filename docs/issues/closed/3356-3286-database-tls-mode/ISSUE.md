@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: enhancement
-status: in-progress
+status: done
 priority: p1
 epic: 3286
 github-issue: 3356
-spec-path: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
+spec-path: docs/issues/closed/3356-3286-database-tls-mode/ISSUE.md
 branch: "3356-database-tls-mode"
 related-pr: 3393
-last-updated-utc: "2026-12-28 14:20"
+last-updated-utc: "2026-12-30 08:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -43,8 +43,8 @@ semantic-links:
 # Issue #3356 - Require an explicit TLS mode for MySQL and PostgreSQL connections
 
 **Parent EPIC:** #3286 - Audit the tracker's cryptography and prepare it for post-quantum
-migration: [EPIC.md](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md). This issue is its
-[finding 01](../3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md).
+migration: [EPIC.md](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md). This issue is its
+[finding 01](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md).
 
 ## Goal
 
@@ -184,7 +184,7 @@ it does not replace them (`sqlx-core-0.8.6/src/net/tls/tls_native_tls.rs`,
 private CA file to be the only trusted root. It must also say that this will change: in the
 `sqlx` fix named in D7, an explicit CA file replaces the built-in roots instead of being added
 to them (read in the [research](../../../research/20261228-database-tls-ca-certificates/README.md), not run).
-[Finding 04](../3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
+[Finding 04](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
 changes the default roots when the driver moves to `rustls`; this issue only makes the trust
 setting explicit first, as that finding asks.
 
@@ -457,14 +457,14 @@ Arrange-Act-Assert comparison and record the review in the task evidence. Sign e
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -475,12 +475,12 @@ the model that produced them.
 - 2026-12-11 12:22 UTC - Claude Code (Claude Fable 5.2) - Drafted the specification from finding
   01 of the cryptography audit. The design points were settled by reading the `sqlx` 0.8.6
   source and the tracker code at commit `f7a20180c`. Nothing was run. -
-  [finding 01](../3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md)
+  [finding 01](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md)
 - 2026-12-14 20:12 UTC - Claude Code (Claude Fable 5.2) - Made the draft a subissue of EPIC #3286,
   created on 2026-12-14, and renamed its folder with the EPIC prefix. - [Open Questions](#open-questions)
 - 2026-12-22 17:39 UTC - Claude Code (Claude Fable 5.2) - Pointed the links at the EPIC's new
   folder in `docs/issues/open/`, after pull request #3287 moved it, including the link of the
-  first entry of this log. - [EPIC.md](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)
+  first entry of this log. - [EPIC.md](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)
 - 2026-12-25 12:57 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft as
   written, with both proposals (D6 and D8). Created issue #3356 and moved the specification to
   `docs/issues/open/`, which also changed the relative links of the earlier entries. The request
@@ -512,40 +512,52 @@ the model that produced them.
   held: the URL carries the settings and `verify_full` works, so no ADR is needed. No retrospective:
   no material design change. - [manual-verification-evidence.md](manual-verification-evidence.md)
 - 2026-12-28 14:20 UTC - Claude Code (Claude Sonnet 5.6) - Opened the implementation pull request #3393. - PR #3393
+- 2026-12-30 08:30 UTC - Claude Code task-reviewer (Claude Sonnet 5.6) - Reviewed the whole
+  specification after the merge of pull request #3393: AC1 to AC12 pass. The review fails on one
+  documentation gap: `docs/security/operator-guide.md` still says that the tracker cannot require
+  or verify database TLS, so the documentation checkbox stays open. -
+  [reply](agent-replies/task-reviewer-pr3393-r1.json)
+- 2026-12-30 08:35 UTC - Claude Code (Claude Sonnet 5.6) - Close-out after PR #3393 merged and
+  closed the issue. Corrected `docs/security/operator-guide.md`, which the review found still
+  describing no database TLS setting. Archived the specification to `docs/issues/closed/`. The
+  test design reviews that the Commit Points section asks for were not recorded. - PR #3393
+- 2026-12-30 08:34 UTC - Claude Code task-reviewer (Claude Sonnet 5.6) - Second review, of the documentation
+  criterion only: the corrected operator guide agrees with the code and with `docs/database-tls.md`,
+  so the criterion passes. - [reply](agent-replies/task-reviewer-pr3393-r2.json)
 
 ## Acceptance Criteria
 
-- [ ] AC1: A configuration with the `mysql` or `postgresql` driver and no `mode` does not load.
+- [x] AC1: A configuration with the `mysql` or `postgresql` driver and no `mode` does not load.
       The error says what is missing, lists the five modes, recommends `verify_full` and points
       to the documentation. The tracker exits without opening a connection.
-- [ ] AC2: Every row of the D3 table is rejected with the error it describes.
-- [ ] AC3: A `sqlite3` configuration, and a configuration without `[core.database]`, load and
+- [x] AC2: Every row of the D3 table is rejected with the error it describes.
+- [x] AC3: A `sqlite3` configuration, and a configuration without `[core.database]`, load and
       run as before, with no new field.
-- [ ] AC4: For each mode and each driver, the driver's parsed options hold the mode of the D4
+- [x] AC4: For each mode and each driver, the driver's parsed options hold the mode of the D4
       table, and `ca_cert_path` reaches the driver as the root certificate.
-- [ ] AC5: A database name that contains query-like text does not change the parsed mode, and
+- [x] AC5: A database name that contains query-like text does not change the parsed mode, and
       `PGSSLMODE` in the environment does not change it either.
-- [ ] AC6: With the `postgresql` driver, the tracker does not start when `PGSSLROOTCERT`,
+- [x] AC6: With the `postgresql` driver, the tracker does not start when `PGSSLROOTCERT`,
       `PGSSLCERT` or `PGSSLKEY` is set, and the error names the variable.
-- [ ] AC7: The tracker does not start when `ca_cert_path` cannot be read, or when the file does
+- [x] AC7: The tracker does not start when `ca_cert_path` cannot be read, or when the file does
       not hold exactly one certificate, and the error names the path.
-- [ ] AC8: The tracker logs one warning at startup for `disabled`, `preferred` and `required`,
+- [x] AC8: The tracker logs one warning at startup for `disabled`, `preferred` and `required`,
       and none for `verify_ca` and `verify_full`.
-- [ ] AC9: Every case of the D10 tables passes against real MySQL and PostgreSQL containers, in
+- [x] AC9: Every case of the D10 tables passes against real MySQL and PostgreSQL containers, in
       the database compatibility workflow.
-- [ ] AC10: The packaged MySQL and PostgreSQL container configurations have no `tls` table, and
+- [x] AC10: The packaged MySQL and PostgreSQL container configurations have no `tls` table, and
       a container started with only the driver variable exits with the AC1 error. The qBittorrent
       E2E runs for MySQL and PostgreSQL pass with an explicit mode.
-- [ ] AC11: `docs/database-tls.md` exists and is linked from `docs/index.md`, `docs/containers.md`
+- [x] AC11: `docs/database-tls.md` exists and is linked from `docs/index.md`, `docs/containers.md`
       and the migration guide. The migration guide says the change is breaking for MySQL and
       PostgreSQL installations.
-- [ ] AC12: Finding 01 and the EPIC's list of subissues link this issue, and the status of
+- [x] AC12: Finding 01 and the EPIC's list of subissues link this issue, and the status of
       finding 01 says the fix is implemented.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -594,18 +606,18 @@ so running it by hand is the verification.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   | Unit tests in `database/tls.rs`; V1 |
-| AC2   | TODO                   | Unit tests in `database/tls.rs`, one per row of D3 |
-| AC3   | TODO                   | Existing SQLite and no-database tests of the workspace |
-| AC4   | TODO                   | `tls_url_tests` in `databases/setup.rs` |
-| AC5   | TODO                   | `tls_url_tests` in `databases/setup.rs` |
-| AC6   | TODO                   | Unit tests in `databases/tls.rs`; V6 |
-| AC7   | TODO                   | Unit tests in `databases/tls.rs` |
-| AC8   | TODO                   | Unit tests in `databases/tls.rs`; V6 |
-| AC9   | TODO                   | `tests/database_tls.rs` of `torrust-tracker-core`, run locally on MySQL 8.0 and 8.4 and PostgreSQL 14, 16 and 17; the workflow runs on the pull request |
-| AC10  | TODO                   | V2; tests in `src/bootstrap/config.rs`; the qBittorrent E2E runs are left to CI |
-| AC11  | TODO                   | `docs/database-tls.md` and the links to it |
-| AC12  | TODO                   | Finding 01 and the EPIC |
+| AC1   | DONE                   | Unit tests in `database/tls.rs`; V1 |
+| AC2   | DONE                   | Unit tests in `database/tls.rs`, one per row of D3 |
+| AC3   | DONE                   | Existing SQLite and no-database tests of the workspace |
+| AC4   | DONE                   | `tls_url_tests` in `databases/setup.rs` |
+| AC5   | DONE                   | `tls_url_tests` in `databases/setup.rs` |
+| AC6   | DONE                   | Unit tests in `databases/tls.rs`; V6 |
+| AC7   | DONE                   | Unit tests in `databases/tls.rs` |
+| AC8   | DONE                   | Unit tests in `databases/tls.rs`; V6 |
+| AC9   | DONE                   | `tests/database_tls.rs` of `torrust-tracker-core`, run locally on MySQL 8.0 and 8.4 and PostgreSQL 14, 16 and 17; the workflow runs on PR head `e76359968` (run 52521183583) passed the TLS tests on MySQL 8.0 and 8.4 and PostgreSQL 14 to 17 |
+| AC10  | DONE                   | V2; tests in `src/bootstrap/config.rs`; the qBittorrent E2E runs for MySQL and PostgreSQL passed in CI on PR head `e76359968` (run 52521183640) |
+| AC11  | DONE                   | `docs/database-tls.md` and the links to it |
+| AC12  | DONE                   | Finding 01 and the EPIC |
 
 ## Decisions
 
@@ -664,7 +676,7 @@ None. The question about one certificate in `ca_cert_path` is answered by decisi
 After implementation, compare the result with this specification. Record invalidated
 assumptions, material design changes, unexpected validation findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed; the progress log entry of 2026-12-28 14:15 UTC says why
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this specification's directory.
 - If no retrospective is needed, add a concise progress-log entry explaining why the work had no
@@ -676,10 +688,10 @@ assumptions, material design changes, unexpected validation findings, and reusab
 
 ## References
 
-- Finding: [finding 01](../3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md)
-- EPIC: [EPIC.md](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md) (Release Plan,
+- Finding: [finding 01](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md)
+- EPIC: [EPIC.md](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md) (Release Plan,
   sources S9, S10, S12, S26)
-- Related finding: [finding 04](../3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
+- Related finding: [finding 04](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
 - Research: [database TLS with operator-supplied CA certificates](../../../research/20261228-database-tls-ca-certificates/README.md)
 - Related PRs: #3217 (the audit draft)
 - [`sqlx` 0.8.6, `MySqlSslMode`](https://docs.rs/sqlx/0.8.6/sqlx/mysql/enum.MySqlSslMode.html)
