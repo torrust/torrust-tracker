@@ -9,7 +9,7 @@ github-issue: 3451
 spec-path: docs/issues/open/3451-running-query-time-bound/ISSUE.md
 branch: "3451-running-query-time-bound-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 17:50"
+last-updated-utc: "2026-12-30 17:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -489,6 +489,7 @@ messages with the narrow scope, signed with GPG.
 - 2026-12-30 17:50 UTC - Claude Code (Claude Fable 5.2) - Created GitHub issue #3451 and moved this specification from
   `docs/issues/drafts/running-query-time-bound/` to `docs/issues/open/3451-running-query-time-bound/`. GitHub did not
   store the issue type `Bug`, because the account that created the issue has no push access; a maintainer sets it
+- 2026-12-30 17:57 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3454
 
 ## Acceptance Criteria
 
@@ -593,5 +594,5 @@ changes, unexpected validation findings and reusable lessons.
 ## References
 
 - Related issues: #3121
-- Related PRs: #3123 (finding F2 of its review)
+- Related PRs: #3123 (finding F2 of its review); #3454 (this specification)
 - Related ADRs: see Architectural Decisions
