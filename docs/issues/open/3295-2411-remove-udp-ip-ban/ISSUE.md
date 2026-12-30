@@ -211,6 +211,17 @@ Two points from the same comparison need no decision:
   the Prometheus text format: `torrust-metrics` 0.2.0 leaves out a metric that has no sample
   (`metric_collection/prometheus.rs`). T8 therefore sets both ban metric families to `0` at start-up.
 
+One point came from the review of PR #3444 (`coderabbitai[bot]`, 2026-12-30) and is decided here as part
+of D5, for the maintainer to confirm in that pull request: the labels of
+`udp_tracker_server_requests_banned_total`. Today its samples carry the labels of the connection (the
+listener's binding and the client address family and type, `From<ConnectionContext> for LabelSet` in
+`packages/udp-core/src/event.rs`), and a series exists only after its first dropped datagram.
+`udp_tracker_server_ips_banned_total` has no labels. After this issue each family has one sample without
+labels, value `0`. A query that selects the counter by a label then returns no series instead of `0`, as it
+already does on a tracker that has banned nothing. The alternative, a zero sample for each earlier label
+combination, is not taken: the client-side labels cannot be listed in advance, and the family is removed in
+API v2. The ADR, the help text and the migration guide say so.
+
 ## Scope
 
 ### In Scope
@@ -352,7 +363,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T5  | TODO   | Remove the ban from `udp-server` and `udp-core`  | No ban check, service, listener or event left, and no code that updates a ban metric. The two `/metrics` families and the two `/stats` fields stay, at `0` (D5). `cargo machete` clean. Committed together with T6. |
 | T6  | TODO   | Remove the cleanup job and the wiring            | `udp_ban_cleanup` gone from the application and from the jobs documentation; shutdown order still documented. Committed together with T5. |
 | T7  | TODO   | Remove the configuration keys                    | v3 schema, default files, the `manual-torrent-cleanup-e2e` skill, migration guide, its section for the release notes (D7, with the response counters of D8) and the rejection test.                                                  |
-| T8  | TODO   | Keep the API v1 ban statistics at `0`            | `/stats` and `/metrics` list them with value `0` and the new help text; both `/metrics` families are set to `0` at start-up, because a metric without a sample is left out of the Prometheus text; EPIC #144 lists their removal for v2.    |
+| T8  | TODO   | Keep the API v1 ban statistics at `0`            | `/stats` and `/metrics` list them with value `0` and the new help text; both `/metrics` families are set to `0` at start-up, each as one sample without labels, because a metric without a sample is left out of the Prometheus text; a test checks that sample; EPIC #144 lists their removal for v2.    |
 | T9  | TODO   | Update the documentation and EPIC #2411          | The documents and the ADR amendments listed in the scope; a search of the whole tree for the ban finds only what AC5 allows; A8, A12 and A13 closed in the inventory, and A1 and the controls updated; if #3205 has not landed, its AC4, its "Order of the checks" design item and its other statements about event 5 with an invalid connection ID changed to "no reply" under `strict`, with no mention of counting for the ban, and with the event error kept under `disabled`.                                                  |
 | T10 | TODO   | Final recheck and acceptance review              | M1 and M2 after the last production change, naming the commit.                                                  |
 
@@ -427,7 +438,7 @@ affected scope, and sign every commit with GPG.
 - [ ] AC4: The tracker keeps no state per source address for invalid connection IDs.
 - [ ] AC5: No ban service, ban event, ban job or ban setting, and no code that updates a ban metric, remains in the code, the default configuration files, the skills or the documentation. The exceptions are: the ADRs, issue specs, resolved question records, reports and release notes that record history; the v2 configuration schema; the migration guide and the test that rejects a removed key (AC6); and the four API v1 statistics of D5.
 - [ ] AC6: A configuration file that still has a removed key is rejected with an error that names the key, and the migration guide says what to do.
-- [ ] AC7: `/stats` and `/metrics` still return the four ban statistics, in JSON and Prometheus text, with their names and types and value `0`; their help text and the API documentation say why they are `0` and that they are removed in API v2; the migration guide has the section from which the release notes are written (D7), which says so and names the response counters of D8; EPIC #144 lists their removal.
+- [ ] AC7: `/stats` and `/metrics` still return the four ban statistics, in JSON and Prometheus text, with their names and types and value `0`, each `/metrics` family as one sample without labels; their help text and the API documentation say why they are `0` and that they are removed in API v2; the migration guide has the section from which the release notes are written (D7), which says so and names the response counters of D8; EPIC #144 lists their removal.
 - [ ] AC8: The ADR records why the ban was removed and weighs the three directions of the observation; the old banning ADR has the status `Superseded by`, the ADR on client error texts has `Partly superseded by` with the replaced parts named, and each ADR that the scope lists for it has its amendment entry.
 - [ ] AC9: Cases A8, A12, A13 and A1, "Existing Controls" and "Why This Is Needed" of EPIC #2411 no longer count the ban as a protection.
 - [ ] `linter all` exits with code `0`

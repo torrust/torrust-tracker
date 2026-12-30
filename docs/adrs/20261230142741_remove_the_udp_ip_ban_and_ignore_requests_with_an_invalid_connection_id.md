@@ -125,6 +125,14 @@ breaking change, accepted for 4.0.0. The frozen v2 schema keeps its key.
   endpoints are part of API v1, so removing a field would break it. They keep their names and types
   in JSON and in Prometheus text; their help text says that the UDP IP ban was removed, that the
   value is therefore always `0`, and that the field is removed in API v2.
+- **Each `/metrics` family has one sample, without labels.** The banned-requests counter had one
+  series for each listener and client address family that had a dropped datagram, with the labels
+  of the connection; the banned-IPs gauge never had labels. A series existed only after its first
+  dropped datagram, so a tracker that had banned nothing reported none. Now nothing is dropped, and
+  each family reports a single `0` without labels, set at start-up. A query that selects the counter
+  by a label returns no series, as it did before on a tracker without bans; the sum over the family
+  is `0`. Zero samples for every earlier label combination are not kept: the client-side labels
+  cannot be listed in advance, and the family goes away in API v2.
 - **The error counters do not change.** `udp_tracker_server_errors_total` still counts an invalid
   connection ID in an announce and in a scrape, by request kind.
   `udp_tracker_server_connection_id_errors_total` still counts it in an announce only, because its
