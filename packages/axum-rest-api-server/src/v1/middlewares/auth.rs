@@ -15,7 +15,7 @@
 //! written to proxy, browser and server logs. A request with a `token` query parameter and no
 //! `Authorization` header is refused with a text that says to send the header. The server only
 //! looks for the name of the parameter, so it can tell an old client what to change, and never
-//! reads its value. A request with a valid header is served and the parameter is ignored.
+//! compares its value. A request with a valid header is served and the parameter is ignored.
 //!
 //! The token must be one of the `access_tokens` in the tracker
 //! [HTTP API configuration](torrust_tracker_configuration::v3_0_0::tracker_api::HttpApi).
