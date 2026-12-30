@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-30 16:58"
+last-updated-utc: "2026-12-30 17:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -109,7 +109,7 @@ The same sentences are in `process-pr-review` (steps 5, 7 and 9), so a fix chang
 
 ### Extra input: append-only logs and the commit-id rule
 
-This is item W10. It does not come from the seven retrospectives. The maintainer decided on 2026-12-30, in a working session and not in a GitHub comment, that this issue handles it. He has not chosen which rule gives way: that is decision D6. Checked on `develop` at `7b94e011a`.
+This is item W10. It does not come from the seven retrospectives. The maintainer decided on 2026-12-30, in a working session and not in a GitHub comment, that this issue handles it. On the same day he also chose which rule gives way for an entry that is already pushed (decision D6, part 1); the other parts of D6 are open. Checked on `develop` at `7b94e011a`.
 
 **Rule 1: a log is append-only.**
 
@@ -175,7 +175,7 @@ Without a rebase, the id becomes an ancestor of `develop` at the merge and is va
 
 ## Open Decisions
 
-The maintainer has not made these decisions. Each has options and a recommendation.
+The maintainer has not made these decisions, except part 1 of D6. Each has options and a recommendation.
 
 ### D1: W1, replies and the commit-id check
 
@@ -220,9 +220,9 @@ Recommendation: Option B. The fix chooses between status values that 310 audit r
 
 ### D6: W10, which rule gives way in a pushed log entry
 
-The decision has five parts.
+The decision has five parts. Part 1 is decided; parts 2 to 5 are open.
 
-**1. What happens to a branch commit id in an entry that is already pushed.**
+**1. What happens to a branch commit id in an entry that is already pushed.** Decided: Option B. The maintainer chose it on 2026-12-30, in the session chat, with the answer "Swap id for subject".
 
 - Option A: append-only wins. The id stays, and an appended correction gives the subject. The log is never edited. But the check prints the id before every later push, so it needs a documented exception, and authors learn to ignore its output. It would also block the gate that #2982 plans. After a rebase the id is dead text.
 - Option B: the id rule wins, as a narrow exception. The id is replaced in place by the commit subject, nothing else in the entry changes, and an appended entry names the entries touched. The check stays clean and the entry stays readable. But it is an exception to a rule that every new audit carries, and the edited entry itself does not show the edit: a reader needs the appended entry or the git history.
@@ -336,6 +336,7 @@ Each commit body names the items it closes and, for each, the retrospective sent
 - 2026-12-03 13:31 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Specification written after the GitHub issue, which was filed on 2026-11-19 without one, to synchronize the repository with GitHub. Not yet reviewed by the maintainer. Claims checked on `develop` at `939c3dd79`.
 - 2026-12-30 16:58 UTC - Claude Code (Claude Opus 5.6) - Added item W10, the conflict between append-only logs and the commit-id rule, with decision D6, task T12, AC7 and scenario M6. The maintainer decided on 2026-12-30, in a working session and not in a GitHub comment, that this issue handles the conflict; the choice between the options of D6 is open, and so are D1 to D5. The passages and the behaviour of the check were verified on `develop` at `7b94e011a` and in a scratch clone.
 - 2026-12-30 16:58 UTC - Claude Code (Claude Opus 5.6) - Updated two stale parts, with the maintainer's agreement in the session of 2026-12-30: #3073 is closed, so T2 no longer waits for it, and the W9b quote of the audit template follows its new wording. The full re-read of W1 to W7 stays in T2.
+- 2026-12-30 17:46 UTC - Claude Code (Claude Opus 5.6) - The maintainer decided part 1 of D6 on 2026-12-30, in the session chat ("Swap id for subject"): Option B, the id in a pushed log entry is replaced in place by the commit subject and an appended entry says so. This updates the first entry of 2026-12-30, which says that the choice is open. Parts 2 to 5 of D6 and D1 to D5 are still open. The implementation has not started.
 
 ## Acceptance Criteria
 
