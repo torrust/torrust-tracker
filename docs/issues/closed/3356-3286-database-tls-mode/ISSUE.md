@@ -9,7 +9,7 @@ github-issue: 3356
 spec-path: docs/issues/closed/3356-3286-database-tls-mode/ISSUE.md
 branch: "3356-database-tls-mode"
 related-pr: 3393
-last-updated-utc: "2026-12-30 08:34"
+last-updated-utc: "2026-12-30 08:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -43,8 +43,8 @@ semantic-links:
 # Issue #3356 - Require an explicit TLS mode for MySQL and PostgreSQL connections
 
 **Parent EPIC:** #3286 - Audit the tracker's cryptography and prepare it for post-quantum
-migration: [EPIC.md](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md). This issue is its
-[finding 01](../3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md).
+migration: [EPIC.md](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md). This issue is its
+[finding 01](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md).
 
 ## Goal
 
@@ -184,7 +184,7 @@ it does not replace them (`sqlx-core-0.8.6/src/net/tls/tls_native_tls.rs`,
 private CA file to be the only trusted root. It must also say that this will change: in the
 `sqlx` fix named in D7, an explicit CA file replaces the built-in roots instead of being added
 to them (read in the [research](../../../research/20261228-database-tls-ca-certificates/README.md), not run).
-[Finding 04](../3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
+[Finding 04](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
 changes the default roots when the driver moves to `rustls`; this issue only makes the trust
 setting explicit first, as that finding asks.
 
@@ -475,12 +475,12 @@ the model that produced them.
 - 2026-12-11 12:22 UTC - Claude Code (Claude Fable 5.2) - Drafted the specification from finding
   01 of the cryptography audit. The design points were settled by reading the `sqlx` 0.8.6
   source and the tracker code at commit `f7a20180c`. Nothing was run. -
-  [finding 01](../3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md)
+  [finding 01](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md)
 - 2026-12-14 20:12 UTC - Claude Code (Claude Fable 5.2) - Made the draft a subissue of EPIC #3286,
   created on 2026-12-14, and renamed its folder with the EPIC prefix. - [Open Questions](#open-questions)
 - 2026-12-22 17:39 UTC - Claude Code (Claude Fable 5.2) - Pointed the links at the EPIC's new
   folder in `docs/issues/open/`, after pull request #3287 moved it, including the link of the
-  first entry of this log. - [EPIC.md](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)
+  first entry of this log. - [EPIC.md](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md)
 - 2026-12-25 12:57 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft as
   written, with both proposals (D6 and D8). Created issue #3356 and moved the specification to
   `docs/issues/open/`, which also changed the relative links of the earlier entries. The request
@@ -688,10 +688,10 @@ assumptions, material design changes, unexpected validation findings, and reusab
 
 ## References
 
-- Finding: [finding 01](../3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md)
-- EPIC: [EPIC.md](../3286-cryptography-audit-and-post-quantum-readiness/EPIC.md) (Release Plan,
+- Finding: [finding 01](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/01-database-tls-not-enforced.md)
+- EPIC: [EPIC.md](../../open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md) (Release Plan,
   sources S9, S10, S12, S26)
-- Related finding: [finding 04](../3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
+- Related finding: [finding 04](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/04-database-driver-uses-openssl.md)
 - Research: [database TLS with operator-supplied CA certificates](../../../research/20261228-database-tls-ca-certificates/README.md)
 - Related PRs: #3217 (the audit draft)
 - [`sqlx` 0.8.6, `MySqlSslMode`](https://docs.rs/sqlx/0.8.6/sqlx/mysql/enum.MySqlSslMode.html)
