@@ -169,7 +169,7 @@ _For deployment, you **should** override the `api_admin_token` by using an envir
 
 ```sh
 # Generate a Secret Token:
-gpg --armor --gen-random 1 10 | tee ./storage/tracker/lib/tracker_api_admin_token.secret
+gpg --armor --gen-random 1 32 | tee ./storage/tracker/lib/tracker_api_admin_token.secret
 chmod go-rwx ./storage/tracker/lib/tracker_api_admin_token.secret
 
 # Override secret in configuration using an environmental variable:
