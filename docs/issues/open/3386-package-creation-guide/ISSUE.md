@@ -7,9 +7,9 @@ priority: p2
 epic: null
 github-issue: 3386
 spec-path: docs/issues/open/3386-package-creation-guide/ISSUE.md
-branch: "3386-package-creation-guide-spec"
-related-pr: 3389
-last-updated-utc: "2026-12-28 12:29"
+branch: "3386-package-creation-guide"
+related-pr: 3422
+last-updated-utc: "2026-12-29 12:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -80,8 +80,9 @@ These may need an edit when a package is added. The skill must say for each one 
 | Root `Cargo.toml` `default-members`                                                                                              | The crate is part of the tracker or its tests (tested inside the container image)                               |
 | `.dockerignore` allow line                                                                                                       | The crate is outside `packages/`, `console/`, `src/`, `tests/`                                                  |
 | `docs/packages.md` Package Catalog                                                                                               | Always (the table that matches the kind)                                                                        |
+| `docs/packages.md` directory trees (`packages/`, `console/`, `contrib/`)                                                         | A directory is added under one of them                                                                          |
 | `packages/AGENTS.md` layer diagram and per-layer notes                                                                           | The package belongs to a layer; a tool is added to the "not part of these layers" sentence                      |
-| `deny.toml` `[bans].deny` entries and `wrappers` lists                                                                           | The package is in a restricted layer, depends on a restricted crate, or has a self dev-dependency for `testing` |
+| `deny.toml` `[bans].deny` entries and `wrappers` lists                                                                           | The package is in a restricted layer or depends on a restricted crate                                           |
 | `docs/packages.md` forbidden-edge tables                                                                                         | A new `deny.toml` entry adds a new kind of forbidden edge                                                       |
 | `docs/media/packages/dependencies-workspace-packages.md`                                                                         | The package has normal dependencies on, or dependents among, workspace packages or external `torrust-*` crates  |
 | `Cargo.toml` and README ("Where it fits") of dependent packages                                                                  | Another package depends on the new one                                                                          |
@@ -384,10 +385,10 @@ This is the content contract for `SKILL.md`, not its final wording. "All" means 
 | 7    | The full text of the declared license in the package directory.                                                                                                                                                                                                       | Publishable                              |
 | 8    | Workspace membership with `add-workspace-member`: `members`, `default-members`, `.dockerignore`.                                                                                                                                                                      | All                                      |
 | 9    | Layer enforcement: add the `deny.toml` entry the layer needs, and add the crate to the `wrappers` list of every restricted crate it depends on; update the forbidden-edge table if a new edge kind appears.                                                           | Any kind: a crate in a restricted layer, or one that depends on a restricted crate |
-| 10   | Test support: a `testing` feature only under rules A or D of ADR `20261021190318` (a server environment, or a mock or fixture that other packages' tests use), with the path-only self dev-dependency, its `deny.toml` self entry and, when needed, its `cargo machete` ignore entry. | Server; library with a shared mock or fixture |
+| 10   | Test support: a `testing` feature only under rules A or D of ADR `20261021190318` (a server environment, or a mock or fixture that other packages' tests use), with the path-only self dev-dependency, its `deny.toml` self entry when the crate has a ban entry, and, when needed, its `cargo machete` ignore entry. | Server; library with a shared mock or fixture |
 | 11   | Documentation: Package Catalog row; `packages/AGENTS.md` diagram and notes; dependency diagram; `src/AGENTS.md` container table; README and `Cargo.toml` of dependents; `project-words.txt`.                                                                          | All (each item when it applies)          |
 | 12   | CI: nothing by default. A dedicated job needs a path filter in the workflow and in `ci-gate`. A crate that depends on the root crate is added to the list in `release-new-version`.                                                                                   | When it applies                          |
-| 13   | Verify: `cargo metadata --no-deps`, `cargo machete`, `cargo deny check bans`, `cargo test -p <crate>`, `cargo test --doc -p <crate>` only for a crate with a library target (Cargo rejects it for a binary-only crate), the container `recipe` build, `linter all`, the pre-commit script; for a publishable crate the packaging dry run.               | All                                      |
+| 13   | Verify: `cargo metadata --no-deps`, `cargo machete --with-metadata`, `cargo deny check bans`, `cargo test -p <crate>`, `cargo test --doc -p <crate>` only for a crate with a library target (Cargo rejects it for a binary-only crate), the container `recipe` build, `linter all`, the pre-commit script; for a publishable crate the workspace packaging check.               | All                                      |
 | 14   | First release: link to `docs/release-process/workspace-packages.md`.                                                                                                                                                                                                  | Publishable                              |
 
 ## Architectural Decisions
@@ -421,11 +422,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                    | Notes / Expected Output                                                                                                                                                                             |
 | --- | ------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T0  | TODO   | Compare this specification with the code | The tables of Background are checked against `develop` at the start of implementation and corrected here first. Also checks the state of the specifications that name `add-workspace-member` or `docs/packages.md` (#2981, #2982, #2594, #2763, #3124). |
-| T1  | TODO   | Write the skill                         | `SKILL.md` with the 14 steps and the two `references/` files; row in `.claude/skills/README.md`; skill validators pass. Verified by AC1 to AC4. Depends on T0.                                      |
-| T2  | TODO   | Add the design rule to `docs/packages.md` | A short section and the link to the skill. Verified by AC5. Depends on T1.                                                                                                                        |
-| T3  | TODO   | Replace duplicated procedure with links | `packages/AGENTS.md`, `add-workspace-member`, the header of `PACKAGE-README.md`, `semantic-links`. Verified by AC6. Depends on T1.                                                                  |
-| T4  | TODO   | Dry run of the skill                    | Scenarios M1 to M3; evidence in `manual-verification-evidence.md`; the skill is corrected where a step failed or was unclear. Depends on T1 to T3.                                                  |
+| T0  | DONE   | Compare this specification with the code | The tables of Background are checked against `develop` at the start of implementation and corrected here first. Also checks the state of the specifications that name `add-workspace-member` or `docs/packages.md` (#2981, #2982, #2594, #2763, #3124). |
+| T1  | DONE   | Write the skill                         | `SKILL.md` with the 14 steps and the two `references/` files; row in `.claude/skills/README.md`; skill validators pass. Verified by AC1 to AC4. Depends on T0.                                      |
+| T2  | DONE   | Add the design rule to `docs/packages.md` | A short section and the link to the skill. Verified by AC5. Depends on T1.                                                                                                                        |
+| T3  | DONE   | Replace duplicated procedure with links | `packages/AGENTS.md`, `add-workspace-member`, the header of `PACKAGE-README.md`, `semantic-links`. Verified by AC6. Depends on T1.                                                                  |
+| T4  | BLOCKED | Dry run of the skill                    | Scenarios M1 to M3; evidence in `manual-verification-evidence.md`; the skill is corrected where a step failed or was unclear. Depends on T1 to T3.                                                  |
 
 ## Commit Points
 
@@ -447,9 +448,9 @@ with GPG.
 - [x] Folder-style spec drafted in `docs/issues/drafts/package-creation-guide/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
@@ -465,6 +466,9 @@ with GPG.
 - 2026-12-28 12:07 UTC - Claude Code (Claude Fable 5.2) - Maintainer approved the draft; GitHub issue #3386 created; spec moved to `docs/issues/open/`. A spec-only pull request comes first.
 - 2026-12-28 12:15 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3389.
 - 2026-12-28 12:29 UTC - Claude Code (Claude Fable 5.2) - Addressed the first reviews of pull request #3389 (Greptile and CodeRabbit, five findings): steps 4, 9, 10 and 13 of the checklist corrected. Audit record: `docs/pr-reviews/pr-3389-review/PR-REVIEW.md`.
+- 2026-12-29 11:42 UTC - Claude Code (Claude Sonnet 5.6) - Implemented the skill, the design rule and the links. T0: `git diff` from `bd4d189bf` to `c794303fd` changes none of the artifacts the tables name except `tests/AGENTS.md`, and #2981, #2982, #2594, #2763 and #3124 are still open, so no correction was needed. Running M1 corrected two verification commands: `cargo machete --with-metadata` and the workspace packaging check replace `cargo machete` and `cargo publish --dry-run` for a single crate. M1 and M2 passed; M3 is blocked. AC7 waits for the follow-up issues, which do not exist yet. No retrospective: nothing else differed from the plan.
+- 2026-12-29 11:47 UTC - Claude Code (Claude Sonnet 5.6) - Opened the implementation pull request #3422.
+- 2026-12-29 12:09 UTC - Claude Code (Claude Sonnet 5.6) - Addressed the reviews of pull request #3422 (Greptile and CodeRabbit, nine findings). Audit record: `docs/pr-reviews/pr-3422-review/PR-REVIEW.md`.
 
 ## Acceptance Criteria
 
@@ -497,9 +501,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                                                                                                                                 | Expected Result                                                                                           | Status | Evidence                                     |
 | --- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Follow the skill for a publishable library | On a throwaway branch that is never pushed, create `packages/example-skill-check` reading only the skill and what it links; run every verification command of step 13 (stable Rust toolchain of the workspace).              | Every step can be done without another source; every command exits `0`; the branch is deleted afterwards. | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Follow the skill for an unpublished tool   | Same branch: create a `publish = false` binary crate under `packages/` and one under `contrib/dev-tools/`; run the `recipe` container build.                                                                                 | The skill says which steps are skipped; `cargo metadata` and the `recipe` build pass.                     | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | The request leads to the skill             | Start a fresh agent session with the request "create a new package for X" and no other hint; read which skill it loads first.                                                                                                | It loads `create-workspace-package`.                                                                      | TODO   | `manual-verification-evidence.md` section V3 |
+| M1  | Follow the skill for a publishable library | On a throwaway branch that is never pushed, create `packages/example-skill-check` reading only the skill and what it links; run every verification command of step 13 (stable Rust toolchain of the workspace).              | Every step can be done without another source; every command exits `0`; the branch is deleted afterwards. | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | Follow the skill for an unpublished tool   | Same branch: create a `publish = false` binary crate under `packages/` and one under `contrib/dev-tools/`; run the `recipe` container build.                                                                                 | The skill says which steps are skipped; `cargo metadata` and the `recipe` build pass.                     | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | The request leads to the skill             | Start a fresh agent session with the request "create a new package for X" and no other hint; read which skill it loads first.                                                                                                | It loads `create-workspace-package`.                                                                      | BLOCKED | `manual-verification-evidence.md` section V3 |
 
 Notes:
 
@@ -543,7 +547,8 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed; the corrections found by the scenarios are in the skill and the progress
+  log.
 - If no retrospective is needed, add a progress-log entry explaining why.
 
 ## References
@@ -552,5 +557,5 @@ None planned.
   draft), #2583 (first publish of workspace crates), #2576 (package READMEs, closed), #2766 (where
   the request came up)
 - Follow-ups: F1, F2, F4 (issue numbers to be added)
-- Related PRs: #3389 (specification)
+- Related PRs: #3389 (specification), #3422 (implementation)
 - Related ADRs: see [Architectural Decisions](#architectural-decisions)
