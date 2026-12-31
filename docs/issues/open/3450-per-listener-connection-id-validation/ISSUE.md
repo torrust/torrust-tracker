@@ -284,8 +284,11 @@ Not applicable.
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 Strategy: progressive, in one implementation pull request. The change is small and its parts
-depend on each other: the workspace does not compile between the schema change and its readers, so
-T3 and T4 are one commit.
+depend on each other: the workspace does not compile between the schema change and its readers, and
+the schema rejects every default file once the section is gone, so T3, T4 and T6 are one commit.
+The tests of `src/bootstrap/config.rs` load the default files
+(`it_should_load_every_shipped_configuration_template` and the template tests after it), and the
+pre-commit script does not run them: run `cargo test --workspace` before that commit.
 
 | ID  | Status | Task                                              | Notes / Expected Output                                                                                                                                                                                                                              |
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -294,7 +297,7 @@ T3 and T4 are one commit.
 | T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function and the new field documentation; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the configuration tests of the verification plan. Depends on T1.                  |
 | T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the contract tests and the production-style example no longer use `UdpTrackerServer`; both examples of `packages/udp-server` build their `UdpTracker` literal with the new field, and the production-style example passes its value instead of a fixed `Strict`. Same commit as T3.                                                           |
 | T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
-| T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` and `manual-torrent-cleanup-e2e`; every default file still loads. Depends on T3.                                                                                                                         |
+| T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` and `manual-torrent-cleanup-e2e`; every default file still loads. Same commit as T3 and T4.                                                                                                                         |
 | T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, the "Configuration Placement Rule" of `docs/architecture/tracker-instance-architecture.md`; a search of the tree finds the old section only in history. Depends on T3. |
 | T8  | TODO   | Update EPIC #2411                                 | The A10 sub-issue row names this issue as merged before it. The control row "UDP connection-ID validation" names the key of each `[[udp_trackers]]` item and the place of its default, not `udp_tracker_server.connection_id_validation`.             |
 | T9  | TODO   | Manual verification and completion review         | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria reviewed; the completion review recorded.                                                                                                                                |
@@ -304,9 +307,8 @@ T3 and T4 are one commit.
 | Task   | Coherent change set                                                        | Commit policy                                                          |
 | ------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | T2     | The new ADR, its index row and the status and amendment of the older ADRs  | One commit, after `linter markdown` and `linter cspell`.               |
-| T3, T4 | The schema change with its tests, and every reader of the old struct       | One commit: the workspace does not compile with only one of the two.  |
+| T3, T4, T6 | The schema change with its tests, every reader of the old struct, the default files and the skill | One commit, after `cargo test --workspace`: the workspace does not compile with only one of T3 and T4, and the tests that load the default files fail without T6. |
 | T5     | The two-listener integration test                                          | Commit after the test passes and its design review is recorded.        |
-| T6     | The default files and the skill                                            | Commit after the default files load in the tests.                      |
 | T7, T8 | The migration guide, the documentation and the EPIC row                    | Commit after `linter all`.                                             |
 | T9     | The evidence file and the final state of this specification                | Commit after the scenarios are recorded.                               |
 
