@@ -94,7 +94,7 @@ impl NativeTracker {
     /// Spawns the tracker binary with an isolated CLI configuration and port-zero bindings.
     ///
     /// The binary is the one Cargo built, or the one named by `TORRUST_TRACKER_BINARY`.
-    // The configuration binary always supplies explicit source settings.
+    // Not every test binary that compiles this module starts the default fixture.
     #[allow(dead_code)]
     pub fn start() -> Self {
         let workspace = NativeTrackerWorkspace::new();

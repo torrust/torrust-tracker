@@ -218,14 +218,7 @@ impl NativeTrackerFailedStartResult {
 
     /// No service logged that it was starting or had started.
     pub fn assert_no_service_started(&self) {
-        let service_lines: Vec<_> = parse_records(&self.output)
-            .into_iter()
-            .filter(|record| {
-                record["message"]
-                    .as_str()
-                    .is_some_and(|message| message.starts_with("Starting") || message.starts_with("Started"))
-            })
-            .collect();
+        let service_lines = service_start_records(&self.output);
         assert!(
             service_lines.is_empty(),
             "a service started before the failure: {service_lines:?}\ntracker output:\n{}",
@@ -387,6 +380,18 @@ impl Drop for NativeTrackerFailedStart {
             drop(workspace);
         }));
     }
+}
+
+/// The records in which a service says that it is starting or has started.
+pub fn service_start_records(output: &str) -> Vec<serde_json::Value> {
+    parse_records(output)
+        .into_iter()
+        .filter(|record| {
+            record["message"]
+                .as_str()
+                .is_some_and(|message| message.starts_with("Starting") || message.starts_with("Started"))
+        })
+        .collect()
 }
 
 fn invalid_source_command(workspace: &tempfile::TempDir, source: NativeTrackerInvalidCliSource) -> (Command, Option<PathBuf>) {

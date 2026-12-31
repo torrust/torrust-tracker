@@ -219,6 +219,7 @@ tests/
 │   ├── cli_configuration.rs          # Executable-boundary configuration contracts for the tracker CLI
 │   └── cli_configuration/
 │       ├── base_source_precedence.rs # Base-source precedence
+│       ├── inconsistent_settings.rs  # Settings that contradict each other
 │       ├── invalid_sources.rs        # Invalid configuration sources
 │       └── per_value_overrides.rs    # Per-value overrides
 ├── lifecycle/
