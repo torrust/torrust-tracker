@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
-last-updated-utc: "2026-12-29 15:47"
+last-updated-utc: "2026-12-31 09:34"
 ---
 
 # Manual Verification Evidence
@@ -12,7 +12,7 @@ Show, with the real release binary, what the tracker does today with a private c
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-29, from 13:35 to 13:39 (V0 to V3) and from 15:46 to 15:47 (V4).
+- Date and time (UTC): 2026-12-29, from 13:35 to 13:39 (V0 to V3) and from 15:46 to 15:47 (V4); 2026-12-31, 09:33 (V5).
 - Artifacts under test, both `cargo build --release --bin torrust-tracker` with `rustc 1.100.1 (20ddd0171 2026-11-25)` (stable):
   - **before**: `develop` at `b9ee521a6`, without any change of this issue;
   - **after**: the same commit plus the changes of this pull request in `packages/configuration` and `src/app.rs`.
@@ -210,7 +210,35 @@ The `start` and `end` lines of `run.sh` are left out: in this run they differ fr
 
 #### Conclusion
 
-Met. The seven files start and stop with `0`.
+Met when it was run. It no longer holds for the MySQL and PostgreSQL files: see V5.
+
+### V5 - Every shipped configuration starts, after the merge of #3356 (AC3)
+
+- Goal: repeat V4 on the branch with `develop` merged. #3356 made the database TLS mode mandatory, and the MySQL and PostgreSQL files set none.
+- Initial state: the release binary built from this branch at `test(tracker): [#3405] check that a normal start matches the service start records`, with the same compiler as above. The database servers were new containers of the same versions as in V4 (MySQL 8.4.13, PostgreSQL 17.12), set up in the same way.
+- Status: `DONE`
+
+First the loop of V4 ran unchanged. Then the MySQL and the PostgreSQL files ran again, with `TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__DATABASE__TLS__MODE=preferred` in the environment.
+
+#### Observed Result
+
+| File | TLS mode override | Health check answered | Listening sockets | Exit code | `WARN`/`ERROR` records |
+| --- | --- | --- | --- | --- | --- |
+| `tracker.container.mysql.toml` | none | no | none | 2 | one `ERROR`: the missing TLS mode |
+| `tracker.container.no-persistence.toml` | none | yes | tcp 0.0.0.0:1313, tcp 0.0.0.0:7070, udp 0.0.0.0:6969 | 0 | none |
+| `tracker.container.postgresql.toml` | none | no | none | 2 | one `ERROR`: the missing TLS mode |
+| `tracker.container.sqlite3.toml` | none | yes | tcp 127.0.0.1:1313 | 0 | one `WARN`: no services |
+| `tracker.development.sqlite3.toml` | none | yes | tcp 0.0.0.0:1212, tcp 0.0.0.0:7070, tcp 0.0.0.0:7171, tcp 127.0.0.1:1313, udp 0.0.0.0:6868, udp 0.0.0.0:6969 | 0 | none |
+| `tracker.e2e.container.sqlite3.toml` | none | yes | tcp 0.0.0.0:1212, tcp 0.0.0.0:1313, tcp 0.0.0.0:7070, udp 0.0.0.0:6969 | 0 | none |
+| `tracker.udp.benchmarking.toml` | none | yes | tcp 127.0.0.1:1313, udp 0.0.0.0:3000 | 0 | none |
+| `tracker.container.mysql.toml` | `preferred` | yes | tcp 127.0.0.1:1313 | 0 | two `WARN`: the TLS mode, no services |
+| `tracker.container.postgresql.toml` | `preferred` | yes | tcp 127.0.0.1:1313 | 0 | two `WARN`: the TLS mode, no services |
+
+The `ERROR` is the `startup_failure` record of the loader, with the reason ``network database configuration requires `mode` in `[core.database.tls]` ``. "No services" is `No services enabled in configuration`, as in V4. The TLS mode `WARN` is ``database TLS mode `preferred`: the connection may fall back to plain text and the server is not verified``.
+
+#### Conclusion
+
+Met. Five files start unchanged. The MySQL and PostgreSQL files need the TLS mode that #3356 leaves to the operator, and start with it. The rule of this issue rejects none of the seven.
 
 ## Test Evidence
 
@@ -231,6 +259,8 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out;
 | An empty list is no UDP tracker | `is_some()` instead of the emptiness check | the same test, case `private_with_an_empty_udp_trackers_list` |
 | An absent key is no UDP tracker | an absent key also rejected | the same test, case `private_without_the_udp_trackers_key` |
 | Private with UDP trackers is rejected | the result of the check ignored | `it_should_reject_a_private_tracker_with_udp_trackers`, both cases |
+
+**The template test covers the network database files.** With `private = true` and a `[[udp_trackers]]` section added to `tracker.container.mysql.toml`, `it_should_load_every_shipped_configuration_template` failed with `template should be consistent: ./share/default/config/tracker.container.mysql.toml: Err(UdpTrackersInPrivateMode)`. The file was then restored.
 
 **Prose-first comparison.** For each new test, the Arrange, Act and Assert were stated in prose (for example: a private tracker with one UDP tracker; validate the configuration; the error of this rule) and compared with the code. The two values that decide the result, `private` and `udp_trackers`, are visible in each case, so no prose was kept.
 

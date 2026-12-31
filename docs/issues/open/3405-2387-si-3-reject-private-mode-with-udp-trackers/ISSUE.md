@@ -9,7 +9,7 @@ github-issue: 3405
 spec-path: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
 branch: "3405-2387-si-3-reject-private-mode-with-udp-trackers"
 related-pr: 3432
-last-updated-utc: "2026-12-30 12:55"
+last-updated-utc: "2026-12-31 09:34"
 semantic-links:
   skill-links:
     - create-issue
@@ -209,12 +209,13 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-29 13:52 UTC - Claude Code (Opus 5.6), SI-3 session - The pre-commit gate (with `linter all`) passed on every commit and the pre-push gate on the push. Opened the implementation pull request, PR 3432.
 - 2026-12-29 15:47 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3432 (finding F1): AC3 was checked while four of the seven shipped configurations were only validated, not started. All seven were started; the results are in `manual-verification-evidence.md` section V4.
 - 2026-12-30 12:55 UTC - Claude Code (Opus 5.6), SI-3 session - Merged `develop` into the branch to fix the conflicts with #3357 in the ADR index, `docs/logging.md` and the migration guide. Both sides are kept: the log change is now item 11 and the migration step is Step 14. The temporary `WARN` row that `develop` had kept in `docs/logging.md` until SI-3 is removed, and the new `docs/security/operator-guide.md` now says that the tracker refuses to start.
+- 2026-12-31 09:34 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3432 by `da2ce7` (findings F3 to F8). The merge of `develop` brought in #3356, which requires a database TLS mode, and the AC3 record was not checked again: at that head the MySQL and PostgreSQL files no longer started unchanged. AC3 now says so, and the seven files were started again (`manual-verification-evidence.md` section V5). The rule of this issue rejects none of them. The unit test of the shipped templates validates the seven again, and the EPICs #2411 and #2993 no longer describe the skip as current.
 
 ## Acceptance Criteria
 
 - [x] AC1: A private configuration with a UDP tracker exits `2` before any service starts, with a `startup_failure` record that names both settings.
 - [x] AC2: A private configuration without UDP trackers and a public configuration with UDP trackers start as before.
-- [x] AC3: Every configuration file shipped in the repository starts.
+- [x] AC3: Every configuration file shipped in the repository starts. The MySQL and PostgreSQL container files start once the operator sets the database TLS mode that #3356 requires; the other five start unchanged.
 - [ ] AC4: The ADR is accepted.
 - [x] AC5: The change is listed in "Changes in 4.0.0".
 - [x] `linter all` exits with code `0`
@@ -257,7 +258,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | --- | --- | --- |
 | AC1 | DONE | Process test `inconsistent_settings::it_should_fail_startup_before_any_service_starts_when_a_private_tracker_has_a_udp_tracker`; `manual-verification-evidence.md` section V1; rerun by the reviewer |
 | AC2 | DONE | Unit test `it_should_accept_a_tracker_that_is_public_or_has_no_udp_trackers`; `manual-verification-evidence.md` sections V2 and V3; rerun by the reviewer |
-| AC3 | DONE | `it_should_load_every_shipped_configuration_template` loads and validates the seven templates; the seven start and exit `0`, unchanged: `manual-verification-evidence.md` section V4 |
+| AC3 | DONE | `it_should_load_every_shipped_configuration_template` loads and validates the seven templates, the MySQL and PostgreSQL ones with a database TLS mode override. Five files start unchanged and exit `0`; those two exit `2` without a TLS mode (#3356) and start and exit `0` with one: `manual-verification-evidence.md` section V5. Section V4 is the same check before #3356 was merged into the branch |
 | AC4 | TODO | ADR `20261229133322` is written and indexed and records decision D9; an ADR is accepted when its pull request merges |
 | AC5 | DONE | `docs/logging.md`, "Changes in 4.0.0", item 11 (the plan said item 10; `develop` took that number first) |
 
