@@ -245,7 +245,6 @@ impl Launcher {
 
         let local_addr = server_service_binding.clone().to_string();
 
-
         // Created once: a per-iteration future would register a new notifier waiter for every datagram.
         let cancelled = cancellation_token.cancelled();
         tokio::pin!(cancelled);

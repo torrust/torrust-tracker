@@ -67,11 +67,18 @@ pub async fn handle_announce(
         let validate_cookie = match cookie_validation.connection_id_validation {
             ConnectionIdValidationPolicy::Strict => true,
             ConnectionIdValidationPolicy::Disabled => {
-                if let Err(cookie_error) =
-                    announce_service.authenticate(client_socket_addr, request)
-                {
-                    if matches!(cookie_error, torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable) {
-                        return Err(Box::new((crate::error::Error::ConnectionIdUnavailable, request.transaction_id, UdpRequestKind::Announce { announce_request: *request })));
+                if let Err(cookie_error) = announce_service.authenticate(client_socket_addr, request) {
+                    if matches!(
+                        cookie_error,
+                        torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
+                    ) {
+                        return Err(Box::new((
+                            crate::error::Error::ConnectionIdUnavailable,
+                            request.transaction_id,
+                            UdpRequestKind::Announce {
+                                announce_request: *request,
+                            },
+                        )));
                     }
                     tracing::debug!(
                         target: UDP_TRACKER_LOG_TARGET,
@@ -101,12 +108,7 @@ pub async fn handle_announce(
         };
 
         announce_service
-            .handle_announce(
-                client_socket_addr,
-                server_service_binding,
-                request,
-                validate_cookie,
-            )
+            .handle_announce(client_socket_addr, server_service_binding, request, validate_cookie)
             .await
             .map_err(|e| {
                 Box::new((

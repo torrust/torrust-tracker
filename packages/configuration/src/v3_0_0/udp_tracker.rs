@@ -171,7 +171,13 @@ mod tests {
 
     #[test]
     fn it_should_enforce_the_connection_id_lifetime_at_both_limits() {
-        for (seconds, nanos, valid) in [(0, 999_999_999, false), (1, 0, true), (120, 1, true), (33_553_406, 0, true), (33_553_406, 1, false)] {
+        for (seconds, nanos, valid) in [
+            (0, 999_999_999, false),
+            (1, 0, true),
+            (120, 1, true),
+            (33_553_406, 0, true),
+            (33_553_406, 1, false),
+        ] {
             let input = format!("cookie_lifetime = {{ secs = {seconds}, nanos = {nanos} }}");
 
             let result = toml::from_str::<UdpTracker>(&input);
@@ -188,6 +194,9 @@ mod tests {
         let output = toml::to_string(&tracker).expect("serialize UDP configuration");
         let decoded = toml::from_str::<UdpTracker>(&output).expect("read UDP configuration");
 
-        assert_eq!(std::time::Duration::from(decoded.cookie_lifetime), std::time::Duration::new(2, 1));
+        assert_eq!(
+            std::time::Duration::from(decoded.cookie_lifetime),
+            std::time::Duration::new(2, 1)
+        );
     }
 }

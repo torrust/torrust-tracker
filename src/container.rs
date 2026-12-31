@@ -19,10 +19,14 @@ use tracing::instrument;
 #[non_exhaustive]
 pub enum Error {
     #[error("cannot configure UDP connection IDs, check the listener lifetimes: {source}")]
-    ConnectionIdPolicy { source: torrust_tracker_udp_core::connection_cookie::ConfigError },
+    ConnectionIdPolicy {
+        source: torrust_tracker_udp_core::connection_cookie::ConfigError,
+    },
 
     #[error("cannot start UDP connection IDs, check system resources: {source}")]
-    ConnectionIds { source: torrust_tracker_udp_core::connection_cookie::StartupError },
+    ConnectionIds {
+        source: torrust_tracker_udp_core::connection_cookie::StartupError,
+    },
 
     #[error("Could not compose the tracker application. Review the configured persistence settings: {source}")]
     TrackerCoreComposition { source: torrust_tracker_core::container::Error },
@@ -245,7 +249,8 @@ impl AppContainer {
                 let container = UdpTrackerCoreContainer::initialize_from_services(
                     tracker_core_container,
                     udp_tracker_core_services,
-                    ids.listener(udp_tracker_config.cookie_lifetime.into()).map_err(|source| Error::ConnectionIdPolicy { source })?,
+                    ids.listener(udp_tracker_config.cookie_lifetime.into())
+                        .map_err(|source| Error::ConnectionIdPolicy { source })?,
                     &Arc::new(udp_tracker_config.clone()),
                     id,
                 );

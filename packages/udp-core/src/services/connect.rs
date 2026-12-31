@@ -161,5 +161,4 @@ mod tests {
 
         // Assert: the mock verifies the single expected event when it is dropped.
     }
-
 }

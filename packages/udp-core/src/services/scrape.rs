@@ -284,12 +284,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_scrape(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_scrape(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -332,12 +327,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_scrape(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_scrape(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -357,12 +347,7 @@ mod tests {
         // Act
         let scrape_data = fixture
             .service
-            .handle_scrape(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_scrape(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
             .unwrap();
 
@@ -393,12 +378,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_scrape(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_scrape(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -430,12 +410,7 @@ mod tests {
 
         // Act
         let result = service
-            .handle_scrape(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_scrape(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
             .expect("issue ID");
 
@@ -454,12 +429,7 @@ mod tests {
 
         // Act
         service
-            .handle_scrape(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_scrape(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
             .unwrap();
 

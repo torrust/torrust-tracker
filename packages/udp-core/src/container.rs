@@ -283,10 +283,9 @@ mod tests {
             .expect("issue connection ID");
 
         // Act
-        let result =
-            container
-                .announce_service
-                .authenticate(client_socket_addr(), &announce_request_with(connection_id));
+        let result = container
+            .announce_service
+            .authenticate(client_socket_addr(), &announce_request_with(connection_id));
 
         // Assert
         assert_eq!(
@@ -307,10 +306,9 @@ mod tests {
             .expect("issue connection ID");
 
         // Act
-        let result =
-            container
-                .scrape_service
-                .authenticate(client_socket_addr(), &scrape_request_with(connection_id));
+        let result = container
+            .scrape_service
+            .authenticate(client_socket_addr(), &scrape_request_with(connection_id));
 
         // Assert
         assert_eq!(
@@ -400,12 +398,7 @@ mod tests {
         // Act
         container
             .announce_service
-            .handle_announce(
-                loopback_client_socket_addr(),
-                server_service_binding(),
-                &request,
-                true,
-            )
+            .handle_announce(loopback_client_socket_addr(), server_service_binding(), &request, true)
             .await
             .unwrap();
 
@@ -458,10 +451,9 @@ mod tests {
             .expect("issue connection ID");
 
         // Act
-        let result =
-            second
-                .announce_service
-                .authenticate(client_socket_addr(), &announce_request_with(connection_id));
+        let result = second
+            .announce_service
+            .authenticate(client_socket_addr(), &announce_request_with(connection_id));
 
         // Assert
         assert_eq!(

@@ -29,7 +29,13 @@ pub async fn handle_connect(
     let connection_id = connect_service
         .handle_connect(client_socket_addr, server_service_binding.clone())
         .await
-        .map_err(|_| Box::new((crate::error::Error::ConnectionIdUnavailable, request.transaction_id, UdpRequestKind::Connect)))?;
+        .map_err(|_| {
+            Box::new((
+                crate::error::Error::ConnectionIdUnavailable,
+                request.transaction_id,
+                UdpRequestKind::Connect,
+            ))
+        })?;
 
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
@@ -80,8 +86,8 @@ mod tests {
         use crate::event::{Event, UdpRequestKind};
         use crate::handlers::handle_connect;
         use crate::handlers::tests::{
-            MockUdpCoreStatsEventSender, MockUdpServerStatsEventSender, sample_ipv4_remote_addr,
-            sample_ipv4_socket_address, sample_ipv6_remote_addr, test_listener,
+            MockUdpCoreStatsEventSender, MockUdpServerStatsEventSender, sample_ipv4_remote_addr, sample_ipv4_socket_address,
+            sample_ipv6_remote_addr, test_listener,
         };
 
         const UDP_TRACKER_TEST_CONFIGURATION_INSTANCE_ID: ConfigurationInstanceId =

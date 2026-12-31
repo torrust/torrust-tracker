@@ -391,12 +391,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -438,12 +433,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -471,12 +461,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -497,12 +482,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -519,12 +499,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -541,12 +516,7 @@ mod tests {
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -570,12 +540,7 @@ mod tests {
 
             fixture
                 .service
-                .handle_announce(
-                    client,
-                    server_service_binding(),
-                    &request,
-                    VALIDATE_COOKIE,
-                )
+                .handle_announce(client, server_service_binding(), &request, VALIDATE_COOKIE)
                 .await
                 .unwrap();
         }
@@ -588,12 +553,7 @@ mod tests {
 
         fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
     }
 
@@ -701,12 +661,7 @@ mod tests {
         // Act
         fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
             .unwrap();
 
@@ -773,12 +728,7 @@ mod tests {
 
         // Act
         let result = service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
             .expect("issue ID");
 
@@ -797,12 +747,7 @@ mod tests {
 
         // Act
         service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
             .unwrap();
 

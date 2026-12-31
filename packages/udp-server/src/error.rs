@@ -113,9 +113,12 @@ impl From<RequestParseError> for Error {
 
 impl From<UdpAnnounceError> for Error {
     fn from(udp_announce_error: UdpAnnounceError) -> Self {
-        if matches!(&udp_announce_error, UdpAnnounceError::ConnectionCookieError {
-            source: torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
-        }) {
+        if matches!(
+            &udp_announce_error,
+            UdpAnnounceError::ConnectionCookieError {
+                source: torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
+            }
+        ) {
             return Self::ConnectionIdUnavailable;
         }
         Self::AnnounceFailed {
@@ -126,9 +129,12 @@ impl From<UdpAnnounceError> for Error {
 
 impl From<UdpScrapeError> for Error {
     fn from(udp_scrape_error: UdpScrapeError) -> Self {
-        if matches!(&udp_scrape_error, UdpScrapeError::ConnectionCookieError {
-            source: torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
-        }) {
+        if matches!(
+            &udp_scrape_error,
+            UdpScrapeError::ConnectionCookieError {
+                source: torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
+            }
+        ) {
             return Self::ConnectionIdUnavailable;
         }
         Self::ScrapeFailed {

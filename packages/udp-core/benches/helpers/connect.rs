@@ -46,10 +46,7 @@ impl ConnectBenchmarkContext {
     /// Panics if the benchmark exceeds the ID budget or the service is unavailable.
     pub async fn connect_once(&self) -> ConnectionId {
         self.connect_service
-            .handle_connect(
-                self.client_socket_addr,
-                self.server_service_binding.clone(),
-            )
+            .handle_connect(self.client_socket_addr, self.server_service_binding.clone())
             .await
             .expect("issue benchmark ID")
     }
