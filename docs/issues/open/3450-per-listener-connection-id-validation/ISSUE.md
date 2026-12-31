@@ -478,8 +478,8 @@ Notes:
   released.
 - **The rejection error names the section, not the key (D3).** An operator reads
   `udp_tracker_server` in the error and finds the new place in the migration guide.
-- **A second breaking change if a server-wide UDP setting appears later (D2).** The section would
-  be added again. That is an addition, not a break.
+- **The section may come back (D2).** If a server-wide UDP setting appears later, the section is
+  added again. That is an addition, not a breaking change.
 - **A tracker can now have a `disabled` listener next to `strict` ones.** That is the purpose, but
   the `disabled` listener answers senders whose address nothing has proven, and it writes those
   addresses as peers into the swarm that the `strict` UDP listeners and the HTTP listeners serve
