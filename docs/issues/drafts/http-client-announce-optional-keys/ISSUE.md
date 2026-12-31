@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
 branch: "chore/http-client-announce-optional-keys-spec"
 related-pr: 3443
-last-updated-utc: "2026-12-31 09:43"
+last-updated-utc: "2026-12-31 10:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -42,7 +42,8 @@ send instead of refusing the response or inventing a value.
 ## Background
 
 Found while writing the tests of the `http-protocol` package (issue #3192), where it is finding F9. The row of F9 is on
-the branch of slice S3 of that issue, which has not merged yet, so this specification is the record of the finding. The
+the branch of slice S3 of that issue, `3192-1347-add-tests-http-protocol-responses`, which is only in the author's
+local checkout until its pull request opens, so this specification is the record of the finding. The
 maintainer decided on 2026-12-30, in that issue's implementation session, that it gets its own issue.
 
 What happens:
@@ -78,7 +79,7 @@ Proposed; the maintainer decides when reviewing this specification.
 | Q1 | How do the types represent a key that the tracker did not send? | `Option<u32>` for `complete`, `incomplete` and `min_interval` in `DeserializedNormal`, `DeserializedCompact` and `DeserializedCompactParsed`, and in `CompactAnnounceOutput`, the type that the announce command prints for a compact response. A caller can tell "not sent" from "zero". It changes public fields of a `0.x` package. | Default to `0`: no API change, but "0 seeders" would be a false statement. |
 | Q2 | What does the announce command print for a missing key? | Leave the key out of the JSON, as in the response. The output for a response with every key does not change. `Option` alone prints `null`, so `DeserializedNormal` and `CompactAnnounceOutput` need `skip_serializing_if` on the three fields. | Print `null`. |
 | Q3 | Is a response with `peers6` but without `peers` accepted? | No. BEP 3 requires `peers`, and BEP 7 adds `peers6` next to it. The ADR on malformed values accepts a deviation only with evidence that it is needed, and there is none. | Default `peers` to empty. |
-| Q4 | What merges first: this fix, or the tests of slice S3 of #3192 for the same file, `deserialization.rs`? | The tests. They are written, on a branch that has not merged; they change no production code and use only responses with every key, while this fix has no GitHub issue yet. The fix then puts `Some(..)` around the three values. | The fix, as engineering policy 10 of `AGENTS.md` orders by default: slice S3 waits until it merges. |
+| Q4 | What merges first: this fix, or the tests of slice S3 of #3192 for the same file, `deserialization.rs`? | The tests, as an exception to the rule in the next column. According to the author, they are written and approved file by file, change no production code and use only responses with every key; this fix has no GitHub issue yet. A reader cannot check this yet: the branch, `3192-1347-add-tests-http-protocol-responses`, is only in the author's local checkout until its pull request opens. The fix then puts `Some(..)` around the three values. | The fix. This is the default order: engineering policy 10 of `AGENTS.md`, and step 3 of "Findings During Implementation" in the #3192 specification ("Bugs and security findings go first"). Slice S3 then waits until the fix merges. |
 
 ## Scope
 
@@ -260,5 +261,5 @@ issue owns it: it stays in this folder with the evidence, moves with it to `clos
 
 ## References
 
-- Related issues: #3192 (finding F9, on the unmerged branch of its slice S3), #3207 (compact peer decoding), #672 (unrecognized responses)
+- Related issues: #3192 (finding F9, on the local branch of its slice S3), #3207 (compact peer decoding), #672 (unrecognized responses)
 - BEP 3 (<https://www.bittorrent.org/beps/bep_0003.html>) and BEP 7 (<https://www.bittorrent.org/beps/bep_0007.html>)
