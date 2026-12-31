@@ -277,8 +277,8 @@ default with a per-instance override; and a custom error for a moved key.
   `docs/architecture/tracker-instance-architecture.md`, and `.claude/skills/manual-torrent-cleanup-e2e/SKILL.md`.
 - The isolation sentence of the operator guide. Section 5 of `docs/security/operator-guide.md`,
   "Keep UDP Connection ID Validation On", says today only to leave `strict` on and that `disabled`
-  removes the check. Only the start-up warning says that such a listener must be isolated. T7 adds
-  to section 5: the option belongs to one listener; a `disabled` listener must be isolated through
+  removes the check. The start-up warning, the documentation of the enum and the migration guide
+  say that such a listener must be isolated; the operator guide does not. T7 adds to section 5: the option belongs to one listener; a `disabled` listener must be isolated through
   external network controls; and the peers it accepts from forged addresses are served by every
   other listener of the tracker.
 - Not `docs/logging.md`: it names the option, not the section or its file, and what it says stays
@@ -520,8 +520,9 @@ Notes:
   the `disabled` listener answers senders whose address nothing has proven, and it writes those
   addresses as peers into the swarm that the `strict` UDP listeners and the HTTP listeners serve
   (see [What a `disabled` listener still shares](#what-a-disabled-listener-still-shares)). The
-  check of a `strict` listener is not weakened. The start-up warning
-  says today that such a listener must be isolated; the operator guide does not, and T7 adds it.
+  check of a `strict` listener is not weakened. The start-up warning, the documentation of the enum and the
+  migration guide say today that such a listener must be isolated; the operator guide does not,
+  and T7 adds it.
 - **The A10 sub-issue of EPIC #2411 must start from the per-listener option.** T8 records the
   order in the EPIC.
 
