@@ -69,6 +69,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F19 | review-finding:pr-3456-f19 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F20 | review-finding:pr-3456-f20 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3456-f21 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3456-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3456-f23 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3456-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3456-f25 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3456-f26 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F27 | review-finding:pr-3456-f27 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F28 | review-finding:pr-3456-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F29 | review-finding:pr-3456-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F30 | review-finding:pr-3456-f30 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -345,6 +354,123 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108134015>
 
+### F22 - The Decisions section presents later text as accepted on 2026-12-30
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108338641>
+- Concern: The section says that the maintainer accepted each answer on 2026-12-30, while D2, D5, D7 and, through the guardrail tables, D6 decide something else since 2026-12-31. The progress log names neither D6 nor the two new parts of the placement rule.
+- Solution: A dated paragraph below the first sentence of "Decisions" lists what changed on 2026-12-31 and waits for the maintainer: D2, D5, D6, D7, the two parts of the placement rule and the order of subissue 8. It tells the author of the ADR to ask before copying them. The pull request description points to it.
+- Current-tree verification: I read the changed text at line 146, line 152 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] list the decisions changed on 2026-12-31 that wait for confirmation
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108390268>
+
+### F23 - No step tells the author of a dependency update to write the fragment
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108338647>
+- Concern: The `update-dependencies` skill and its description template are not in the list of subissue 4, no check or review question sees such a change, and the backfill misses the raises of the MSRV because they have `chore` titles.
+- Solution: Subissue 4 includes the skill and the template. `open-pull-request` says when to add a fragment that takes the number of the pull request. The command in step 1 of the tracker release is a source of the backfill, and the release confirms that each raise has its fragment.
+- Current-tree verification: I read the changed text at line 267, line 343, line 268, line 392, line 272 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] give an owner to the release-note steps that had none
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108390624>
+
+### F24 - A draft of a visible change cannot fill either form of the section
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108338655>
+- Concern: G4 reads drafts, and a draft can lack the issue number and the release that the path of a fragment needs, so its author invents a path or writes "not needed". The path also states the release in the specification.
+- Solution: The section has a third form, "needed, not written yet", which G4 accepts and G5 rejects. A fragment is named by its file name without the folder, so only the roadmap states the release.
+- Current-tree verification: I read the changed text at line 196, line 198, line 237, line 238 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] let the release-notes section say that a note is still to be written
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108390947>
+
+### F25 - The archive step does not say who writes the section of an older specification
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108338659>
+- Concern: The step of `cleanup-completed-issues` only confirms that a fragment exists, and an older specification has no section that names one. The row of G5 says "moved", while a specification can also be added directly to `docs/issues/closed/`.
+- Solution: The step now says to write the missing section from the diff of the merged change and, for a visible change, to name its fragment or add it in the same pull request. G5 says moved or added.
+- Current-tree verification: I read the changed text at line 270, line 238 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] let the release-notes section say that a note is still to be written
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108391277>
+
+### F26 - The progress log stops before three commits that changed the text
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#pullrequestreview-6573148832>
+- Concern: The log ends at 09:47 UTC, and three later commits changed AC3, G5 and the changelog example.
+- Solution: A new entry names the three changes and the changes of this round.
+- Current-tree verification: I read the changed text at line 499 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] list the decisions changed on 2026-12-31 that wait for confirmation
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251711305>
+
+### F27 - Subissues 2 and 4 also both edit `review-pr`
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#pullrequestreview-6573148832>
+- Concern: The delivery strategy lists the skills that subissues share and leaves out `review-pr`.
+- Solution: The delivery strategy names it.
+- Current-tree verification: I read the changed text at line 423 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] give an owner to the release-note steps that had none
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251711305>
+
+### F28 - The fragment of the console client has no number
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#pullrequestreview-6573148832>
+- Concern: G6 requires a number, and the placement rule does not say which one the fragment of the console client takes.
+- Solution: It takes the number of EPIC #2758, which owns the breaking changes of the tool.
+- Current-tree verification: I read the changed text at line 95 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] give an owner to the release-note steps that had none
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251711305>
+
+### F29 - Rows F3 and F11 of the audit name one commit each
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#pullrequestreview-6573148832>
+- Concern: Part of the fixes of F3 and F11 is in the commits on the roadmap checks and on the backfill sources, and the rows do not name them.
+- Solution: The detail entries of F3 and F11 name every commit that fixes them.
+- Current-tree verification: `git show` of the commit prints the two changed `Resolution reference` lines of `docs/pr-reviews/pr-3456-review/PR-REVIEW.md`.
+- Resolution reference: docs(pr-reviews): [#3455] name every commit that fixes findings F3 and F11
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251711305>
+
+### F30 - The specification of #2583 does not say that subissue 8 comes first
+
+- PR number: 3456
+- Source review ID: 6573148832
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#pullrequestreview-6573148832>
+- Concern: Whoever starts the publication of the crates reads the specification of #2583, which does not have the new order.
+- Solution: Subissue 1 adds the order to the specification of #2583 as a prerequisite. This pull request does not edit that file, because pull request #3459 is changing the same section and the maintainer has not confirmed the order yet.
+- Current-tree verification: I read the changed text at line 301 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] give an owner to the release-note steps that had none
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251711305>
+
 ## Processing Log
 
 - 2026-12-30 18:07 UTC - Review 6564362331 by `greptile-apps[bot]` on the commit `docs(issues): add issue specification for #3455`: one inline finding (F1). Its conversation comment <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8230037760> repeats F1 and holds no other request.
@@ -360,6 +486,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-31 09:54 UTC - Review 6572783018 by `greptile-apps[bot]` on the commit `docs(issues): [#3455] log the changes made after the review of da2ce7`: two inline findings (F20 and F21), both about text that the fixes of F2, F5 and F8 introduced.
 - 2026-12-31 10:03 UTC - Committed the second of the two fixes, for F21.
 - 2026-12-31 10:06 UTC - Replied to F20 and F21 on their threads, after the fixes were pushed, and resolved both threads as the pull request author.
+- 2026-12-31 10:35 UTC - Review 6573148832 by `da2ce7` (`APPROVED`) on the commit `docs(pr-reviews): [#3455] record the Greptile findings F20 and F21`: four inline findings (F22 to F25), and four nits and one suggestion in its body (F26 to F30).
+- 2026-12-31 10:39 UTC - Committed the correction of rows F3 and F11 (F29), after the three commits that fix F22 to F28 and F30.
+- 2026-12-31 10:43 UTC - Replied to F22 to F25 on their threads, after the fixes were pushed, and resolved the four threads as the pull request author. The `ACK` of `da2ce7` names the head before that push, so it is stale.
+- 2026-12-31 10:43 UTC - Answered F26 to F30 in one conversation comment, <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251711305>.
 
 ## Completion Rules
 
