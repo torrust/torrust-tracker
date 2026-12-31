@@ -198,7 +198,7 @@ not an error and memory is then changed.
 ### Alternatives considered
 
 Each decision lists the option that was chosen first, then the options that were discarded, with what speaks for and
-against each.
+against each. Decision 5 also lists one option that is not decided yet and one that belongs to another issue.
 
 #### Decision 1: which layer bounds the statement
 
