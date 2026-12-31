@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
 branch: "chore/http-client-announce-optional-keys-spec"
 related-pr: 3443
-last-updated-utc: "2026-12-30 14:34"
+last-updated-utc: "2026-12-31 09:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -32,8 +32,9 @@ semantic-links:
 
 ## Goal
 
-The HTTP announce command and the tracker checker accept every announce response that BEP 3 allows. A response
-without `complete`, `incomplete` or `min interval` is decoded, and the client shows which values the tracker did not
+The HTTP announce command accepts every successful announce response that BEP 3 and BEP 7 allow, compact or not. The
+tracker checker accepts every non-compact one, the only form that it requests and decodes. A response without
+`complete`, `incomplete` or `min interval` is decoded, and the announce command shows which values the tracker did not
 send instead of refusing the response or inventing a value.
 
 ## Background
@@ -46,8 +47,8 @@ What happens:
 1. A user runs `tracker_client http announce` or `tracker_client check` against an HTTP tracker.
 2. The tracker answers with a valid response that has `interval` and `peers`, but not `complete`, `incomplete` or
    `min interval`.
-3. The client decodes the response into `DeserializedNormal` or `DeserializedCompact`
-   (`packages/http-protocol/src/v1/responses/announce/deserialization.rs`). Both declare those three keys as plain
+3. The announce command decodes the response into `DeserializedNormal`, or else into `DeserializedCompact`; the checker
+   only into `DeserializedNormal` (`packages/http-protocol/src/v1/responses/announce/deserialization.rs`). Both declare those three keys as plain
    `u32` fields, so `serde` refuses the whole response with `Missing Field`.
 4. The announce command prints `unrecognized_response` and exits with code 1. The checker reports a failed announce
    for a tracker that works.
@@ -89,6 +90,8 @@ Proposed; the maintainer decides when reviewing this specification.
 - A response without `interval` or `peers` (Q3), which stays refused.
 - Other optional keys of a response (`tracker id`, `warning message`), which are ignored today, and how the commands
   show a `failure reason`.
+- Compact responses in the checker. It asks for a non-compact response and decodes only that form, as decided in issue
+  #3207 (its Q5). It still refuses the example response of BEP 7 after this change.
 - The scrape response types.
 
 ## Architectural Decisions
@@ -177,7 +180,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC3: A response without `interval` or without `peers` is still refused.
 - [ ] AC4: The announce command prints both responses of AC1 and exits with code 0; the output for a response with
       every key does not change.
-- [ ] AC5: The announce check of the checker passes for the minimal response.
+- [ ] AC5: The announce check of the checker passes for the minimal non-compact response.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`

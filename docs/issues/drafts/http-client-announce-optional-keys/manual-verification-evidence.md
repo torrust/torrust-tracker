@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
-last-updated-utc: "2026-12-30 14:39"
+last-updated-utc: "2026-12-31 09:30"
 ---
 
 # Manual Verification Evidence
@@ -70,6 +70,8 @@ diagnostic record itself prints their `interval` and peers.
 
 1. With the same fake trackers, ran `tracker_client check` with `TORRUST_CHECKER_CONFIG` set to
    `{"udp_trackers":[],"http_trackers":["http://127.0.0.1:<port>"],"health_checks":[]}`.
+2. The third reply (port 18183) was not tried: it is compact, and the checker decodes only non-compact responses, which
+   the specification leaves as it is.
 
 #### Observed Result
 
