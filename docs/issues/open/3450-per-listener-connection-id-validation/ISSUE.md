@@ -187,8 +187,20 @@ default with a per-instance override; and a custom error for a moved key.
   `udp_tracker.rs`; no `UdpTrackerServer` struct, no
   `udp_tracker_server` field of `Configuration`, and no `udp_tracker_server.rs` file.
 - `src/app.rs`: each UDP listener starts with the value of its own configuration.
-- `packages/udp-server/src/testing/environment.rs` and the tests, the benchmark and the example
-  that build a `UdpTrackerServer` value.
+- The code of `packages/udp-server` that builds a `UdpTrackerServer` value to pass a policy:
+  `src/testing/environment.rs`, `tests/server/contract.rs` and the example
+  `examples/udp_only_public_tracker_production_style.rs`. That example also passes a fixed `Strict`
+  to the server; it passes the value of its `UdpTracker` instead.
+- The `UdpTracker` literals that name every field without `..UdpTracker::default()`, because a new
+  field breaks their build: the two examples in `packages/udp-server/examples/`
+  (`udp_only_public_tracker.rs` and `udp_only_public_tracker_production_style.rs`). The other
+  literals in the workspace use `..UdpTracker::default()`.
+- Not the benchmark `packages/udp-server/benches/udp_tracker_server_benchmark.rs`: it builds no
+  `UdpTrackerServer` and uses the `udp-core` enum, so it needs no change.
+- Any other reader of the struct that is left after #3295. Today `src/container.rs`,
+  `src/bootstrap/jobs/tracker_apis.rs`, `packages/rest-api-runtime-adapter` and
+  `packages/axum-rest-api-server` read it only for the two keys that #3295 removes; T1 checks that
+  none is left.
 - The seven default files in `share/default/config/`: the key moves under `[[udp_trackers]]`.
 - The migration guide `packages/configuration/docs/migrate-v2-to-v3.md`: the row of its table, its
   step for #1136, the full example and the checklist. It also names the lost environment override
@@ -255,7 +267,7 @@ T3 and T4 are one commit.
 | T1  | TODO   | Check the precondition and this specification     | The implementation pull request of #3295 is merged. The facts of "What the code does today" and the "In Scope" list are compared with `develop`; differences are recorded in the progress log, and a change of scope goes through a spec-only PR.     |
 | T2  | TODO   | Write the ADR                                     | The root ADR with the rule, the verdict table, the known cost and the alternatives; its index row; `Status: Partly superseded by` on the shared-services ADR; the amendment of the #3295 ADR if it applies. Depends on T1.                          |
 | T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function and the new field documentation; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the configuration tests of the verification plan. Depends on T1.                  |
-| T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the benchmark, the example and the contract tests no longer use `UdpTrackerServer`. Same commit as T3.                                                           |
+| T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the contract tests and the production-style example no longer use `UdpTrackerServer`; both examples of `packages/udp-server` build their `UdpTracker` literal with the new field, and the production-style example passes its value instead of a fixed `Strict`. Same commit as T3.                                                           |
 | T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
 | T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` and `manual-torrent-cleanup-e2e`; every default file still loads. Depends on T3.                                                                                                                         |
 | T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, `docs/architecture/`; a search of the tree finds the old section only in history. Depends on T3. |
