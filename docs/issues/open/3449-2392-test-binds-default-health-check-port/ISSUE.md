@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 09:37"
+last-updated-utc: "2026-12-31 09:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -100,6 +100,8 @@ find the defect: the test was added after it.
   when the port of the health-check address is not `0`. A missing section or address loads as the
   default port `1313`, so it is refused too. Of the 13 test binaries
   that use the fixture, 12 already pass it; the other one is the test this issue repairs.
+- Add maintained tests of the guard: it refuses a configuration with no `[health_check_api]`
+  section, one whose section has no `bind_address`, and one with a fixed port.
 - Add to `tests/AGENTS.md` that the health-check API always starts, that its default address is
   `127.0.0.1:1313`, and that every test configuration sets it to port `0`.
 
@@ -126,7 +128,7 @@ port `1313`.
 
 The approved guard read the configuration text in `TrackerApplicationFixture::start`. The review of
 PR #3452 by da2ce7 suggested checking the loaded configuration in `start_tracker_with_config`
-instead. This specification adopts it: the check sees what the tracker will use, including an
+instead. This specification adopts it (progress log, 2026-12-31): the check sees what the tracker will use, including an
 inherited per-value override, and the root package needs no TOML parser.
 
 Alternatives considered:
@@ -147,6 +149,13 @@ Alternatives considered:
 
 Not assessed: using one of the shared configurations of `tests/common/configuration.rs` instead of
 the test's own text. The guard covers both shapes.
+
+The approved recommendations did not include a separate test of the guard. CodeRabbit and da2ce7
+both noted in the review of PR #3452 that nothing maintained would fail if the guard were removed.
+The author then recommended tests of the guard to the maintainer, who answered on 2026-12-31, in a
+Claude Code session, "There is a new review from Cameron on PR 3452, fix the findings". This
+specification takes that answer as the decision to add them; the maintainer confirms it by merging
+the specification.
 
 ## Design and Ownership Review
 
@@ -192,15 +201,20 @@ A unit test cannot show the defect: it is a collision between processes, and the
 default that a configuration text leaves out. The maintained guard is the check in
 `start_tracker_with_config`. It is deterministic: every run of a fixture-based test binary
 whose configuration leaves the health-check address on its default fails, whether or not port
-`1313` is in use. The 13 binaries that use the fixture are its tests; no separate test of the
-guard is added.
+`1313` is in use.
 
-The guard is proven by:
+The guard has its own maintained tests, because the 13 binaries that use the fixture have valid
+configurations after the fix and would still pass without it. Three tests call the fixture and
+expect the guard's panic: no `[health_check_api]` section, a section with no `bind_address`, and a
+fixed port. The guard panics before a tracker starts, so the tests bind no port and can share one
+binary. They go in an existing test binary of the fixture where they fit
+(`tests/lifecycle/fixture_shutdown_assertion.rs` is the precedent), otherwise in a new one.
+
+The guard and its tests are proven by:
 
 - the red run of step 4 above (the faulty configuration, port `1313` free); and
-- two mutation checks on a configuration that passes, each reverted after its run: the
-  `[health_check_api]` section removed, and its address set to a fixed port. Both must fail with
-  the guard's message.
+- one mutation check, reverted after its run: with the guard removed and port `1313` free, the
+  three tests fail because no panic arrives.
 
 ## Implementation Plan
 
@@ -209,8 +223,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Reproduce on the `develop` the work starts from | V1a and V1b repeated and recorded. Depends on nothing. |
-| T2 | TODO | Add the guard to the fixture and prove it red | The guard's message in a single run of `protocol-announce-port-parity` with port `1313` free, recorded; the other 12 fixture-based binaries pass. Depends on T1. |
-| T3 | TODO | Fix the test's configuration | `cargo test --test protocol-announce-port-parity` passes; the two mutation checks recorded; design review recorded. Depends on T2. |
+| T2 | TODO | Add the guard to the fixture with its tests, and prove it red | The three tests of the guard pass; the guard's message in a single run of `protocol-announce-port-parity` with port `1313` free, recorded; the other 12 fixture-based binaries pass. Depends on T1. |
+| T3 | TODO | Fix the test's configuration | `cargo test --test protocol-announce-port-parity` passes; the mutation check recorded; design review recorded. Depends on T2. |
 | T4 | TODO | Document the rule in `tests/AGENTS.md` | The Test Infrastructure Requirements name the health-check default and the port-`0` rule. Depends on T3. |
 | T5 | TODO | Recheck | V2 recorded; `linter all` passes. Depends on T3. |
 
@@ -219,7 +233,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | Reproduction evidence | Documentation-only commit. |
-| T2-T3 | Guard, test fix and their evidence. They go together: the guard alone leaves the test red. | Commit after the design review and the maintainer's review. |
+| T2-T3 | Guard, its tests, the test fix and their evidence. They go together: the guard alone leaves the test red. | Commit after the design review and the maintainer's review. |
 | T4 | `tests/AGENTS.md` | Commit after `linter all`. |
 | T5 | Recheck evidence and spec progress | Documentation-only commit. |
 
@@ -267,7 +281,8 @@ unticked.
   same time, have no failure.
 - [ ] AC3: `TrackerApplicationFixture::start` panics before the tracker starts, with a message that
   names the `[health_check_api]` section and port `0`, when the loaded configuration has a
-  health-check port that is not `0`, which includes a configuration with no health-check address; the 13 fixture-based test binaries pass.
+  health-check port that is not `0`, which includes a configuration with no health-check address; the 13 fixture-based test binaries pass,
+  and maintained tests cover the three refused configurations of the Regression Test Strategy.
 - [ ] AC4: `cargo test --workspace --all-features` passes with TCP ports `1313`, `1212` and `7070`
   and UDP port `6969` held on `0.0.0.0`.
 - [ ] AC5: `tests/AGENTS.md` says that the health-check API always starts, names its default
