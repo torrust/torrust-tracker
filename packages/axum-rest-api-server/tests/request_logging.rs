@@ -2,8 +2,8 @@
 //!
 //! A key is a path segment (`/api/v1/key/<key>`). The server does not accept the token in the
 //! query, but an old client can still send it there (`?token=<token>`). So the URI the server logs
-//! for every request, in the `request` event and in the span around it, must not show either. The test binary installs a subscriber that captures
-//! every level, which only one binary can do.
+//! for every request, in the `request` event and in the span around it, must not show either. The
+//! test binary installs a subscriber that captures every level, which only one binary can do.
 use secrecy::ExposeSecret;
 use torrust_tracker_axum_rest_api_server::testing::environment::Started;
 use torrust_tracker_test_helpers::{configuration, logging};
