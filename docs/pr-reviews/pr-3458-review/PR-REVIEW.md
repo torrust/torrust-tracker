@@ -46,7 +46,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-The two reviews of `greptile-apps[bot]` of 2026-12-30 have no finding.
+`greptile-apps[bot]` submitted no review. It has one conversation comment, which it edits for each new head, and that comment has
+no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
