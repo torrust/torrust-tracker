@@ -617,7 +617,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M1  | UDP announce and scrape, table locked; recheck of R1 and R3 | Lock `torrents`, send a BEP 15 announce and scrape for torrents not in memory | Fixed sentence within about 3 s; `ERROR` with the same id | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | HTTP announce and scrape; recheck of R1 and R3 | Same lock, `curl` announce and scrape for torrents not in memory                  | `failure reason` within about 3 s                        | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | REST key request                      | Private mode, lock `keys`, generate a key                                                  | `500` with the fixed reason within about 3 s             | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | Completed-count write                 | Lock the row of a torrent with a persisted count, send `event=completed` for it, commit after 10 s | One `ERROR` for the write; after the commit the stored count is exactly 1 higher; a completed event sent after the commit is persisted | TODO   | `manual-verification-evidence.md` section V4 |
+| M4  | Completed-count write                 | Lock the row of a torrent with a persisted count, send a counted completed event for it (see below), commit after 10 s | One `ERROR` for the write; after the commit the stored count is exactly 1 higher; a completed event sent after the commit is persisted | TODO   | `manual-verification-evidence.md` section V4 |
 | M5  | Frozen server                         | Lock `torrents`, send an announce, `docker pause` the database before the deadline         | Fixed sentence within about 3 s                          | TODO   | `manual-verification-evidence.md` section V5 |
 | M6  | Pool full of abandoned statements; recheck of R2 and R3 | Lock `torrents`, send 12 announces, then release the lock and send another | Every announce gets a reply; after release it succeeds   | TODO   | `manual-verification-evidence.md` section V6 |
 | M7  | Startup                               | Private mode with keys stored: lock `keys` for 10 s and start the tracker. Then listed mode with torrents stored and `whitelist` locked | The tracker waits and starts when the lock is released, with no `ERROR`; the stored keys and torrents are accepted | TODO   | `manual-verification-evidence.md` section V7 |
@@ -639,6 +639,13 @@ deadline passes, check on the database server that the `UPDATE` is waiting (the 
 `pg_stat_activity` on PostgreSQL), so the scenario is known to hold a write. After the commit of the second session,
 read the stored count: it must be exactly 1 higher than before the event. That shows both that the abandoned `UPDATE`
 was applied late and that the tracker did not repeat it.
+
+Each counted event of M4 is two announces from the same address and port: a `started` and then a `completed`. The
+tracker counts a download only when a peer that it already holds changes to completed
+(`packages/swarm-coordination-registry/src/swarm/coordinator.rs`). A first announce with `event=completed` only adds the
+peer, and a second `completed` of a peer that has already completed counts nothing, so neither produces a write. M4
+therefore needs three peers: one that completes before the lock and creates the persisted count, one whose `started` is
+sent before the lock and whose `completed` is the timed-out event, and one for the event after the commit.
 
 ### Disposable Verification Scripts
 
