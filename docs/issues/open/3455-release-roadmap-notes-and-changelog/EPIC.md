@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:35"
+last-updated-utc: "2026-12-31 09:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -143,7 +143,7 @@ accepted the recommended answer of each one.
 | ID  | Question                                                 | Decision                                                                                                                                                                                                                                   | Rejected, and why                                                                                                                                                                         |
 | --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Is the changelog generated or written by hand?           | Generated when the release is cut, with one entry per merged pull request, filtered by commit type, and committed as `CHANGELOG.md` in the release commit. It is not edited between releases. The subissue chooses the tool.               | A hand-written file with an "Unreleased" section: every pull request would edit the same file, and parallel work would conflict. The list GitHub generates: it is not in the repository and is not filtered. |
-| D2  | Are the release notes one draft file or one file per change? | One fragment file per change, named `{issue}-{slug}.md`, with its audience and its kind, assembled into the final notes when the release is cut. The guides that exist stay as the detailed source.                                     | One draft file per release: merge conflicts, and no simple check. The text kept in the issue specification: specifications are archived, and collecting the texts would be manual.         |
+| D2  | Are the release notes one draft file or one file per change? | One fragment file per change, named `{number}-{slug}.md` after its issue, or after its pull request when it has no issue, with its audience and its kind, assembled into the final notes when the release is cut. The guides that exist stay as the detailed source.                                     | One draft file per release: merge conflicts, and no simple check. The text kept in the issue specification: specifications are archived, and collecting the texts would be manual.         |
 | D3  | Where do the documents live?                             | `docs/releases/README.md` (the rule), `docs/releases/roadmap.md`, `docs/releases/v{version}/notes/` (the fragments), and `CHANGELOG.md` at the root.                                                                                        | A root `ROADMAP.md`: one more file at the root.                                                                                                                                           |
 | D4  | Is there one roadmap, or one per package?                | One roadmap, for the tracker. The notes of the packages are designed in a late subissue, after the tracker's documents work.                                                                                                                | Leaving packages out: #2583 publishes about 20 crates at 4.0.0. The three documents for every package now: too much before the design is proven.                                          |
 | D5  | Which is the source for "in or out of the release"?      | The roadmap, written by hand, with one row per decision: an EPIC, or a subissue when its release differs from its EPIC's. Values: `v4.0.0`, `after v4.0.0`, `undecided`. A row holds the decision, its date and its reason. The `Subissues` table of an EPIC keeps order and status only. The need for a release note is recorded in the issue specification, not in the row. | A field in the frontmatter of each specification: it cannot hold work that has no specification yet, such as the rate-limiting design of EPIC #2411. The GitHub milestone: against Engineering Policy 9, and already stale. |
@@ -164,6 +164,10 @@ Notes on the decisions:
 - **D2, frontmatter.** A fragment gets frontmatter only when the frontmatter model of EPIC #2264
   has a profile for it. Until then its audience and its kind are in its body, in a fixed form that
   subissue 4 defines.
+- **D2, a change without an issue.** Some visible changes have no issue, for example a security fix
+  disclosed by its pull request (#3294) or a raise of the MSRV in a routine dependency update. Their
+  fragment takes the number of the pull request, and its author adds it once the pull request is
+  open. GitHub numbers issues and pull requests in one sequence, so two fragments cannot collide.
 - **D5, the specification marker.** "Release notes: not needed, with the reason" or "Release
   notes: the fragment path" is a section of the body of the issue specification, not a
   frontmatter field, for the same reason.
@@ -206,7 +210,7 @@ Mechanical checks, run by the pre-commit hook and the `Docs Lint` workflow:
 | G3  | Every open EPIC, every open issue that is not a subissue and every draft is covered by a row, its own or its EPIC's.      | Subissue 3 |
 | G4  | Every issue specification written from the new template has the "Release notes" section, with one of its two forms.       | Subissue 5 |
 | G5  | A specification is not moved to `docs/issues/closed/` while the fragment its "Release notes" section names is missing.    | Subissue 5 |
-| G6  | Every fragment has the fixed form (audience, kind, issue) and a file name that starts with its issue number.              | Subissue 5 |
+| G6  | Every fragment has the fixed form (audience, kind, issue or pull request) and a file name that starts with that number. | Subissue 5 |
 
 Review steps, written in the skills:
 
@@ -215,6 +219,7 @@ Review steps, written in the skills:
 | `create-issue`                           | Add or check the roadmap row of the new work, and link to the roadmap instead of stating the release in the specification.                    | Subissue 2    |
 | `create-issue`                           | Fill the "Release notes" section of the specification.                                                                                        | Subissue 4    |
 | `implement-task`                         | Write the fragment in the implementation pull request, and update the owning guide.                                                           | Subissue 4    |
+| `structured-runtime-logging`             | For a visible log change, keep the entry in `docs/logging.md` and add a fragment that only links to it.                                       | Subissue 4    |
 | `open-pull-request`                      | Say in the pull request body which fragment the pull request adds, or that none is needed.                                                    | Subissue 4    |
 | `review-pr`, `review-task`               | Ask whether the diff changes something a user can see while the specification says that no note is needed. Only a reviewer can judge this.    | Subissue 4    |
 | `cleanup-completed-issues`               | Before archiving, confirm that the fragment exists and that the roadmap row is still right.                                                   | Subissue 5    |
@@ -277,18 +282,28 @@ maintainer schedules it.
 ### 4. Release-note fragments and their review steps
 
 - **Artifacts:** `docs/releases/v4.0.0/notes/README.md` with the form of a fragment (audience:
-  operator, client or API user; kind: breaking change, deprecation, behaviour change or upgrade
-  step; issue; what changed; what to do; link to the owning guide), and the header that says the
+  operator, client or API user; kind: breaking change, deprecation, behaviour change, addition, fix,
+  security fix or upgrade step; issue or pull request; what changed; what to do; link to the owning
+  guide), and the header that says the
   notes are incomplete until the release is cut; the "Release notes" section of
   `docs/templates/ISSUE.md`; the step of `docs/release-process/tracker.md` that assembles the
   fragments into the body of the GitHub release and into `docs/releases/v4.0.0/release-notes.md`.
-  The first fragment is the one of issue #3295: two removed configuration keys, four statistics
+  The fragment of issue #3295 is the first example of the form: two removed configuration keys, four statistics
   of API v1 that are always `0`, and no reply to an invalid UDP connection ID under `strict`.
+  If #3295 is not merged when this subissue lands, its implementation adds that fragment, and the
+  example is a change that is already merged, such as the mandatory database TLS mode of #3356.
+- **Which text leads:** the fragments until the release is cut. After that,
+  `docs/releases/v4.0.0/release-notes.md` leads and the body of the GitHub release is a copy of it:
+  a correction is made in the file first. The fragments stay as the record of the source and are not
+  edited any more.
 - **Skills:** `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task`,
-  `release-new-version`.
+  `structured-runtime-logging`, `release-new-version`.
 - **Checks:** none; they are subissue 5.
 - **Constraint:** `docs/logging.md` and the configuration migration guide stay the owners of
-  their detail. The section "Changes in 4.0.0" of `docs/logging.md` is not moved.
+  their detail. The section "Changes in 4.0.0" of `docs/logging.md` is not moved. Section 8 of the
+  ADR `docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md` and step 5 of the
+  `structured-runtime-logging` skill stay valid: a visible log change still gets its entry in that
+  section. The skill gets one more step, a fragment that only links to the entry.
 
 ### 5. Check the release notes
 
