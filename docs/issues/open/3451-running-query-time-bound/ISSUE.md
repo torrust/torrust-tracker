@@ -9,7 +9,7 @@ github-issue: 3451
 spec-path: docs/issues/open/3451-running-query-time-bound/ISSUE.md
 branch: "3451-running-query-time-bound-spec"
 related-pr: null
-last-updated-utc: "2026-12-31 09:52"
+last-updated-utc: "2026-12-31 10:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -422,7 +422,8 @@ This work involves asynchronous I/O.
   it as a database error. The completed-count writer (`packages/tracker-core/src/statistics/event/handler.rs`) owns what
   happens to a timed-out write. The protocol layers do not change.
 - **Lifetimes.** At the deadline the statement's future is dropped and the pooled connection goes back to `sqlx`, which
-  keeps its slot until the server answers or the connection fails. No tracker task is left waiting for it.
+  keeps its slot until the server answers or the connection fails, or closes it at once when it is past its maximum
+  lifetime (design point 4). No tracker task is left waiting for it.
 - **Deadlines.** Acquire: the acquire timeout. Statement: the query timeout, except for the statements of design point 3,
   which have none.
 - **Checkpoint.** After the first passing vertical slice (the MySQL driver with its tests), record a design review in the
@@ -572,8 +573,10 @@ messages with the narrow scope, signed with GPG.
 - [ ] AC5: A frozen database server (`docker pause` after the connection was acquired) gives the same reply within the
       same time.
 - [ ] AC6: After the database answers again the next request succeeds without restarting the tracker, also after more
-      timed-out requests than pooled connections. Each timed-out statement keeps its slot, so at most as many statements
-      as the pool has connections time out; the requests after them fail at the acquire timeout.
+      timed-out requests than pooled connections. A timed-out statement keeps its slot while its connection is below
+      the maximum lifetime (design point 4). With such connections, at most as many statements as the pool has
+      connections time out, and the requests after them fail at the acquire timeout. A connection past its maximum
+      lifetime frees its slot instead, which is also correct.
 - [ ] AC7: A completed-count write that times out is logged, is not retried, and later events are still processed.
 - [ ] AC8: Table creation, migrations and whole-table loads are not limited by the key.
 - [ ] AC9: `query_timeout_in_secs` is optional for MySQL and PostgreSQL with default 3, rejects `0`, is rejected for
