@@ -50,10 +50,18 @@ Round 1, on the head `test(tracker): [#3405] assert the validation result of eve
 
 Round 2, on the head `chore: [#3405] merge develop into the private mode branch`: CodeRabbit review 6560579765 (one inline finding, valid).
 
+Round 3, on the head `docs(pr-reviews): [#3405] record the second review round of PR 3432`: review 6572526625 of `da2ce7`, changes requested (two inline findings, F3 and F4, and four in the body, F5 to F8; all valid).
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3432-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F2 | review-finding:pr-3432-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3432-f3 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3432-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3432-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3432-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3432-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3432-f8 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -83,11 +91,90 @@ Round 2, on the head `chore: [#3405] merge develop into the private mode branch`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#discussion_r5098373758
 
+### F3 - The record says that every shipped configuration starts, and two do not
+
+- PR number: 3432
+- Source review ID: 6572526625
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#discussion_r5107827096
+- Concern: The AC3 row and AC3 say that the seven shipped configurations start unchanged. After the merge of `develop` the MySQL and PostgreSQL files need the database TLS mode of #3356. The record and the pull request description must say which files start unchanged and what the other two need, with a run or a test at the merged state.
+- Solution: The seven files were started again with a release binary of the merged branch: five start unchanged, and the MySQL and PostgreSQL files start with a TLS mode override. AC3, its row, section V5 of the evidence file and the pull request description say so. The statement of F1 that the seven start unchanged was true for the head of its round only.
+- Current-tree verification: `grep -c "five start unchanged\|other five start unchanged\|Five files start unchanged" docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md` prints `2`; the results of the nine runs are the table of section V5.
+- Resolution reference: docs(issues): [#3405] correct which shipped configurations start unchanged
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#discussion_r5107943520
+
+### F4 - The MySQL and PostgreSQL templates are outside the consistency test
+
+- PR number: 3432
+- Source review ID: 6572526625
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#discussion_r5107827103
+- Concern: The test of the shipped templates runs on five of the seven, because the other two do not load without a TLS mode, so it does not detect one that the rule rejects. Set the override for those two and validate the seven.
+- Solution: The test lists the seven templates and sets the TLS mode override for the two network database templates.
+- Current-tree verification: With `private = true` and a `[[udp_trackers]]` section added to `tracker.container.mysql.toml`, `cargo test --lib bootstrap::config::tests::it_should_load_every` failed with `Err(UdpTrackersInPrivateMode)`; with the file restored the ten tests of the module pass.
+- Resolution reference: test(tracker): [#3405] validate the MySQL and PostgreSQL templates too
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#discussion_r5107943735
+
+### F5 - The test tree does not list the new module
+
+- PR number: 3432
+- Source review ID: 6572526625
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#pullrequestreview-6572526625
+- Concern: `tests/AGENTS.md` lists the modules of `cli_configuration/` without `inconsistent_settings.rs`.
+- Solution: The tree lists the module. The maintainer approved the edit of this file on 2026-12-31 in the Claude Code session of this pull request.
+- Current-tree verification: `grep -c inconsistent_settings.rs tests/AGENTS.md` prints `1`.
+- Resolution reference: test(tracker): [#3405] check that a normal start matches the service start records
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250370007
+
+### F6 - The module documentation of the application describes the removed check
+
+- PR number: 3432
+- Source review ID: 6572526625
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#pullrequestreview-6572526625
+- Concern: The module documentation of `src/app.rs` says that the application checks this constraint, and says "public" where private is meant.
+- Solution: It says that the configuration is validated before the application starts, with this rule as the example.
+- Current-tree verification: `grep -c "on top of a core public tracker" src/app.rs` prints `0`.
+- Resolution reference: docs(tracker): [#3405] say that the application does not check the options
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250370007
+
+### F7 - Two open EPICs describe the skip as current
+
+- PR number: 3432
+- Source review ID: 6572526625
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#pullrequestreview-6572526625
+- Concern: The EPICs #2411 and #2993 say that UDP trackers are not started in private mode, and #2411 cites a line of `src/app.rs`.
+- Solution: Both say that the configuration is rejected at startup. #2411 cites the validation, and #2993 keeps the old behavior as history.
+- Current-tree verification: `grep -c "src/app.rs:551" docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` prints `0`; line 603 of `packages/configuration/src/v3_0_0/mod.rs` is the check that #2411 cites.
+- Resolution reference: docs(issues): [#3405] update the EPICs that describe the private mode skip
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250370007
+
+### F8 - The assertion that no service started passes if the messages are renamed
+
+- PR number: 3432
+- Source review ID: 6572526625
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#pullrequestreview-6572526625
+- Concern: `assert_no_service_started` finds services by two message prefixes. Add an assertion that a normal start matches them.
+- Solution: The assertion and a new test share the function that finds the records. The new test starts a tracker normally and requires a match.
+- Current-tree verification: `cargo test --test cli-configuration inconsistent` passes with the two tests of `tests/configuration/cli_configuration/inconsistent_settings.rs`.
+- Resolution reference: test(tracker): [#3405] check that a normal start matches the service start records
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250370007
+
 ## Processing Log
 
 - 2026-12-29 15:47 UTC - Started audit before the first reply. Review 6547322247 by `coderabbitai[bot]` has one finding in its body (F1), valid.
 - 2026-12-29 15:51 UTC - After the push of the fix, replied to F1 in the pull request conversation. It has no thread to resolve.
 - 2026-12-30 13:09 UTC - Review 6560579765 by `coderabbitai[bot]` has one inline finding (F2), valid. After the push of the fix, replied in its thread and resolved it.
+- 2026-12-31 09:40 UTC - Review 6572526625 by `da2ce7` has six findings (F3 to F8), all valid. After the push of the fixes, replied to F3 and F4 in their threads and to F5 to F8 in one comment of the pull request, and corrected the pull request description.
 
 ## Completion Rules
 
