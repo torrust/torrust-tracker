@@ -9,7 +9,7 @@ github-issue: 3451
 spec-path: docs/issues/open/3451-running-query-time-bound/ISSUE.md
 branch: "3451-running-query-time-bound-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 18:03"
+last-updated-utc: "2026-12-31 09:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -548,6 +548,14 @@ messages with the narrow scope, signed with GPG.
   runs. Checked on MySQL 8.0.46 and PostgreSQL 16.16 with a stand-in `torrents` table: while a second session held the
   row with `SELECT ... FOR UPDATE`, a plain `SELECT` of the row answered in under 0.1 seconds and the `UPDATE` waited
   until that session committed - Manual Verification Scenarios, T5
+- 2026-12-31 09:52 UTC - Claude Code (Claude Fable 5.2) - Changed the specification after the reviews of pull request #3454 by
+  CodeRabbit and da2ce7. Corrected the claim that the deadline makes the disagreement between memory and the database
+  no worse: it adds the key and whitelist writes that the database answers after 3 to 5 seconds. The option that removes
+  that window is recorded as not decided, because the maintainer was asked in the session on 2026-12-30 and has not
+  answered. Named #3364 as the owner of the key removal order. Added the reproduction rows R1 to R3, changed M4 and M7,
+  and recorded the TLS table that the configuration of the reproduction now needs. The decisions of 2026-12-28 are
+  unchanged - design points 4 and 5, decisions 2, 4 and 5, AC6, AC11, Manual Verification Scenarios,
+  [evidence](manual-verification-evidence.md)
 
 ## Acceptance Criteria
 
