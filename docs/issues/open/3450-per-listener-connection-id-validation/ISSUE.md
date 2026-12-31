@@ -509,7 +509,7 @@ material design changes, unexpected validation findings, and reusable lessons.
 - Related issues: #3295 (removes the UDP IP ban; must be merged first), #2411 (EPIC, case A10),
   #1136 (added the option), #2083 (moved `max_connection_id_errors_per_ip` to the global section),
   #1978 (closed configuration EPIC)
-- Related PRs: none yet
+- Related PRs: #3453 (this specification)
 - Related ADRs: `docs/adrs/20260727180000_shared_services_across_tracker_instances.md`,
   `docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md`,
   `docs/adrs/20260830124000_place_adrs_by_decision_scope.md`,
