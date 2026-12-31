@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
 branch: "chore/http-client-announce-optional-keys-spec"
 related-pr: 3443
-last-updated-utc: "2026-12-31 09:33"
+last-updated-utc: "2026-12-31 09:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -119,7 +119,7 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 2. **Reproduction (done, Reproduced).** V1 and V2, with the real `tracker_client` binary.
 3. **Regression-test boundary.** Unit tests of the response types, see below.
 4. **Red evidence.** The new tests fail on the unfixed code; recorded in V3.
-5. **Fix.** The smallest change that applies Q1 to Q3.
+5. **Fix.** The smallest change that applies the answers to Q1, Q2 and Q3.
 6. **Green and recheck.** Rerun the tests, then repeat V1 and V2 after the last production change (V4).
 
 ## Regression Test Strategy
@@ -144,6 +144,14 @@ The server keeps its guard. `assert_is_announce_response`, `is_a_compact_announc
 server that drops one of the three keys. The tests of `packages/http-protocol/src/v1/responses/announce/encoding.rs`,
 which compare the whole response, still do.
 
+### Test Development
+
+T2, T3 and T4 follow the [write-unit-test](../../../../.claude/skills/write-unit-test/SKILL.md) skill, also for the
+cases that use `serve_once`: write the smallest test for one behavior, run it, review it, and only then write the next
+one. The review is the prose-first Arrange-Act-Assert comparison: write each section of the test in prose, change the
+test until the code says the same, and remove the prose that repeats it. The comparison of every new or changed test is
+recorded in V3 before its task is marked `DONE`.
+
 ## Implementation Plan
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
@@ -152,9 +160,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T0 | DONE | Analyse and reproduce | V1 and V2, outcome Reproduced. |
 | T1 | TODO | The maintainer answers Q1 to Q4 | Recorded in Design Decisions. |
-| T2 | TODO | Regression tests, seen red | Failing output in V3. The failing tests are not committed. |
-| T3 | TODO | Fix the types and their callers | Tests of T2 with their full assertions, green. Depends on T2. |
-| T4 | TODO | Print the response without the missing keys | New cases in `tests/output_contract.rs` of `console/tracker-client`; README checked. Depends on T3. |
+| T2 | TODO | Regression tests, seen red | Failing output and the prose-first review of each test in V3. The failing tests are not committed. |
+| T3 | TODO | Fix the types and their callers | Tests of T2 with their full assertions, green; their review in V3 updated. Depends on T2. |
+| T4 | TODO | Print the response without the missing keys | New cases in `tests/output_contract.rs` of `console/tracker-client`, one at a time, with their prose-first review in V3; README checked. Depends on T3. |
 | T5 | TODO | Final recheck | V4, after the last production change. Depends on T4. |
 
 ## Commit Points
