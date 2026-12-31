@@ -384,7 +384,7 @@ mod tests {
     }
 
     #[test]
-    fn it_should_expire_at_the_first_excluded_tick_for_a_subsecond_quantum() {
+    fn it_should_expire_at_the_first_excluded_tick_for_a_quarter_second_quantum() {
         let q = Duration::from_millis(250);
         let lifetime = Duration::from_millis(1_050);
         let policy = Config::new(q, lifetime).expect("five ticks");

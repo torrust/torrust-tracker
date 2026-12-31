@@ -12,7 +12,7 @@ use crate::v3_0_0::udp_tracker::CookieLifetime;
 use crate::validator::SemanticValidationError;
 
 /// Resolution of the shared UDP connection ID clock in whole milliseconds.
-/// Restart to change it. Milliseconds allow subsecond expiry control without
+/// Restart to change it. Milliseconds allow expiry control below one second without
 /// the extra public tick bits that finer resolutions would cost.
 #[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
 #[serde(try_from = "u64", into = "u64")]

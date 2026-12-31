@@ -242,7 +242,7 @@ Set `cookie_lifetime` in each `[[udp_trackers]]` entry, for example
 `cookie_lifetime = { secs = 120, nanos = 0 }`. Set `connection_id_quantum_in_ms`
 once in `[udp_tracker_server]`. All UDP sockets share the same clock and key.
 The default is 1000 milliseconds. Use a positive whole number of milliseconds.
-Millisecond precision supports subsecond expiry control without spending
+Millisecond precision supports expiry control below one second without spending
 extra tick bits on finer timing. TOML accepts integers up to 9,223,372,036,854,775,807. The shortest listener
 usually sets a much smaller upper bound.
 
