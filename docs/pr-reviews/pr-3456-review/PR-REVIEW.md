@@ -82,6 +82,9 @@ read the commit that the `Resolution reference` names.
 | F28 | review-finding:pr-3456-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F29 | review-finding:pr-3456-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F30 | review-finding:pr-3456-f30 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F31 | review-finding:pr-3456-f31 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F32 | review-finding:pr-3456-f32 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F33 | review-finding:pr-3456-f33 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -475,6 +478,45 @@ read the commit that the `Resolution reference` names.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251711305>
 
+### F31 - An EPIC that stays open loses its roadmap row when a release is cut
+
+- PR number: 3456
+- Source review ID: 6573275301
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108445672>
+- Concern: The step that moves the roadmap removes the rows of the released version, so an EPIC with subissues left for a later release has no row, and G3 fails.
+- Solution: Only the rows of finished work leave the table. Work that is still open keeps a row, which becomes `undecided` until the maintainer decides it.
+- Current-tree verification: I read the changed text at line 318 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] keep a roadmap row for open work when a release is cut
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108494279>
+
+### F32 - The EPIC has no manual verification scenarios of its own
+
+- PR number: 3456
+- Source review ID: 6573275301
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108445678>
+- Concern: The verification table tracks the acceptance criteria, and the specification has no manual scenarios with steps, expected results, status and evidence, which `create-issue` requires for issue and EPIC specifications.
+- Solution: The specification has a section with four scenarios for the EPIC as a whole, each with steps, expected result, status and evidence.
+- Current-tree verification: I read the changed text at line 532, line 543 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] add manual verification scenarios for the whole EPIC
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108494772>
+
+### F33 - The line numbers of the audit no longer locate the fixes
+
+- PR number: 3456
+- Source review ID: 6573275301
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#pullrequestreview-6573275301>
+- Concern: Later commits moved the text, so the line numbers in several `Current-tree verification` fields, for example those of F1 and F10, do not point to the fixes.
+- Solution: The introduction of the findings says that the line numbers are historical and how to find a fix now. The numbers are not updated, because the next commit would move them again.
+- Current-tree verification: The new paragraph is at the start of the section `Findings` of `docs/pr-reviews/pr-3456-review/PR-REVIEW.md`.
+- Resolution reference: docs(pr-reviews): [#3455] say that the line numbers of the audit are historical
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251999372>
+
 ## Processing Log
 
 - 2026-12-30 18:07 UTC - Review 6564362331 by `greptile-apps[bot]` on the commit `docs(issues): add issue specification for #3455`: one inline finding (F1). Its conversation comment <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8230037760> repeats F1 and holds no other request.
@@ -494,6 +536,10 @@ read the commit that the `Resolution reference` names.
 - 2026-12-31 10:39 UTC - Committed the correction of rows F3 and F11 (F29), after the three commits that fix F22 to F28 and F30.
 - 2026-12-31 10:43 UTC - Replied to F22 to F25 on their threads, after the fixes were pushed, and resolved the four threads as the pull request author. The `ACK` of `da2ce7` names the head before that push, so it is stale.
 - 2026-12-31 10:43 UTC - Answered F26 to F30 in one conversation comment, <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251711305>.
+- 2026-12-31 10:50 UTC - Review 6573275301 by `coderabbitai[bot]` on the commit `docs(pr-reviews): [#3455] record the second review of da2ce7 as findings F22 to F30`: two inline findings (F31 and F32) and one in its body (F33).
+- 2026-12-31 10:53 UTC - Committed the last of the three fixes, for F33.
+- 2026-12-31 10:56 UTC - Replied to F31 and F32 on their threads, after the fixes were pushed, and resolved both threads as the pull request author.
+- 2026-12-31 10:56 UTC - Answered F33 in a conversation comment, <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8251999372>.
 
 ## Completion Rules
 
