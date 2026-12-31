@@ -271,7 +271,9 @@ mod tests {
         assert!(matches!(
             actual,
             Error::AnnounceFailed {
-                source: UdpAnnounceError::ConnectionCookieError { source: ConnectionCookieError::Invalid },
+                source: UdpAnnounceError::ConnectionCookieError {
+                    source: ConnectionCookieError::Invalid
+                },
             }
         ));
     }
@@ -289,7 +291,9 @@ mod tests {
         assert!(matches!(
             actual,
             Error::ScrapeFailed {
-                source: UdpScrapeError::ConnectionCookieError { source: ConnectionCookieError::Invalid },
+                source: UdpScrapeError::ConnectionCookieError {
+                    source: ConnectionCookieError::Invalid
+                },
             }
         ));
     }
@@ -372,13 +376,17 @@ mod tests {
             assert!(matches!(
                 announce,
                 Error::ConnectionIdUnavailable {
-                    source: ConnectionCookieError::Unavailable { source: ServiceError::RateLimited },
+                    source: ConnectionCookieError::Unavailable {
+                        source: ServiceError::RateLimited
+                    },
                 }
             ));
             assert!(matches!(
                 scrape,
                 Error::ConnectionIdUnavailable {
-                    source: ConnectionCookieError::Unavailable { source: ServiceError::Unavailable },
+                    source: ConnectionCookieError::Unavailable {
+                        source: ServiceError::Unavailable
+                    },
                 }
             ));
         }

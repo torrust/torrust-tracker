@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use torrust_server_lib::registar::Registar;
 use torrust_tracker_configuration::v3_0_0::Configuration;
-use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 use torrust_tracker_configuration::v3_0_0::application::Application;
 use torrust_tracker_configuration::v3_0_0::tracker_api::HttpApi;
+use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 use torrust_tracker_core::container::TrackerCoreContainer;
 use torrust_tracker_http_core::container::{HttpTrackerCoreContainer, HttpTrackerCoreServices};
 use torrust_tracker_primitives::{ConfigurationInstanceId, Readiness};
@@ -20,14 +20,10 @@ use tracing::instrument;
 #[non_exhaustive]
 pub enum Error {
     #[error("cannot configure UDP connection IDs, check the listener lifetimes: {source}")]
-    ConnectionIdPolicy {
-        source: ConfigError,
-    },
+    ConnectionIdPolicy { source: ConfigError },
 
     #[error("cannot start UDP connection IDs, check system resources: {source}")]
-    ConnectionIds {
-        source: ServiceError,
-    },
+    ConnectionIds { source: ServiceError },
 
     #[error("Could not compose the tracker application. Review the configured persistence settings: {source}")]
     TrackerCoreComposition { source: torrust_tracker_core::container::Error },
@@ -242,8 +238,7 @@ impl AppContainer {
             let Some(ceiling) = udp_trackers.iter().map(|tracker| tracker.cookie_lifetime).max() else {
                 return Ok(containers);
             };
-            let policy = IdConfig::new(QUANTUM, ceiling.into())
-                .map_err(|source| Error::ConnectionIdPolicy { source })?;
+            let policy = IdConfig::new(QUANTUM, ceiling.into()).map_err(|source| Error::ConnectionIdPolicy { source })?;
             let default = CookieLifetime::default();
             let baseline = IdConfig::new(QUANTUM, default.into()).map_err(|source| Error::ConnectionIdPolicy { source })?;
             let operations_per_second = policy.operations_per_second();

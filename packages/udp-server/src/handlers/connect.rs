@@ -78,12 +78,11 @@ mod tests {
         use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
         use torrust_tracker_events::bus::SenderStatus;
         use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
-        use torrust_tracker_udp_core::connection_cookie;
-        use torrust_tracker_udp_core::event as core_event;
         use torrust_tracker_udp_core::event::ConnectionContext;
         use torrust_tracker_udp_core::event::bus::EventBus;
         use torrust_tracker_udp_core::event::sender::Broadcaster;
         use torrust_tracker_udp_core::services::connect::ConnectService;
+        use torrust_tracker_udp_core::{connection_cookie, event as core_event};
         use torrust_tracker_udp_protocol::{ConnectRequest, Response, TransactionId};
 
         use crate::event::{Event, UdpRequestKind};

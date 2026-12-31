@@ -43,7 +43,9 @@ impl TryFrom<Duration> for CookieLifetime {
 
     fn try_from(value: Duration) -> Result<Self, Self::Error> {
         if !(Duration::from_secs(1)..=Self::MAX.0).contains(&value) {
-            return Err("set cookie_lifetime between 1 and 335533 seconds to sustain at least 100 shared UDP operations per second");
+            return Err(
+                "set cookie_lifetime between 1 and 335533 seconds to sustain at least 100 shared UDP operations per second",
+            );
         }
         Ok(Self(value))
     }

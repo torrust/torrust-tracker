@@ -31,8 +31,7 @@ pub async fn handle_scrape(
     opt_udp_server_stats_event_sender: &crate::event::sender::Sender,
     cookie_validation: CookieValidationContext,
 ) -> Result<Response, HandlerError> {
-    tracing::Span::current()
-        .record("transaction_id", request.transaction_id.0.to_string());
+    tracing::Span::current().record("transaction_id", request.transaction_id.0.to_string());
 
     tracing::trace!("handle scrape");
 

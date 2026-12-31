@@ -476,6 +476,11 @@ mod tests {
         assert!(service.listener(ceiling).is_ok());
         let next = ceiling + Duration::from_secs(1);
         assert!(CookieLifetime::new(next).is_err());
-        assert!(Config::new(QUANTUM, next).expect("representable window").operations_per_second() < 100);
+        assert!(
+            Config::new(QUANTUM, next)
+                .expect("representable window")
+                .operations_per_second()
+                < 100
+        );
     }
 }

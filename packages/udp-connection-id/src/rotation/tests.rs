@@ -259,7 +259,13 @@ fn it_should_wake_on_a_packet_and_retry_refills_without_using_an_exhausted_epoch
     let clock = Arc::new(AtomicU64::new(0));
     let worker_clock = Arc::clone(&clock);
     let (scheduled, waits) = mpsc::channel();
-    let mut keys = [Ok(Key::fixture(0)), Ok(Key::fixture(2)), Err(Error::Entropy), Ok(Key::fixture(4))].into_iter();
+    let mut keys = [
+        Ok(Key::fixture(0)),
+        Ok(Key::fixture(2)),
+        Err(Error::Entropy),
+        Ok(Key::fixture(4)),
+    ]
+    .into_iter();
     let service = Rotating::with_worker(
         policy(),
         move || Duration::from_secs(worker_clock.load(Ordering::SeqCst)),
@@ -312,5 +318,11 @@ fn it_should_stop_the_worker_and_refuse_reservations_after_lock_poisoning() {
     worker.join().expect("supervisor handles poisoned state");
 
     assert!(matches!(service.reserve(start, true), Err(Error::Unavailable)));
-    assert!(service.shared.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stopped);
+    assert!(
+        service
+            .shared
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .stopped
+    );
 }

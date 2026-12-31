@@ -224,9 +224,7 @@ impl Rotating {
         let worker = thread::Builder::new()
             .name("udp-id-rotation".into())
             .spawn(move || {
-                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    maintain(&state, elapsed, generate, park)
-                }));
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| maintain(&state, elapsed, generate, park)));
                 if let Err(error) = result.unwrap_or(Err(Error::Unavailable)) {
                     state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stopped = true;
                     tracing::error!(%error, "UDP connection ID maintenance stopped. Restart the tracker");
@@ -307,7 +305,11 @@ fn maintain(
 
         match generate() {
             Ok(key) => {
-                shared.lock().map_err(|_| Error::Unavailable)?.rotation.replenish(Arc::new(key));
+                shared
+                    .lock()
+                    .map_err(|_| Error::Unavailable)?
+                    .rotation
+                    .replenish(Arc::new(key));
                 if retry_at.take().is_some() {
                     tracing::info!("UDP connection ID standby key restored");
                     backoff = Duration::from_secs(1);

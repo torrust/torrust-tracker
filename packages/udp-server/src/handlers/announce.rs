@@ -49,7 +49,9 @@ pub async fn handle_announce(
         return Err(Box::new((
             Error::ConnectionIdUnavailable { source },
             request.transaction_id,
-            UdpRequestKind::Announce { announce_request: *request },
+            UdpRequestKind::Announce {
+                announce_request: *request,
+            },
         )));
     }
 
@@ -72,7 +74,13 @@ pub async fn handle_announce(
     if let Err(cookie_error) = validation {
         if cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict {
             let error = UdpAnnounceError::from(cookie_error);
-            return Err(Box::new((error.into(), request.transaction_id, UdpRequestKind::Announce { announce_request: *request })));
+            return Err(Box::new((
+                error.into(),
+                request.transaction_id,
+                UdpRequestKind::Announce {
+                    announce_request: *request,
+                },
+            )));
         }
         tracing::debug!(
             target: UDP_TRACKER_LOG_TARGET,
