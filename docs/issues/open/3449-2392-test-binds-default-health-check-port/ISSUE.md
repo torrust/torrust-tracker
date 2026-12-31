@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 09:36"
+last-updated-utc: "2026-12-31 09:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -94,9 +94,11 @@ find the defect: the test was added after it.
 
 - Give the test's configuration a `[health_check_api]` section with
   `bind_address = "127.0.0.1:0"`, as the other integration tests have.
-- Add a guard to `TrackerApplicationFixture::start` (`tests/common/workspace.rs`): before it
-  starts the tracker, it reads the configuration text and panics, with a message that says what to
-  add, when the health-check address is missing or its port is not `0`. Of the 13 test binaries
+- Add a guard to `start_tracker_with_config` (`tests/common/workspace.rs`), the function that
+  `TrackerApplicationFixture::start` and `restart` use to start the tracker: before the start, it
+  loads the configuration as the tracker does and panics, with a message that says what to add,
+  when the port of the health-check address is not `0`. A missing section or address loads as the
+  default port `1313`, so it is refused too. Of the 13 test binaries
   that use the fixture, 12 already pass it; the other one is the test this issue repairs.
 - Add to `tests/AGENTS.md` that the health-check API always starts, that its default address is
   `127.0.0.1:1313`, and that every test configuration sets it to port `0`.
@@ -122,6 +124,11 @@ The maintainer approved the approach on 2026-12-30, in a Claude Code session, wi
 health-check address; and say in the EPIC that the test fails for as long as any process holds
 port `1313`.
 
+The approved guard read the configuration text in `TrackerApplicationFixture::start`. The review of
+PR #3452 by da2ce7 suggested checking the loaded configuration in `start_tracker_with_config`
+instead. This specification adopts it: the check sees what the tracker will use, including an
+inherited per-value override, and the root package needs no TOML parser.
+
 Alternatives considered:
 
 | Alternative | Decision | Advantages | Disadvantages |
@@ -133,22 +140,26 @@ Alternatives considered:
 | Change the default address to port `0` | Rejected | No test could bind `1313` by mistake. | Changes the tracker's behavior for users; the container health check and the documentation rely on port `1313`. |
 | Set the address with a `TORRUST_TRACKER_CONFIG_OVERRIDE_*` variable | Rejected | No change to the configuration text. | Changes process-global state from an in-process test (EPIC rule 5). |
 | The fixture adds the section when it is missing | Rejected | A test author cannot make the mistake. | The configuration written in the test is no longer the one the tracker runs. |
-| The fixture refuses a configuration whose health-check port is not `0` (guard) | Chosen | The mistake fails every run with a clear message, also when port `1313` is free; the test's configuration stays the whole truth. | A small parsing step in test support; a future test that needs a fixed health-check port has to relax the rule. |
+| The fixture refuses a configuration whose health-check port is not `0` (guard) | Chosen | The mistake fails every run with a clear message, also when port `1313` is free; the test's configuration stays the whole truth. | The fixture loads the configuration once more before the start; a future test that needs a fixed health-check port has to relax the rule. |
+| The guard reads the configuration text instead of the loaded configuration | Rejected | Refuses a missing section by name, before any loading. | Needs a TOML parser in the root package; does not see a `TORRUST_TRACKER_CONFIG_OVERRIDE_*` variable. |
 | Fix and document only, no guard | Rejected | Smallest change. | Nothing maintained fails when the section is forgotten again; the test fails only while something holds the port. |
-| A guard in the test that holds port `1313` before the tracker starts (the #2906 shape) | Rejected | Needs no parsing. | The guard itself would make two runs collide on port `1313`. |
+| A guard in the test that holds port `1313` before the tracker starts (the #2906 shape) | Rejected | Does not read the configuration. | The guard itself would make two runs collide on port `1313`. |
 
 Not assessed: using one of the shared configurations of `tests/common/configuration.rs` instead of
 the test's own text. The guard covers both shapes.
 
 ## Design and Ownership Review
 
-- Interface: `TrackerApplicationFixture::start` keeps its signature. The guard is a check of the
-  configuration text that runs before the workspace is created; it owns no resource.
+- Interface: `TrackerApplicationFixture::start` and `start_tracker_with_config` keep their
+  signatures. The guard loads the workspace's configuration file with
+  `bootstrap::config::initialize_configuration`, the function the application start uses, and
+  checks the result before the tracker starts; it owns no resource. The workspace exists by then
+  and its `TempDir` is removed when the guard panics.
 - Ownership and lifetime: unchanged. The health-check listener on port `0` is released by the
   existing fixture shutdown on the success, failure and drop paths.
 - Deadline: the change adds no awaited readiness operation.
-- `TrackerApplicationFixture::restart` reuses the workspace file that `start` checked, so it needs
-  no second check.
+- `TrackerApplicationFixture::restart` starts the tracker through the same function, so the guard
+  runs there again.
 - Design-review checkpoint: after the guard's first red and green runs (T2, T3), review it as the
   Test Development Loop says before T4.
 
@@ -179,7 +190,7 @@ The defect is in a test, not in tracker behavior. Follow `.claude/skills/fix-bug
 
 A unit test cannot show the defect: it is a collision between processes, and the faulty value is a
 default that a configuration text leaves out. The maintained guard is the check in
-`TrackerApplicationFixture::start`. It is deterministic: every run of a fixture-based test binary
+`start_tracker_with_config`. It is deterministic: every run of a fixture-based test binary
 whose configuration leaves the health-check address on its default fails, whether or not port
 `1313` is in use. The 13 binaries that use the fixture are its tests; no separate test of the
 guard is added.
@@ -254,9 +265,9 @@ unticked.
   `cargo test --test protocol-announce-port-parity` passes.
 - [ ] AC2: 100 pairs of the built `protocol-announce-port-parity` binary, each pair started at the
   same time, have no failure.
-- [ ] AC3: `TrackerApplicationFixture::start` panics, with a message that names the
-  `[health_check_api]` section and port `0`, when the configuration has no health-check address
-  or one whose port is not `0`; the 13 fixture-based test binaries pass.
+- [ ] AC3: `TrackerApplicationFixture::start` panics before the tracker starts, with a message that
+  names the `[health_check_api]` section and port `0`, when the loaded configuration has a
+  health-check port that is not `0`, which includes a configuration with no health-check address; the 13 fixture-based test binaries pass.
 - [ ] AC4: `cargo test --workspace --all-features` passes with TCP ports `1313`, `1212` and `7070`
   and UDP port `6969` held on `0.0.0.0`.
 - [ ] AC5: `tests/AGENTS.md` says that the health-check API always starts, names its default
@@ -303,9 +314,10 @@ not test code, and a Rust program would need a build for a socket that only has 
 
 ## Risks and Trade-offs
 
-- **The guard reads the configuration text, not the configuration the tracker loads.** A
-  `TORRUST_TRACKER_CONFIG_OVERRIDE_*` variable could still move the address. In-process tests must
-  not set such variables (EPIC rule 5), so the risk is accepted.
+- **An inherited `TORRUST_TRACKER_CONFIG_OVERRIDE_*` variable can make the guard fail.** When the
+  environment moves the health-check address to a fixed port, every fixture-based test fails with
+  the guard's message although its configuration is right. That is intended: the tracker would
+  bind that port.
 - **The rule is stricter than the need.** A fixed health-check port on a per-run loopback address
   would be isolated too, and the guard refuses it. No test needs one; the test that does relaxes
   the guard and says why.
