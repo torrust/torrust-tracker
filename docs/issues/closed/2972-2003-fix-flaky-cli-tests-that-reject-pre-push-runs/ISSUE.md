@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-clippy-allow-reasons-fixture"
 related-pr: 3428
-last-updated-utc: "2026-12-30 18:53"
+last-updated-utc: "2026-12-31 09:34"
 semantic-links:
   skill-links:
     - create-issue
@@ -550,6 +550,7 @@ GPG.
 - 2026-12-30 17:47 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The first acceptance review failed on AC4 (`agent-replies/task-reviewer-pr3428-r1.json`): the tests of `clippy-allow-reasons` reported a failed `git` command, but not a failed run of the validator. Every assertion about a run now shows the command, the exit status and the output (section R17), and the evidence names four failed rounds whose logs do not have `File exists`. A second review follows.
 - 2026-12-30 17:57 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The second acceptance review passed (`agent-replies/task-reviewer-pr3428-r2.json`). The specification moved to `docs/issues/closed/`.
 - 2026-12-30 18:53 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test change for AC4 and approved it and the opening of the close-out pull request on 2026-12-30 in the session ("Approve, open the PR").
+- 2026-12-31 09:34 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Two entries in one. Correction to a reviewer reply: `agent-replies/task-reviewer-pr3428-r2.json`, created on 2026-12-30 at 17:55 UTC, says that this log has no entry for the first acceptance review, its failure and the fix. The entry of 17:47 UTC was already there: the commit `docs(issues): [#2972] record the first acceptance review` was made at 17:47:26 UTC. The test change and section R17, which that entry describes as present, came in the next commit, at 17:48:28 UTC. Late entry: after the approval of 18:53 UTC, the reviews of PR #3458 led to more corrections of the test file. A diagnostic that is not UTF-8 is refused again, a diagnostic without a `message` shows the run, the test of the run report covers all its parts, and a failed fixture `git` command also shows its stdout. The review audit of PR #3458 has the details.
 
 ## Acceptance Criteria
 
