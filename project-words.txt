@@ -67,6 +67,7 @@ Greptile
 HDRINCL
 HTTPERROR
 Handback
+Hlntup
 Hydranode
 ICASE
 IPPROTO
@@ -243,6 +244,7 @@ bools
 bottlenecked
 bufs
 buildid
+bwrap
 byteorder
 callgrind
 callsites

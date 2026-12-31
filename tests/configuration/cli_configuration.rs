@@ -18,6 +18,10 @@ mod per_value_overrides;
 #[path = "cli_configuration/invalid_sources.rs"]
 mod invalid_sources;
 
+#[cfg(unix)]
+#[path = "cli_configuration/inconsistent_settings.rs"]
+mod inconsistent_settings;
+
 #[cfg(not(unix))]
 #[test]
 fn it_should_skip_native_cli_configuration_scenarios_on_non_unix_platforms() {

@@ -2,9 +2,9 @@
 //!
 //! The tracker application has a global configuration for multiple jobs.
 //! It's basically a container for other services.
-//! It also check constraint and dependencies between services. For example:
-//! It's not safe to run a UDP tracker on top of a core public tracker, as UDP trackers
-//! do not allow private access to the tracker data.
+//! It does not check whether the options are consistent with each other: the configuration is
+//! validated before the application starts. For example, a private tracker with UDP trackers never
+//! gets here, because UDP trackers do not check authentication keys.
 //!
 //! The application is responsible for:
 //!
@@ -536,7 +536,7 @@ async fn start_udp_tracker_services(
     flows: &mut EventFlows,
 ) -> Result<(), Error> {
     if !should_start_udp_tracker_services(config) {
-        log_udp_tracker_services_not_started(config);
+        tracing::info!("No UDP trackers configured");
         return Ok(());
     }
 
@@ -547,25 +547,13 @@ async fn start_udp_tracker_services(
     start_the_udp_instances(config, app_container, job_manager, flows).await
 }
 
+// adr: docs/adrs/20261229133322_reject_private_mode_with_udp_trackers_configured.md
+/// A private tracker has no UDP trackers here: the configuration validation rejects them.
 fn should_start_udp_tracker_services(config: &Configuration) -> bool {
-    !config.core.private
-        && config
-            .udp_trackers
-            .as_ref()
-            .is_some_and(|udp_trackers| !udp_trackers.is_empty())
-}
-
-fn log_udp_tracker_services_not_started(config: &Configuration) {
-    if config.core.private
-        && config
-            .udp_trackers
-            .as_ref()
-            .is_some_and(|udp_trackers| !udp_trackers.is_empty())
-    {
-        tracing::warn!("Could not start UDP trackers while in private mode. UDP is not safe for private trackers!");
-    } else {
-        tracing::info!("No UDP trackers configured");
-    }
+    config
+        .udp_trackers
+        .as_ref()
+        .is_some_and(|udp_trackers| !udp_trackers.is_empty())
 }
 
 fn start_udp_server_stats_event_listener(
@@ -915,20 +903,6 @@ mod tests {
     fn it_should_not_start_udp_tracker_services_with_an_empty_udp_tracker_list() {
         let configuration = Configuration {
             udp_trackers: Some(Vec::new()),
-            ..Configuration::default()
-        };
-
-        assert!(!should_start_udp_tracker_services(&configuration));
-    }
-
-    #[test]
-    fn it_should_not_start_udp_tracker_services_for_a_private_tracker() {
-        let configuration = Configuration {
-            core: Core {
-                private: true,
-                ..Default::default()
-            },
-            udp_trackers: Some(vec![UdpTracker::default()]),
             ..Configuration::default()
         };
 

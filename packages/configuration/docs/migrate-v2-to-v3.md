@@ -1,6 +1,6 @@
 ---
 doc-type: guide
-last-updated-utc: 2026-10-27
+last-updated-utc: 2026-12-30
 ---
 
 # Migrating from Configuration v2.0.0 to v3.0.0
@@ -32,6 +32,7 @@ configuration before loading it with the active runtime.
 | Unbounded announce interval  | `[core.announce_policy] interval` / `interval_min` ≤ `2147483647` | #2466    | Active |
 | Fixed shutdown timings       | Optional `[application.shutdown]` budgets                        | #2668    | Active |
 | TLS 1.2 and 1.3 accepted     | TLS 1.3 only; optional `min_tls_version = "1.2"` per `tls_config`  | #3357    | Active |
+| UDP trackers skipped in private mode | Rejected: a private tracker has no `[[udp_trackers]]`    | #3405    | Active |
 
 ## Practical migration sequence
 
@@ -45,11 +46,13 @@ configuration before loading it with the active runtime.
    database URL into v3.
 6. Review each HTTP listener's `use_ip_from_query_string`; leave it disabled
    unless trusting a client-provided peer address is intentional.
-7. Add optional public URLs for externally reachable services and validate the
+7. If the tracker is private (`core.private = true`), remove every
+   `[[udp_trackers]]` section.
+8. Add optional public URLs for externally reachable services and validate the
    converted configuration. Omit `[core.database]` for a public deployment
    that does not enable a persistence-backed capability; otherwise configure
    its selected database explicitly.
-8. Decide for each listener with a `tls_config` whether it must still accept
+9. Decide for each listener with a `tls_config` whether it must still accept
    TLS 1.2 clients; they are refused by default (step 13).
 
 ## Step 1: Update the schema version
@@ -518,6 +521,31 @@ value keeps its double quotes (`'"1.2"'` in a shell), because a bare `1.2` is
 read as a number and refused. An HTTP tracker cannot be reached by an override:
 set the option in the file or in `TORRUST_TRACKER_CONFIG_TOML`.
 
+## Step 14: Remove the UDP trackers of a private tracker
+
+**Issue**: #3405 — Reject private mode with UDP trackers configured at startup
+
+UDP trackers do not check authentication keys, so they cannot run in private
+mode. Earlier versions logged a warning and ran without them. The tracker now
+refuses to start when `core.private` is `true` and at least one
+`[[udp_trackers]]` section is configured.
+
+```toml
+# Before — accepted, but the UDP tracker did not run
+[core]
+private = true
+
+[[udp_trackers]]
+bind_address = "0.0.0.0:6969"
+
+# v3 — private tracker without UDP trackers
+[core]
+private = true
+```
+
+To keep the UDP trackers instead, set `core.private = false` and remove
+`[core.private_mode]` if it is present. The tracker is then public.
+
 ## Complete representative v3 configuration
 
 This configuration shows a direct TLS HTTP tracker, one UDP listener, an HTTP
@@ -615,6 +643,7 @@ Use this checklist to verify your configuration is ready for v3:
 - [ ] `interval` and `interval_min` in `[core.announce_policy]` are at most `2147483647`
 - [ ] `[application.shutdown]` budgets reviewed (optional; the container runtime waits at least `deadline_in_secs` plus 5 seconds)
 - [ ] TLS listeners reviewed: TLS 1.2 clients are refused unless the listener sets `min_tls_version = "1.2"`
+- [ ] Every `[[udp_trackers]]` section removed if `core.private` is `true`
 - [ ] Network database URLs replaced with component fields; database passwords are non-empty
 - [ ] Explicit SQLite configuration retained during the fixed-SQLite bridge period
 

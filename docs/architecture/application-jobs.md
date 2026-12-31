@@ -270,8 +270,9 @@ The UDP listener instances, their event-listener jobs, and the cleanup task now
 start as one configuration-gated UDP service group. The cleanup task is one
 application-owned `udp_ban_cleanup` job:
 
-- `app::start_jobs` starts the group only when UDP listeners are requested and
-  allowed: at least one is configured and the tracker is not in private mode.
+- `app::start_jobs` starts the group only when at least one UDP listener is
+  configured. A private tracker has none: the configuration validation rejects
+  UDP trackers in private mode before anything starts.
 - It reserves the job with `JobManager::reserve` and spawns it before starting UDP listener
   instances.
 - It runs with the reservation's token and exits cooperatively when cancellation is requested. The

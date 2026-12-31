@@ -87,7 +87,7 @@ impl NativeTrackerConfigurationSources {
 
     /// Adds a UDP tracker on a port-zero address with `tracker_usage_statistics = false` to the
     /// CLI-selected configuration, next to the HTTP tracker that already has it.
-    // See the type-level allowance: only the statistics-disabled binary uses it.
+    // See the type-level allowance: only the statistics-disabled and configuration binaries use it.
     #[allow(dead_code)]
     pub const fn with_statistics_disabled_udp_tracker(mut self) -> Self {
         self.statistics_disabled_udp_tracker = true;
@@ -204,6 +204,16 @@ pub(super) fn write_configuration(workspace: &tempfile::TempDir, name: &str, hea
     let config_path = workspace.path().join(format!("{name}-tracker.toml"));
     write_configuration_at(&config_path, &storage_path, health_check_port);
     (config_path, storage_path)
+}
+
+/// Turns the configuration at `config_path` into one of a private tracker with a UDP tracker, which
+/// the tracker rejects.
+pub(super) fn make_private_with_udp_tracker(config_path: &Path) {
+    let config = std::fs::read_to_string(config_path).expect("read tracker configuration");
+    assert!(config.contains("private = false"), "the fixture configuration is public");
+    std::fs::write(config_path, config.replace("private = false", "private = true"))
+        .expect("write private tracker configuration");
+    append_udp_tracker(config_path);
 }
 
 fn append_udp_tracker(config_path: &Path) {

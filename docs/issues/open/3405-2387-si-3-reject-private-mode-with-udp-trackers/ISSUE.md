@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: enhancement
-status: planned
+status: in-progress
 priority: p2
 epic: 2387
 github-issue: 3405
 spec-path: docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
-branch: "3405-2387-si-3-reject-private-mode-with-udp-trackers-spec"
-related-pr: 3406
-last-updated-utc: "2026-12-28 18:40"
+branch: "3405-2387-si-3-reject-private-mode-with-udp-trackers"
+related-pr: 3432
+last-updated-utc: "2026-12-31 09:34"
 semantic-links:
   skill-links:
     - create-issue
@@ -104,6 +104,7 @@ The record shape comes from the code (`src/main.rs`, `src/bootstrap/logging/repo
 | `src/app.rs` | `should_start_udp_tracker_services` no longer reads `private`; `log_udp_tracker_services_not_started` keeps only the `INFO` line; the unit test `it_should_not_start_udp_tracker_services_for_a_private_tracker` is removed |
 | `packages/test-helpers/src/configuration.rs` | `ephemeral_private()` and `ephemeral_private_and_listed()` set `udp_trackers = None`, so they build configurations the tracker accepts. Their 28 use sites (HTTP core, HTTP server, tracker core) read no UDP tracker section |
 | `tests/configuration/cli_configuration/` | Process test: exit `2`, one `startup_failure` record naming both settings, no service `Starting` line |
+| `src/bootstrap/config.rs` | The unit test that loads every shipped configuration template also validates it, so a template this rule rejects fails the test |
 | `docs/logging.md` | See below |
 | `docs/architecture/application-jobs.md` | The UDP service group is gated on configured listeners only |
 | `packages/configuration/docs/migrate-v2-to-v3.md` | A step and a checklist item: private trackers remove their UDP trackers |
@@ -152,12 +153,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Record today's behavior | Capture of a private tracker with a UDP tracker configured: the `WARN`, and that UDP does not listen |
-| T2 | TODO | Write the ADR | Accepted before code |
-| T3 | TODO | Add the validation and its error | Unit tests of the validation |
-| T4 | TODO | Remove the skip and the `WARN` | Application code and tests |
-| T5 | TODO | Fix configurations and documents | No shipped configuration is rejected |
-| T6 | TODO | Recheck | The same configuration as T1 does not start |
+| T1 | DONE | Record today's behavior | Capture of a private tracker with a UDP tracker configured: the `WARN`, and that UDP does not listen |
+| T2 | DONE | Write the ADR | Accepted before code |
+| T3 | DONE | Add the validation and its error | Unit tests of the validation |
+| T4 | DONE | Remove the skip and the `WARN` | Application code and tests |
+| T5 | DONE | Fix configurations and documents | No shipped configuration is rejected |
+| T6 | DONE | Recheck | The same configuration as T1 does not start |
 
 ## Commit Points
 
@@ -179,15 +180,15 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 - [x] Folder-style spec drafted in `docs/issues/drafts/2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md`
 - [x] Draft completed by the sub-issue session and approved by the maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
-- [ ] Committer verified spec progress is up to date before commit
+- [x] Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
+- [x] Committer verified spec progress is up to date before commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -203,19 +204,25 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-28 18:24 UTC - Claude Code (Opus 5.6), SI-3 session - The maintainer approved the completed draft as written. Created issue #3405 and moved the specification to `docs/issues/open/`.
 - 2026-12-28 18:31 UTC - Claude Code (Opus 5.6), SI-3 session - Opened the specification pull request, PR 3406.
 - 2026-12-28 18:40 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3406 (finding F1): the message and the "Changes in 4.0.0" text also tell the operator to remove `[core.private_mode]` when switching to public mode, because `Core::validate` rejects that section in a public tracker.
+- 2026-12-29 13:40 UTC - Claude Code (Opus 5.6), SI-3 session - PR 3406 merged; implemented T1 to T6 on `develop` `b9ee521a6`. One addition to the file list: the unit test of the shipped templates only loaded them, so it could not detect a template that the validation rejects; it now validates them too. Manual scenarios M1 to M3 are in `manual-verification-evidence.md`. No retrospective: the code matched the specification, and nothing material was found.
+- 2026-12-29 13:48 UTC - Claude Code (Opus 5.6), SI-3 session - Independent review before the pull request passed (`agent-replies/task-reviewer-t6-r1.json`); its findings are fixed: these timestamps, the name of one unit test, the comments that point from the code to the ADR, and this note: `log_udp_tracker_services_not_started` is removed, not reduced, because only its `INFO` line was left; the caller logs it. The reply file cites the old name of the test, `it_should_accept_udp_trackers_only_in_a_public_tracker`, now `it_should_accept_a_tracker_that_is_public_or_has_no_udp_trackers`.
+- 2026-12-29 13:52 UTC - Claude Code (Opus 5.6), SI-3 session - The pre-commit gate (with `linter all`) passed on every commit and the pre-push gate on the push. Opened the implementation pull request, PR 3432.
+- 2026-12-29 15:47 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3432 (finding F1): AC3 was checked while four of the seven shipped configurations were only validated, not started. All seven were started; the results are in `manual-verification-evidence.md` section V4.
+- 2026-12-30 12:55 UTC - Claude Code (Opus 5.6), SI-3 session - Merged `develop` into the branch to fix the conflicts with #3357 in the ADR index, `docs/logging.md` and the migration guide. Both sides are kept: the log change is now item 11 and the migration step is Step 14. The temporary `WARN` row that `develop` had kept in `docs/logging.md` until SI-3 is removed, and the new `docs/security/operator-guide.md` now says that the tracker refuses to start.
+- 2026-12-31 09:34 UTC - Claude Code (Opus 5.6), SI-3 session - Review of PR 3432 by `da2ce7` (findings F3 to F8). The merge of `develop` brought in #3356, which requires a database TLS mode, and the AC3 record was not checked again: at that head the MySQL and PostgreSQL files no longer started unchanged. AC3 now says so, and the seven files were started again (`manual-verification-evidence.md` section V5). The rule of this issue rejects none of them. The unit test of the shipped templates validates the seven again, and the EPICs #2411 and #2993 no longer describe the skip as current.
 
 ## Acceptance Criteria
 
-- [ ] AC1: A private configuration with a UDP tracker exits `2` before any service starts, with a `startup_failure` record that names both settings.
-- [ ] AC2: A private configuration without UDP trackers and a public configuration with UDP trackers start as before.
-- [ ] AC3: Every configuration file shipped in the repository starts.
+- [x] AC1: A private configuration with a UDP tracker exits `2` before any service starts, with a `startup_failure` record that names both settings.
+- [x] AC2: A private configuration without UDP trackers and a public configuration with UDP trackers start as before.
+- [x] AC3: Every configuration file shipped in the repository starts. The MySQL and PostgreSQL container files start once the operator sets the database TLS mode that #3356 requires; the other five start unchanged.
 - [ ] AC4: The ADR is accepted.
-- [ ] AC5: The change is listed in "Changes in 4.0.0".
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC5: The change is listed in "Changes in 4.0.0".
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -231,9 +238,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Rejected configuration | Set `private = true` in a copy of the development configuration, which has two UDP trackers, and start | No service starts; the message says what to change; exit code `2` | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Private without UDP | Remove the UDP trackers from that copy and start | It starts with no `WARN` | TODO | `manual-verification-evidence.md` section V2 |
-| M3 | Public with UDP | Start with the unchanged development configuration | It starts as before | TODO | `manual-verification-evidence.md` section V3 |
+| M1 | Rejected configuration | Set `private = true` in a copy of the development configuration, which has two UDP trackers, and start | No service starts; the message says what to change; exit code `2` | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | Private without UDP | Remove the UDP trackers from that copy and start | It starts with no `WARN` | DONE | `manual-verification-evidence.md` section V2 |
+| M3 | Public with UDP | Start with the unchanged development configuration | It starts as before | DONE | `manual-verification-evidence.md` section V3 |
 
 Notes:
 
@@ -249,11 +256,11 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | {test/log/PR link} |
-| AC2 | TODO | {test/log/PR link} |
-| AC3 | TODO | {test/log/PR link} |
-| AC4 | TODO | {test/log/PR link} |
-| AC5 | TODO | {test/log/PR link} |
+| AC1 | DONE | Process test `inconsistent_settings::it_should_fail_startup_before_any_service_starts_when_a_private_tracker_has_a_udp_tracker`; `manual-verification-evidence.md` section V1; rerun by the reviewer |
+| AC2 | DONE | Unit test `it_should_accept_a_tracker_that_is_public_or_has_no_udp_trackers`; `manual-verification-evidence.md` sections V2 and V3; rerun by the reviewer |
+| AC3 | DONE | `it_should_load_every_shipped_configuration_template` loads and validates the seven templates, the MySQL and PostgreSQL ones with a database TLS mode override. Five files start unchanged and exit `0`; those two exit `2` without a TLS mode (#3356) and start and exit `0` with one: `manual-verification-evidence.md` section V5. Section V4 is the same check before #3356 was merged into the branch |
+| AC4 | TODO | ADR `20261229133322` is written and indexed and records decision D9; an ADR is accepted when its pull request merges |
+| AC5 | DONE | `docs/logging.md`, "Changes in 4.0.0", item 11 (the plan said item 10; `develop` took that number first) |
 
 ## Risks and Trade-offs
 
@@ -264,7 +271,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 
 After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed (progress log, 2026-12-29).
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
 - If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
 - Send a short final report to the EPIC coordinator: the pull request links and anything that affects another sub-issue.

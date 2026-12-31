@@ -1,7 +1,7 @@
 ---
 doc-type: log-inventory
 issue-spec: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
-last-updated-utc: "2026-12-14 17:58"
+last-updated-utc: "2026-12-29 13:41"
 ---
 
 # Lifecycle Log Inventory
@@ -30,7 +30,7 @@ Sub-issues: SI-3 private mode, SI-5 add targets, SI-6 rename targets, SI-7 no tr
 | `Configuration:` followed by the indented JSON | `src/bootstrap/app.rs:84` | INFO | `torrust_tracker_lib::bootstrap::app` | none (the JSON is in the message, over about 110 lines in the text style) | SI-15: one event `Loaded configuration` with `configuration` as a compact JSON field, and the new line `Enabled services` |
 | `Using https: cert path: …`, `Using https: key path: …` | `packages/axum-server/src/tls.rs:38-39` | INFO | `torrust_tracker_axum_server::tls` | none (paths in the message) | SI-5: a named target and `cert_path` and `key_path` fields. Logged between the `Starting` line (HTTP tracker only) and the bind of an HTTP tracker or the REST API |
 | `No services enabled in configuration` | `src/app.rs:365` | WARN | module path | none | Stays WARN: deliberate configuration, on the list of allowed warnings of `docs/logging.md`. SI-5: `APPLICATION` |
-| `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!` | `src/app.rs:521` | WARN | module path | none | SI-3: removed; the configuration is rejected at startup (exit `2`) |
+| `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!` | `src/app.rs:521` | WARN | module path | none | Removed by SI-3 (#3405): the configuration is rejected at startup (exit `2`) |
 | `No UDP trackers configured`, `No HTTP blocks in configuration`, `No API block in configuration`, `Peers inactivity update job is disabled.` | `src/app.rs:523`, `:708`, `:775`, `:809` | INFO | module path | none | SI-5: `APPLICATION`. SI-15's `Enabled services` line says the same with counts; these four stay as the per-service record of a service that is not started (INFO: a state, once) |
 | `Tracker shutdown signal handlers installed.` | `src/app.rs:236`, `:265` (the two platform variants) | INFO | `torrust_tracker` (`PROCESS_LOG_TARGET`) | none | SI-6: `APPLICATION`. Two readers match the text: the native test fixture (`tests/common/native_tracker/mod.rs:48`) and the hung-component tests; they are updated with the rename. SI-17 adds `Tracker started` after every job has started |
 | `Torrust tracker shutting down (SIGTERM) ...` | `src/app.rs:180` | INFO | `torrust_tracker` | none; the signal name is in the message | SI-6: `APPLICATION`. The signal becomes a `signal` field (rule 1); `tests/lifecycle/signals.rs` reads the text today |

@@ -1,0 +1,62 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-6",
+  "subject": "t6",
+  "round": 1,
+  "created-utc": "2026-12-29 13:47",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED for T1 to T6. The configuration validation rejects a private tracker with UDP trackers before any service starts (exit 2), the skip and its WARN are gone, and the documents agree with the code. AC1, AC2, AC3 and AC5 are verified and ticked. Two criteria are PENDING because their evidence comes from a later step: AC4 (an ADR is accepted when its pull request merges) and `linter all` (run by the commit hook, not by this review). One minor finding and three nits, none blocking.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md, front matter last-updated-utc and last Progress Log entry",
+      "description": "Both say 2026-12-29 13:50 UTC, but the file was last written at 13:40:13 UTC and the clock read 13:45:28 UTC when I checked: the time was in the future, so it was not taken from the clock. Remediation: set both from `date -u` before the commit."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md, Changes by file (src/app.rs row) and last Progress Log entry",
+      "description": "The specification says that log_udp_tracker_services_not_started 'keeps only the INFO line'; the code removes the function and logs the line inline. The result is simpler and right, but the progress log says 'One addition to the file list' and 'the code matched the specification' without this deviation. Remediation: add one sentence to the progress log entry."
+    },
+    {
+      "severity": "Nit",
+      "location": "packages/configuration/src/v3_0_0/mod.rs, it_should_accept_udp_trackers_only_in_a_public_tracker",
+      "description": "The name does not state what the cases show: two of the three cases have no UDP tracker and are private, and the word 'only' is proved by the other test. Remediation: rename it, for example it_should_accept_a_configuration_that_does_not_combine_private_mode_with_udp_trackers, and update the name in manual-verification-evidence.md and in the AC2 row of ISSUE.md."
+    },
+    {
+      "severity": "Nit",
+      "location": "packages/configuration/src/v3_0_0/mod.rs and src/app.rs",
+      "description": "The ADR lists both under Affected Code, but only validator.rs points back to it. Step 3.5 of the create-adr skill asks for a comment in the affected files. Remediation: add `// adr: docs/adrs/20261229133322_reject_private_mode_with_udp_trackers_configured.md` at the check in mod.rs and at should_start_udp_tracker_services."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md, AC4",
+      "description": "PENDING, evidence from a later step: the ADR is complete, indexed and records the maintainer's decision D9, and create-adr says an ADR is accepted when it merges. Remediation: tick AC4 in the close-out."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/issues/open/3405-2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md, `linter all` criterion and the 'Automatic verification completed' checkpoint",
+      "description": "PENDING, evidence from a later step: the caller's instructions were not to run `linter all`. The markdown, cspell and rustfmt linters pass on the whole tree. Remediation: tick both after the commit and pre-push hooks pass on the final content."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/issues/closed/3366-udp-receive-loop-windows-recv-error/evidence/receive-error-probe/Cargo.lock",
+      "description": "Untracked file (created 13:40 UTC) that does not belong to this issue. Remediation: do not stage it; delete it if this session created it."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "AC1 PASS: `cargo test --test cli-configuration` 37 passed, including the new process test (exit 2, one startup_failure record with both settings, no Starting or Started line). I also ran target/debug/torrust-tracker with a private copy of the development configuration: exit 2, two records on stderr (configuration loading and startup_failure) and the message of the specification. In src/bootstrap/app.rs validate() runs before the container is composed.",
+    "AC2 PASS: `cargo test -p torrust-tracker-configuration --lib` 174 passed, with the rule table. Run by hand on the debug binary: private without UDP sections started with no WARN or ERROR and logged 'No UDP trackers configured'; the unchanged development configuration listened on UDP 6868 and 6969; both exited 0 on SIGTERM.",
+    "AC3 PASS: `cargo test -p torrust-tracker --lib` 247 passed; it_should_load_every_shipped_configuration_template lists all seven TOML files of share/default/config and now validates them. I started the development, UDP benchmarking and no-persistence templates by hand, all with exit 0. The MySQL, PostgreSQL, SQLite container and e2e templates were validated but not started. No shipped configuration has private = true.",
+    "AC4 PENDING (later step): ADR 20261229133322 is written, indexed and consistent with D9; acceptance is the merge of the pull request.",
+    "AC5 PASS: docs/logging.md 'Changes in 4.0.0' item 10 has the text of the specification; the allowed-warning row and the announced change are removed.",
+    "linter all PENDING (later step): not run, on the caller's instruction. `linter markdown`, `linter cspell` and `linter rustfmt` exited 0.",
+    "Relevant tests PASS (rustc 1.100.1 stable): besides the above, tracker-core and http-core (439, 19 and 209 passed) and axum-http-server (57, 2, 88 and 1 passed), the users of the changed helpers.",
+    "Manual verification PASS: M1 to M3 are recorded in manual-verification-evidence.md with script, output, records and conclusions on release binaries, and my own runs on the debug binary agree.",
+    "Acceptance criteria re-review PASS: this review.",
+    "Documentation PASS: logging.md, application-jobs.md, migrate-v2-to-v3.md, the EPIC inventory and the rustdoc of private agree with the code. No live document still describes the skip as current behavior except issue records of other issues.",
+    "Completion review PASS: the progress log says why no retrospective was needed.",
+    "Scope and functions: compared with the merge base b9ee521a6, because torrust/develop has moved on; the files of #2906, #2392 and #2394 in `git diff torrust/develop` are not of this branch. No scope creep. No changed function exceeds 50 lines or 3 levels of nesting."
+  ]
+}
