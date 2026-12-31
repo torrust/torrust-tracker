@@ -207,12 +207,20 @@ rules, so the ADR says how they relate:
   the section so that it says the same as the ADR.
 - What the section protects stays: a setting that governs shared data, authorization, security
   state or a service built once for the process is global.
-- What changes: a setting that decides how one listener admits or reads its own requests is a
-  listener setting, also when the requests it admits write to shared data. The section already has
-  such a case: reverse-proxy trust is a listener setting, and it decides which address a listener
-  writes into the shared swarm as the address of the peer.
-- T7 adds a row for connection-ID validation to the examples of the section, with the effect on
-  the swarm, and removes the row for the invalid-connection-ID limit and the ban-reset policy if
+- Rule 2 decides for a setting that touches something shared. The settings of a shared service
+  or of shared state are global; whether one listener uses the service, or applies a check to its
+  own requests, is a listener setting. So `core.listed`, `core.private` and the limits of a shared
+  service stay global, also when a listener is what applies them: with the shared ban service, its
+  limit and its reset interval were settings of the service, and only the choice of one listener
+  to validate was a listener setting.
+- A listener setting can therefore change what reaches shared data. The precedent is
+  `use_ip_from_query_string` of an HTTP tracker (`packages/configuration/src/v3_0_0/http_tracker.rs`):
+  a listener setting whose documentation says that enabling it "allows clients to spoof peer
+  addresses". The section does not list it today. Reverse-proxy trust, which the section lists, is
+  not the same case: it says where the true address of the client is found, and accepts no
+  unproven address by design.
+- T7 adds a row for connection-ID validation and one for `use_ip_from_query_string` to the
+  examples of the section, with the effect on the swarm, and removes the row for the invalid-connection-ID limit and the ban-reset policy if
   #3295 has left it.
 
 The ADR has an `Alternatives Considered` section with at least: keep the option global; a global
