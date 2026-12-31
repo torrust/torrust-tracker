@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 10:03"
+last-updated-utc: "2026-12-31 10:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -171,9 +171,12 @@ Notes on the decisions:
   disclosed by its pull request (#3294) or a raise of the MSRV in a routine dependency update. Their
   fragment takes the number of the pull request, and its author adds it once the pull request is
   open. GitHub numbers issues and pull requests in one sequence, so two fragments cannot collide.
-- **D5, the specification marker.** "Release notes: not needed, with the reason" or "Release
-  notes: the fragment path" is a section of the body of the issue specification, not a
-  frontmatter field, for the same reason.
+- **D5, the specification marker.** The need for a release note is a section "Release notes" of the
+  body of the issue specification, not a frontmatter field, for the same reason. It has one of three
+  forms: "not needed", with the reason; "needed, not written yet"; or the file name of the fragment.
+  A draft has no issue number yet, so it uses one of the first two, and the implementation replaces
+  the second with the third. The file name is written without its folder, because the folder names the
+  release and only the roadmap says that.
 - **D9.** The exception must also be recorded in the specification of EPIC #2003, under
   "Decisions Recorded on This EPIC". Subissue 3 does it in its spec-only pull request.
 
@@ -211,8 +214,8 @@ Mechanical checks, run by the pre-commit hook and the `Docs Lint` workflow:
 | G1  | The roadmap parses: every row has an issue or the mark "no specification yet", a release value, a date and a reason. In an `undecided` row they are the date it was listed and what the decision waits for. | Subissue 3 |
 | G2  | Every row that names a specification points to one that exists.                                                           | Subissue 3 |
 | G3  | Every specification in `docs/issues/open/` and `docs/issues/drafts/` is covered by a row, its own or its EPIC's.          | Subissue 3 |
-| G4  | Every issue specification that a change adds to `docs/issues/drafts/` or `docs/issues/open/`, or renames into them, has the "Release notes" section, with one of its two forms. | Subissue 5 |
-| G5  | An issue specification is not moved to `docs/issues/closed/` while its "Release notes" section, or the fragment that section names, is missing. | Subissue 5 |
+| G4  | Every issue specification that a change adds to `docs/issues/drafts/` or `docs/issues/open/`, or renames into them, has the "Release notes" section, with one of its three forms (see the note on D5). | Subissue 5 |
+| G5  | An issue specification is not moved or added to `docs/issues/closed/` while its "Release notes" section is missing or says "needed, not written yet", or while no `docs/releases/v*/notes/` folder has the fragment it names. | Subissue 5 |
 | G6  | Every fragment has the fixed form (audience, kind, issue or pull request) and a file name that starts with that number. | Subissue 5 |
 
 G4 and G5 read what a change adds or renames, as the check of #3374 does, because a specification
@@ -243,7 +246,7 @@ Review steps, written in the skills:
 | `structured-runtime-logging`             | For a visible log change, keep the entry in `docs/logging.md` and add a fragment that only links to it.                                       | Subissue 4    |
 | `open-pull-request`                      | Say in the pull request body which fragment the pull request adds, or that none is needed.                                                    | Subissue 4    |
 | `review-pr`, `review-task`               | Ask whether the diff changes something a user can see while the specification says that no note is needed. Only a reviewer can judge this.    | Subissue 4    |
-| `cleanup-completed-issues`               | Before archiving, confirm that the fragment exists and that the roadmap row is still right.                                                   | Subissue 5    |
+| `cleanup-completed-issues`               | Before archiving, confirm that the fragment exists and that the roadmap row is still right. When an older specification has no "Release notes" section, write it from the diff of the merged change, not from its title: for a visible change, name its fragment, or add the fragment in the same pull request when it does not exist yet.                                                   | Subissue 5    |
 | `commit-changes`, `open-pull-request`    | Mark a breaking change with `!` in the commit subject and in the pull request title, which stays a single line, and with a `BREAKING CHANGE` footer in the commit message only. | Subissue 6    |
 | `release-new-version`                    | Assemble the notes, generate the changelog, and move the roadmap to the next release.                                                         | Subissues 2, 4, 6 |
 
