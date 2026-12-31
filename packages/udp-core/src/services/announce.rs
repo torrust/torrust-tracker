@@ -102,7 +102,8 @@ impl AnnounceService {
             self.authenticate(client_socket_addr, request)?;
         }
 
-        self.handle_admitted_announce(client_socket_addr, server_service_binding, request).await
+        self.handle_admitted_announce(client_socket_addr, server_service_binding, request)
+            .await
     }
 
     /// Process a request after the caller has checked its ID and recorded admission.

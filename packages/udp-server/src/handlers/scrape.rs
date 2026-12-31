@@ -40,7 +40,13 @@ pub async fn handle_scrape(
     let admission = cookie_validation
         .connection_id_validation
         .classify(validation)
-        .map_err(|source| Box::new((Error::ConnectionIdUnavailable { source }, request.transaction_id, kind.clone())))?;
+        .map_err(|source| {
+            Box::new((
+                Error::ConnectionIdUnavailable { source },
+                request.transaction_id,
+                kind.clone(),
+            ))
+        })?;
 
     // Once admitted, the request counts even if strict validation refuses it
     // or shutdown cancels the tracker operation.
@@ -753,8 +759,12 @@ mod tests {
             let services = &tracker.core_tracker_services;
             let handler = ScrapeHandler::new_public(&services.whitelist_authorization, &services.in_memory_torrent_repository);
             let id = tracker.core_udp_tracker_services.scrape_service.configuration_instance_id();
-            tracker.core_udp_tracker_services.scrape_service =
-                Arc::new(ScrapeService::new(Arc::new(handler), test_listener(), Some(Arc::new(core)), id));
+            tracker.core_udp_tracker_services.scrape_service = Arc::new(ScrapeService::new(
+                Arc::new(handler),
+                test_listener(),
+                Some(Arc::new(core)),
+                id,
+            ));
 
             let result = scrape(&tracker, &request).await;
 

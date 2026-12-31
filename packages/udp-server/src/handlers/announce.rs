@@ -49,7 +49,13 @@ pub async fn handle_announce(
     let admission = cookie_validation
         .connection_id_validation
         .classify(validation)
-        .map_err(|source| Box::new((Error::ConnectionIdUnavailable { source }, request.transaction_id, kind.clone())))?;
+        .map_err(|source| {
+            Box::new((
+                Error::ConnectionIdUnavailable { source },
+                request.transaction_id,
+                kind.clone(),
+            ))
+        })?;
 
     // Once admitted, the request counts even if strict validation refuses it
     // or shutdown cancels the tracker operation.
