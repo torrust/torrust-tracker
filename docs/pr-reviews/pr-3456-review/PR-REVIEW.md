@@ -107,7 +107,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: A visible change of the console client affects a person who is none of the users the rule names, so the rule gives it no place, and the backfill does not list its README.
 - Solution: A visible change of the tool goes in `console/tracker-client/README.md`, and the tracker's notes have one fragment that links to it. The backfill lists the README as a source.
 - Current-tree verification: I read the changed text at line 91, line 357 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
-- Resolution reference: docs(issues): [#3455] close the gaps of the placement rule
+- Resolution reference: docs(issues): [#3455] close the gaps of the placement rule; docs(issues): [#3455] read more sources in the release-notes backfill
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108022096>
 
@@ -211,7 +211,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: The `structured-runtime-logging` skill, section 8 of the logging ADR and `docs/security/operator-guide.md` already tell operators about 4.0.0, and the specification does not name them.
 - Solution: A visible log change keeps its entry in the guide, and the fragment only links to it; the skill gets that step. The operator guide links to the roadmap for the release scope, keeps its advice, and is a source of the backfill.
 - Current-tree verification: I read the changed text at line 330, line 241, line 291 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
-- Resolution reference: docs(issues): [#3455] make the release-note fragments fit every visible change
+- Resolution reference: docs(issues): [#3455] make the release-note fragments fit every visible change; docs(issues): [#3455] define what the roadmap checks can and cannot see; docs(issues): [#3455] read more sources in the release-notes backfill
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108023841>
 
