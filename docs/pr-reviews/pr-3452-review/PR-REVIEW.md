@@ -61,6 +61,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F11 | review-finding:pr-3452-f11 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F12 | review-finding:pr-3452-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3452-f13 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3452-f14 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3452-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F16 | review-finding:pr-3452-f16 | da2ce7 | Nit | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -233,6 +236,45 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3452#discussion_r5108035301
 
+### F14 - Without the guard, one of the three tests can meet another panic
+
+- PR number: 3452
+- Source review ID: 6573006071
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3452#discussion_r5108223691
+- Concern: In one binary the tests run in parallel, and two of the configurations load as `127.0.0.1:1313`. Without the guard, the second start can fail with `AddrInUse` and panic, so the mutation check does not show what it says, and a bare `#[should_panic]` would pass.
+- Solution: Adopted both additions. Each test expects text that only the message of the guard has, and the mutation check runs the tests one at a time.
+- Current-tree verification: Read the Regression Test Strategy of `ISSUE.md`, and the start error text in `manual-verification-evidence.md` (`health check API`).
+- Resolution reference: docs(issues): [#3449] make the guard's mutation check show what it says
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3452#discussion_r5108271230
+
+### F15 - The decision text says more than the quote of the maintainer
+
+- PR number: 3452
+- Source review ID: 6573006071
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3452#pullrequestreview-6573006071
+- Concern: Architectural Decisions ties the words of the maintainer to a recommendation they do not mention, and the progress log gives the tests as the instruction of the maintainer.
+- Solution: Architectural Decisions now says that the message does not mention the tests, that covering them is the reading of the author, and that the maintainer has not confirmed it in words. A new progress log entry corrects the earlier one, which stays as it was.
+- Current-tree verification: Read Architectural Decisions and the Progress Log of `ISSUE.md`.
+- Resolution reference: docs(issues): [#3449] separate the maintainer's words from the author's reading
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3452#issuecomment-8251318761
+
+### F16 - Three guard tests in one binary need a documented exception
+
+- PR number: 3452
+- Source review ID: 6573006071
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3452#pullrequestreview-6573006071
+- Concern: `tests/AGENTS.md` asks for a single `#[tokio::test]` runner per binary, and T4 did not plan an exception. In a new binary the tests would also make the 13 of AC3 into 14.
+- Solution: T4 and AC5 plan the exception, and AC3 counts the 13 binaries of this specification. The text of issue #3449 has the same criteria.
+- Current-tree verification: Read T4, AC3 and AC5 of `ISSUE.md` and the Execution Model of `tests/AGENTS.md`.
+- Resolution reference: docs(issues): [#3449] plan the single-runner exception for the guard tests
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3452#issuecomment-8251318761
+
 ## Processing Log
 
 - 2026-12-31 09:46 UTC - Pushed the fixes of the first round: reviews 6564233188 (Greptile), 6564234752
@@ -249,6 +291,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
   before them as the workflow asks; the findings were normalized before the replies were posted.
 - 2026-12-31 09:54 UTC - Pushed the fix of the second round: review 6572734656 (CodeRabbit).
 - 2026-12-31 09:54 UTC - Replied to the thread of F13 and resolved it.
+- 2026-12-31 10:24 UTC - Pushed the fix of the third round: review 6573006071 (da2ce7, approved). The push
+  made the `ACK` comment of da2ce7 on the previous head stale.
+- 2026-12-31 10:24 UTC - Updated the text of issue #3449, replied to the thread of F14 and resolved it, and
+  answered F15 and F16 in a conversation response.
 
 ## Completion Rules
 
