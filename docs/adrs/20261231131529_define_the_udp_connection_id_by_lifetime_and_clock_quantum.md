@@ -18,7 +18,7 @@ semantic-links:
 
 <!-- skill-link: create-adr -->
 
-<!-- cspell:ignore bigcup blacksquare bmod cdot circ dfrac forall frac hookrightarrow lceil leftarrow lfloor mapsto mathbb mathbf mathcal mathrm mathsf mathtt notin oplus pmod qquad rceil rfloor setminus sqcup subseteq widetilde xleftarrow xrightarrow -->
+<!-- cspell:ignore bigcup blacksquare bmod cdot circ dfrac displaystyle forall frac hookrightarrow lceil leftarrow lfloor mapsto mathbb mathbf mathcal mathrm mathsf mathtt notin oplus pmod qquad rceil rfloor setminus sqcup subseteq widetilde xleftarrow xrightarrow -->
 
 # Define the UDP Connection ID by a Lifetime and a Clock Quantum
 
@@ -243,31 +243,23 @@ For a probabilistic adversary $`\mathcal{B}`$ running in worst-case time at most
 
 - **Strong Pseudorandom Permutation ($`\pm\mathrm{PRP}`$):** For a block cipher $`E : \mathcal{K}_E \times \{0,1\}^n \to \{0,1\}^n`$ with inverse $`D = E^{-1}`$ and a uniformly random permutation $`\pi \xleftarrow{R} \mathrm{Perm}(\{0,1\}^n)`$:
 
-  ```math
-  \mathbf{Adv}^{\pm\mathrm{PRP}}_E(\mathcal{B}) := \left| \Pr\!\left[k \xleftarrow{R} \mathcal{K}_E : \mathcal{B}^{E_k, D_k} = 1\right] - \Pr\!\left[\pi \xleftarrow{R} \mathrm{Perm}(\{0,1\}^n) : \mathcal{B}^{\pi, \pi^{-1}} = 1\right] \right|.
-  ```
+  $`\displaystyle \mathbf{Adv}^{\pm\mathrm{PRP}}_E(\mathcal{B}) := \left| \Pr\!\left[k \xleftarrow{R} \mathcal{K}_E : \mathcal{B}^{E_k, D_k} = 1\right] - \Pr\!\left[\pi \xleftarrow{R} \mathrm{Perm}(\{0,1\}^n) : \mathcal{B}^{\pi, \pi^{-1}} = 1\right] \right|.`$
 
   Define $`\mathbf{Adv}^{\pm\mathrm{PRP}}_E(t_{\mathrm{time}}, q_{\mathrm{tot}}) := \sup_{\mathcal{B}} \mathbf{Adv}^{\pm\mathrm{PRP}}_E(\mathcal{B})`$ over all adversaries running in time at most $`t_{\mathrm{time}}`$ and making at most $`q_{\mathrm{tot}}`$ total queries to $`(E_k, D_k)`$.
 
 - **Pseudorandom Function ($`\mathrm{PRF}`$):** For a keyed function $`F : \mathcal{K}_F \times \{0,1\}^* \to \{0,1\}^n`$ and a uniformly random function $`R : \{0,1\}^* \to \{0,1\}^n`$:
 
-  ```math
-  \mathbf{Adv}^{\mathrm{PRF}}_F(\mathcal{B}) := \left| \Pr\!\left[k \xleftarrow{R} \mathcal{K}_F : \mathcal{B}^{F_k} = 1\right] - \Pr\!\left[R \xleftarrow{R} \mathrm{Func}(\{0,1\}^*, \{0,1\}^n) : \mathcal{B}^{R} = 1\right] \right|.
-  ```
+  $`\displaystyle \mathbf{Adv}^{\mathrm{PRF}}_F(\mathcal{B}) := \left| \Pr\!\left[k \xleftarrow{R} \mathcal{K}_F : \mathcal{B}^{F_k} = 1\right] - \Pr\!\left[R \xleftarrow{R} \mathrm{Func}(\{0,1\}^*, \{0,1\}^n) : \mathcal{B}^{R} = 1\right] \right|.`$
 
   Define $`\mathbf{Adv}^{\mathrm{PRF}}_F(t_{\mathrm{time}}, q_{\mathrm{tot}}) := \sup_{\mathcal{B}} \mathbf{Adv}^{\mathrm{PRF}}_F(\mathcal{B})`$ over all adversaries running in time at most $`t_{\mathrm{time}}`$ and making at most $`q_{\mathrm{tot}}`$ queries to $`F_k`$.
 
 - **Strong Tweakable Pseudorandom Permutation ($`\pm\widetilde{\mathrm{PRP}}`$):** For a tweakable block cipher $`\widetilde{E} : \mathcal{K} \times \mathcal{A} \times \{0,1\}^n \to \{0,1\}^n`$ with inverse $`\widetilde{D}_K(a, \cdot) = \widetilde{E}_K(a, \cdot)^{-1}`$ and an independent family of uniformly random permutations $`\widetilde{\Pi} = \{\Pi_a\}_{a \in \mathcal{A}}`$ where each $`\Pi_a \xleftarrow{R} \mathrm{Perm}(\{0,1\}^n)`$:
 
-  ```math
-  \mathbf{Adv}^{\pm\widetilde{\mathrm{PRP}}}_{\widetilde{E}}(\mathcal{B}) := \left| \Pr\!\left[K \xleftarrow{R} \mathcal{K} : \mathcal{B}^{\widetilde{E}_K, \widetilde{D}_K} = 1\right] - \Pr\!\left[\widetilde{\Pi} : \mathcal{B}^{\widetilde{\Pi}, \widetilde{\Pi}^{-1}} = 1\right] \right|.
-  ```
+  $`\displaystyle \mathbf{Adv}^{\pm\widetilde{\mathrm{PRP}}}_{\widetilde{E}}(\mathcal{B}) := \left| \Pr\!\left[K \xleftarrow{R} \mathcal{K} : \mathcal{B}^{\widetilde{E}_K, \widetilde{D}_K} = 1\right] - \Pr\!\left[\widetilde{\Pi} : \mathcal{B}^{\widetilde{\Pi}, \widetilde{\Pi}^{-1}} = 1\right] \right|.`$
 
 - **Almost-XOR-Universal Hash Family ($`\epsilon\text{-}\mathrm{AXU}_2`$):** A keyed family $`\mathcal{H} = \{h_k : \mathcal{A} \to \{0,1\}^n\}_{k \in \mathcal{K}_H}`$ is $`\epsilon\text{-}\mathrm{AXU}_2`$ if
 
-  ```math
-  \forall\, a_1, a_2 \in \mathcal{A}\ (a_1 \ne a_2),\quad \forall\, \delta \in \{0,1\}^n:\qquad \Pr_{k \xleftarrow{R} \mathcal{K}_H}\!\big[h_k(a_1) \oplus h_k(a_2) = \delta\big] \le \epsilon.
-  ```
+  $`\displaystyle \forall\, a_1, a_2 \in \mathcal{A}\ (a_1 \ne a_2),\quad \forall\, \delta \in \{0,1\}^n:\qquad \Pr_{k \xleftarrow{R} \mathcal{K}_H}\!\big[h_k(a_1) \oplus h_k(a_2) = \delta\big] \le \epsilon.`$
 
 #### 1.3 Canonical Injective Address Encoding
 
@@ -388,9 +380,7 @@ Let $`\mathsf{st} = (K, L, q, W) \leftarrow \mathsf{Setup}(L, q)`$ with $`0 < q 
 1. **Exact acceptance interval:** $`\mathsf{Verify}(\mathsf{st}, a, c, \tau) = 1 \iff \tau \in \big[t_0 q,\; (t_0 + W + 1) q\big)`$.
 2. **Exact realized lifetime:** Measured forward from $`\tau_0`$, the expiration instant is $`\tau_{\mathrm{exp}}(\tau_0) = (t_0 + W + 1) q`$, giving lifetime
 
-   ```math
-   \ell(\tau_0) := \tau_{\mathrm{exp}}(\tau_0) - \tau_0 = (W + 1) q - r \in \big(W q,\; (W + 1) q\big].
-   ```
+   $`\displaystyle \ell(\tau_0) := \tau_{\mathrm{exp}}(\tau_0) - \tau_0 = (W + 1) q - r \in \big(W q,\; (W + 1) q\big].`$
 
 3. **Guaranteed minimum lifetime:** For all $`\tau \in [\tau_0,\, \tau_0 + W q]`$, $`\mathsf{Verify}(\mathsf{st}, a, c, \tau) = 1`$, and $`L_{\min} := W q \ge L`$.
 4. **Strict maximum lifetime:** For all $`\tau \ge \tau_0 + (W + 1) q`$, $`\mathsf{Verify}(\mathsf{st}, a, c, \tau) = 0`$, so $`L_{\max} := (W + 1) q`$.
@@ -463,27 +453,19 @@ For any adversary $`\mathcal{B}`$ in $`\mathsf{Exp}^{\mathrm{forge}}_{\Pi}(\math
 - **Game $`\mathbf{G}_0`$:** The real game $`\mathsf{Exp}^{\mathrm{forge}}_{\Pi}(\mathcal{B})`$.
 - **Game $`\mathbf{G}_1`$:** Replace $`F_{k_{\mathrm{fp}}}`$ with a uniformly random function $`R : \{0,1\}^* \to \{0,1\}^{64}`$. By a direct reduction to the PRF game,
 
-  ```math
-  \big|\Pr[\mathbf{G}_0 = 1] - \Pr[\mathbf{G}_1 = 1]\big| \le \mathbf{Adv}^{\mathrm{PRF}}_F(t_{\mathrm{time}}', q_{\mathrm{tot}}).
-  ```
+  $`\displaystyle \big|\Pr[\mathbf{G}_0 = 1] - \Pr[\mathbf{G}_1 = 1]\big| \le \mathbf{Adv}^{\mathrm{PRF}}_F(t_{\mathrm{time}}', q_{\mathrm{tot}}).`$
 
 - **Game $`\mathbf{G}_2`$:** Replace $`(E_{k_{\mathrm{enc}}}, D_{k_{\mathrm{enc}}})`$ with a uniformly random permutation pair $`(\pi, \pi^{-1})`$. By a direct reduction to the $`\pm\mathrm{PRP}`$ game,
 
-  ```math
-  \big|\Pr[\mathbf{G}_1 = 1] - \Pr[\mathbf{G}_2 = 1]\big| \le \mathbf{Adv}^{\pm\mathrm{PRP}}_E(t_{\mathrm{time}}', q_{\mathrm{tot}}).
-  ```
+  $`\displaystyle \big|\Pr[\mathbf{G}_1 = 1] - \Pr[\mathbf{G}_2 = 1]\big| \le \mathbf{Adv}^{\pm\mathrm{PRP}}_E(t_{\mathrm{time}}', q_{\mathrm{tot}}).`$
 
 - **Game $`\mathbf{G}_3`$:** Replace the LRW construction over $`(\pi, R)`$ with an ideal independent family of uniformly random permutations $`\widetilde{\Pi} = \{\Pi_a\}_{a \in \mathcal{A}}`$ over $`\{0,1\}^{64}`$, so $`\mathcal{O}_{\mathrm{Issue}}(a, \tau)`$ returns $`\Pi_a(\mathsf{be}_{64}(t(\tau)))`$ and $`\mathcal{O}_{\mathrm{Verify}}(b, c, \tau)`$ accepts iff $`\mathsf{be}_{64}^{-1}(\Pi_b^{-1}(c)) \in \mathcal{T}(\tau)`$. By the information-theoretic LRW bound (Theorem 2),
 
-  ```math
-  \big|\Pr[\mathbf{G}_2 = 1] - \Pr[\mathbf{G}_3 = 1]\big| \le \frac{3 q_{\mathrm{tot}}^2}{2^{64}}.
-  ```
+  $`\displaystyle \big|\Pr[\mathbf{G}_2 = 1] - \Pr[\mathbf{G}_3 = 1]\big| \le \frac{3 q_{\mathrm{tot}}^2}{2^{64}}.`$
 
 - **Bounding $`\Pr[\mathbf{G}_3 = 1]`$ via an always-$`0`$ verify oracle:** Define $`\mathbf{G}_3'`$ identically to $`\mathbf{G}_3`$ except that $`\mathcal{O}_{\mathrm{Verify}}(b, c, \tau)`$ always returns $`0`$ for every non-trivial query (and $`1`$ for trivial queries). Games $`\mathbf{G}_3`$ and $`\mathbf{G}_3'`$ proceed identically until the first non-trivial verify query $`\mathcal{O}_{\mathrm{Verify}}(b_i, c_i, \tau_i)`$ for which the event
 
-  ```math
-  \mathsf{Bad}_i :\iff \mathsf{be}_{64}^{-1}\!\big(\Pi_{b_i}^{-1}(c_i)\big) \in \mathcal{T}(\tau_i)
-  ```
+  $`\displaystyle \mathsf{Bad}_i :\iff \mathsf{be}_{64}^{-1}\!\big(\Pi_{b_i}^{-1}(c_i)\big) \in \mathcal{T}(\tau_i)`$
 
   occurs. Hence $`\Pr[\mathbf{G}_3 = 1] = \Pr\!\big[\bigcup_{i=1}^{q_V} \mathsf{Bad}_i \text{ in } \mathbf{G}_3'\big]`$.
 
@@ -500,9 +482,7 @@ For any adversary $`\mathcal{B}`$ in $`\mathsf{Exp}^{\mathrm{forge}}_{\Pi}(\math
 
   Summing (1) and (2) gives $`\Pr[\mathsf{Bad}_i] \le \dfrac{W + 1}{2^{64} - q_I} = \dfrac{\lceil L / q \rceil + 1}{2^{64} - q_I}`$. A union bound over $`i \in \{1, \dots, q_V\}`$ yields
 
-  ```math
-  \Pr[\mathbf{G}_3 = 1] \le \frac{q_V \cdot \big(\lceil L / q \rceil + 1\big)}{2^{64} - q_I}.
-  ```
+  $`\displaystyle \Pr[\mathbf{G}_3 = 1] \le \frac{q_V \cdot \big(\lceil L / q \rceil + 1\big)}{2^{64} - q_I}.`$
 
 Combining the game hops by the triangle inequality completes the proof. $`\blacksquare`$
 
@@ -595,9 +575,7 @@ t_{\mathrm{rot}, 2} \ge t_{\mathrm{rot}, 1} + W + 1
 1. **Zero lifetime regression:** Provided the next rotation satisfies the spacing precondition $`t_{\mathrm{rot}, \mathrm{next}} \ge t_{\mathrm{rot}} + W + 1`$ (Section 7.1), every cookie issued under $`K_{\mathrm{prev}}`$ at tick $`t_0' \le t_{\mathrm{rot}}`$ remains accepted for all $`t \in [t_0',\, t_0' + W]`$, preserving minimum lifetime $`W q \ge L`$. Every cookie issued under $`K_{\mathrm{cur}}`$ at tick $`t_0 \ge t_{\mathrm{rot}}`$ similarly retains minimum lifetime $`W q \ge L`$.
 2. **Negligible window expansion:** During the grace period $`t \in [t_{\mathrm{rot}},\, t_{\mathrm{rot}} + W]`$, the total number of accepted `(key, tick)` pairs is:
 
-   ```math
-   \big|\{t_{\mathrm{rot}}, \dots, t\}\big| + \big|\{t - W, \dots, t_{\mathrm{rot}}\}\big| = (t - t_{\mathrm{rot}} + 1) + (t_{\mathrm{rot}} - t + W + 1) = W + 2 = N + 1,
-   ```
+   $`\displaystyle \big|\{t_{\mathrm{rot}}, \dots, t\}\big| + \big|\{t - W, \dots, t_{\mathrm{rot}}\}\big| = (t - t_{\mathrm{rot}} + 1) + (t_{\mathrm{rot}} - t + W + 1) = W + 2 = N + 1,`$
 
    adding exactly **1** overlapping tick (at the single boundary tick $`t_{\mathrm{rot}}`$ where both keys may issue) instead of doubling $`N`$ to $`2N`$.
 3. **Grace-period duration:** $`K_{\mathrm{prev}}`$ is retained for at most $`(W + 1) q`$ after rotation (until $`t = t_{\mathrm{rot}} + W + 1`$) and is then zeroized.
@@ -636,18 +614,14 @@ To retire legacy 64-bit block ciphers entirely (eliminating Blowfish S-box timin
 
 1. **Bucketed MAC ($`\Pi_{\mathrm{BMAC}}`$):**
 
-   ```math
-   c = \mathrm{Trunc}_{64}\!\Big(\mathrm{MAC}_k\!\big(\mathsf{Enc}_{\mathrm{addr}}(a) \parallel \mathsf{be}_{64}(t)\big)\Big).
-   ```
+   $`\displaystyle c = \mathrm{Trunc}_{64}\!\Big(\mathrm{MAC}_k\!\big(\mathsf{Enc}_{\mathrm{addr}}(a) \parallel \mathsf{be}_{64}(t)\big)\Big).`$
 
    Verification tests whether $`c`$ equals the tag for any $`t_0 \in \mathcal{T}(\tau)`$ using constant-time equality. Security is identically $`N / 2^{64}`$ (matching LRW bit-for-bit) with arbitrary live $`L`$ updates and no birthday bound, at cost $`O(N)`$ MAC evaluations per verification — optimal for coarse quanta (e.g., $`q \in \{60\text{ s}, 10\text{ s}\}`$).
 
 2. **Explicit-Tick Truncated MAC ($`\Pi_{\mathrm{TMAC}}`$):**
    Set $`b := \lceil \log_2 N \rceil`$ so that $`N = W + 1 \le 2^b`$, and define:
 
-   ```math
-   c = \mathsf{be}_b(t \bmod 2^b) \parallel \mathrm{Trunc}_{64 - b}\!\Big(\mathrm{MAC}_k\!\big(\mathsf{Enc}_{\mathrm{addr}}(a) \parallel \mathsf{be}_{64}(t)\big)\Big).
-   ```
+   $`\displaystyle c = \mathsf{be}_b(t \bmod 2^b) \parallel \mathrm{Trunc}_{64 - b}\!\Big(\mathrm{MAC}_k\!\big(\mathsf{Enc}_{\mathrm{addr}}(a) \parallel \mathsf{be}_{64}(t)\big)\Big).`$
 
    Verification parses $`t_{\mathrm{low}} \in \mathbb{Z}_{2^b}`$, computes $`d := (t(\tau) - t_{\mathrm{low}}) \bmod 2^b`$, rejects if $`d > W`$ or $`d > t(\tau)`$, sets $`t_0 := t(\tau) - d`$ (the unique tick in $`\mathcal{T}(\tau)`$ congruent to $`t_{\mathrm{low}} \pmod{2^b}`$), and verifies the $`(64 - b)`$-bit tag at $`t_0`$ in constant time. Cost is $`O(1)`$ per verification with forgery probability $`2^{-(64 - b)}`$ per online probe.
 
