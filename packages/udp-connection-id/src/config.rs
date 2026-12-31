@@ -17,7 +17,7 @@ pub struct Config {
 }
 
 /// A duration cannot be represented by the connection ID policy.
-#[derive(Debug, Error, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Error, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ConfigError {
     /// A listener exceeds the configured lifetime or reserved tick width.
