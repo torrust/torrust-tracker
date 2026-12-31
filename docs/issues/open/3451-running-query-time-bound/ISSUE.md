@@ -9,7 +9,7 @@ github-issue: 3451
 spec-path: docs/issues/open/3451-running-query-time-bound/ISSUE.md
 branch: "3451-running-query-time-bound-spec"
 related-pr: null
-last-updated-utc: "2026-12-31 10:04"
+last-updated-utc: "2026-12-31 10:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -565,6 +565,10 @@ messages with the narrow scope, signed with GPG.
   [evidence](manual-verification-evidence.md)
 - 2026-12-31 10:04 UTC - Claude Code (Claude Fable 5.2) - Qualified AC6 and the lifetimes note with the maximum lifetime
   exception of design point 4, after finding F17 of the review of pull request #3454 - AC6, Design and Ownership Review
+- 2026-12-31 10:49 UTC - Claude Code (Claude Fable 5.2) - Changed the specification after the second review of pull request #3454
+  by da2ce7: M4 says which announces make a counted completed event, M7 also locks the migration history, the option
+  that is not decided lists everything it would change, and three sentences are made exact - design point 5, decisions
+  3 and 5, Manual Verification Scenarios
 
 ## Acceptance Criteria
 
