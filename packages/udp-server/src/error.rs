@@ -4,6 +4,7 @@ use std::fmt::Display;
 use derive_more::derive::Display;
 use thiserror::Error;
 use torrust_tracker_core::error::{AnnounceError, ScrapeError, WhitelistError};
+use torrust_tracker_udp_core::connection_cookie::ConnectionCookieError;
 use torrust_tracker_udp_core::services::announce::UdpAnnounceError;
 use torrust_tracker_udp_core::services::scrape::UdpScrapeError;
 use torrust_tracker_udp_protocol::{ConnectionId, RequestParseError, TransactionId};
@@ -22,8 +23,8 @@ pub struct ConnectionCookie(pub ConnectionId);
 #[non_exhaustive]
 pub enum Error {
     /// Discard locally when admission or operation of the ID service fails.
-    #[error("connection ID service unavailable, drop the request")]
-    ConnectionIdUnavailable,
+    #[error("connection ID service unavailable, drop the request: {source}")]
+    ConnectionIdUnavailable { source: ConnectionCookieError },
 
     /// Error returned when the request is invalid.
     #[error("error parsing request: {request_parse_error:?}")]
@@ -83,8 +84,7 @@ impl Error {
                 }
                 _ => internal_failure("scrape", request_id),
             },
-            Self::Internal { .. } => internal_failure("request", request_id),
-            Self::ConnectionIdUnavailable => internal_failure("connection ID", request_id),
+            Self::Internal { .. } | Self::ConnectionIdUnavailable { .. } => internal_failure("request", request_id),
             Self::AuthRequired => self.to_string(),
         }
     }
@@ -113,32 +113,22 @@ impl From<RequestParseError> for Error {
 
 impl From<UdpAnnounceError> for Error {
     fn from(udp_announce_error: UdpAnnounceError) -> Self {
-        if matches!(
-            &udp_announce_error,
+        match udp_announce_error {
             UdpAnnounceError::ConnectionCookieError {
-                source: torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
-            }
-        ) {
-            return Self::ConnectionIdUnavailable;
-        }
-        Self::AnnounceFailed {
-            source: udp_announce_error,
+                source: failure @ ConnectionCookieError::Unavailable { .. },
+            } => Self::ConnectionIdUnavailable { source: failure },
+            source => Self::AnnounceFailed { source },
         }
     }
 }
 
 impl From<UdpScrapeError> for Error {
     fn from(udp_scrape_error: UdpScrapeError) -> Self {
-        if matches!(
-            &udp_scrape_error,
+        match udp_scrape_error {
             UdpScrapeError::ConnectionCookieError {
-                source: torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
-            }
-        ) {
-            return Self::ConnectionIdUnavailable;
-        }
-        Self::ScrapeFailed {
-            source: udp_scrape_error,
+                source: failure @ ConnectionCookieError::Unavailable { .. },
+            } => Self::ConnectionIdUnavailable { source: failure },
+            source => Self::ScrapeFailed { source },
         }
     }
 }
@@ -281,8 +271,8 @@ mod tests {
         assert!(matches!(
             actual,
             Error::AnnounceFailed {
-                source: UdpAnnounceError::ConnectionCookieError { source: actual_source },
-            } if actual_source == source
+                source: UdpAnnounceError::ConnectionCookieError { source: ConnectionCookieError::Invalid },
+            }
         ));
     }
 
@@ -299,8 +289,8 @@ mod tests {
         assert!(matches!(
             actual,
             Error::ScrapeFailed {
-                source: UdpScrapeError::ConnectionCookieError { source: actual_source },
-            } if actual_source == source
+                source: UdpScrapeError::ConnectionCookieError { source: ConnectionCookieError::Invalid },
+            }
         ));
     }
 
@@ -371,18 +361,32 @@ mod tests {
 
         #[test]
         fn it_should_distinguish_internal_admission_failures_from_client_refusals() {
-            let cookie = ConnectionCookieError::Unavailable;
-            let announce = Error::from(UdpAnnounceError::ConnectionCookieError { source: cookie });
-            let scrape = Error::from(UdpScrapeError::ConnectionCookieError { source: cookie });
+            use torrust_tracker_udp_core::connection_cookie::ServiceError;
 
-            assert!(matches!(announce, Error::ConnectionIdUnavailable));
-            assert!(matches!(scrape, Error::ConnectionIdUnavailable));
+            let cookie = ConnectionCookieError::from(ServiceError::RateLimited);
+            let announce = Error::from(UdpAnnounceError::ConnectionCookieError { source: cookie });
+            let scrape = Error::from(UdpScrapeError::ConnectionCookieError {
+                source: ServiceError::Unavailable.into(),
+            });
+
+            assert!(matches!(
+                announce,
+                Error::ConnectionIdUnavailable {
+                    source: ConnectionCookieError::Unavailable { source: ServiceError::RateLimited },
+                }
+            ));
+            assert!(matches!(
+                scrape,
+                Error::ConnectionIdUnavailable {
+                    source: ConnectionCookieError::Unavailable { source: ServiceError::Unavailable },
+                }
+            ));
         }
 
         #[test]
         fn it_should_request_a_new_connection_id_for_both_refusals() {
             let cookie = ConnectionCookieError::Invalid;
-            let announce = Error::from(UdpAnnounceError::ConnectionCookieError { source: cookie });
+            let announce = Error::from(UdpAnnounceError::ConnectionCookieError { source: cookie.clone() });
             let scrape = Error::from(UdpScrapeError::ConnectionCookieError { source: cookie });
 
             assert_eq!(announce.client_message(request_id()), COOKIE_TEXT);

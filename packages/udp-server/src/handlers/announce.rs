@@ -6,8 +6,9 @@ use torrust_info_hash::InfoHash;
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_configuration::v3_0_0::core::Core;
 use torrust_tracker_primitives::{AnnounceData, AnnounceIntervalInSecs};
+use torrust_tracker_udp_core::connection_cookie::ConnectionCookieError;
 use torrust_tracker_udp_core::event::ConnectionContext;
-use torrust_tracker_udp_core::services::announce::AnnounceService;
+use torrust_tracker_udp_core::services::announce::{AnnounceService, UdpAnnounceError};
 use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
 use torrust_tracker_udp_protocol::{
     AnnounceInterval, AnnounceRequest, AnnounceResponse, AnnounceResponseFixedData, Ipv4AddrBytes, Ipv6AddrBytes, NumberOfPeers,
@@ -16,6 +17,7 @@ use torrust_tracker_udp_protocol::{
 use tracing::{Level, instrument};
 use zerocopy::byteorder::network_endian::I32;
 
+use crate::error::Error;
 use crate::event::{ErrorKind, Event, UdpRequestKind};
 use crate::handlers::{CookieValidationContext, HandlerError, saturating_wire_i32};
 
@@ -23,8 +25,8 @@ use crate::handlers::{CookieValidationContext, HandlerError, saturating_wire_i32
 ///
 /// # Errors
 ///
-/// If a error happens in the `handle_announce` function, it will just return the  `ServerError`.
-#[instrument(fields(transaction_id, connection_id, info_hash), skip(announce_service, opt_udp_server_stats_event_sender), ret(level = Level::TRACE))]
+/// Returns a local drop on service failure or a protocol error on refusal.
+#[instrument(fields(transaction_id, info_hash), skip(request, announce_service, opt_udp_server_stats_event_sender), ret(level = Level::TRACE))]
 pub async fn handle_announce(
     announce_service: &Arc<AnnounceService>,
     client_socket_addr: SocketAddr,
@@ -36,10 +38,20 @@ pub async fn handle_announce(
 ) -> Result<Response, HandlerError> {
     tracing::Span::current()
         .record("transaction_id", request.transaction_id.0.to_string())
-        .record("connection_id", request.connection_id.0.to_string())
         .record("info_hash", InfoHash::from_bytes(&request.info_hash.0).to_hex_string());
 
     tracing::trace!("handle announce");
+
+    // Authenticate once, before counting an admitted request. Disabled
+    // enforcement still observes invalid IDs and still obeys local limits.
+    let validation = announce_service.authenticate(client_socket_addr, request);
+    if let Err(source @ ConnectionCookieError::Unavailable { .. }) = validation {
+        return Err(Box::new((
+            Error::ConnectionIdUnavailable { source },
+            request.transaction_id,
+            UdpRequestKind::Announce { announce_request: *request },
+        )));
+    }
 
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
@@ -57,69 +69,47 @@ pub async fn handle_announce(
             .await;
     }
 
-    let announce_data = {
-        // When validation is disabled, still perform the cookie check so the
-        // banning listener can count invalid IDs for observability. Emit the
-        // same UdpError event (objective fact: a cookie error occurred), but
-        // do not return an error — the request is allowed to proceed.
-        // Ban enforcement is skipped in the main loop when validation is
-        // disabled (see launcher.rs), so the client is never actually blocked.
-        let validate_cookie = match cookie_validation.connection_id_validation {
-            ConnectionIdValidationPolicy::Strict => true,
-            ConnectionIdValidationPolicy::Disabled => {
-                if let Err(cookie_error) = announce_service.authenticate(client_socket_addr, request) {
-                    if matches!(
-                        cookie_error,
-                        torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
-                    ) {
-                        return Err(Box::new((
-                            crate::error::Error::ConnectionIdUnavailable,
-                            request.transaction_id,
-                            UdpRequestKind::Announce {
-                                announce_request: *request,
-                            },
-                        )));
-                    }
-                    tracing::debug!(
-                        target: UDP_TRACKER_LOG_TARGET,
-                        %client_socket_addr,
-                        error = %cookie_error,
-                        "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
-                    );
-                    if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
-                        sender
-                            .send(Event::UdpError {
-                                context: ConnectionContext::new(
-                                    announce_service.configuration_instance_id(),
-                                    client_socket_addr,
-                                    server_service_binding.clone(),
-                                )
-                                .with_public_url(announce_service.public_url().map(str::to_string)),
-                                kind: Some(UdpRequestKind::Announce {
-                                    announce_request: *request,
-                                }),
-                                error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
-                            })
-                            .await;
-                    }
-                }
-                false
-            }
-        };
-
-        announce_service
-            .handle_announce(client_socket_addr, server_service_binding, request, validate_cookie)
-            .await
-            .map_err(|e| {
-                Box::new((
-                    e.into(),
-                    request.transaction_id,
-                    UdpRequestKind::Announce {
+    if let Err(cookie_error) = validation {
+        if cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict {
+            let error = UdpAnnounceError::from(cookie_error);
+            return Err(Box::new((error.into(), request.transaction_id, UdpRequestKind::Announce { announce_request: *request })));
+        }
+        tracing::debug!(
+            target: UDP_TRACKER_LOG_TARGET,
+            %client_socket_addr,
+            error = %cookie_error,
+            "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
+        );
+        if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
+            sender
+                .send(Event::UdpError {
+                    context: ConnectionContext::new(
+                        announce_service.configuration_instance_id(),
+                        client_socket_addr,
+                        server_service_binding.clone(),
+                    )
+                    .with_public_url(announce_service.public_url().map(str::to_string)),
+                    kind: Some(UdpRequestKind::Announce {
                         announce_request: *request,
-                    },
-                ))
-            })?
-    };
+                    }),
+                    error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
+                })
+                .await;
+        }
+    }
+
+    let announce_data = announce_service
+        .handle_announce(client_socket_addr, server_service_binding, request, false)
+        .await
+        .map_err(|e| {
+            Box::new((
+                e.into(),
+                request.transaction_id,
+                UdpRequestKind::Announce {
+                    announce_request: *request,
+                },
+            ))
+        })?;
 
     Ok(build_response(client_socket_addr, request, core_config, &announce_data))
 }

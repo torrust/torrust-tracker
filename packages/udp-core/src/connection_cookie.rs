@@ -12,13 +12,19 @@ use torrust_tracker_udp_protocol::ConnectionId;
 /// Fixed tracker tick duration shared by every UDP listener.
 pub const QUANTUM: Duration = Duration::from_secs(1);
 
-/// Only a refused ID counts against the client's failure budget.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+/// The variants select different recovery actions. Invalid IDs count against
+/// the client. A local failure drops the packet without charging the client.
+#[derive(Debug, Clone, Error)]
 pub enum ConnectionCookieError {
+    /// The client needs to connect again.
     #[error("invalid or expired connection ID")]
     Invalid,
-    #[error("connection ID service unavailable, drop this packet and retry later")]
-    Unavailable,
+    /// The service could not admit or complete the operation.
+    #[error("drop the packet because the connection ID service refused it: {source}")]
+    Unavailable {
+        #[from]
+        source: ServiceError,
+    },
 }
 
 /// Build a standalone service for a single listener.
@@ -44,7 +50,7 @@ pub fn issue(listener: &Listener, address: SocketAddr) -> Result<ConnectionId, C
     listener
         .issue(address)
         .map(|id| ConnectionId::new(id.cast_signed()))
-        .map_err(|_| ConnectionCookieError::Unavailable)
+        .map_err(ConnectionCookieError::from)
 }
 
 /// Check endpoint and lifetime.
@@ -56,6 +62,6 @@ pub fn verify(listener: &Listener, address: SocketAddr, id: ConnectionId) -> Res
     match listener.verify(address, id.0.get().cast_unsigned()) {
         Ok(true) => Ok(()),
         Ok(false) => Err(ConnectionCookieError::Invalid),
-        Err(_) => Err(ConnectionCookieError::Unavailable),
+        Err(source) => Err(source.into()),
     }
 }

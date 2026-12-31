@@ -287,9 +287,8 @@ mod tests {
             .authenticate(client_socket_addr(), &announce_request_with(connection_id));
 
         // Assert
-        assert_eq!(
-            result,
-            Ok(()),
+        assert!(
+            result.is_ok(),
             "the announce service rejected a connection ID issued by the same container's connect service"
         );
     }
@@ -310,9 +309,8 @@ mod tests {
             .authenticate(client_socket_addr(), &scrape_request_with(connection_id));
 
         // Assert
-        assert_eq!(
-            result,
-            Ok(()),
+        assert!(
+            result.is_ok(),
             "the scrape service rejected a connection ID issued by the same container's connect service"
         );
     }
@@ -455,9 +453,8 @@ mod tests {
             .authenticate(client_socket_addr(), &announce_request_with(connection_id));
 
         // Assert
-        assert_eq!(
-            result,
-            Ok(()),
+        assert!(
+            result.is_ok(),
             "a container rejected a connection ID issued by another container built from the same services"
         );
     }

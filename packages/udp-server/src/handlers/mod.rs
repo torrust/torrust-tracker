@@ -13,7 +13,8 @@ use connect::handle_connect;
 use error::handle_error;
 use scrape::handle_scrape;
 use torrust_net_primitives::service_binding::ServiceBinding;
-use torrust_tracker_udp_core::ConnectionIdValidationPolicy;
+use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
+use torrust_tracker_udp_core::event::ConnectionContext;
 use torrust_tracker_udp_core::container::UdpTrackerCoreContainer;
 use torrust_tracker_udp_protocol::{MAX_SCRAPE_INFO_HASHES, Request, Response, TransactionId};
 use tracing::{Level, instrument};
@@ -23,7 +24,7 @@ use zerocopy::byteorder::network_endian::I32;
 use super::RawRequest;
 use crate::container::UdpTrackerServerContainer;
 use crate::error::Error;
-use crate::event::UdpRequestKind;
+use crate::event::{Event, UdpRequestKind};
 
 /// Type alias for the common handler error returned by UDP request handlers.
 pub(crate) type HandlerError = Box<(Error, TransactionId, UdpRequestKind)>;
@@ -61,7 +62,7 @@ pub(crate) async fn handle_packet(
     let request_id = Uuid::new_v4();
 
     tracing::Span::current().record("request_id", request_id.to_string());
-    tracing::debug!("Handling Packets: {udp_request:?}");
+    tracing::debug!(from = %udp_request.from, "Handling UDP packet");
 
     let start_time = Instant::now();
 
@@ -79,7 +80,25 @@ pub(crate) async fn handle_packet(
             Ok((response, req_kid)) => return Some((response, Some(req_kid))),
             Err(boxed_err) => {
                 let (error, transaction_id, req_kind) = *boxed_err;
-                if matches!(error, Error::ConnectionIdUnavailable) {
+                if let Error::ConnectionIdUnavailable { source } = &error {
+                    tracing::debug!(
+                        target: UDP_TRACKER_LOG_TARGET,
+                        %request_id,
+                        client_socket_addr = %udp_request.from,
+                        error = %source,
+                        "Discarding UDP request at connection ID admission"
+                    );
+                    if let Some(sender) = udp_tracker_server_container.stats_event_sender.as_deref() {
+                        sender
+                            .send(Event::UdpRequestDiscarded {
+                                context: ConnectionContext::new(
+                                    udp_tracker_core_container.configuration_instance_id,
+                                    udp_request.from,
+                                    server_service_binding,
+                                ),
+                            })
+                            .await;
+                    }
                     return None;
                 }
                 let response = handle_error(
@@ -212,11 +231,13 @@ pub async fn handle_request(
 #[cfg(test)]
 pub(crate) mod tests {
 
+    use std::future::ready;
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
     use std::sync::{Arc, LazyLock};
 
     use futures::future::BoxFuture;
     use mockall::mock;
+    use tokio::sync::mpsc;
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
     use torrust_tracker_configuration::v3_0_0::Configuration;
     use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
@@ -626,7 +647,16 @@ pub(crate) mod tests {
 
     #[tokio::test]
     async fn it_should_drop_an_over_budget_connect_without_sending_a_client_error() {
-        let environment = environment_with_lifetime(configuration::ephemeral(), CookieLifetime::MAX.into()).await;
+        let mut environment = environment_with_lifetime(configuration::ephemeral(), CookieLifetime::MAX.into()).await;
+        let (sent, mut events) = mpsc::unbounded_channel();
+        let mut observer = MockUdpServerStatsEventSender::new();
+        observer.expect_send().returning(move |event| {
+            sent.send(event).expect("receiver still present");
+            Box::pin(ready(Some(Ok(1))))
+        });
+        Arc::get_mut(&mut environment.udp_tracker_server_container)
+            .expect("test owns the server container")
+            .stats_event_sender = Some(Arc::new(observer));
         let binding = ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("valid binding");
         let request = Request::Connect(ConnectRequest {
             transaction_id: TransactionId(I32::new(42)),
@@ -649,9 +679,13 @@ pub(crate) mod tests {
             )
             .await;
 
+            let event = events.try_recv().expect("one admission event per packet");
             let Some((packet, _)) = response else {
+                assert!(matches!(event, server_event::Event::UdpRequestDiscarded { .. }));
+                assert!(events.try_recv().is_err(), "a local drop must not also report a client error");
                 return;
             };
+            assert!(matches!(event, server_event::Event::UdpRequestAccepted { .. }));
             assert!(matches!(packet, Response::Connect(_)));
         }
         panic!("the shared burst should have been exhausted");

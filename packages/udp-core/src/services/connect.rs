@@ -131,10 +131,10 @@ mod tests {
         let mut changed_port = sample_ipv4_remote_addr();
         changed_port.set_port(changed_port.port() + 1);
         assert!(connection_cookie::verify(&connection_ids, sample_ipv4_remote_addr(), connection_id).is_ok());
-        assert_eq!(
+        assert!(matches!(
             connection_cookie::verify(&connection_ids, changed_port, connection_id),
             Err(connection_cookie::ConnectionCookieError::Invalid)
-        );
+        ));
     }
 
     #[tokio::test]

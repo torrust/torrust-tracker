@@ -4,14 +4,16 @@ use std::sync::Arc;
 
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_primitives::ScrapeData;
+use torrust_tracker_udp_core::connection_cookie::ConnectionCookieError;
 use torrust_tracker_udp_core::event::ConnectionContext;
-use torrust_tracker_udp_core::services::scrape::ScrapeService;
+use torrust_tracker_udp_core::services::scrape::{ScrapeService, UdpScrapeError};
 use torrust_tracker_udp_core::{self, ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
 use torrust_tracker_udp_protocol::{
     NumberOfDownloads, NumberOfPeers, Response, ScrapeRequest, ScrapeResponse, TorrentScrapeStatistics,
 };
 use tracing::{Level, instrument};
 
+use crate::error::Error;
 use crate::event::{ErrorKind, Event, UdpRequestKind};
 use crate::handlers::{CookieValidationContext, HandlerError, saturating_wire_i32};
 
@@ -19,8 +21,8 @@ use crate::handlers::{CookieValidationContext, HandlerError, saturating_wire_i32
 ///
 /// # Errors
 ///
-/// This function does not ever return an error.
-#[instrument(fields(transaction_id, connection_id), skip(scrape_service, opt_udp_server_stats_event_sender),  ret(level = Level::TRACE))]
+/// Returns a local drop on service failure or a protocol error on refusal.
+#[instrument(fields(transaction_id), skip(request, scrape_service, opt_udp_server_stats_event_sender),  ret(level = Level::TRACE))]
 pub async fn handle_scrape(
     scrape_service: &Arc<ScrapeService>,
     client_socket_addr: SocketAddr,
@@ -30,10 +32,20 @@ pub async fn handle_scrape(
     cookie_validation: CookieValidationContext,
 ) -> Result<Response, HandlerError> {
     tracing::Span::current()
-        .record("transaction_id", request.transaction_id.0.to_string())
-        .record("connection_id", request.connection_id.0.to_string());
+        .record("transaction_id", request.transaction_id.0.to_string());
 
     tracing::trace!("handle scrape");
+
+    // Authenticate once, before counting an admitted request. Disabled
+    // enforcement still observes invalid IDs and still obeys local limits.
+    let validation = scrape_service.authenticate(client_socket_addr, request);
+    if let Err(source @ ConnectionCookieError::Unavailable { .. }) = validation {
+        return Err(Box::new((
+            Error::ConnectionIdUnavailable { source },
+            request.transaction_id,
+            UdpRequestKind::Scrape,
+        )));
+    }
 
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
@@ -49,51 +61,37 @@ pub async fn handle_scrape(
             .await;
     }
 
-    let scrape_data = {
-        let validate_cookie = match cookie_validation.connection_id_validation {
-            ConnectionIdValidationPolicy::Strict => true,
-            ConnectionIdValidationPolicy::Disabled => {
-                if let Err(cookie_error) = scrape_service.authenticate(client_socket_addr, request) {
-                    if matches!(
-                        cookie_error,
-                        torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable
-                    ) {
-                        return Err(Box::new((
-                            crate::error::Error::ConnectionIdUnavailable,
-                            request.transaction_id,
-                            UdpRequestKind::Scrape,
-                        )));
-                    }
-                    tracing::debug!(
-                        target: UDP_TRACKER_LOG_TARGET,
-                        %client_socket_addr,
-                        error = %cookie_error,
-                        "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
-                    );
-                    if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
-                        sender
-                            .send(Event::UdpError {
-                                context: ConnectionContext::new(
-                                    scrape_service.configuration_instance_id(),
-                                    client_socket_addr,
-                                    server_service_binding.clone(),
-                                )
-                                .with_public_url(scrape_service.public_url().map(str::to_string)),
-                                kind: Some(UdpRequestKind::Scrape),
-                                error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
-                            })
-                            .await;
-                    }
-                }
-                false
-            }
-        };
+    if let Err(cookie_error) = validation {
+        if cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict {
+            let error = UdpScrapeError::from(cookie_error);
+            return Err(Box::new((error.into(), request.transaction_id, UdpRequestKind::Scrape)));
+        }
+        tracing::debug!(
+            target: UDP_TRACKER_LOG_TARGET,
+            %client_socket_addr,
+            error = %cookie_error,
+            "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
+        );
+        if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
+            sender
+                .send(Event::UdpError {
+                    context: ConnectionContext::new(
+                        scrape_service.configuration_instance_id(),
+                        client_socket_addr,
+                        server_service_binding.clone(),
+                    )
+                    .with_public_url(scrape_service.public_url().map(str::to_string)),
+                    kind: Some(UdpRequestKind::Scrape),
+                    error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
+                })
+                .await;
+        }
+    }
 
-        scrape_service
-            .handle_scrape(client_socket_addr, server_service_binding, request, validate_cookie)
-            .await
-            .map_err(|e| Box::new((e.into(), request.transaction_id, UdpRequestKind::Scrape)))?
-    };
+    let scrape_data = scrape_service
+        .handle_scrape(client_socket_addr, server_service_binding, request, false)
+        .await
+        .map_err(|e| Box::new((e.into(), request.transaction_id, UdpRequestKind::Scrape)))?;
 
     Ok(build_response(request, &scrape_data))
 }

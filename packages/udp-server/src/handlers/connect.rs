@@ -8,6 +8,8 @@ use torrust_tracker_udp_core::services::connect::ConnectService;
 use torrust_tracker_udp_protocol::{ConnectRequest, ConnectResponse, ConnectionId, Response};
 use tracing::{Level, instrument};
 
+use super::HandlerError;
+use crate::error::Error;
 use crate::event::{Event, UdpRequestKind};
 
 /// It handles the `Connect` request.
@@ -22,16 +24,16 @@ pub async fn handle_connect(
     request: &ConnectRequest,
     connect_service: &Arc<ConnectService>,
     opt_udp_server_stats_event_sender: &crate::event::sender::Sender,
-) -> Result<Response, super::HandlerError> {
+) -> Result<Response, HandlerError> {
     tracing::Span::current().record("transaction_id", request.transaction_id.0.to_string());
     tracing::trace!("handle connect");
 
     let connection_id = connect_service
         .handle_connect(client_socket_addr, server_service_binding.clone())
         .await
-        .map_err(|_| {
+        .map_err(|source| {
             Box::new((
-                crate::error::Error::ConnectionIdUnavailable,
+                Error::ConnectionIdUnavailable { source },
                 request.transaction_id,
                 UdpRequestKind::Connect,
             ))
@@ -76,6 +78,7 @@ mod tests {
         use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
         use torrust_tracker_events::bus::SenderStatus;
         use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
+        use torrust_tracker_udp_core::connection_cookie;
         use torrust_tracker_udp_core::event as core_event;
         use torrust_tracker_udp_core::event::ConnectionContext;
         use torrust_tracker_udp_core::event::bus::EventBus;
@@ -144,7 +147,7 @@ mod tests {
                 response,
                 Response::Connect(packet)
                     if packet.transaction_id == request.transaction_id
-                        && torrust_tracker_udp_core::connection_cookie::verify(
+                        && connection_cookie::verify(
                             &test_listener(),
                             client_socket_addr,
                             packet.connection_id,
@@ -198,7 +201,7 @@ mod tests {
                 response,
                 Response::Connect(packet)
                     if packet.transaction_id == request.transaction_id
-                        && torrust_tracker_udp_core::connection_cookie::verify(
+                        && connection_cookie::verify(
                             &test_listener(),
                             client_socket_addr,
                             packet.connection_id,

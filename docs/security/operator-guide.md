@@ -180,6 +180,13 @@ rounded down to whole operations per second. The default 120 seconds gives
 Startup warns below the default rate. Check all listener settings before
 upgrading. Lifetimes outside 1 to 335,533 seconds fail configuration so
 the service can sustain at least 100 operations per second. Bound incoming traffic upstream. Budget exhaustion can look like packet loss.
+
+Watch `udp_tracker_server_requests_discarded_total` for local drops, including
+ID service refusals and packets from port zero. The UDP debug log records the
+reason and request ID. Rate limits clear as credit returns. A standby key warning
+means the service is retrying in the background. Check system randomness if it
+persists. A maintenance stop at error level requires a restart.
+
 The tracker uses LRW with Blowfish and HMAC-SHA-256 over the endpoint. Its table lookups can
 leak timing to a local observer. The package also offers MAC constructions for
 applications that require them ([finding 09][f09]).
