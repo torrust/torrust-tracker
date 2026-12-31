@@ -45,7 +45,11 @@ pub async fn handle_scrape(
     };
     let kind = UdpRequestKind::Scrape;
     if let Some(source @ ConnectionCookieError::Unavailable { .. }) = observed {
-        return Err(Box::new((Error::ConnectionIdUnavailable { source }, request.transaction_id, kind)));
+        return Err(Box::new((
+            Error::ConnectionIdUnavailable { source },
+            request.transaction_id,
+            kind,
+        )));
     }
 
     let result = scrape_service

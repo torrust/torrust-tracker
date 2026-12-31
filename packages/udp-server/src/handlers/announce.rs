@@ -54,7 +54,11 @@ pub async fn handle_announce(
         announce_request: *request,
     };
     if let Some(source @ ConnectionCookieError::Unavailable { .. }) = observed {
-        return Err(Box::new((Error::ConnectionIdUnavailable { source }, request.transaction_id, kind)));
+        return Err(Box::new((
+            Error::ConnectionIdUnavailable { source },
+            request.transaction_id,
+            kind,
+        )));
     }
 
     let result = announce_service

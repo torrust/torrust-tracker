@@ -288,7 +288,12 @@ fn it_should_wake_on_a_packet_and_retry_refills_without_using_an_exhausted_epoch
     clock.store(4, Ordering::SeqCst);
     worker.thread().unpark();
     assert_eq!(next_wait(), Duration::from_secs(3));
-    let blocked = service.shared.lock().expect("rotation").rotation.reserve(Duration::from_secs(4), true);
+    let blocked = service
+        .shared
+        .lock()
+        .expect("rotation")
+        .rotation
+        .reserve(Duration::from_secs(4), true);
     assert!(matches!(blocked, Err(Error::AwaitingKey)));
 
     clock.store(7, Ordering::SeqCst);
@@ -315,11 +320,5 @@ fn it_should_stop_the_worker_and_refuse_reservations_after_lock_poisoning() {
     worker.join().expect("supervisor handles poisoned state");
 
     assert!(matches!(service.reserve(start, true), Err(Error::Unavailable)));
-    assert!(
-        service
-            .shared
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .stopped
-    );
+    assert!(service.shared.lock().unwrap_or_else(PoisonError::into_inner).stopped);
 }

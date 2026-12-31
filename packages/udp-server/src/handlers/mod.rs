@@ -256,12 +256,11 @@ pub(crate) mod tests {
     use torrust_tracker_events::sender::SendError;
     use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
     use torrust_tracker_test_helpers::configuration;
-    use torrust_tracker_udp_core::ConnectionIdValidationPolicy;
     use torrust_tracker_udp_core::event::bus::EventBus;
     use torrust_tracker_udp_core::event::sender::Broadcaster;
     use torrust_tracker_udp_core::services::announce::AnnounceService;
     use torrust_tracker_udp_core::services::scrape::ScrapeService;
-    use torrust_tracker_udp_core::{connection_cookie, event as core_event};
+    use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, connection_cookie, event as core_event};
     use torrust_tracker_udp_protocol::{
         ConnectRequest, ConnectionId, ErrorResponse, InfoHash, Request, Response, ScrapeRequest, TransactionId,
     };
