@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:41"
+last-updated-utc: "2026-12-31 09:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -148,7 +148,7 @@ accepted the recommended answer of each one.
 | D4  | Is there one roadmap, or one per package?                | One roadmap, for the tracker. The notes of the packages are designed in a late subissue, after the tracker's documents work.                                                                                                                | Leaving packages out: #2583 publishes about 20 crates at 4.0.0. The three documents for every package now: too much before the design is proven.                                          |
 | D5  | Which is the source for "in or out of the release"?      | The roadmap, written by hand, with one row per decision: an EPIC, or a subissue when its release differs from its EPIC's. Values: `v4.0.0`, `after v4.0.0`, `undecided`. A row holds the decision, its date and its reason; an `undecided` row holds the date it was listed and what the decision waits for. The `Subissues` table of an EPIC keeps order and status only. The need for a release note is recorded in the issue specification, not in the row. | A field in the frontmatter of each specification: it cannot hold work that has no specification yet, such as the rate-limiting design of EPIC #2411. The GitHub milestone: against Engineering Policy 9, and already stale. |
 | D6  | Which guardrails are checks and which are review steps?  | As listed in [Guardrails](#guardrails).                                                                                                                                                                                                    | A path-based check in the first version: it would produce false alarms before the mechanism is proven.                                                                                    |
-| D7  | Is the merged work for v4.0.0 backfilled?                | Yes: from the existing documents (the two guides, the lists of #2583, the commits marked as breaking, the closed specifications that say "breaking"), plus one pass over the titles of the merged `feat`, `fix` and breaking pull requests. | No backfill: the notes would miss the configuration overhaul. A backfill from the documents only: not complete enough.                                                                    |
+| D7  | Is the merged work for v4.0.0 backfilled?                | Yes: from the existing documents (the guides, the README of the console client, the lists of #2583, the commits marked as breaking, the closed specifications that say "breaking"), plus one pass over the titles and the descriptions of the merged `feat`, `fix` and breaking pull requests. | No backfill: the notes would miss the configuration overhaul. A backfill from the documents only: not complete enough.                                                                    |
 | D8  | Is the decision recorded in an ADR?                      | Yes, written by subissue 1.                                                                                                                                                                                                                | -                                                                                                                                                                                         |
 | D9  | Do the new checks wait for the architecture decision of EPIC #2003? | No. They go ahead of it as an approved exception, as issue #3374 did.                                                                                                                                                           | Review steps only until that decision: the documents would drift during the busiest period, as the milestone did.                                                                         |
 | D10 | Is the check its own crate or a mode of an existing one? | A mode of `frontmatter-validator` for the parts that read specifications and the archive move, so two tools do not parse specifications. The subissue that adds the roadmap check decides, after reading the tool, whether it is the same tool or a small separate one. | A new crate for everything: a second parser of specifications.                                                                                                                            |
@@ -352,10 +352,12 @@ maintainer schedules it.
   issue or pull request, and a coverage record that says which sources were read and what was not
   covered.
 - **Sources:** `packages/configuration/docs/migrate-v2-to-v3.md`, the section "Changes in 4.0.0"
-  of `docs/logging.md`, the lists of #2583, the commits marked as breaking, the closed
-  specifications that say "breaking", and one pass over the titles of the merged `feat`, `fix`
-  and breaking pull requests, opening a pull request only when its title suggests a visible
-  change.
+  of `docs/logging.md`, `docs/security/operator-guide.md`, `console/tracker-client/README.md` (for
+  the one fragment that links to it), the lists of #2583, the commits marked as breaking, the closed
+  specifications that say "breaking", and one pass over the titles and the descriptions of the
+  merged `feat`, `fix` and breaking pull requests. The descriptions are read too, because a title
+  can hide a visible change: #3425 reads as a dependency migration. They also hold the lists of
+  changed error texts.
 - **Skills:** none.
 - **Checks:** G6 covers the fragments it adds.
 
