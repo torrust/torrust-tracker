@@ -17,13 +17,13 @@ pub struct Authenticator {
 }
 
 impl Authenticator {
-    pub(super) fn random(explicit_window: Option<u64>) -> Result<Self, Error> {
+    pub(super) fn random(explicit_bits: Option<u32>) -> Result<Self, Error> {
         let mut bytes = Zeroizing::new([0; 32]);
         getrandom::fill(bytes.as_mut())?;
         let key = Hmac::<Sha256>::new_from_slice(bytes.as_ref()).map_err(|_| Error::KeySetup)?;
         Ok(Self {
             key,
-            layout: explicit_window.map(Layout::new),
+            layout: explicit_bits.map(|bits| Layout { bits }),
         })
     }
 
@@ -99,14 +99,6 @@ struct Layout {
 }
 
 impl Layout {
-    // TMAC startup guarantees 1 <= W <= 2^63 - 1. The bit length
-    // of W equals ceil(log2(W + 1)), including at powers of two.
-    const fn new(maximum_window: u64) -> Self {
-        Self {
-            bits: maximum_window.bit_width(),
-        }
-    }
-
     const fn pack(self, tick: u64, prefix: u64) -> u64 {
         (tick << (64 - self.bits)) | (prefix >> self.bits)
     }

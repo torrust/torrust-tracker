@@ -5,7 +5,10 @@
 //!
 //! Errors could involve more than one configuration option. Some configuration
 //! combinations can be incompatible.
+use std::time::Duration;
+
 use thiserror::Error;
+use torrust_tracker_udp_connection_id::ConfigError;
 
 /// Errors that can occur while validating cross-field configuration consistency.
 #[derive(Error, Debug)]
@@ -18,12 +21,12 @@ pub enum SemanticValidationError {
         "cookie_lifetime ({lifetime:?}) is below udp_tracker_server.connection_id_quantum_in_ms ({quantum:?}, default 1s). Lower the shared quantum or raise the listener lifetime."
     )]
     LifetimeBelowQuantum {
-        lifetime: std::time::Duration,
-        quantum: std::time::Duration,
+        lifetime: Duration,
+        quantum: Duration,
     },
 
     #[error(transparent)]
-    ConnectionIdPolicy(#[from] torrust_tracker_udp_connection_id::ConfigError),
+    ConnectionIdPolicy(#[from] ConfigError),
 
     #[error(
         "application.shutdown.{slowest_drain_key} ({slowest_drain_in_secs} s) plus application.shutdown.event_listener_drain_in_secs ({event_listener_drain_in_secs} s) must be less than application.shutdown.deadline_in_secs ({deadline_in_secs} s): event listeners are stopped only after the HTTP and UDP servers finish draining, so both stages must fit in the deadline. Lower the drain budgets or raise the deadline (and the external stop timeout of your container runtime or service manager with it)."

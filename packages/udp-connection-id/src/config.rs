@@ -32,6 +32,8 @@ pub enum ConfigError {
     #[error("reduce the connection ID lifetime or increase the quantum to fit the clock range")]
     WindowOverflow,
     /// The explicit tick leaves fewer authentication bits than requested.
+    /// The tracker forwards this message during configuration validation and
+    /// service creation. Use its option names so both paths give the same remedy.
     #[error(
         "cookie_lifetime requires {tick_bits} tick bits, leaving {tag_bits} tag bits below connection_id_minimum_tag_bits ({minimum}). Shorten the longest cookie_lifetime, increase connection_id_quantum_in_ms or lower connection_id_minimum_tag_bits."
     )]

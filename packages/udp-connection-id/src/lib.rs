@@ -142,7 +142,7 @@ impl ConnectionIds {
         let backend = match construction {
             Construction::Lrw => Backend::Lrw(Rotating::new(config, start)?),
             Construction::Bmac => Backend::Mac(Box::new(Authenticator::random(None)?)),
-            Construction::Tmac => Backend::Mac(Box::new(Authenticator::random(Some(config.maximum_window()))?)),
+            Construction::Tmac => Backend::Mac(Box::new(Authenticator::random(Some(config.tick_bits()))?)),
         };
         Ok(Self {
             inner: Arc::new(Service {

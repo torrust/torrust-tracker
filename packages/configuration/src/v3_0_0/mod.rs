@@ -616,6 +616,7 @@ mod tests {
     use std::convert::TryFrom;
     use std::fs;
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+    use std::time::Duration;
 
     use secrecy::SecretString;
 
@@ -1150,8 +1151,6 @@ mod tests {
 
     #[test]
     fn it_should_check_the_shared_quantum_against_every_listener() {
-        use std::time::Duration;
-
         let set_listeners = |lifetime: Duration| {
             let tracker = UdpTracker {
                 cookie_lifetime: lifetime.try_into().expect("positive lifetime"),

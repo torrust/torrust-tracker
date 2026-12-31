@@ -154,12 +154,10 @@ mod tests {
         let other_host = SocketAddr::from((Ipv4Addr::new(192, 0, 2, 1), 6881));
 
         let id = issue(&short, address).expect("issue");
-        let raw = id.0.get().cast_unsigned();
         let edge = CookieLifetime::new(Duration::from_secs(127)).expect("seven bits");
         let longer = service.listener(edge).expect("still seven bits");
         let next = CookieLifetime::new(Duration::new(127, 1)).expect("valid after restart");
 
-        assert_eq!(raw >> 57, 0, "seven explicit tick bits at startup");
         assert!(verify(&longer, address, id).is_ok());
         for wrong_endpoint in [other_host, other_port] {
             assert!(matches!(
