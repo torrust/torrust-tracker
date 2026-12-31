@@ -83,7 +83,9 @@ Read at `develop` commit `7b94e011a`, before the implementation of #3295 is merg
   `server/launcher.rs`, `server/processor.rs`, `handlers/mod.rs`, `handlers/announce.rs`,
   `handlers/scrape.rs`). The start-up warning already says "for this listener".
 - `packages/udp-core/src/lib.rs` has its own copy of the enum, so the handlers do not depend on
-  the configuration package. That stays as it is.
+  the configuration package. The copy stays. Its documentation links the configuration enum by the
+  path `torrust_tracker_configuration::v3_0_0::udp_tracker_server::ConnectionIdValidationPolicy`,
+  which T3 deletes.
 - `packages/udp-server/src/testing/environment.rs` reads the policy from a `UdpTrackerServer`
   value.
 
@@ -236,6 +238,11 @@ default with a per-instance override; and a custom error for a moved key.
 - The migration guide `packages/configuration/docs/migrate-v2-to-v3.md`: the row of its table, its
   step for #1136, the full example and the checklist. It also names the lost environment override
   (D4).
+- The documentation of the `udp-core` copy of the enum (`packages/udp-core/src/lib.rs`): its link
+  names the enum in `udp_tracker`, in the commit of T3.
+- Finding 09 of the open issue #3286
+  (`docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/09-udp-connection-cookie-construction.md`):
+  it cites `udp_tracker_server.rs:25-39` for the option; it cites the new place.
 - The documentation and the skill that name the section or its file: the module documentation of
   `packages/configuration/src/v3_0_0/mod.rs`, `docs/logging.md`, `docs/security/operator-guide.md`
   (it links `udp_tracker_server.rs`), the section "Configuration Placement Rule" of
@@ -250,7 +257,7 @@ default with a per-instance override; and a custom error for a moved key.
 - The v2 configuration schema.
 - Moving any other global setting. The verdict table of the ADR finds none to move.
 - Environment overrides for list items.
-- The copy of the enum in `packages/udp-core`.
+- The copy of the enum in `packages/udp-core`, except the link in its documentation.
 - Closed issue specifications, PR review records and evidence files that show the old layout: they
   are history.
 
@@ -300,11 +307,11 @@ pre-commit script does not run them: run `cargo test --workspace` before that co
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | TODO   | Check the precondition and this specification     | The implementation pull request of #3295 is merged. The facts of "What the code does today" and the "In Scope" list are compared with `develop`; differences are recorded in the progress log, and a change of scope goes through a spec-only PR.     |
 | T2  | TODO   | Write the ADR                                     | The root ADR with the rule, its relation to the "Configuration Placement Rule" of the architecture document, the verdict table, the known cost and the alternatives; its index row; `Status: Partly superseded by` on the shared-services ADR; the amendment of the #3295 ADR if it applies. Depends on T1.                          |
-| T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function and the new field documentation; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the configuration tests of the verification plan. Depends on T1.                  |
+| T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function and the new field documentation; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the documentation link of the `udp-core` copy of the enum; the configuration tests of the verification plan. Depends on T1.                  |
 | T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the contract tests and the production-style example no longer use `UdpTrackerServer`; both examples of `packages/udp-server` build their `UdpTracker` literal with the new field, and the production-style example passes its value instead of a fixed `Strict`. Same commit as T3.                                                           |
 | T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
 | T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` (the key in each active `[[udp_trackers]]` table, a commented line in the three files whose table is commented out) and `manual-torrent-cleanup-e2e`; every default file still loads. Same commit as T3 and T4.                                                                                                                         |
-| T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, the "Configuration Placement Rule" of `docs/architecture/tracker-instance-architecture.md`; a search of the tree finds the old section only in history. Depends on T3. |
+| T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, finding 09 of issue #3286, the "Configuration Placement Rule" of `docs/architecture/tracker-instance-architecture.md`; a search of the tree finds the old section only in history. Depends on T3. |
 | T8  | TODO   | Update EPIC #2411                                 | The A10 sub-issue row names this issue as merged before it. The control row "UDP connection-ID validation" names the key of each `[[udp_trackers]]` item and the place of its default, not `udp_tracker_server.connection_id_validation`.             |
 | T9  | TODO   | Manual verification and completion review         | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria reviewed; the completion review recorded.                                                                                                                                |
 
@@ -390,6 +397,8 @@ unticked.
 - `cargo test -p torrust-tracker-configuration`
 - `cargo test -p torrust-tracker-udp-server`
 - `cargo test --workspace` (the main-application integration tests in `tests/` included)
+- `cargo doc --no-deps -p torrust-tracker-udp-core -p torrust-tracker-configuration`, with no
+  warning about an unresolved link
 - `cargo machete`
 - The pre-commit and pre-push checks of the repository
 
