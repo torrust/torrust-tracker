@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:54"
+last-updated-utc: "2026-12-31 10:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -211,13 +211,14 @@ Mechanical checks, run by the pre-commit hook and the `Docs Lint` workflow:
 | G2  | Every row that names a specification points to one that exists.                                                           | Subissue 3 |
 | G3  | Every specification in `docs/issues/open/` and `docs/issues/drafts/` is covered by a row, its own or its EPIC's.          | Subissue 3 |
 | G4  | Every issue specification that a change adds to `docs/issues/drafts/` or `docs/issues/open/`, or renames into them, has the "Release notes" section, with one of its two forms. | Subissue 5 |
-| G5  | A specification is not moved to `docs/issues/closed/` while its "Release notes" section, or the fragment that section names, is missing. | Subissue 5 |
+| G5  | An issue specification is not moved to `docs/issues/closed/` while its "Release notes" section, or the fragment that section names, is missing. | Subissue 5 |
 | G6  | Every fragment has the fixed form (audience, kind, issue or pull request) and a file name that starts with that number. | Subissue 5 |
 
 G4 and G5 read what a change adds or renames, as the check of #3374 does, because a specification
 does not record which template it was written from. A specification that is already open when they
 land needs no edit until it is archived; then G5 asks for its section. This covers open work with
-breaking changes, such as #3388 and #3405.
+breaking changes, such as #3388 and #3405. Both checks read issue specifications only. An EPIC
+specification has no "Release notes" section, because its subissues carry the notes.
 
 How G3 finds the EPIC of a specification: from its `epic` field, or, for a draft, from its folder
 name, which starts with the number of the EPIC or, when the EPIC is itself a draft, with the folder
