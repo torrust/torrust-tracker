@@ -25,6 +25,7 @@ configuration before loading it with the active runtime.
 | No logging style option      | `[logging] trace_style`                                          | #889     | DONE   |
 | `threshold`                  | `trace_filter`                                                   | #889     | DONE   |
 | No connection ID policy      | `[udp_tracker_server] connection_id_validation`                  | #1136    | DONE   |
+| `cookie_lifetime`            | `[[udp_trackers]] cookie_lifetime` (1 to 335,533 seconds)        | Step 6   | DONE   |
 | Hardcoded IP bans interval   | `[udp_tracker_server] ip_bans_reset_interval_in_secs`            | #1453    | Active |
 | Per-listener UDP error limit | `[udp_tracker_server] max_connection_id_errors_per_ip`           | #2083    | Active |
 | Flat `[core.database]`       | Database enum with per-driver config                             | #1490    | DONE   |
@@ -620,6 +621,7 @@ Use this checklist to verify your configuration is ready for v3:
 - [ ] `trace_style` added to `[logging]` (optional, defaults to `"json"`)
 - [ ] `public_url` added to trackers and API (optional, recommended for reverse proxies)
 - [ ] `connection_id_validation` reviewed in `[udp_tracker_server]` (optional, defaults to `"strict"`)
+- [ ] Every UDP `cookie_lifetime` is within 1 to 335,533 seconds. Check the shared rate in Step 6 before upgrading.
 - [ ] `ip_bans_reset_interval_in_secs` reviewed in `[udp_tracker_server]` (optional, defaults to `86400`)
 - [ ] `use_ip_from_query_string` left disabled unless client-supplied peer IPs are trusted
 - [ ] `interval` and `interval_min` in `[core.announce_policy]` are at most `2147483647`

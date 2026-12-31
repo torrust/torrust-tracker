@@ -2,6 +2,7 @@
 //!
 //! **Field type convention**: use typed newtypes for fields with domain constraints —
 //! not `String` or other unvalidated primitives. See [`crate::v3_0_0::public_url`].
+use std::fmt::{self, Display, Formatter};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::time::Duration;
 
@@ -18,9 +19,9 @@ use crate::v3_0_0::public_url::UdpUrl;
 #[serde(try_from = "Duration", into = "Duration")]
 pub struct CookieLifetime(Duration);
 
-impl std::fmt::Display for CookieLifetime {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(formatter, "{:?}", self.0)
+impl Display for CookieLifetime {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{}s", self.0.as_secs_f64())
     }
 }
 
@@ -132,6 +133,8 @@ impl UdpTracker {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use crate::v3_0_0::public_url::UdpUrl;
     use crate::v3_0_0::udp_tracker::UdpTracker;
 
@@ -211,9 +214,7 @@ mod tests {
         let output = toml::to_string(&tracker).expect("serialize UDP configuration");
         let decoded = toml::from_str::<UdpTracker>(&output).expect("read UDP configuration");
 
-        assert_eq!(
-            std::time::Duration::from(decoded.cookie_lifetime),
-            std::time::Duration::new(2, 1)
-        );
+        assert_eq!(Duration::from(decoded.cookie_lifetime), Duration::new(2, 1));
+        assert_eq!(decoded.cookie_lifetime.to_string(), "2.000000001s");
     }
 }

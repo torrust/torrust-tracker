@@ -6,6 +6,7 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use thiserror::Error;
+use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 pub use torrust_tracker_udp_connection_id::{BURST, Config, ConfigError, ConnectionIds, Error as ServiceError, Listener};
 use torrust_tracker_udp_protocol::ConnectionId;
 
@@ -25,6 +26,35 @@ pub enum ConnectionCookieError {
         #[from]
         source: ServiceError,
     },
+}
+
+/// Configure the shared tracker budget and report its capacity at startup.
+///
+/// # Errors
+///
+/// Returns a policy error if either the listener ceiling or the tracker
+/// default cannot be represented by the fixed clock.
+pub fn tracker_policy(ceiling: CookieLifetime) -> Result<Config, ConfigError> {
+    let lifetime = Duration::from(ceiling);
+    let policy = Config::new(QUANTUM, lifetime)?;
+    let operations_per_second = policy.operations_per_second();
+    let cookie_lifetime_in_secs = lifetime.as_secs_f64();
+    if reduces_capacity(&policy)? {
+        tracing::warn!(
+            cookie_lifetime_in_secs,
+            %operations_per_second,
+            burst = BURST,
+            "Longest UDP lifetime reduces capacity across all listeners. Shorten it to raise the shared limit"
+        );
+    } else {
+        tracing::info!(cookie_lifetime_in_secs, %operations_per_second, burst = BURST, "Starting UDP connection IDs");
+    }
+    Ok(policy)
+}
+
+fn reduces_capacity(policy: &Config) -> Result<bool, ConfigError> {
+    let baseline = Config::new(QUANTUM, CookieLifetime::default().into())?;
+    Ok(policy.operations_per_second() < baseline.operations_per_second())
 }
 
 /// Build a standalone service for a single listener.
@@ -63,5 +93,26 @@ pub fn verify(listener: &Listener, address: SocketAddr, id: ConnectionId) -> Res
         Ok(true) => Ok(()),
         Ok(false) => Err(ConnectionCookieError::Invalid),
         Err(source) => Err(source.into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::{Config, CookieLifetime, QUANTUM, reduces_capacity};
+
+    #[test]
+    fn it_should_warn_only_when_the_shared_rate_falls_below_the_default() {
+        let default = Duration::from(CookieLifetime::default());
+        let next = default + Duration::from_nanos(1);
+
+        for (lifetime, reduced) in [(QUANTUM, false), (default, false), (next, true)] {
+            let policy = Config::new(QUANTUM, lifetime).expect("valid tracker policy");
+
+            let warning = reduces_capacity(&policy).expect("valid default");
+
+            assert_eq!(warning, reduced, "{lifetime:?}");
+        }
     }
 }

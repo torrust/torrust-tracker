@@ -195,11 +195,12 @@ mod tests {
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::num::NonZeroU16;
     use std::sync::Arc;
+    use std::time::Duration;
 
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
     use torrust_tracker_configuration::v3_0_0::core::Core;
     use torrust_tracker_configuration::v3_0_0::public_url::UdpUrl;
-    use torrust_tracker_configuration::v3_0_0::udp_tracker::UdpTracker;
+    use torrust_tracker_configuration::v3_0_0::udp_tracker::{CookieLifetime, UdpTracker};
     use torrust_tracker_primitives::{ConfigurationInstanceId, PeerId, ServiceRole};
     use torrust_tracker_udp_protocol::{
         AnnounceActionPlaceholder, AnnounceEvent, AnnounceRequest, ConnectionId, InfoHash, NumberOfBytes, NumberOfPeers, PeerKey,
@@ -207,6 +208,7 @@ mod tests {
     };
 
     use super::{UdpTrackerCoreContainer, UdpTrackerCoreServices};
+    use crate::connection_cookie::{Config, ConnectionIds, QUANTUM};
 
     const MAX_CONNECTION_ID_ERRORS_PER_IP: u32 = 10;
     const INSTANCE_ID: ConfigurationInstanceId = ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0);
@@ -421,12 +423,12 @@ mod tests {
         let services = UdpTrackerCoreServices::initialize_from(&tracker_core_container, MAX_CONNECTION_ID_ERRORS_PER_IP);
         let udp_tracker_config = Arc::new(UdpTracker::default());
         let second_config = Arc::new(UdpTracker {
-            cookie_lifetime: std::time::Duration::from_secs(30).try_into().expect("valid shorter lifetime"),
+            cookie_lifetime: Duration::from_secs(30).try_into().expect("valid shorter lifetime"),
             ..UdpTracker::default()
         });
         let ceiling = udp_tracker_config.cookie_lifetime.into();
-        let policy = crate::connection_cookie::Config::new(crate::connection_cookie::QUANTUM, ceiling).expect("valid policy");
-        let ids = crate::connection_cookie::ConnectionIds::new(policy).expect("start ID service");
+        let policy = Config::new(QUANTUM, ceiling).expect("valid policy");
+        let ids = ConnectionIds::new(policy).expect("start ID service");
         let first = UdpTrackerCoreContainer::initialize_from_services(
             &tracker_core_container,
             &services,
@@ -461,12 +463,6 @@ mod tests {
 
     #[test]
     fn it_should_start_at_the_configuration_ceiling_and_reject_one_more_second() {
-        use std::time::Duration;
-
-        use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
-
-        use crate::connection_cookie::{Config, ConnectionIds, QUANTUM};
-
         let ceiling = Duration::from(CookieLifetime::MAX);
         let config = Config::new(QUANTUM, ceiling).expect("supported maximum");
 

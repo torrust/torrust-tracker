@@ -4,15 +4,13 @@ use torrust_server_lib::registar::Registar;
 use torrust_tracker_configuration::v3_0_0::Configuration;
 use torrust_tracker_configuration::v3_0_0::application::Application;
 use torrust_tracker_configuration::v3_0_0::tracker_api::HttpApi;
-use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 use torrust_tracker_core::container::TrackerCoreContainer;
 use torrust_tracker_http_core::container::{HttpTrackerCoreContainer, HttpTrackerCoreServices};
-use torrust_tracker_primitives::{ConfigurationInstanceId, Readiness};
+use torrust_tracker_primitives::{ConfigurationInstanceId, Readiness, ServiceRole};
 use torrust_tracker_rest_api_runtime_adapter::v1::container::TrackerHttpApiCoreContainer;
 use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
-use torrust_tracker_udp_core::connection_cookie::{BURST, Config as IdConfig, ConfigError, ConnectionIds, QUANTUM, ServiceError};
+use torrust_tracker_udp_core::connection_cookie::{ConfigError, ConnectionIds, ServiceError, tracker_policy};
 use torrust_tracker_udp_core::container::{UdpTrackerCoreContainer, UdpTrackerCoreServices};
-use torrust_tracker_udp_core::{self};
 use torrust_tracker_udp_server::container::UdpTrackerServerContainer;
 use tracing::instrument;
 
@@ -205,8 +203,6 @@ impl AppContainer {
         tracker_core_container: &Arc<TrackerCoreContainer>,
         http_tracker_core_services: &Arc<HttpTrackerCoreServices>,
     ) -> Vec<(ConfigurationInstanceId, Arc<HttpTrackerCoreContainer>)> {
-        use torrust_tracker_primitives::ServiceRole;
-
         let mut containers = Vec::new();
 
         if let Some(http_trackers) = &configuration.http_trackers {
@@ -230,29 +226,13 @@ impl AppContainer {
         tracker_core_container: &Arc<TrackerCoreContainer>,
         udp_tracker_core_services: &Arc<UdpTrackerCoreServices>,
     ) -> Result<Vec<(ConfigurationInstanceId, Arc<UdpTrackerCoreContainer>)>, Error> {
-        use torrust_tracker_primitives::ServiceRole;
-
         let mut containers = Vec::new();
 
         if let Some(udp_trackers) = &configuration.udp_trackers {
             let Some(ceiling) = udp_trackers.iter().map(|tracker| tracker.cookie_lifetime).max() else {
                 return Ok(containers);
             };
-            let policy = IdConfig::new(QUANTUM, ceiling.into()).map_err(|source| Error::ConnectionIdPolicy { source })?;
-            let default = CookieLifetime::default();
-            let baseline = IdConfig::new(QUANTUM, default.into()).map_err(|source| Error::ConnectionIdPolicy { source })?;
-            let operations_per_second = policy.operations_per_second();
-            let cookie_lifetime_in_secs = policy.maximum_window();
-            if operations_per_second < baseline.operations_per_second() {
-                tracing::warn!(
-                    cookie_lifetime_in_secs,
-                    %operations_per_second,
-                    burst = BURST,
-                    "Longest UDP lifetime reduces capacity across all listeners. Shorten it to raise the shared limit"
-                );
-            } else {
-                tracing::info!(cookie_lifetime_in_secs, %operations_per_second, burst = BURST, "Starting UDP connection IDs");
-            }
+            let policy = tracker_policy(ceiling).map_err(|source| Error::ConnectionIdPolicy { source })?;
             let ids = ConnectionIds::new(policy).map_err(|source| Error::ConnectionIds { source })?;
             for (index, udp_tracker_config) in udp_trackers.iter().enumerate() {
                 let id = ConfigurationInstanceId::new(ServiceRole::UdpTracker, index);
