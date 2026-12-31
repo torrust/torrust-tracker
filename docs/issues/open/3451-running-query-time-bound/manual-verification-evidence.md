@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3451-running-query-time-bound/ISSUE.md
-last-updated-utc: "2026-12-31 09:45"
+last-updated-utc: "2026-12-31 09:54"
 ---
 
 <!-- cspell:ignore innodb -->
