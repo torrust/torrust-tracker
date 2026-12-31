@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3451-running-query-time-bound/ISSUE.md
-last-updated-utc: "2026-12-30 17:50"
+last-updated-utc: "2026-12-31 09:45"
 ---
 
 <!-- cspell:ignore innodb -->
@@ -68,6 +68,18 @@ admin = "MyAccessToken"
 [health_check_api]
 bind_address = "127.0.0.1:41323"
 ```
+
+This file loaded at `bd4d189bf`, where the reproduction ran. Since #3356 the configuration of a `mysql` or `postgresql`
+database must also have a `[core.database.tls]` table with a `mode`, so this file no longer loads on `develop`. The
+recheck adds:
+
+```toml
+[core.database.tls]
+mode = "preferred"
+```
+
+`preferred` matches what the drivers did in this run: at `bd4d189bf` they set no TLS mode, and `preferred` is the
+`sqlx` 0.8.6 default of both engines (`MySqlSslMode::Preferred`, `PgSslMode::Prefer`).
 
 - Lock on MySQL, held by a second session for `<n>` seconds:
   `LOCK TABLES torrents WRITE; SELECT SLEEP(<n>); UNLOCK TABLES;`

@@ -528,7 +528,8 @@ messages with the narrow scope, signed with GPG.
   of this issue - "Alternatives considered", decision 5
 - 2026-12-30 17:49 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved this specification in the session. Compared with
   `develop` at `6093bf78d`: the database TLS settings added since the reproduction change neither the reproduction nor
-  the design
+  the design (corrected on 2026-12-31: the configuration of the reproduction needs a `[core.database.tls]` table to
+  load on that commit, which the evidence now records)
 - 2026-12-30 17:50 UTC - Claude Code (Claude Fable 5.2) - Created GitHub issue #3451 and moved this specification from
   `docs/issues/drafts/running-query-time-bound/` to `docs/issues/open/3451-running-query-time-bound/`. GitHub did not
   store the issue type `Bug`, because the account that created the issue has no push access; a maintainer sets it
