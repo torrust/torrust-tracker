@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:45"
+last-updated-utc: "2026-12-31 09:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -463,6 +463,7 @@ the date of the decision when that is another day. No time is later than the com
 
 - 2026-12-30 16:56 UTC - Claude Code (Claude Fable 5.2) - Drafted this EPIC after read-only research on `develop` at `7b94e011a`. The maintainer decided on 2026-12-30, in the session of issue #3295, to open it, and answered the ten design questions in the drafting session the same day by accepting the recommended answer of each (D1 to D10). The coordinator session of EPIC #2003 gave the input recorded in "Input From the Coordinator of EPIC #2003". No GitHub issue exists yet.
 - 2026-12-30 17:58 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft on 2026-12-30 in the drafting session. Created issue #3455 as the contributor account; GitHub stored no `EPIC` label, because that account has no push access, so a maintainer has to add it. Moved the specification to `docs/issues/open/` on the branch `3455-release-roadmap-notes-and-changelog-spec` for a spec-only pull request. No subissue is created yet.
+- 2026-12-31 09:47 UTC - Claude Code (Claude Opus 5.6) - Changed the specification after the review 6572498099 of da2ce7 on pull request #3456, at the maintainer's request in the drafting session on 2026-12-31. The changes refine the text of D2 (a fragment can take the number of a pull request), D5 (what an `undecided` row holds) and D7 (the backfill also reads the descriptions of the pull requests, the operator guide and the README of the console client). They also add the kinds addition, fix and security fix, state the limits of G3, and tie G4 and G5 to what a change adds. The wording is the agent's: the maintainer has not confirmed each refinement one by one.
 
 ## Acceptance Criteria
 
