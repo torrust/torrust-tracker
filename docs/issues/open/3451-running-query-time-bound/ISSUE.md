@@ -385,7 +385,8 @@ feature after the other. So this issue only reports the error.
   configuration examples that show the database section.
 - The deadline on the statements of the MySQL and PostgreSQL drivers, and the new error variant.
 - The behaviour of the completed-count writer on a timed-out write.
-- The tests above and the manual verification on MySQL and PostgreSQL.
+- The tests of "Regression Test Strategy" and of the implementation plan, and the manual verification on MySQL and
+  PostgreSQL.
 
 ### Out of Scope
 
