@@ -559,6 +559,8 @@ messages with the narrow scope, signed with GPG.
   and recorded the TLS table that the configuration of the reproduction now needs. The decisions of 2026-12-28 are
   unchanged - design points 4 and 5, decisions 2, 4 and 5, AC6, AC11, Manual Verification Scenarios,
   [evidence](manual-verification-evidence.md)
+- 2026-12-31 10:04 UTC - Claude Code (Claude Fable 5.2) - Qualified AC6 and the lifetimes note with the maximum lifetime
+  exception of design point 4, after finding F17 of the review of pull request #3454 - AC6, Design and Ownership Review
 
 ## Acceptance Criteria
 
