@@ -89,14 +89,10 @@ impl Rotation {
         self.spare = Some(key);
     }
 
-    fn tick(&self, now: Duration) -> Result<u64, Error> {
-        u64::try_from(now.as_nanos() / self.config.quantum().as_nanos()).map_err(|_| Error::Clock)
-    }
-
     /// Keep the boundary tick under both keys. Compare ages to avoid adding
     /// a window to a tick near the end of the clock's range.
     fn advance(&mut self, now: Duration) -> Result<u64, Error> {
-        let tick = self.tick(now)?;
+        let tick = self.config.tick(now)?;
         let age = tick.checked_sub(self.current.first_tick).ok_or(Error::Clock)?;
         if age > self.config.maximum_window() {
             self.retiring = None;

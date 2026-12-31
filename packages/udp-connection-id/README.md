@@ -17,6 +17,32 @@ each socket. Use `issue` on connect and `verify` on announce and scrape. A
 failed check returns `Ok(false)`. Drop a rate-limited packet before reporting
 any client error. All listeners share the operation budget, clock and keys.
 
+## Choosing a construction
+
+`ConnectionIds::new` selects LRW. Use `ConnectionIds::with_construction` to
+choose `Construction::Bmac` or `Construction::Tmac` with the same configuration.
+Each MAC service draws a fresh 256-bit key, shares it across listeners and
+drops it with the last handle. Changing construction requires a fresh service.
+Both use HMAC-SHA-256 as a pseudorandom function over the canonical endpoint
+followed by the full big-endian tick.
+
+- BMAC transmits the first 64 bits. Verification scans every candidate from
+  max(0, now − W) through now, accumulating constant-time comparisons with
+  `subtle`. At one-second ticks and 120 seconds this costs up to 121 MACs.
+  Choose a coarse quantum and enforce admission before verification to bound
+  the CPU cost of unauthenticated packets.
+- TMAC places the low b tick bits above the first 64 − b tag bits.
+  The service reserves b = ceil(log2(maximum W + 1)) at startup. A ceiling of
+  120 ticks reserves seven bits and leaves 57 tag bits, including for shorter
+  listeners. Choose the smallest ceiling that covers planned lifetime changes.
+  The public tick bits identify at most one candidate. Startup and age checks
+  reject impossible ticks before a constant-time tag comparison.
+
+Both check the exact candidate interval. Truncation permits tag collisions
+between different ticks. The verification cost depends on public parameters
+and the current tick. The MAC services have no block schedule, rotation worker
+or LRW operation budget.
+
 ## Lifetime and load
 
 The clock counts elapsed time since service startup. A listener with minimum
@@ -32,7 +58,7 @@ An increase can readmit previously expired IDs. Reserve the largest lifetime
 at startup to keep the retiring key long enough. Changing q requires a fresh
 service and invalidates outstanding IDs.
 
-Let G be the longest listener's (W + 1) q in seconds. A shared token bucket
+For LRW, let G be the longest listener's (W + 1) q in seconds. A shared token bucket
 allows a burst of 1,024 and refills at floor((2^25 − 1,025) / G) operations
 per second. For G = 121 this gives 277,300 operations per second. A larger
 window lowers the rate. Configuration fails if the rate would fall below one.

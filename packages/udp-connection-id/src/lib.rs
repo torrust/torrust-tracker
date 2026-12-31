@@ -21,7 +21,7 @@
 //! # }
 //! ```
 //!
-//! The last handle joins the maintenance thread and releases the keys.
+//! The last handle releases the keys and joins the LRW worker when present.
 //! The service and listeners expose no key material.
 //!
 //! ```compile_fail
@@ -34,6 +34,7 @@
 
 mod config;
 mod lrw;
+mod mac;
 mod rotation;
 
 use std::fmt;
@@ -46,7 +47,19 @@ use thiserror::Error;
 
 pub use self::config::{Config, ConfigError};
 use self::lrw::Key;
+use self::mac::Authenticator;
 use self::rotation::{Reservation, Rotation};
+
+/// Wire construction shared by every listener in a service.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Construction {
+    /// Tick permutation with bounded key epochs.
+    Lrw,
+    /// Full eight-byte tag. Verification costs up to one MAC per accepted tick.
+    Bmac,
+    /// Low tick bits and a prefix tag, checking one candidate.
+    Tmac,
+}
 
 /// A service failure. Invalid or expired IDs are ordinary verification results.
 #[derive(Debug, Error)]
@@ -71,7 +84,7 @@ pub struct ConnectionIds {
     inner: Arc<Service>,
 }
 
-/// A per-listener view of the shared clock, admission budget and keys.
+/// A per-listener view of the shared clock and keys.
 #[derive(Clone)]
 pub struct Listener {
     service: ConnectionIds,
@@ -91,30 +104,31 @@ impl fmt::Debug for Listener {
 }
 
 impl ConnectionIds {
-    /// Expand the initial and standby key pairs before accepting packets.
+    /// Start the default LRW service with an expanded standby schedule.
     ///
     /// # Errors
     ///
     /// Returns an error if entropy, key setup or thread creation fails.
     pub fn new(config: Config) -> Result<Self, Error> {
+        Self::with_construction(config, Construction::Lrw)
+    }
+
+    /// Select a construction for all listeners. The ceiling fixes the explicit tick width.
+    /// MAC services keep one process key until the last handle drops.
+    /// Bound traffic upstream, especially when scanning large bucket windows.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if key generation or rotation startup fails.
+    pub fn with_construction(config: Config, construction: Construction) -> Result<Self, Error> {
         let start = Instant::now();
-        let rotation = Rotation::new(config, Arc::new(Key::random()?), Arc::new(Key::random()?));
-        let shared = Arc::new(Mutex::new(State {
-            rotation,
-            stopped: false,
-        }));
-        let state = Arc::clone(&shared);
-        let worker = thread::Builder::new()
-            .name("udp-id-rotation".into())
-            .spawn(move || maintain(&state, start))
-            .map_err(Error::Worker)?;
+        let backend = match construction {
+            Construction::Lrw => Backend::Lrw(Rotating::new(config, start)?),
+            Construction::Bmac => Backend::Mac(Box::new(Authenticator::random(None)?)),
+            Construction::Tmac => Backend::Mac(Box::new(Authenticator::random(Some(config.maximum_window()))?)),
+        };
         Ok(Self {
-            inner: Arc::new(Service {
-                config,
-                start,
-                shared,
-                worker: Some(worker),
-            }),
+            inner: Arc::new(Service { config, start, backend }),
         })
     }
 
@@ -136,9 +150,13 @@ impl Listener {
     ///
     /// # Errors
     ///
-    /// Rejects requests above the shared rate limit or outside a usable epoch.
+    /// Reports clock exhaustion and, for LRW, admission or rotation failures.
     pub fn issue(&self, address: SocketAddr) -> Result<u64, Error> {
-        Ok(self.service.inner.reserve(false)?.issue(address))
+        let service = &self.service.inner;
+        match &service.backend {
+            Backend::Lrw(keys) => Ok(keys.reserve(service.start, false)?.issue(address)),
+            Backend::Mac(mac) => Ok(mac.issue(address, service.config.tick(service.start.elapsed())?)),
+        }
     }
 
     /// Check the endpoint and the listener's inclusive tick window.
@@ -147,13 +165,26 @@ impl Listener {
     ///
     /// Operational failures, including overload, are distinct from `Ok(false)`.
     pub fn verify(&self, address: SocketAddr, id: u64) -> Result<bool, Error> {
-        Ok(self.service.inner.reserve(true)?.verify(address, id, self.window))
+        let service = &self.service.inner;
+        match &service.backend {
+            Backend::Lrw(keys) => Ok(keys.reserve(service.start, true)?.verify(address, id, self.window)),
+            Backend::Mac(mac) => Ok(mac.verify(address, id, service.config.tick(service.start.elapsed())?, self.window)),
+        }
     }
 }
 
 struct Service {
     config: Config,
     start: Instant,
+    backend: Backend,
+}
+
+enum Backend {
+    Lrw(Rotating),
+    Mac(Box<Authenticator>),
+}
+
+struct Rotating {
     shared: Arc<Mutex<State>>,
     worker: Option<JoinHandle<()>>,
 }
@@ -163,14 +194,31 @@ struct State {
     stopped: bool,
 }
 
-impl Service {
-    fn reserve(&self, verify: bool) -> Result<Reservation, Error> {
+impl Rotating {
+    fn new(config: Config, start: Instant) -> Result<Self, Error> {
+        let rotation = Rotation::new(config, Arc::new(Key::random()?), Arc::new(Key::random()?));
+        let shared = Arc::new(Mutex::new(State {
+            rotation,
+            stopped: false,
+        }));
+        let state = Arc::clone(&shared);
+        let worker = thread::Builder::new()
+            .name("udp-id-rotation".into())
+            .spawn(move || maintain(&state, start))
+            .map_err(Error::Worker)?;
+        Ok(Self {
+            shared,
+            worker: Some(worker),
+        })
+    }
+
+    fn reserve(&self, start: Instant, verify: bool) -> Result<Reservation, Error> {
         let mut state = self.shared.lock().map_err(|_| Error::Unavailable)?;
         let worker = self.worker.as_ref().ok_or(Error::Unavailable)?;
         if state.stopped || worker.is_finished() {
             return Err(Error::Unavailable);
         }
-        let reservation = state.rotation.reserve(self.start.elapsed(), verify);
+        let reservation = state.rotation.reserve(start.elapsed(), verify);
         let wake = state.rotation.needs_attention();
         drop(state);
         if wake {
@@ -180,7 +228,7 @@ impl Service {
     }
 }
 
-impl Drop for Service {
+impl Drop for Rotating {
     fn drop(&mut self) {
         if let Some(worker) = self.worker.take() {
             self.shared.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stopped = true;
@@ -237,7 +285,10 @@ mod tests {
         let lifetime = Duration::from_secs(120);
         let config = Config::new(lifetime, lifetime).expect("valid policy");
         let service = ConnectionIds::new(config).expect("service should start");
-        let owner = Arc::downgrade(&service.inner.shared);
+        let super::Backend::Lrw(keys) = &service.inner.backend else {
+            panic!("default should use rotation");
+        };
+        let owner = Arc::downgrade(&keys.shared);
         let first = service.listener(lifetime).expect("valid listener");
         let second = service.listener(lifetime).expect("valid listener");
         let endpoint = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));

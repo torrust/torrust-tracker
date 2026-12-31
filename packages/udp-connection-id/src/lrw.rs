@@ -1,6 +1,6 @@
 //! Section 3. Only startup and maintenance expand keys.
 
-use std::net::{IpAddr, SocketAddr};
+use std::net::SocketAddr;
 
 use blowfish::Blowfish;
 use cipher::{Block, BlockCipherDecrypt, BlockCipherEncrypt, KeyInit};
@@ -8,7 +8,7 @@ use hmac::{Hmac, Mac};
 use sha2::Sha256;
 use zeroize::Zeroizing;
 
-use crate::Error;
+use crate::{Error, mac};
 
 pub struct Key {
     cipher: Blowfish,
@@ -36,12 +36,7 @@ impl Key {
     }
 
     fn tweak(&self, address: SocketAddr) -> u64 {
-        let mut mac = self.address_mac.clone();
-        encode(&mut mac, address);
-        let tag = mac.finalize().into_bytes();
-        let mut prefix = [0; 8];
-        prefix.copy_from_slice(&tag[..8]);
-        u64::from_be_bytes(prefix)
+        mac::prefix(mac::endpoint(&self.address_mac, address))
     }
 
     pub(super) fn issue(&self, address: SocketAddr, tick: u64) -> u64 {
@@ -57,21 +52,6 @@ impl Key {
         self.cipher.decrypt_block(&mut block);
         u64::from_be_bytes(block.into()) ^ tweak
     }
-}
-
-// Feed the exact family-specific length, with no padding, flow label or zone.
-fn encode(mac: &mut Hmac<Sha256>, address: SocketAddr) {
-    match address.ip().to_canonical() {
-        IpAddr::V4(ip) => {
-            mac.update(&[4]);
-            mac.update(&ip.octets());
-        }
-        IpAddr::V6(ip) => {
-            mac.update(&[6]);
-            mac.update(&ip.octets());
-        }
-    }
-    mac.update(&address.port().to_be_bytes());
 }
 
 #[cfg(test)]

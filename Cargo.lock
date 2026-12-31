@@ -5574,6 +5574,7 @@ dependencies = [
  "getrandom 0.4.4",
  "hmac 0.13.0",
  "sha2 0.11.3",
+ "subtle",
  "thiserror 2.0.27",
  "zeroize",
 ]

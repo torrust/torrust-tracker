@@ -58,6 +58,10 @@ impl Config {
         })
     }
 
+    pub(super) fn tick(&self, now: Duration) -> Result<u64, crate::Error> {
+        u64::try_from(now.as_nanos() / self.quantum.as_nanos()).map_err(|_| crate::Error::Clock)
+    }
+
     pub(super) fn listener_window(&self, lifetime: Duration) -> Result<u64, ConfigError> {
         if lifetime > self.maximum_lifetime {
             return Err(ConfigError::AboveCeiling);
