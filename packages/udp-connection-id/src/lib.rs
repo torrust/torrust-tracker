@@ -321,15 +321,16 @@ fn maintain(
                     .map_err(|_| Error::Unavailable)?
                     .rotation
                     .replenish(Arc::new(key));
-                if retry_at.take().is_some() {
-                    if blocked {
-                        tracing::info!("UDP connection ID rotation can resume");
-                        blocked = false;
-                    } else {
-                        tracing::info!("UDP connection ID standby key restored");
-                    }
-                    backoff = Duration::from_secs(1);
+                // Rotation can already be overdue on the first attempt,
+                // for example when maintenance resumes after a long pause.
+                if blocked {
+                    tracing::info!("UDP connection ID rotation can resume");
+                } else if retry_at.is_some() {
+                    tracing::info!("UDP connection ID standby key restored");
                 }
+                blocked = false;
+                retry_at = None;
+                backoff = Duration::from_secs(1);
             }
             Err(error) => {
                 if retry_at.is_none() {

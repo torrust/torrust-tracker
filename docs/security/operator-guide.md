@@ -186,9 +186,10 @@ Statistics are off by default. Watch `udp_tracker_server_requests_discarded_tota
 for local drops, including ID service refusals and packets from port zero.
 The UDP debug log records the reason and request ID. Rate limits clear as credit
 returns. A standby key warning includes the cause and starts background retries.
-If rotation becomes due before a replacement is ready, an error reports that
-the tracker is dropping every UDP request. Check system randomness. Rotation resumes
-automatically when the key becomes available. A maintenance stop requires a restart.
+If rotation falls due before a replacement is ready, the tracker drops every UDP
+request. The worker reports this outage at error level within a minute, at its
+next retry. Check system randomness. Rotation resumes automatically when the key
+becomes available. A maintenance stop requires a restart.
 
 The tracker uses LRW with Blowfish and HMAC-SHA-256 over the endpoint. Its table lookups can
 leak timing to a local observer. The package also offers MAC constructions for
