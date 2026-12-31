@@ -171,7 +171,9 @@ impl Service {
             return Err(Error::Unavailable);
         }
         let reservation = state.rotation.reserve(self.start.elapsed(), verify);
-        if state.rotation.needs_attention() {
+        let wake = state.rotation.needs_attention();
+        drop(state);
+        if wake {
             worker.thread().unpark();
         }
         reservation
@@ -184,7 +186,7 @@ impl Drop for Service {
             self.shared.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stopped = true;
             worker.thread().unpark();
             // A poisoned state already refuses requests. Drop cannot return a failure.
-            let _ = worker.join();
+            drop(worker.join());
         }
     }
 }

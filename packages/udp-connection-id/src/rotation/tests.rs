@@ -30,7 +30,10 @@ fn it_should_accept_exactly_the_half_open_interval_of_theorem_one() {
 
     for issued in 0..50 {
         let mut issuer = rotation(config);
-        let id = issuer.reserve(Duration::from_nanos(issued), false).expect("issue").issue(endpoint());
+        let id = issuer
+            .reserve(Duration::from_nanos(issued), false)
+            .expect("issue")
+            .issue(endpoint());
         let start = issued / 10 * 10;
         let expiry = start + 40;
 
@@ -51,7 +54,9 @@ fn it_should_partition_the_window_as_in_proposition_two_for_each_listener() {
     let boundary = 3_600;
     let old = Arc::clone(&keys.current.key);
     let new = Arc::clone(keys.spare.as_ref().expect("standby"));
-    let before = keys.reserve(Duration::from_secs(boundary - 1), false).expect("before rotation");
+    let before = keys
+        .reserve(Duration::from_secs(boundary - 1), false)
+        .expect("before rotation");
     let id = before.issue(endpoint());
 
     for now in boundary..=boundary + 4 {
@@ -166,7 +171,10 @@ fn it_should_reject_tick_overflow_and_accept_the_last_representable_tick() {
     let id = issued.issue(endpoint());
 
     assert!(keys.reserve(last, true).expect("last tick").verify(endpoint(), id, 1));
-    assert!(matches!(keys.reserve(last + Duration::from_nanos(1), true), Err(Error::Clock)));
+    assert!(matches!(
+        keys.reserve(last + Duration::from_nanos(1), true),
+        Err(Error::Clock)
+    ));
 }
 
 #[test]
@@ -193,7 +201,10 @@ fn it_should_keep_serving_while_a_standby_is_being_prepared() {
     assert!(keys.needs_key());
 
     let id = keys.reserve(now, false).expect("new epoch").issue(endpoint());
-    let accepted = keys.reserve(now, true).expect("both keys available").verify(endpoint(), id, 3);
+    let accepted = keys
+        .reserve(now, true)
+        .expect("both keys available")
+        .verify(endpoint(), id, 3);
 
     assert!(accepted);
     assert_eq!(keys.current.operations, 2);
@@ -223,7 +234,9 @@ fn it_should_serialize_parallel_admission_at_the_rotation_threshold() {
                 })
             })
             .collect();
-        jobs.into_iter().map(|job| job.join().expect("issue thread")).collect::<Vec<_>>()
+        jobs.into_iter()
+            .map(|job| job.join().expect("issue thread"))
+            .collect::<Vec<_>>()
     });
 
     let mut keys = shared.into_inner().expect("admission lock");

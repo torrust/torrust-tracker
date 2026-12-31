@@ -81,9 +81,9 @@ impl Config {
     }
 }
 
-pub(super) const NANOS_PER_SECOND: u128 = 1_000_000_000;
-pub(super) const ACTIVE_LIMIT: u64 = 1 << 25;
-pub(super) const BURST: u64 = 1024;
+pub const NANOS_PER_SECOND: u128 = 1_000_000_000;
+pub const ACTIVE_LIMIT: u64 = 1 << 25;
+pub const BURST: u64 = 1024;
 
 fn window(lifetime: Duration, quantum: Duration) -> Result<u64, ConfigError> {
     if quantum.is_zero() || lifetime < quantum {

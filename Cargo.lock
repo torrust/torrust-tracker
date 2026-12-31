@@ -1308,6 +1308,7 @@ dependencies = [
  "const-oid 0.10.3",
  "crypto-common 0.2.2",
  "ctutils",
+ "zeroize",
 ]
 
 [[package]]
@@ -5562,6 +5563,19 @@ dependencies = [
  "torrust-clock",
  "torrust-info-hash",
  "torrust-tracker-primitives",
+]
+
+[[package]]
+name = "torrust-tracker-udp-connection-id"
+version = "0.1.0"
+dependencies = [
+ "blowfish",
+ "cipher",
+ "getrandom 0.4.4",
+ "hmac 0.13.0",
+ "sha2 0.11.3",
+ "thiserror 2.0.27",
+ "zeroize",
 ]
 
 [[package]]

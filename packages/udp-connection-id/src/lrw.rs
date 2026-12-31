@@ -10,7 +10,7 @@ use zeroize::Zeroizing;
 
 use crate::Error;
 
-pub(super) struct Key {
+pub struct Key {
     cipher: Blowfish,
     address_mac: Hmac<Sha256>,
 }

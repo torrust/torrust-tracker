@@ -46,7 +46,7 @@ struct Epoch {
 }
 
 impl Epoch {
-    fn new(key: Arc<Key>, started: Duration, first_tick: u64) -> Self {
+    const fn new(key: Arc<Key>, started: Duration, first_tick: u64) -> Self {
         Self {
             key,
             operations: 0,
@@ -56,7 +56,7 @@ impl Epoch {
     }
 }
 
-pub(super) struct Rotation {
+pub struct Rotation {
     config: Config,
     bucket: Bucket,
     current: Epoch,
@@ -149,7 +149,7 @@ impl Rotation {
     }
 }
 
-pub(super) struct Reservation {
+pub struct Reservation {
     tick: u64,
     boundary: u64,
     current: Arc<Key>,
