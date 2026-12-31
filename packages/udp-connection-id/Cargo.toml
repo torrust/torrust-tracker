@@ -1,0 +1,20 @@
+[package]
+authors.workspace = true
+categories = [ "network-programming" ]
+description = "Stateless UDP tracker connection IDs with a guaranteed minimum lifetime."
+edition.workspace = true
+homepage.workspace = true
+keywords = [ "bittorrent", "connection-id", "tracker", "udp" ]
+license.workspace = true
+name = "torrust-tracker-udp-connection-id"
+publish.workspace = true
+readme = "README.md"
+repository.workspace = true
+rust-version.workspace = true
+version = "0.1.0"
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror = "2.0.27"

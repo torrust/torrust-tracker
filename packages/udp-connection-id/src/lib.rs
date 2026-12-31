@@ -1,0 +1,111 @@
+//! Domain library for UDP tracker connection IDs.
+//!
+//! All listeners in one process share a monotonic clock and a lifetime ceiling.
+//! A listener may shorten its own verification window within that ceiling.
+
+use std::time::Duration;
+
+use thiserror::Error;
+
+/// Process-wide parameters for connection IDs.
+#[derive(Clone, Copy, Debug)]
+pub struct Config {
+    quantum: Duration,
+    maximum_window: u64,
+    grace: Duration,
+}
+
+/// A duration cannot be represented by the connection ID policy.
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum ConfigError {
+    #[error("use a positive connection ID quantum no longer than the listener lifetime")]
+    InvalidQuantum,
+    #[error("reduce the connection ID lifetime or increase the quantum to fit the clock range")]
+    WindowOverflow,
+    #[error("reduce the longest listener lifetime to allow at least one operation per second during key retirement")]
+    InsufficientBudget,
+}
+
+impl Config {
+    /// Reserve enough time for the longest listener, including its final partial tick.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for an invalid quantum, a window outside the clock range
+    /// or a lifetime that would exhaust the retiring key's operation budget.
+    pub fn new(quantum: Duration, maximum_lifetime: Duration) -> Result<Self, ConfigError> {
+        let maximum_window = window(maximum_lifetime, quantum)?;
+        let ticks = maximum_window.checked_add(1).ok_or(ConfigError::WindowOverflow)?;
+        let nanos = quantum.as_nanos().checked_mul(u128::from(ticks)).ok_or(ConfigError::WindowOverflow)?;
+        let seconds = u64::try_from(nanos / NANOS_PER_SECOND).map_err(|_| ConfigError::WindowOverflow)?;
+        let fraction = u32::try_from(nanos % NANOS_PER_SECOND).map_err(|_| ConfigError::WindowOverflow)?;
+        let grace = Duration::new(seconds, fraction);
+        if grace > Duration::from_secs(ACTIVE_LIMIT - BURST - 1) {
+            return Err(ConfigError::InsufficientBudget);
+        }
+
+        Ok(Self {
+            quantum,
+            maximum_window,
+            grace,
+        })
+    }
+
+    /// The common clock resolution, fixed for the life of this service.
+    #[must_use]
+    pub const fn quantum(&self) -> Duration {
+        self.quantum
+    }
+
+    /// The longest time an issued ID can remain live under this policy.
+    #[must_use]
+    pub const fn grace(&self) -> Duration {
+        self.grace
+    }
+
+    /// Largest accepted tick age across listeners.
+    #[must_use]
+    pub const fn maximum_window(&self) -> u64 {
+        self.maximum_window
+    }
+}
+
+const NANOS_PER_SECOND: u128 = 1_000_000_000;
+const ACTIVE_LIMIT: u64 = 1 << 25;
+const BURST: u64 = 1024;
+
+fn window(lifetime: Duration, quantum: Duration) -> Result<u64, ConfigError> {
+    if quantum.is_zero() || lifetime < quantum {
+        return Err(ConfigError::InvalidQuantum);
+    }
+    u64::try_from(lifetime.as_nanos().div_ceil(quantum.as_nanos())).map_err(|_| ConfigError::WindowOverflow)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::{Config, ConfigError};
+
+    #[test]
+    fn it_should_round_up_a_fractional_lifetime_without_losing_nanoseconds() {
+        let quantum = Duration::from_secs(1);
+        let lifetime = Duration::new(120, 1);
+
+        let config = Config::new(quantum, lifetime).expect("valid fractional lifetime");
+
+        assert_eq!(config.quantum(), quantum);
+        assert_eq!(config.maximum_window(), 121);
+        assert_eq!(config.grace(), Duration::from_secs(122));
+    }
+
+    #[test]
+    fn it_should_reject_invalid_or_unrepresentable_windows() {
+        let second = Duration::from_secs(1);
+
+        assert_eq!(Config::new(Duration::ZERO, second).unwrap_err(), ConfigError::InvalidQuantum);
+        assert_eq!(Config::new(second, Duration::ZERO).unwrap_err(), ConfigError::InvalidQuantum);
+        assert_eq!(Config::new(Duration::from_nanos(1), Duration::MAX).unwrap_err(), ConfigError::WindowOverflow);
+        assert_eq!(Config::new(second, Duration::from_secs(1 << 25)).unwrap_err(), ConfigError::InsufficientBudget);
+    }
+}

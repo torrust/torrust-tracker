@@ -43,6 +43,7 @@ packages/
 ├── tracker-client
 ├── tracker-core
 ├── udp-protocol
+├── udp-connection-id
 ├── udp-core
 └── udp-server
 ```
@@ -270,6 +271,7 @@ the `packages/` members by architectural role.
 | **Domain** | |  |  |
 | `swarm-coordination-registry` | `torrust-tracker-swarm-coordination-registry` | Peer swarm registry | Torrent/peer coordination |
 | `configuration` | `torrust-tracker-configuration` | Runtime configuration | Config file parsing, Environment variables |
+| `udp-connection-id` | `torrust-tracker-udp-connection-id` | UDP connection IDs | Bind IDs to endpoints for a minimum lifetime |
 | `primitives` | `torrust-tracker-primitives` | Domain-specific types | PeerId, Peer, SwarmMetadata |
 | `events` | `torrust-tracker-events` | Async event bus | Inter-package communication |
 | **Utilities** | |  |  |
