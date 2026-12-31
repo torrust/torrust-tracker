@@ -273,7 +273,7 @@ production code calls today), which run at startup and in the REST reload reques
     waits without limit, and a slow start or reload is an operator action whose wait is legitimate and visible.
   - Against: these statements can still wait without limit. A lock held during startup hangs the start, as today. A REST
     reload whose statement is not answered ends in the empty `408` after 5 seconds and keeps a pool slot until the
-    server answers.
+    server answers, with the exception of design point 4.
 - **Discarded: the deadline on every statement.**
   - For: one rule, and no statement can wait without limit.
   - Against: a migration or the load of a big table that takes more than the deadline makes the tracker fail to start.
