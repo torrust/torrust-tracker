@@ -55,6 +55,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3462-f1 | Copilot | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3462-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -71,10 +72,25 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3462#discussion_r5110143888>
 
+### F2 - A live increase cannot bring back an ID whose key was discarded
+
+- PR number: 3462
+- Source review ID: 6575396769
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3462#discussion_r5110157446>
+- Concern: If the previous key of an ID was already discarded, an increase of `L` cannot reliably re-admit that ID. Proposition 1 promises re-admission within the widened window, but the rotation procedure can zeroize the previous key before the increase. The ADR should state this limit or keep keys long enough.
+- Solution: The concern holds for the ADR's own prose, which said since the fix of F1 that a new value applies to every ID. The Description and the Agreement now limit this to IDs whose key the tracker still holds, and the Agreement says that an increase does not make an expired ID valid again when its key was discarded. The Positive consequence now names the lifetime that was set when the ID was issued. A new Negative consequence states the limit, and says that the rotation limits of Section 7.1 have to hold for the new value too. The specification is unchanged: Proposition 1 is stated for `Verify` of Section 3.3, which has one key and no rotation, and Section 7.2 says when the previous key is discarded. Keys are not kept for longer, because that would change the rotation procedure.
+- Current-tree verification: Read Proposition 1 and `Verify` (Section 3.3) against the grace-period expiration in `Verify_rot` (Section 7.2) and the spacing rule of Section 7.1, and read every statement about issued IDs in the Description, the Agreement and the Consequences against them. `grep -nE 'key the tracker still holds|already discarded its key|when the ID was issued|does not bring back' docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md` matches the corrected statements. A comparison with the file before this change shows the same bytes in the `Specification` section and the same formulas in the whole file.
+- Resolution reference: docs(adrs): say which issued IDs a raised cookie lifetime can extend
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3462#discussion_r5110291408>
+
 ## Processing Log
 
 - 2026-12-31 14:37 UTC - Started audit. Review 6575150084 has one inline finding (F1). Review 6574720963 contains no request, so it has no row.
 - 2026-12-31 14:52 UTC - Pushed `docs(adrs): say how a lowered cookie lifetime affects issued IDs`. Replied on the thread of F1 and resolved it; the thread list shows no unresolved thread.
+- 2026-12-31 14:57 UTC - Review 6575396769 has one inline finding (F2); its body only repeats that finding. Review 6575373099 contains only the reply to F1, so it has no row.
+- 2026-12-31 15:13 UTC - Pushed `docs(adrs): say which issued IDs a raised cookie lifetime can extend`. Replied on the thread of F2 and resolved it; the thread list shows no unresolved thread.
 
 ## Completion Rules
 
