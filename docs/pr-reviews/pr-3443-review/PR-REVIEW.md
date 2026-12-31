@@ -49,6 +49,18 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3443-f1 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3443-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3443-f3 | da2ce7 | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3443-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3443-f5 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3443-f6 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3443-f7 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3443-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3443-f9 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3443-f10 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3443-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F12 | review-finding:pr-3443-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3443-f13 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -65,10 +77,168 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5099306015
 
+### F2 - The goal promises more for the checker than the plan delivers
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107557433
+- Concern: The checker decodes only the non-compact type, as Q5 of #3207 left it, but the goal covers every announce response for both commands and nothing excludes compact replies.
+- Solution: The goal, step 3 of the background, "Out of Scope", AC5 and V2 of the evidence limit the checker to non-compact responses.
+- Current-tree verification: `check_http_announce` calls `serde_bencode::from_bytes::<DeserializedNormal>` only; the closed #3207 specification says the same in Q5 and in "Out of Scope".
+- Resolution reference: docs(issues): limit the announce check of the checker to non-compact responses
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107927940
+
+### F3 - Finding F9 of issue #3192 is not in its specification
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107557440
+- Concern: The draft cites finding F9 of #3192, but the findings register on `develop` ends at F8.
+- Solution: The background and the references say that the row is on the unmerged branch of slice S3 and that this specification is the record of the finding; the progress log has a correcting entry.
+- Current-tree verification: The register of the #3192 specification on `develop` ends at F8; the row of F9 is on the branch of slice S3.
+- Resolution reference: docs(issues): say where finding F9 of the announce optional keys is recorded
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107928328
+
+### F4 - The order with #3192 is decided in the draft
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107557447
+- Concern: "Whichever merges second adapts" settles an order that engineering policy 10 gives to the maintainer, and describes tests that are not in the tree.
+- Solution: Question Q4 asks the maintainer for the order, with the default of the policy as the other option; the risk entry points to it.
+- Current-tree verification: Policy 10 of `AGENTS.md` says to ask the maintainer when a known bug concerns the files and no fix is in progress.
+- Resolution reference: docs(issues): ask the maintainer for the order of the announce fix and issue 3192
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107928659
+
+### F5 - A fourth type carries the compact output
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: `CompactAnnounceOutput` must change with the three response types to compile.
+- Solution: Q1 and the scope name it.
+- Current-tree verification: `unified/http.rs` declares the three keys of `CompactAnnounceOutput` as `u32` and fills them from the parsed response.
+- Resolution reference: docs(issues): name the types and the tests that the announce optional keys fix touches
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
+### F6 - `Option` alone prints `null`
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: Q2 needs a skip attribute on `CompactAnnounceOutput` and `DeserializedNormal`.
+- Solution: Q2 says so.
+- Current-tree verification: The announce command serializes these two types to JSON, and neither has a skip attribute.
+- Resolution reference: docs(issues): name the types and the tests that the announce optional keys fix touches
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
+### F7 - Decode-only tests stop guarding the server
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: Three checks only decode a reply, so they would no longer notice a server that drops the keys; the byte tests in `encoding.rs` would.
+- Solution: The regression test strategy names the three checks and the byte tests as the guard.
+- Current-tree verification: The three checks end in a successful decode; the tests of `encoding.rs` compare the whole response.
+- Resolution reference: docs(issues): name the types and the tests that the announce optional keys fix touches
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
+### F8 - A peer without `peer id` is not mentioned
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: It stays refused, and the draft does not say so.
+- Solution: Added to "Out of Scope" with the reason.
+- Current-tree verification: `DictionaryPeer` declares `peer_id` without a default.
+- Resolution reference: docs(issues): name the types and the tests that the announce optional keys fix touches
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
+### F9 - Scrape is excluded without a reason
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: The #672 specification names a public tracker that omits `downloaded`.
+- Solution: "Out of Scope" gives the reason and cites #672.
+- Current-tree verification: The closed #672 specification names the tracker and the missing field.
+- Resolution reference: docs(issues): name the types and the tests that the announce optional keys fix touches
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
+### F10 - The real binary can be tested against a fixed reply in Rust
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: `serve_once` in `tests/output_contract.rs` could keep AC4 tested.
+- Solution: The strategy, T4 and the acceptance table use new cases there; the stand-in is only for the manual runs.
+- Current-tree verification: `serve_once` answers one request with a fixed body, and the compact response with every key has its test there.
+- Resolution reference: docs(issues): name the types and the tests that the announce optional keys fix touches
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
+### F11 - The script calls itself by another name
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: The docstring says `fake_tracker.py`.
+- Solution: It says `fake-tracker.py`.
+- Current-tree verification: The file is `fake-tracker.py`.
+- Resolution reference: docs(issues): correct the script name and the trailing spaces of the announce evidence
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
+### F12 - The disposable script names no retention owner
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: The issue template asks for one.
+- Solution: The implementer of the issue owns the script.
+- Current-tree verification: `docs/templates/ISSUE.md` and the `create-issue` skill ask for a retention owner.
+- Resolution reference: docs(issues): name the types and the tests that the announce optional keys fix touches
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
+### F13 - Two evidence lines end in a space
+
+- PR number: 3443
+- Source review ID: 6572198889
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6572198889
+- Concern: Lines 44 and 48 of the evidence file.
+- Solution: The spaces are removed.
+- Current-tree verification: No line of the evidence file ends in a space.
+- Resolution reference: docs(issues): correct the script name and the trailing spaces of the announce evidence
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
+
 ## Processing Log
 
 - 2026-12-30 14:39 UTC - Started processing the review of `greptile-apps[bot]` (6561759323): one finding, confirmed and fixed. CodeRabbit posted no review because its free limit was reached.
 - 2026-12-30 14:43 UTC - Pushed the fix, replied to F1 and resolved its thread.
+- 2026-12-31 09:30 UTC - Started processing the approving review of `da2ce7` (6572198889): three inline findings and nine in the review body, all confirmed and fixed in five commits. In this audit, F9 is a review finding, not finding F9 of issue #3192.
+- 2026-12-31 09:38 UTC - Pushed the fixes, replied to F2, F3 and F4 and resolved their threads, and answered F5 to F13 in one conversation comment. The push makes the earlier `ACK` comments stale.
 
 ## Completion Rules
 
