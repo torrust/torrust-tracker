@@ -62,6 +62,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F12 | review-finding:pr-3443-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3443-f13 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F14 | review-finding:pr-3443-f14 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3443-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -247,6 +248,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107987594
 
+### F15 - A log entry records the fixes before they were made
+
+- PR number: 3443
+- Source review ID: 6572694498
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107967226
+- Concern: The entry of 09:30 UTC says that all findings were fixed, but the last fix commit is later.
+- Solution: A new entry corrects it, and the entry of 09:43 UTC with the same mistake; the log is append-only, so the entries stay.
+- Current-tree verification: `git log` gives 09:34:23 UTC for the last fix of F2 to F13 and 09:43:04 UTC for the fix of F14.
+- Resolution reference: docs(pr-reviews): correct the times of two entries in the review log of PR #3443
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5108038023
+
 ## Processing Log
 
 - 2026-12-30 14:39 UTC - Started processing the review of `greptile-apps[bot]` (6561759323): one finding, confirmed and fixed. CodeRabbit posted no review because its free limit was reached.
@@ -256,6 +270,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-31 09:43 UTC - Started processing the review of `coderabbitai[bot]` (6572666044): one finding, confirmed and fixed.
 - 2026-12-31 09:47 UTC - Pushed the fix, replied to F14 and resolved its thread.
 - 2026-12-31 09:51 UTC - Correction to two entries of 2026-12-31: at 09:30 UTC and at 09:43 UTC only the processing started. The last fix of F2 to F13 was committed at 09:34:23 UTC, and the fix of F14 at 09:43:04 UTC.
+- 2026-12-31 09:54 UTC - Processed the review of `coderabbitai[bot]` (6572694498): pushed the correction, replied to F15 and resolved its thread.
 
 ## Completion Rules
 
