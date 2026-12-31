@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:39"
+last-updated-utc: "2026-12-31 09:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -208,9 +208,14 @@ Mechanical checks, run by the pre-commit hook and the `Docs Lint` workflow:
 | G1  | The roadmap parses: every row has an issue or the mark "no specification yet", a release value, a date and a reason. In an `undecided` row they are the date it was listed and what the decision waits for. | Subissue 3 |
 | G2  | Every row that names a specification points to one that exists.                                                           | Subissue 3 |
 | G3  | Every specification in `docs/issues/open/` and `docs/issues/drafts/` is covered by a row, its own or its EPIC's.          | Subissue 3 |
-| G4  | Every issue specification written from the new template has the "Release notes" section, with one of its two forms.       | Subissue 5 |
-| G5  | A specification is not moved to `docs/issues/closed/` while the fragment its "Release notes" section names is missing.    | Subissue 5 |
+| G4  | Every issue specification that a change adds to `docs/issues/drafts/` or `docs/issues/open/`, or renames into them, has the "Release notes" section, with one of its two forms. | Subissue 5 |
+| G5  | A specification is not moved to `docs/issues/closed/` while its "Release notes" section, or the fragment that section names, is missing. | Subissue 5 |
 | G6  | Every fragment has the fixed form (audience, kind, issue or pull request) and a file name that starts with that number. | Subissue 5 |
+
+G4 and G5 read what a change adds or renames, as the check of #3374 does, because a specification
+does not record which template it was written from. A specification that is already open when they
+land needs no edit until it is archived; then G5 asks for its section. This covers open work with
+breaking changes, such as #3388 and #3405.
 
 How G3 finds the EPIC of a specification: from its `epic` field, or, for a draft, from its folder
 name, which starts with the number of the EPIC or, when the EPIC is itself a draft, with the folder
@@ -453,7 +458,7 @@ the date of the decision when that is another day. No time is later than the com
 - [ ] AC1: An accepted ADR records the three documents, the placement rule and decisions D1 to D5, and the error-texts ADR no longer says that the tracker keeps no changelog.
 - [ ] AC2: `docs/releases/roadmap.md` covers every specification in `docs/issues/open/` and `docs/issues/drafts/` with a row, its own or its EPIC's, within the limits stated in [Guardrails](#guardrails), and checks G1 to G3 fail in the pre-commit hook and in CI when one is missing or malformed.
 - [ ] AC3: The issue template has the "Release notes" section, and `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task` and `cleanup-completed-issues` have the review steps of [Guardrails](#guardrails).
-- [ ] AC4: Checks G4 to G6 fail in the pre-commit hook and in CI on a missing section, a missing fragment at archive time and a malformed fragment.
+- [ ] AC4: Checks G4 to G6 fail in the pre-commit hook and in CI on a missing section in an added specification, a missing section or fragment at archive time, and a malformed fragment.
 - [ ] AC5: `docs/releases/v4.0.0/notes/` has the fragments of the visible changes merged since `v3.0.0`, with a coverage record of the sources read.
 - [ ] AC6: The release process and the `release-new-version` skill say how to assemble the release notes, how to generate `CHANGELOG.md` and how to move the roadmap to the next release, and a trial changelog of `v3.0.0..develop` is recorded as evidence.
 - [ ] AC7: `commit-changes` and `open-pull-request` describe the breaking marker.
