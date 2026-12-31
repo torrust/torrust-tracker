@@ -1,9 +1,10 @@
 //! The log of a request to the REST API holds no peer key and no admin token.
 //!
 //! A key is a path segment (`/api/v1/key/<key>`). The server does not accept the token in the
-//! query, but an old client can still send it there (`?token=<token>`). So the URI the server logs
-//! for every request, in the `request` event and in the span around it, must not show either. The
-//! test binary installs a subscriber that captures every level, which only one binary can do.
+//! query, but an old client can still send it there (`?token=<token>`), alone or next to the
+//! header. So the URI the server logs for every request, in the `request` event and in the span
+//! around it, must not show either, whether the request is served or refused. The test binary
+//! installs a subscriber that captures every level, which only one binary can do.
 use secrecy::ExposeSecret;
 use torrust_tracker_axum_rest_api_server::testing::environment::Started;
 use torrust_tracker_test_helpers::{configuration, logging};
@@ -27,9 +28,22 @@ async fn it_should_not_log_a_key_or_an_admin_token_that_the_uri_of_a_request_hol
     let client = reqwest::Client::new();
 
     // Act
-    client.get(format!("{base}/stats?token={admin_token}")).send().await.unwrap();
+    // Served: the header authenticates the request, and the server ignores the token in the query.
+    let served = client
+        .get(format!("{base}/stats?token={admin_token}"))
+        .bearer_auth(&admin_token)
+        .send()
+        .await
+        .unwrap();
     client
         .delete(format!("{base}/key/{a_key}?token={admin_token}"))
+        .bearer_auth(&admin_token)
+        .send()
+        .await
+        .unwrap();
+    // Refused: the token is only in the query, so the request stops in the authentication middleware.
+    let refused = client
+        .get(format!("{base}/torrents?token={admin_token}"))
         .send()
         .await
         .unwrap();
@@ -48,6 +62,16 @@ async fn it_should_not_log_a_key_or_an_admin_token_that_the_uri_of_a_request_hol
     env.stop().await;
 
     // Assert
+    assert!(
+        served.status().is_success(),
+        "the request with the header should be served, got {}",
+        served.status()
+    );
+    assert!(
+        !refused.status().is_success(),
+        "the request with the token only in the query should be refused, got {}",
+        refused.status()
+    );
     let logs = logging::captured_logs();
     assert!(!logs.contains(&admin_token), "the log holds the test admin token");
     for key in [a_key, a_key_of_the_wrong_length, a_key_posted_where_the_seconds_go] {
@@ -57,8 +81,10 @@ async fn it_should_not_log_a_key_or_an_admin_token_that_the_uri_of_a_request_hol
             key.len()
         );
     }
-    assert!(
-        logs.contains("uri=/api/v1/stats?token=***"),
-        "the request should be logged with a redacted URI, got none in: {logs}"
-    );
+    for redacted_uri in ["uri=/api/v1/stats?token=***", "uri=/api/v1/torrents?token=***"] {
+        assert!(
+            logs.contains(redacted_uri),
+            "a request should be logged with the redacted URI `{redacted_uri}`, got none in: {logs}"
+        );
+    }
 }
