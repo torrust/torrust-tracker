@@ -62,7 +62,7 @@ pub(crate) async fn handle_packet(
     let request_id = Uuid::new_v4();
 
     tracing::Span::current().record("request_id", request_id.to_string());
-    tracing::debug!(from = %udp_request.from, "Handling UDP packet");
+    tracing::debug!("Handling Packets: {udp_request:?}");
 
     let start_time = Instant::now();
 
