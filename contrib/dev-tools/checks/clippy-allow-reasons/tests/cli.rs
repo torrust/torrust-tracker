@@ -391,11 +391,12 @@ fn try_git(directory: &Path, arguments: &[&str]) -> Result<(), String> {
     }
 
     Err(format!(
-        "`git {}` failed in {} with {}: {}",
+        "`git {}` failed in {} with {}\nstdout:\n{}\nstderr:\n{}",
         arguments.join(" "),
         directory.display(),
         output.status,
-        String::from_utf8_lossy(&output.stderr).trim_end()
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
     ))
 }
 
@@ -407,6 +408,16 @@ fn it_should_report_the_command_and_the_stderr_of_a_failed_fixture_git_command()
 
     assert!(error.contains("`git switch missing-branch` failed"), "{error}");
     assert!(error.contains("fatal: invalid reference: missing-branch"), "{error}");
+}
+
+#[test]
+fn it_should_report_the_stdout_of_a_failed_fixture_git_command() {
+    let workspace = FixtureRepository::new();
+
+    // Git explains an empty commit on its stdout.
+    let error = try_git(workspace.path(), &["commit", "--message", "Empty commit"]).unwrap_err();
+
+    assert!(error.contains("nothing to commit"), "{error}");
 }
 
 fn write_file(path: &Path, contents: &str) {
