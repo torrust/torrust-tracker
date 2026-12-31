@@ -24,6 +24,7 @@ semantic-links:
     - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
     - docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md
     - docs/adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md
+    - docs/adrs/20261027145446_budget_shutdown_in_two_chained_stages_inside_one_process_deadline.md
     - docs/architecture/tracker-instance-architecture.md
     - packages/configuration/src/v3_0_0/udp_tracker.rs
     - packages/configuration/docs/migrate-v2-to-v3.md
@@ -198,9 +199,14 @@ The ADR (T2) records:
 
 The verdicts for `[application.shutdown]` follow
 [the ADR that places process-wide settings in `[application]`](../../../adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md),
-which rejects per-service drain budgets. The new ADR names that ADR and says that it does not
-change its decision: the budgets of a shutdown are related to each other, so they must be set and
-validated together, which is a case of rule 1: their value "must be the same for all instances".
+which rejects per-service drain budgets. They are an exception that the older ADRs decided, not
+a case of rule 1. The budgets are related, not equal: the start-up check is `max(H, U) + L < P`
+([the ADR on the two shutdown stages](../../../adrs/20261027145446_budget_shutdown_in_two_chained_stages_inside_one_process_deadline.md)),
+and two UDP listeners with different drains could pass it with the longer one. Rule 1, applied as
+written, would put `udp_request_drain_in_secs` on the listener. The new ADR names both ADRs, calls
+the two rows an exception, gives the reasons of the older ADRs (the relation between the budgets
+is checked in one place, and nobody has shown a need for budgets per instance), and does not
+change their decision.
 
 #### The placement rule that already exists
 
@@ -319,6 +325,8 @@ default with a per-instance override; and a custom error for a moved key.
   - `docs/adrs/20260830124000_place_adrs_by_decision_scope.md` (why the new ADR is a root ADR).
   - `docs/adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md`
     (it rejects per-service drain budgets; the verdict table follows it).
+  - `docs/adrs/20261027145446_budget_shutdown_in_two_chained_stages_inside_one_process_deadline.md`
+    (the start-up check that relates the budgets).
   - The ADR that #3295 adds for the removal of the UDP IP ban.
 - ADRs to create: one root ADR, "Prefer per-instance configuration over global configuration", in
   `docs/adrs/` (D6). It is a root ADR because the rule covers the shared configuration schema and
