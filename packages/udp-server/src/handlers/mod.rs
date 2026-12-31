@@ -288,6 +288,7 @@ pub(crate) mod tests {
     use uuid::Uuid;
     use zerocopy::byteorder::network_endian::{I32, I64};
 
+    use crate::error::Error;
     use crate::event::UdpRequestKind;
     use crate::handlers::announce::tests::announce_request::AnnounceRequestBuilder;
     use crate::handlers::{handle_packet, handle_request, handle_request_error};
@@ -676,7 +677,7 @@ pub(crate) mod tests {
         Arc::get_mut(&mut environment.udp_tracker_server_container)
             .expect("test owns the server container")
             .stats_event_sender = Some(Arc::new(observer));
-        let error = crate::error::Error::ConnectionIdUnavailable {
+        let error = Error::ConnectionIdUnavailable {
             source: connection_cookie::ServiceError::Clock.into(),
         };
         let binding = ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("valid binding");

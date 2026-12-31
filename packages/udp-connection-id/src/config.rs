@@ -139,6 +139,8 @@ impl Config {
     }
 
     /// Bits reserved for the explicit tick if TMAC is selected.
+    /// Section 8.4 defines b = ceil(log2(W + 1)), the bit width of the largest window W.
+    /// TMAC validation keeps b between 1 and 63 so both wire fields have at least one bit.
     #[must_use]
     pub const fn tick_bits(&self) -> u32 {
         self.maximum_window.bit_width()

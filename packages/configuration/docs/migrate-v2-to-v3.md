@@ -275,7 +275,7 @@ layout leaves fewer. The following table uses that default.
 
 | Longest lifetime | Quantum | Ticks | Tick bits | Tag bits |
 | --- | ---: | ---: | ---: | ---: |
-| 120 s | 1 ms | 120,000 | 17 | 47 |
+| 120 s | 1 ms | 120,000 | 17 | 47 (below default) |
 | 120 s | 2 ms | 60,000 | 16 | 48 |
 | 120 s | 10 ms | 12,000 | 14 | 50 |
 | 120 s | 250 ms | 480 | 9 | 55 |
