@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
 branch: "chore/http-client-announce-optional-keys-spec"
 related-pr: 3443
-last-updated-utc: "2026-12-31 09:31"
+last-updated-utc: "2026-12-31 09:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -76,6 +76,7 @@ Proposed; the maintainer decides when reviewing this specification.
 | Q1 | How do the types represent a key that the tracker did not send? | `Option<u32>` for `complete`, `incomplete` and `min_interval` in `DeserializedNormal`, `DeserializedCompact` and `DeserializedCompactParsed`. A caller can tell "not sent" from "zero". It changes public fields of a `0.x` package. | Default to `0`: no API change, but "0 seeders" would be a false statement. |
 | Q2 | What does the announce command print for a missing key? | Leave the key out of the JSON, as in the response. The output for a response with every key does not change. | Print `null`. |
 | Q3 | Is a response with `peers6` but without `peers` accepted? | No. BEP 3 requires `peers`, and BEP 7 adds `peers6` next to it. The ADR on malformed values accepts a deviation only with evidence that it is needed, and there is none. | Default `peers` to empty. |
+| Q4 | What merges first: this fix, or the tests of slice S3 of #3192 for the same file, `deserialization.rs`? | The tests. They are written, on a branch that has not merged; they change no production code and use only responses with every key, while this fix has no GitHub issue yet. The fix then puts `Some(..)` around the three values. | The fix, as engineering policy 10 of `AGENTS.md` orders by default: slice S3 waits until it merges. |
 
 ## Scope
 
@@ -138,7 +139,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T0 | DONE | Analyse and reproduce | V1 and V2, outcome Reproduced. |
-| T1 | TODO | The maintainer answers Q1 to Q3 | Recorded in Design Decisions. |
+| T1 | TODO | The maintainer answers Q1 to Q4 | Recorded in Design Decisions. |
 | T2 | TODO | Regression tests, seen red | Failing output in V3. The failing tests are not committed. |
 | T3 | TODO | Fix the types and their callers | Tests of T2 with their full assertions, green. Depends on T2. |
 | T4 | TODO | Print the response without the missing keys | Unit tests in `console/tracker-client`; README checked. Depends on T3. |
@@ -230,8 +231,7 @@ stays in this folder with the evidence and is not maintained.
 
 - `Option` fields break callers of the `0.x` package that read these values. The callers in this workspace change in
   the same commit.
-- Issue #3192 is adding tests to the same file. Its tests use responses with every key, so they only need `Some(..)`
-  around three values; whichever merges second adapts.
+- Slice S3 of issue #3192 adds tests to the same file. The maintainer decides the order (Q4).
 
 ## Implementation Completion Review
 
