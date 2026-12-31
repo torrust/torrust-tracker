@@ -162,7 +162,7 @@ The ADR (T2) records:
 | `[logging]` `trace_filter`, `trace_style`                                | Global: one logging subscriber for the process                    |
 | `[application.shutdown]` `deadline_in_secs`, `event_listener_drain_in_secs` | Global: they bound the shutdown of the process                    |
 | `[application.shutdown]` `http_drain_in_secs`, `udp_request_drain_in_secs` | Global, as ADR `20261027145429` decided: it rejects a budget on each service, because the relation between the budgets is then not validated in one place. `http_drain_in_secs` is also one value for the HTTP trackers, the REST API and the health check API |
-| `[core]`, every key                                                      | Global: one swarm, one whitelist and one set of keys for all      |
+| `[core]`, every key                                                      | Global: every key configures the tracker core, which is built once for the process: its swarm, whitelist and keys, its database, its statistics and its cleanup job |
 | `[udp_tracker_server]` `connection_id_validation`                        | Per instance: moved by this issue                                 |
 | `[http_api]`, `[health_check_api]`                                       | Not applicable: each is one service, not a list of instances      |
 
