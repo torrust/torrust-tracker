@@ -23,6 +23,7 @@ semantic-links:
     - docs/issues/closed/2083-1978-move-max-connection-id-errors-per-ip-to-udp-tracker-server/ISSUE.md
     - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
     - docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md
+    - docs/adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md
     - packages/configuration/src/v3_0_0/udp_tracker.rs
     - packages/configuration/docs/migrate-v2-to-v3.md
 ---
@@ -156,10 +157,16 @@ The ADR (T2) records:
 | `[metadata]`                                                             | Global: it describes the file                                     |
 | `[logging]` `trace_filter`, `trace_style`                                | Global: one logging subscriber for the process                    |
 | `[application.shutdown]` `deadline_in_secs`, `event_listener_drain_in_secs` | Global: they bound the shutdown of the process                    |
-| `[application.shutdown]` `http_drain_in_secs`, `udp_request_drain_in_secs` | Could be per instance: each listener drains its own requests      |
+| `[application.shutdown]` `http_drain_in_secs`, `udp_request_drain_in_secs` | Global, as ADR `20261027145429` decided: it rejects a budget on each service, because the relation between the budgets is then not validated in one place. `http_drain_in_secs` is also one value for the HTTP trackers, the REST API and the health check API |
 | `[core]`, every key                                                      | Global: one swarm, one whitelist and one set of keys for all      |
 | `[udp_tracker_server]` `connection_id_validation`                        | Per instance: moved by this issue                                 |
 | `[http_api]`, `[health_check_api]`                                       | Not applicable: each is one service, not a list of instances      |
+
+The verdicts for `[application.shutdown]` follow
+[the ADR that places process-wide settings in `[application]`](../../../adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md),
+which rejects per-service drain budgets. The new ADR names that ADR and says that it does not
+change its decision: the budgets of a shutdown are related to each other, so they must be set and
+validated together, which is a case of "the value must apply to all instances".
 
 The ADR has an `Alternatives Considered` section with at least: keep the option global; a global
 default with a per-instance override; and a custom error for a moved key.
@@ -198,8 +205,7 @@ default with a per-instance override; and a custom error for a moved key.
 
 - Any change to what `strict` and `disabled` do. #3295 owns that.
 - The v2 configuration schema.
-- Moving any other global setting. The ADR gives a verdict for `http_drain_in_secs` and
-  `udp_request_drain_in_secs`; moving them is another issue.
+- Moving any other global setting. The verdict table of the ADR finds none to move.
 - Environment overrides for list items.
 - The copy of the enum in `packages/udp-core`.
 - Closed issue specifications, PR review records and evidence files that show the old layout: they
@@ -213,6 +219,8 @@ default with a per-instance override; and a custom error for a moved key.
   - `docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md` (the form of
     the supersession and of the amendment).
   - `docs/adrs/20260830124000_place_adrs_by_decision_scope.md` (why the new ADR is a root ADR).
+  - `docs/adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md`
+    (it rejects per-service drain budgets; the verdict table follows it).
   - The ADR that #3295 adds for the removal of the UDP IP ban.
 - ADRs to create: one root ADR, "Prefer per-instance configuration over global configuration", in
   `docs/adrs/` (D6). It is a root ADR because the rule covers the shared configuration schema and
@@ -441,4 +449,5 @@ material design changes, unexpected validation findings, and reusable lessons.
 - Related PRs: none yet
 - Related ADRs: `docs/adrs/20260727180000_shared_services_across_tracker_instances.md`,
   `docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md`,
-  `docs/adrs/20260830124000_place_adrs_by_decision_scope.md`
+  `docs/adrs/20260830124000_place_adrs_by_decision_scope.md`,
+  `docs/adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md`
