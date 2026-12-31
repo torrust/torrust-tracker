@@ -9,7 +9,7 @@ github-issue: 3450
 spec-path: docs/issues/open/3450-per-listener-connection-id-validation/ISSUE.md
 branch: "3450-per-listener-connection-id-validation-spec"
 related-pr: null
-last-updated-utc: "2026-12-30 18:06"
+last-updated-utc: "2026-12-31 09:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -378,6 +378,7 @@ entry that names the one it corrects.
 - 2026-12-30 17:04 UTC - Claude Code (Claude Fable 5.2) - Drafted this specification from a read of `develop` at `7b94e011a`. The maintainer decided the move and the ADR on 2026-12-30 in the Claude Code session that implements #3295, and gave the answers D1 to D7 on 2026-12-30 in the Claude Code session that drafted this specification. No GitHub issue exists yet.
 - 2026-12-30 17:47 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft on 2026-12-30 in the Claude Code session that drafted it. Created issue #3450 with `gh-bot api --method POST repos/torrust/torrust-tracker/issues`; GitHub stored no issue type (the output was `type: none`), so a maintainer has to set the type `Task`. Moved the specification to `docs/issues/open/3450-per-listener-connection-id-validation/`. A spec-only pull request comes first, on the branch `3450-per-listener-connection-id-validation-spec`.
 - 2026-12-30 18:06 UTC - Claude Code (Claude Fable 5.2) - PR #3453, review round 1 (`coderabbitai[bot]`, three Minor findings, all valid): the related artifacts no longer name `udp_tracker_server.rs`, which T3 deletes; T8 and AC9 also cover the control row "UDP connection-ID validation" of EPIC #2411; the two-listener test asserts that the `strict` listener sends no datagram, after it waits for the error counter.
+- 2026-12-31 09:54 UTC - Claude Code (Claude Fable 5.2) - PR #3453, review round 2 (`da2ce7`, review 6572511147: eight Minor inline findings, and four nits and two suggestions in the body; all valid against `develop` at `2c5ee478e`). Changes: the swarm that a `disabled` listener still shares, with the field documentation after the move; the verdict for the two drain budgets follows ADR `20261027145429`, so the table finds no other setting to move; the examples of `packages/udp-server` replace the benchmark in the scope; the relation of the new rule to the "Configuration Placement Rule" of the architecture document; T3, T4 and T6 are one commit; the three container default files get a commented key; the `udp-core` documentation link and finding 09 of #3286 are in scope; the operator guide gets the isolation sentence; D6 names two replaced parts; `docs/logging.md` is out; the wording of one risk; the related PR; the reason of the `[core]` verdict; and the override of the whole list. A temporary local test, not committed, loaded `TORRUST_TRACKER_CONFIG_OVERRIDE_UDP_TRACKERS` with an inline list of one table over a file with two listeners and got one listener with the values of the override. Two of the changes answer a design question and are the author's proposal, which the maintainer has not confirmed in a session: the verdict `Global` for the drain budgets (it was "could be per instance" in the approved draft), and how the ADR relates its rule to the placement rule of the architecture document. The automatic check `cargo doc` of the commit "put the udp-core documentation link and finding 09 of 3286 in scope" named two packages; it is now the command of the `testing` workflow.
 
 ## Acceptance Criteria
 
@@ -407,8 +408,8 @@ unticked.
 - `cargo test -p torrust-tracker-configuration`
 - `cargo test -p torrust-tracker-udp-server`
 - `cargo test --workspace` (the main-application integration tests in `tests/` included)
-- `cargo doc --no-deps -p torrust-tracker-udp-core -p torrust-tracker-configuration`, with no
-  warning about an unresolved link
+- `cargo doc --no-deps --lib --workspace --all-features`, the command of the `testing` workflow,
+  with no warning about an unresolved link
 - `cargo machete`
 - The pre-commit and pre-push checks of the repository
 
