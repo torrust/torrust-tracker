@@ -589,13 +589,20 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                              | Human-oriented command/steps                                                               | Expected Result                                          | Status | Evidence                                     |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | UDP announce and scrape, table locked | Lock `torrents`, send a BEP 15 announce and scrape for torrents not in memory              | Fixed sentence within about 3 s; `ERROR` with the same id | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | HTTP announce and scrape              | Same lock, `curl` announce and scrape for torrents not in memory                           | `failure reason` within about 3 s                        | TODO   | `manual-verification-evidence.md` section V2 |
+| R1  | Reproduction: one statement, MySQL    | Unchanged build. Lock `torrents`, send a UDP and an HTTP announce for torrents not in memory | **Reproduced**: no UDP reply within 40 s; empty `408` after 5 s | DONE   | `manual-verification-evidence.md` section R1 |
+| R2  | Reproduction: pool full, MySQL        | Unchanged build. Lock `torrents`, send 12 UDP announces for torrents not in memory          | **Reproduced**: 10 wait until the release; 2 fail at the 30 s acquire timeout | DONE   | `manual-verification-evidence.md` section R2 |
+| R3  | Reproduction: the same on PostgreSQL  | Unchanged build. The steps of R1 and R2                                                     | **Reproduced**: as R1 and R2                             | DONE   | `manual-verification-evidence.md` section R3 |
+| M1  | UDP announce and scrape, table locked; recheck of R1 and R3 | Lock `torrents`, send a BEP 15 announce and scrape for torrents not in memory | Fixed sentence within about 3 s; `ERROR` with the same id | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | HTTP announce and scrape; recheck of R1 and R3 | Same lock, `curl` announce and scrape for torrents not in memory                  | `failure reason` within about 3 s                        | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | REST key request                      | Private mode, lock `keys`, generate a key                                                  | `500` with the fixed reason within about 3 s             | TODO   | `manual-verification-evidence.md` section V3 |
 | M4  | Completed-count write                 | Lock the row of a torrent with a persisted count, send `event=completed` for it, commit after 10 s | One `ERROR` for the write; the count grows by 1 at most; a later completed event is persisted | TODO   | `manual-verification-evidence.md` section V4 |
 | M5  | Frozen server                         | Lock `torrents`, send an announce, `docker pause` the database before the deadline         | Fixed sentence within about 3 s                          | TODO   | `manual-verification-evidence.md` section V5 |
-| M6  | Pool full of abandoned statements     | Lock `torrents`, send 12 announces, then release the lock and send another                 | Every announce gets a reply; after release it succeeds   | TODO   | `manual-verification-evidence.md` section V6 |
+| M6  | Pool full of abandoned statements; recheck of R2 and R3 | Lock `torrents`, send 12 announces, then release the lock and send another | Every announce gets a reply; after release it succeeds   | TODO   | `manual-verification-evidence.md` section V6 |
 | M7  | Startup                               | Start the tracker against a database with data, and with a locked `torrents` table         | Starts as today; in-memory requests unaffected           | TODO   | `manual-verification-evidence.md` section V7 |
+
+R1 to R3 are the reproduction, run before the fix on the unchanged build. M1, M2 and M6 are its like-for-like recheck on
+the final build: M1 and M2 repeat the single statement of R1 and R3, and M6 repeats the full pool of R2 and R3. M3, M4,
+M5 and M7 check the fix and have no run before it.
 
 M4 uses a row lock, not a table lock. The writer reads the row of the torrent before it writes it
 (`packages/tracker-core/src/statistics/persisted/downloads.rs`), so under a table lock the read times out and the write
