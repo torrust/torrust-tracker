@@ -273,7 +273,7 @@ fn maintain(
     mut generate: impl FnMut() -> Result<Key, Error>,
     mut park: impl FnMut(Duration),
 ) -> Result<(), Error> {
-    let mut retry_at = None;
+    let mut retry_at: Option<Duration> = None;
     let mut backoff = Duration::from_secs(1);
     loop {
         let mut state = shared.lock().map_err(|_| Error::Unavailable)?;
@@ -299,7 +299,7 @@ fn maintain(
         if let Some(retry) = retry_at
             && now < retry
         {
-            park(deadline.min(retry - now));
+            park(deadline.min(retry.saturating_sub(now)));
             continue;
         }
 

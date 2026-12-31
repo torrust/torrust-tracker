@@ -259,17 +259,11 @@ fn it_should_wake_on_a_packet_and_retry_refills_without_using_an_exhausted_epoch
     let clock = Arc::new(AtomicU64::new(0));
     let worker_clock = Arc::clone(&clock);
     let (scheduled, waits) = mpsc::channel();
-    let mut keys = [
-        Ok(Key::fixture(0)),
-        Ok(Key::fixture(2)),
-        Err(Error::Entropy),
-        Ok(Key::fixture(4)),
-    ]
-    .into_iter();
+    let mut attempts = [Ok(0), Ok(2), Err(Error::Entropy), Ok(4)].into_iter();
     let service = Rotating::with_worker(
         policy(),
         move || Duration::from_secs(worker_clock.load(Ordering::SeqCst)),
-        move || keys.next().expect("only one retry"),
+        move || attempts.next().expect("only one retry").map(Key::fixture),
         move |duration| {
             scheduled.send(duration).expect("observer present");
             thread::park();
