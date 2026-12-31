@@ -2,9 +2,9 @@
 //!
 //! The tracker application has a global configuration for multiple jobs.
 //! It's basically a container for other services.
-//! It also check constraint and dependencies between services. For example:
-//! It's not safe to run a UDP tracker on top of a core public tracker, as UDP trackers
-//! do not allow private access to the tracker data.
+//! It does not check whether the options are consistent with each other: the configuration is
+//! validated before the application starts. For example, a private tracker with UDP trackers never
+//! gets here, because UDP trackers do not check authentication keys.
 //!
 //! The application is responsible for:
 //!
