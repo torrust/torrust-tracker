@@ -226,8 +226,10 @@ Without the pause, the same limit interrupts this `SELECT` with `ERROR 3024 (HY0
 
 ### R5 - A statement abandoned by its caller keeps its pool slot (MySQL and PostgreSQL)
 
-- Goal: observe what happens to the pooled connection when the tracker stops waiting for a statement. On `develop` only
-  the 5 second timeout of the HTTP tracker does that, so it stands in for the deadline this issue adds.
+- Goal: observe what happens to the pooled connection when the tracker stops waiting for a statement. On `develop` the
+  5 second timeout of the HTTP tracker does that, so it stands in for the deadline this issue adds. The 5 second timeout
+  of the REST API and the UDP server, when it aborts the oldest of its 50 active requests, abandon a statement too; this
+  run did not use them.
 - Initial state: fresh containers as above (started 13:25), tracker running, `torrents` locked for 50 seconds; then 10
   HTTP announces for new torrents at once, and after they got their `408`, one UDP announce for another new torrent.
 - Run on 2026-12-28, 13:26 to 13:28, same binary and configuration as R1 to R3.
