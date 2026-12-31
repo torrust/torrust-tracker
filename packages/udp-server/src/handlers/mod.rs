@@ -692,7 +692,10 @@ pub(crate) mod tests {
         .await;
 
         assert!(response.is_none());
-        assert!(matches!(events.try_recv(), Ok(server_event::Event::UdpRequestDiscarded { .. })));
+        assert!(matches!(
+            events.try_recv(),
+            Ok(server_event::Event::UdpRequestDiscarded { .. })
+        ));
         assert!(events.try_recv().is_err());
     }
 

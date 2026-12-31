@@ -20,10 +20,7 @@ pub enum SemanticValidationError {
     #[error(
         "cookie_lifetime ({lifetime:?}) is below udp_tracker_server.connection_id_quantum_in_ms ({quantum:?}, default 1s). Lower the shared quantum or raise the listener lifetime."
     )]
-    LifetimeBelowQuantum {
-        lifetime: Duration,
-        quantum: Duration,
-    },
+    LifetimeBelowQuantum { lifetime: Duration, quantum: Duration },
 
     #[error(transparent)]
     ConnectionIdPolicy(#[from] ConfigError),

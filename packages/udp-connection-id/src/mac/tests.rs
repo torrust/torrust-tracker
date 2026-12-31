@@ -48,7 +48,9 @@ fn it_should_match_independent_ipv4_and_ipv6_vectors_at_fractional_byte_widths()
 #[test]
 fn it_should_enumerate_exactly_the_live_ticks_for_every_small_window_and_residue() {
     for ceiling in 1_u64..=16 {
-        let layout = Layout { bits: ceiling.bit_width() };
+        let layout = Layout {
+            bits: ceiling.bit_width(),
+        };
         let modulus = 1_u64 << layout.bits;
         assert!(modulus > ceiling && modulus / 2 <= ceiling);
 
@@ -136,7 +138,9 @@ fn it_should_check_every_tag_bit_and_bind_the_endpoint_for_both_constructions() 
 #[test]
 fn it_should_keep_one_tag_bit_at_the_section_eight_layout_limit() {
     let ceiling = (1_u64 << 63) - 1;
-    let layout = Layout { bits: ceiling.bit_width() };
+    let layout = Layout {
+        bits: ceiling.bit_width(),
+    };
 
     let id = layout.pack(ceiling, 1_u64 << 63);
 
