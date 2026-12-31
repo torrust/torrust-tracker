@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
-last-updated-utc: "2026-12-31 09:30"
+last-updated-utc: "2026-12-31 10:25"
 ---
 
 # Manual Verification Evidence

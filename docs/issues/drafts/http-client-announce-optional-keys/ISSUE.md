@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
 branch: "chore/http-client-announce-optional-keys-spec"
 related-pr: 3443
-last-updated-utc: "2026-12-31 10:24"
+last-updated-utc: "2026-12-31 10:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -88,7 +88,8 @@ Proposed; the maintainer decides when reviewing this specification.
 - Make the three keys optional in the client-side announce types and in `CompactAnnounceOutput` (Q1), with unit tests.
 - Print the announce response without the missing keys (Q2), for the normal and the compact form, with
   tests of the real command.
-- Update the callers: the announce command, the checker, and the tests of `axum-http-server` that build these types.
+- Update the code that reads or builds these types: the announce command with its unit tests, and the tests of
+  `axum-http-server`. The checker discards the decoded value, so it needs no edit, only a test.
 
 ### Out of Scope
 
@@ -139,6 +140,8 @@ absent values cannot be written against the old types; the full assertion comes 
 printed JSON (Q2) is tested in `console/tracker-client/tests/output_contract.rs`, whose `serve_once` already runs the
 real binary against one fixed reply: new cases for the minimal response, the example response of BEP 7 and a
 non-compact response with every key. The compact response with every key has its test there.
+One more case there runs `check` against the minimal response and asserts the result of its announce check (AC5): the
+checker announces before it scrapes, so the one reply of `serve_once` is enough.
 
 The server keeps its guard. `assert_is_announce_response`, `is_a_compact_announce_response` and
 `tests/protocol/announce_port_parity.rs` only check that a reply decodes, so after this change they no longer notice a
@@ -161,9 +164,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T0 | DONE | Analyse and reproduce | V1 and V2, outcome Reproduced. |
 | T1 | TODO | The maintainer answers Q1 to Q4 | Recorded in Design Decisions. |
-| T2 | TODO | Regression tests, seen red | Failing output and the prose-first review of each test in V3. The failing tests are not committed. |
+| T2 | TODO | Regression tests, seen red | Failing output and the prose-first review of each test in V3. The failing tests are not committed. Depends on T1, and on the merge of slice S3 of #3192 if Q4 is answered as proposed. |
 | T3 | TODO | Fix the types and their callers | Tests of T2 with their full assertions, green; their review in V3 updated. Depends on T2. |
-| T4 | TODO | Print the response without the missing keys | New cases in `tests/output_contract.rs` of `console/tracker-client`, one at a time, with their prose-first review in V3; README checked. Depends on T3. |
+| T4 | TODO | Print the response without the missing keys | New cases in `tests/output_contract.rs` of `console/tracker-client`, for the announce command and for `check`, one at a time, with their prose-first review in V3; README checked. Depends on T3. |
 | T5 | TODO | Final recheck | V4, after the last production change. Depends on T4. |
 
 ## Commit Points
@@ -247,7 +250,7 @@ issue owns it: it stays in this folder with the evidence, moves with it to `clos
 | AC2 | TODO | Unit tests; V3 |
 | AC3 | TODO | Unit tests; V3 |
 | AC4 | TODO | V4; `console/tracker-client/tests/output_contract.rs` |
-| AC5 | TODO | V4 |
+| AC5 | TODO | V4; `console/tracker-client/tests/output_contract.rs` |
 
 ## Risks and Trade-offs
 
