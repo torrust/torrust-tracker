@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:37"
+last-updated-utc: "2026-12-31 09:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -430,7 +430,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 | AC1 | TODO | GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. The maintainer linked order 14 (#3303) on 2026-12-25; the sub-issue list of #2392 was checked on GitHub on 2026-12-29 and holds all 14 orders. Order 15 was added on 2026-12-30: its GitHub issue #3449 was created the same day, and AC1 is TODO until the maintainer links it as a sub-issue. |
 | AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that made the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14, fixed in PR #3309. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Order 6 is done (PR #3376). Stays TODO until both suites have been rerun. No subissue owns the reruns yet: #3303 reruns only the `torrust-tracker` lib test binary, and #2906 one integration-test binary. Order 15, found on 2026-12-29, gates AC2 too: until it is done, a rerun fails whenever another process on the machine holds port `1313`. |
 | AC3 | TODO | Orders 3 and 4 `manual-verification-evidence.md` |
-| AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. The inventory does not list the process-wide `tracing` maximum level of order 14 (its finding G3 covers the global subscriber and the captured-log buffer); AC4 stays DONE because order 14 now tracks it. |
+| AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. The inventory does not list the process-wide `tracing` maximum level of order 14 (its finding G3 covers the global subscriber and the captured-log buffer); AC4 stays DONE because order 14 now tracks it. The test of order 15 was added after the audit, so the inventory does not list it either; AC4 stays DONE because order 15 tracks it. |
 | AC5 | TODO | Documentation PR of Phase 4; no subissue owns it yet |
 
 ## Risks and Trade-offs
