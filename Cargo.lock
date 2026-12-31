@@ -5632,7 +5632,6 @@ dependencies = [
  "mockall",
  "rand 0.10.5",
  "ringbuf",
- "rstest",
  "serde",
  "socket2",
  "sqlx",

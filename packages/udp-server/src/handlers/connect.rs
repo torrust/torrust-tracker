@@ -128,8 +128,9 @@ mod tests {
             ));
 
             // Act
+            let client_socket_addr = sample_ipv4_remote_addr();
             let response = handle_connect(
-                sample_ipv4_remote_addr(),
+                client_socket_addr,
                 server_service_binding,
                 &request,
                 &connect_service,
@@ -181,8 +182,9 @@ mod tests {
             ));
 
             // Act
+            let client_socket_addr = sample_ipv6_remote_addr();
             let response = handle_connect(
-                sample_ipv6_remote_addr(),
+                client_socket_addr,
                 server_service_binding,
                 &request,
                 &connect_service,

@@ -724,13 +724,12 @@ mod tests {
         let service = AnnounceServiceFixture::public_tracker_publishing_events_to(event_sender)
             .service
             .with_public_url(Some(PUBLIC_URL.to_string()));
-        let request = announce_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
+        let request = announce_request(valid_connection_id_for(&service, client_socket_addr()));
 
         // Act
         let result = service
             .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
-            .await
-            .expect("issue ID");
+            .await;
 
         // Assert: the mock verifies the single expected event when it is dropped.
         assert!(result.is_ok());
@@ -742,7 +741,7 @@ mod tests {
         let mut event_sender = MockUdpCoreStatsEventSender::new();
         event_sender.expect_send().returning(|_| Box::pin(future::ready(Some(Ok(1)))));
         let service = AnnounceServiceFixture::public_tracker_publishing_events_to(event_sender).service;
-        let request = announce_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
+        let request = announce_request(valid_connection_id_for(&service, client_socket_addr()));
         let capture = capture_logs_in_scope();
 
         // Act
