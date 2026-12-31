@@ -35,11 +35,7 @@ pub enum ConfigError {
     #[error(
         "cookie_lifetime requires {tick_bits} tick bits, leaving {tag_bits} tag bits below connection_id_minimum_tag_bits ({minimum}). Shorten the longest cookie_lifetime, increase connection_id_quantum_in_ms or lower connection_id_minimum_tag_bits."
     )]
-    TagTooShort {
-        tick_bits: u32,
-        tag_bits: u32,
-        minimum: u32,
-    },
+    TagTooShort { tick_bits: u32, tag_bits: u32, minimum: u32 },
     /// A MAC needs a positive tag length within the wire field.
     #[error("set the minimum connection ID tag length between 1 and 64 bits")]
     InvalidMinimumTagBits,

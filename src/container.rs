@@ -232,7 +232,8 @@ impl AppContainer {
             let Some(ceiling) = udp_trackers.iter().map(|tracker| tracker.cookie_lifetime).max() else {
                 return Ok(containers);
             };
-            let ids = ConnectionIds::new(ceiling, &configuration.udp_tracker_server).map_err(|source| Error::ConnectionIds { source })?;
+            let ids = ConnectionIds::new(ceiling, &configuration.udp_tracker_server)
+                .map_err(|source| Error::ConnectionIds { source })?;
             for (index, udp_tracker_config) in udp_trackers.iter().enumerate() {
                 let id = ConfigurationInstanceId::new(ServiceRole::UdpTracker, index);
                 let container = UdpTrackerCoreContainer::initialize_from_services(

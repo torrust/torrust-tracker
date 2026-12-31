@@ -255,12 +255,11 @@ pub(crate) mod tests {
     use torrust_tracker_events::sender::SendError;
     use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
     use torrust_tracker_test_helpers::configuration;
-    use torrust_tracker_udp_core::connection_cookie;
     use torrust_tracker_udp_core::event::bus::EventBus;
     use torrust_tracker_udp_core::event::sender::Broadcaster;
     use torrust_tracker_udp_core::services::announce::AnnounceService;
     use torrust_tracker_udp_core::services::scrape::ScrapeService;
-    use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, event as core_event};
+    use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, connection_cookie, event as core_event};
     use torrust_tracker_udp_protocol::{
         ConnectRequest, ConnectionId, ErrorResponse, InfoHash, Request, Response, ScrapeRequest, TransactionId,
     };
@@ -505,12 +504,7 @@ pub(crate) mod tests {
             lifetime.try_into().expect("valid UDP lifetime");
         let core_config = Arc::new(configuration.core.clone());
         let udp_tracker_config = Arc::new(configuration.udp_trackers.as_ref().expect("UDP tracker configuration")[0].clone());
-        EnvContainer::initialize(
-            &core_config,
-            &udp_tracker_config,
-            &configuration.udp_tracker_server,
-        )
-        .await
+        EnvContainer::initialize(&core_config, &udp_tracker_config, &configuration.udp_tracker_server).await
     }
 
     fn scrape_request_without_info_hashes(transaction_id: TransactionId) -> RawRequest {

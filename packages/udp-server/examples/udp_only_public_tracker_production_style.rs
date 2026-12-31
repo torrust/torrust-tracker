@@ -86,13 +86,8 @@ async fn main() {
 
     torrust_clock::initialize_static();
 
-    let (udp_tracker_core_container, udp_tracker_server_container) = compose_containers(
-        &core,
-        &udp_tracker,
-        &udp_tracker_server,
-        instance_id,
-    )
-    .await;
+    let (udp_tracker_core_container, udp_tracker_server_container) =
+        compose_containers(&core, &udp_tracker, &udp_tracker_server, instance_id).await;
 
     // Subscribe before the server can publish.
     let udp_core_events = udp_tracker_core_container.event_bus.receiver();
@@ -191,12 +186,8 @@ async fn compose_containers(
             .expect("the tracker core container requires persistence"),
     );
 
-    let udp_tracker_core_container = UdpTrackerCoreContainer::initialize_from_tracker_core(
-        &tracker_core_container,
-        udp_tracker,
-        server,
-        instance_id,
-    );
+    let udp_tracker_core_container =
+        UdpTrackerCoreContainer::initialize_from_tracker_core(&tracker_core_container, udp_tracker, server, instance_id);
 
     let udp_tracker_server_container = UdpTrackerServerContainer::initialize(core);
 

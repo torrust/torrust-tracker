@@ -188,7 +188,10 @@ impl UdpTrackerServer {
         for lifetime in lifetimes {
             let duration = Duration::from(lifetime);
             if duration < quantum {
-                return Err(SemanticValidationError::LifetimeBelowQuantum { lifetime: duration, quantum });
+                return Err(SemanticValidationError::LifetimeBelowQuantum {
+                    lifetime: duration,
+                    quantum,
+                });
             }
             longest = longest.max(duration);
         }
@@ -199,7 +202,6 @@ impl UdpTrackerServer {
         }
         Ok(())
     }
-
 
     /// The minimum supported IP-ban reset interval, in seconds.
     pub const MINIMUM_IP_BANS_RESET_INTERVAL_IN_SECS: u64 = 60 * 60;

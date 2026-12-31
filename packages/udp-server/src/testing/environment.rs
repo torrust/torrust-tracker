@@ -77,14 +77,7 @@ impl Environment<Stopped> {
     ) -> Self {
         initialize_static();
 
-        let container = Arc::new(
-            EnvContainer::initialize(
-                core_config,
-                udp_tracker_config,
-                udp_tracker_server_config,
-            )
-            .await,
-        );
+        let container = Arc::new(EnvContainer::initialize(core_config, udp_tracker_config, udp_tracker_server_config).await);
 
         let bind_to = container.udp_tracker_core_container.udp_tracker_config.bind_address;
 

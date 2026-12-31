@@ -502,7 +502,9 @@ mod tests {
     fn it_should_allow_the_full_explicit_tick_range_with_one_tag_bit() {
         let q = Duration::from_secs(1);
         let maximum = Duration::from_secs(u64::MAX >> 1);
-        let policy = Config::new(q, maximum).expect("representable window").with_minimum_tag_bits(1);
+        let policy = Config::new(q, maximum)
+            .expect("representable window")
+            .with_minimum_tag_bits(1);
 
         let service = ConnectionIds::with_construction(policy, Construction::Tmac).expect("63 tick bits");
 

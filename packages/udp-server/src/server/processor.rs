@@ -275,14 +275,7 @@ mod tests {
         let core_config = Arc::new(cfg.core.clone());
         let udp_tracker_config = Arc::new(cfg.udp_trackers.unwrap()[0].clone());
 
-        let container = Arc::new(
-            EnvContainer::initialize(
-                &core_config,
-                &udp_tracker_config,
-                &cfg.udp_tracker_server,
-            )
-            .await,
-        );
+        let container = Arc::new(EnvContainer::initialize(&core_config, &udp_tracker_config, &cfg.udp_tracker_server).await);
 
         let event_receiver = container.udp_tracker_server_container.event_bus.receiver();
 

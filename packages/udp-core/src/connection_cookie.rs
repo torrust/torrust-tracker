@@ -162,7 +162,10 @@ mod tests {
         assert_eq!(raw >> 57, 0, "seven explicit tick bits at startup");
         assert!(verify(&longer, address, id).is_ok());
         for wrong_endpoint in [other_host, other_port] {
-            assert!(matches!(verify(&longer, wrong_endpoint, id), Err(ConnectionCookieError::Invalid)));
+            assert!(matches!(
+                verify(&longer, wrong_endpoint, id),
+                Err(ConnectionCookieError::Invalid)
+            ));
         }
         assert_eq!(service.listener(next).unwrap_err(), ConfigError::AboveCeiling);
     }
