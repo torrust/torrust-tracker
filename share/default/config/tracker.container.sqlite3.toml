@@ -18,6 +18,7 @@ path = "/var/lib/torrust/tracker/database/sqlite3.db"
 ip_bans_reset_interval_in_secs = 86400
 max_connection_id_errors_per_ip = 10
 connection_id_validation = "strict"
+connection_id_quantum_in_ms = 1000
 
 # How long the tracker takes to stop after SIGTERM or SIGINT. The values are the defaults.
 # The container runtime must wait at least `deadline_in_secs` + 5 s before it sends SIGKILL:

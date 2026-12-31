@@ -279,7 +279,7 @@ mod tests {
             EnvContainer::initialize(
                 &core_config,
                 &udp_tracker_config,
-                cfg.udp_tracker_server.max_connection_id_errors_per_ip,
+                &cfg.udp_tracker_server,
             )
             .await,
         );

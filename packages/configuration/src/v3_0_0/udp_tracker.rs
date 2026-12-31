@@ -26,14 +26,11 @@ impl Display for CookieLifetime {
 }
 
 impl CookieLifetime {
-    /// At a one-second quantum, 16 bits represent ages zero through 65,535.
-    pub const MAX: Self = Self(Duration::from_secs(65_535));
-
-    /// Wrap a lifetime that preserves the minimum TMAC tag length.
+    /// Wrap a positive lifetime. Configuration validation checks its tick window.
     ///
     /// # Errors
     ///
-    /// Returns a correction for lifetimes outside the supported interval.
+    /// Returns a correction for a zero lifetime.
     pub fn new(inner: Duration) -> Result<Self, String> {
         Self::try_from(inner).map_err(str::to_owned)
     }
@@ -43,10 +40,8 @@ impl TryFrom<Duration> for CookieLifetime {
     type Error = &'static str;
 
     fn try_from(value: Duration) -> Result<Self, Self::Error> {
-        if !(Duration::from_secs(1)..=Self::MAX.0).contains(&value) {
-            return Err(
-                "set cookie_lifetime between 1 and 65535 seconds to leave at least 48 UDP authentication bits",
-            );
+        if value.is_zero() {
+            return Err("set cookie_lifetime to a positive duration");
         }
         Ok(Self(value))
     }
@@ -74,10 +69,10 @@ pub struct UdpTracker {
     #[serde(default = "UdpTracker::default_bind_address")]
     pub bind_address: SocketAddr,
 
-    /// Endpoint-bound UDP ID lifetime, from one to 65,535 seconds. Round up
-    /// to whole seconds. The longest listener fixes the public tick width
+    /// Endpoint-bound UDP ID lifetime, from one to 65,535 shared clock ticks.
+    /// Round up to whole ticks. The longest listener fixes the public tick width
     /// at startup. Every listener uses the remaining bits for authentication.
-    /// The default of 120 seconds alone reserves seven bits and leaves 57.
+    /// The default of 120 seconds at the default quantum reserves seven bits and leaves 57.
     #[serde(default = "UdpTracker::default_cookie_lifetime")]
     pub cookie_lifetime: CookieLifetime,
 
@@ -188,13 +183,14 @@ mod tests {
     }
 
     #[test]
-    fn it_should_enforce_the_connection_id_lifetime_at_both_limits() {
+    fn it_should_enforce_the_connection_id_lifetime_value_invariant() {
         for (seconds, nanos, valid) in [
-            (0, 999_999_999, false),
+            (0, 0, false),
+            (0, 1, true),
             (1, 0, true),
             (120, 1, true),
             (65_535, 0, true),
-            (65_535, 1, false),
+            (65_535, 1, true),
         ] {
             let input = format!("cookie_lifetime = {{ secs = {seconds}, nanos = {nanos} }}");
 

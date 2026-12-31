@@ -3,12 +3,13 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 use torrust_tracker_configuration::v3_0_0::core::Core;
 use torrust_tracker_configuration::v3_0_0::udp_tracker::UdpTracker;
+use torrust_tracker_configuration::v3_0_0::udp_tracker_server::UdpTrackerServer;
 use torrust_tracker_core::container::TrackerCoreContainer;
 use torrust_tracker_events::bus::SenderStatus;
 use torrust_tracker_primitives::ConfigurationInstanceId;
 use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
 
-use crate::connection_cookie::{Listener, standalone};
+use crate::connection_cookie::{ConnectionIds, Listener};
 use crate::event::bus::EventBus;
 use crate::event::sender::Broadcaster;
 use crate::services::announce::AnnounceService;
@@ -63,7 +64,10 @@ impl UdpTrackerCoreContainer {
         Self::initialize_from_tracker_core(
             &tracker_core_container,
             udp_tracker_config,
-            max_connection_id_errors_per_ip,
+            &UdpTrackerServer {
+                max_connection_id_errors_per_ip,
+                ..UdpTrackerServer::default()
+            },
             configuration_instance_id,
         )
     }
@@ -75,16 +79,18 @@ impl UdpTrackerCoreContainer {
     pub fn initialize_from_tracker_core(
         tracker_core_container: &Arc<TrackerCoreContainer>,
         udp_tracker_config: &Arc<UdpTracker>,
-        max_connection_id_errors_per_ip: u32,
+        server: &UdpTrackerServer,
         configuration_instance_id: ConfigurationInstanceId,
     ) -> Arc<Self> {
         let udp_tracker_core_services =
-            UdpTrackerCoreServices::initialize_from(tracker_core_container, max_connection_id_errors_per_ip);
+            UdpTrackerCoreServices::initialize_from(tracker_core_container, server.max_connection_id_errors_per_ip);
+        let lifetime = udp_tracker_config.cookie_lifetime;
+        let ids = ConnectionIds::new(lifetime, server.connection_id_quantum_in_ms).expect("start standalone UDP connection IDs");
 
         Self::initialize_from_services(
             tracker_core_container,
             &udp_tracker_core_services,
-            standalone(udp_tracker_config.cookie_lifetime.into()),
+            ids.listener(lifetime).expect("standalone listener within startup window"),
             udp_tracker_config,
             configuration_instance_id,
         )
@@ -427,7 +433,7 @@ mod tests {
             ..UdpTracker::default()
         });
         let ceiling = udp_tracker_config.cookie_lifetime;
-        let ids = ConnectionIds::new(ceiling).expect("start ID service");
+        let ids = ConnectionIds::new(ceiling, 250_u64.try_into().expect("quarter second")).expect("start ID service");
         let first = UdpTrackerCoreContainer::initialize_from_services(
             &tracker_core_container,
             &services,

@@ -97,7 +97,7 @@ impl SharedSwarm {
             udp: UdpTrackerCoreContainer::initialize_from_tracker_core(
                 &tracker_core_container,
                 &udp_tracker_config,
-                configuration.udp_tracker_server.max_connection_id_errors_per_ip,
+                &configuration.udp_tracker_server,
                 ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
             ),
             http: HttpTrackerCoreContainer::initialize_from_tracker_core(

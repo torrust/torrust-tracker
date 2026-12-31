@@ -81,7 +81,7 @@ impl Environment<Stopped> {
             EnvContainer::initialize(
                 core_config,
                 udp_tracker_config,
-                udp_tracker_server_config.max_connection_id_errors_per_ip,
+                udp_tracker_server_config,
             )
             .await,
         );
@@ -282,7 +282,7 @@ impl EnvContainer {
     pub async fn initialize(
         core_config: &Arc<Core>,
         udp_tracker_config: &Arc<UdpTracker>,
-        max_connection_id_errors_per_ip: u32,
+        udp_tracker_server_config: &UdpTrackerServer,
     ) -> Self {
         let swarm_coordination_registry_container = Arc::new(SwarmCoordinationRegistryContainer::initialize(
             core_config.tracker_usage_statistics.into(),
@@ -301,7 +301,7 @@ impl EnvContainer {
         let udp_tracker_core_container = UdpTrackerCoreContainer::initialize_from_tracker_core(
             &tracker_core_container,
             udp_tracker_config,
-            max_connection_id_errors_per_ip,
+            udp_tracker_server_config,
             torrust_tracker_primitives::ConfigurationInstanceId::new(torrust_tracker_primitives::ServiceRole::UdpTracker, 0),
         );
 

@@ -242,7 +242,6 @@ pub(crate) mod tests {
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
     use torrust_tracker_configuration::v3_0_0::Configuration;
     use torrust_tracker_configuration::v3_0_0::core::Core;
-    use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
     use torrust_tracker_core::announce_handler::AnnounceHandler;
     use torrust_tracker_core::databases::TorrentMetricsStore;
     use torrust_tracker_core::databases::setup::initialize_database_from_configuration;
@@ -509,7 +508,7 @@ pub(crate) mod tests {
         EnvContainer::initialize(
             &core_config,
             &udp_tracker_config,
-            configuration.udp_tracker_server.max_connection_id_errors_per_ip,
+            &configuration.udp_tracker_server,
         )
         .await
     }
@@ -673,7 +672,9 @@ pub(crate) mod tests {
     }
 
     async fn assert_sustained_replies(action: PacketAction, policy: ConnectionIdValidationPolicy) {
-        let mut environment = environment_with_lifetime(configuration::ephemeral(), CookieLifetime::MAX.into()).await;
+        let mut configuration = configuration::ephemeral();
+        configuration.udp_tracker_server.connection_id_quantum_in_ms = 2_000_u64.try_into().expect("two seconds");
+        let mut environment = environment_with_lifetime(configuration, Duration::from_secs(131_070)).await;
         let (sent, mut events) = mpsc::unbounded_channel();
         let mut observer = MockUdpServerStatsEventSender::new();
         observer.expect_send().returning(move |event| {

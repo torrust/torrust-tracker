@@ -1,6 +1,6 @@
 //! Opaque connection IDs bind the canonical client endpoint to a monotonic tick.
 //! Section 8.4 TMAC puts the low tick bits above a truncated HMAC-SHA-256 tag.
-//! Every tracker listener shares the startup layout, one key and one-second ticks.
+//! Every tracker listener shares the startup layout, one key and one configured clock.
 //! See the construction in `docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md`.
 
 use std::net::SocketAddr;
@@ -8,14 +8,12 @@ use std::time::Duration;
 
 use thiserror::Error;
 use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
+use torrust_tracker_configuration::v3_0_0::udp_tracker_server::ConnectionIdQuantumInMs;
 use torrust_tracker_udp_connection_id::{Config, ConnectionIds as SharedIds, Construction};
 pub use torrust_tracker_udp_connection_id::{ConfigError, Error as ServiceError, Listener};
 use torrust_tracker_udp_protocol::ConnectionId;
 
 use crate::ConnectionIdValidationPolicy;
-
-/// Fixed tracker tick duration shared by every UDP listener.
-const QUANTUM: Duration = Duration::from_secs(1);
 
 /// The variants select different recovery actions. Invalid IDs count against
 /// the client. A local failure drops the packet without charging the client.
@@ -71,15 +69,20 @@ impl ConnectionIds {
     ///
     /// # Errors
     ///
-    /// Returns an error on an unrepresentable window or key generation failure.
-    pub fn new(ceiling: CookieLifetime) -> Result<Self, ServiceError> {
+    /// Returns an error for an invalid clock, a window above 65,535 ticks or a key generation failure.
+    pub fn new(ceiling: CookieLifetime, quantum: ConnectionIdQuantumInMs) -> Result<Self, ServiceError> {
         let lifetime = Duration::from(ceiling);
-        let policy = Config::new(QUANTUM, lifetime)?;
+        let policy = Config::new(quantum.duration(), lifetime)?;
+        // Standalone callers can bypass configuration loading. Apply the same
+        // tracker policy before generating a key.
+        if policy.maximum_window() > u64::from(ConnectionIdQuantumInMs::MAX_TICKS) {
+            return Err(ConfigError::AboveCeiling.into());
+        }
         let service = SharedIds::with_construction(policy, Construction::Tmac)?;
         let tick_bits = policy.tick_bits();
         tracing::info!(
             cookie_lifetime_in_secs = lifetime.as_secs_f64(),
-            quantum_in_secs = QUANTUM.as_secs(),
+            connection_id_quantum_in_ms = quantum.get(),
             tick_bits,
             tag_bits = u64::BITS - tick_bits,
             "Started UDP connection IDs with explicit ticks and HMAC-SHA-256"
@@ -97,7 +100,7 @@ impl ConnectionIds {
     }
 }
 
-/// Build a standalone service for a single listener.
+/// Build a standalone service with the default clock for tests and benchmarks.
 ///
 /// # Panics
 ///
@@ -105,7 +108,7 @@ impl ConnectionIds {
 #[must_use]
 pub fn standalone(lifetime: Duration) -> Listener {
     let ceiling = CookieLifetime::new(lifetime).expect("valid standalone UDP lifetime");
-    ConnectionIds::new(ceiling)
+    ConnectionIds::new(ceiling, ConnectionIdQuantumInMs::default())
         .expect("start UDP connection IDs")
         .listener(ceiling)
         .expect("listener within its configured ceiling")
@@ -141,12 +144,12 @@ mod tests {
     use std::net::{Ipv4Addr, SocketAddr};
     use std::time::Duration;
 
-    use super::{ConfigError, ConnectionCookieError, ConnectionIds, CookieLifetime, issue, verify};
+    use super::{ConfigError, ConnectionCookieError, ConnectionIdQuantumInMs, ConnectionIds, CookieLifetime, issue, verify};
 
     #[test]
     fn it_should_share_the_startup_layout_and_bind_the_observed_endpoint() {
         let lifetime = CookieLifetime::default();
-        let service = ConnectionIds::new(lifetime).expect("tracker service");
+        let service = ConnectionIds::new(lifetime, ConnectionIdQuantumInMs::default()).expect("tracker service");
         let short = service.listener(lifetime).expect("default window");
         let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));
         let other_port = SocketAddr::from((Ipv4Addr::LOCALHOST, 6882));
@@ -168,12 +171,15 @@ mod tests {
 
     #[test]
     fn it_should_start_at_the_tag_floor_and_reject_one_more_nanosecond() {
-        let lifetime = CookieLifetime::MAX;
+        let quantum = ConnectionIdQuantumInMs::try_from(2_000).expect("two seconds");
+        let maximum = Duration::from_secs(131_070);
+        let lifetime = CookieLifetime::new(maximum).expect("maximum listener");
+        let longer = CookieLifetime::new(maximum + Duration::from_nanos(1)).expect("positive lifetime");
 
-        let service = ConnectionIds::new(lifetime).expect("maximum listener");
+        let service = ConnectionIds::new(lifetime, quantum).expect("sixteen tick bits");
 
         assert!(service.listener(lifetime).is_ok());
-        assert_eq!(Duration::from(lifetime), Duration::from_secs(65_535));
-        assert!(CookieLifetime::new(Duration::from(lifetime) + Duration::from_nanos(1)).is_err());
+        assert_eq!(service.listener(longer).unwrap_err(), ConfigError::AboveCeiling);
+        assert!(ConnectionIds::new(longer, quantum).is_err());
     }
 }

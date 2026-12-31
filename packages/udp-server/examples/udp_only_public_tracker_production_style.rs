@@ -89,7 +89,7 @@ async fn main() {
     let (udp_tracker_core_container, udp_tracker_server_container) = compose_containers(
         &core,
         &udp_tracker,
-        udp_tracker_server.max_connection_id_errors_per_ip,
+        &udp_tracker_server,
         instance_id,
     )
     .await;
@@ -178,7 +178,7 @@ async fn main() {
 async fn compose_containers(
     core: &Arc<Core>,
     udp_tracker: &Arc<UdpTracker>,
-    max_connection_id_errors_per_ip: u32,
+    server: &UdpTrackerServer,
     instance_id: ConfigurationInstanceId,
 ) -> (Arc<UdpTrackerCoreContainer>, Arc<UdpTrackerServerContainer>) {
     let swarm_coordination_registry_container = Arc::new(SwarmCoordinationRegistryContainer::initialize(
@@ -194,7 +194,7 @@ async fn compose_containers(
     let udp_tracker_core_container = UdpTrackerCoreContainer::initialize_from_tracker_core(
         &tracker_core_container,
         udp_tracker,
-        max_connection_id_errors_per_ip,
+        server,
         instance_id,
     );
 

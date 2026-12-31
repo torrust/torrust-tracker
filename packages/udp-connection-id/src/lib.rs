@@ -388,6 +388,34 @@ mod tests {
     }
 
     #[test]
+    fn it_should_expire_at_the_first_excluded_tick_for_a_subsecond_quantum() {
+        let q = Duration::from_millis(250);
+        let lifetime = Duration::from_millis(1_050);
+        let policy = Config::new(q, lifetime).expect("five ticks");
+        let service = ConnectionIds::with_construction(policy, Construction::Tmac).expect("TMAC");
+        let mut listener = service.listener(lifetime).expect("rounded window");
+        let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));
+        let precision = Duration::from_nanos(1);
+        drop(service);
+
+        // Issue at both ends of tick zero. The lifetime rounds up to five
+        // ticks and the unknown issue phase adds at most one more tick.
+        let last_issue = q.checked_sub(precision).expect("last nanosecond");
+        let last_valid = (6_u32 * q).checked_sub(precision).expect("end of tick five");
+        for start in [Duration::ZERO, last_issue] {
+            set_elapsed(&mut listener.service, start);
+            let id = listener.issue(address).expect("issue");
+
+            for now in [start, start + lifetime, last_valid] {
+                set_elapsed(&mut listener.service, now);
+                assert!(listener.verify(address, id).expect("inside inclusive window"));
+            }
+            set_elapsed(&mut listener.service, 6 * q);
+            assert!(!listener.verify(address, id).expect("first expired tick"));
+        }
+    }
+
+    #[test]
     fn it_should_apply_the_inclusive_tmac_interval_through_the_listener_api() {
         let q = Duration::from_secs(1);
         let policy = Config::new(q, 120 * q).expect("tracker policy");
