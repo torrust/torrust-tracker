@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3398-migrate-configuration-to-figment-0-11/ISSUE.md
-last-updated-utc: "2026-12-29 12:32"
+issue-spec: docs/issues/closed/3398-migrate-configuration-to-figment-0-11/ISSUE.md
+last-updated-utc: "2026-12-30 16:19"
 ---
 
 # Manual Verification Evidence
