@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 09:38"
+last-updated-utc: "2026-12-31 09:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -84,8 +84,10 @@ time, 100 times, and 97 of the 200 runs failed, with 97 health-check `AddrInUse`
 No other test has the defect. The whole workspace suite was run twice: with default features and
 `127.0.0.1:1313` held (V1c in the evidence), and with all features and the four default ports held,
 TCP `1313`, `1212` and `7070` and UDP `6969` (V1d). Only this test binary failed in both runs. Every other tracker configuration
-under `tests/` sets `[health_check_api]` to port `0`, and the shared `ephemeral*()`
-configurations of `packages/test-helpers` do the same. The shared-resource audit (#2394) could not
+under `tests/` sets the health-check address. It uses port `0`, except in child-process tests that
+need a known port: `cli-configuration`, which tells configuration sources apart by their ports, and
+one `lifecycle-shutdown-policy` test, which gives the tracker a port it holds itself. The shared
+`ephemeral*()` configurations of `packages/test-helpers` use port `0`. The shared-resource audit (#2394) could not
 find the defect: the test was added after it.
 
 ## Scope
