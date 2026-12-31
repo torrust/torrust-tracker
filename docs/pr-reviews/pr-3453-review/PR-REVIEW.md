@@ -75,8 +75,18 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F25 | review-finding:pr-3453-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F26 | review-finding:pr-3453-f26 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F27 | review-finding:pr-3453-f27 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F28 | review-finding:pr-3453-f28 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F29 | review-finding:pr-3453-f29 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3453-f30 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F31 | review-finding:pr-3453-f31 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F32 | review-finding:pr-3453-f32 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F33 | review-finding:pr-3453-f33 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F34 | review-finding:pr-3453-f34 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
+
+A count in a `Current-tree verification` field is the count at the commit that added its row. A later
+commit, for example an entry of the progress log that repeats a phrase, can change it.
 
 ### F1 - The related artifacts name a file that the issue deletes
 
@@ -216,7 +226,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5107813997
 - Concern: the risk said that the start-up warning and the operator guide keep saying that such a listener must be isolated. Section 5 of the operator guide does not say it, and the plan named the guide only for its link.
 - Solution: valid. The scope and T7 add the isolation sentence to section 5 of the guide, and the risk says what is true today.
-- Current-tree verification: `sed -n 151,156p docs/security/operator-guide.md` has no word `isolated`; `grep -c "keep saying" docs/issues/open/3450-per-listener-connection-id-validation/ISSUE.md` prints `0`; `grep -c "isolation sentence" docs/issues/open/3450-per-listener-connection-id-validation/ISSUE.md` prints `4`.
+- Current-tree verification: `sed -n 151,156p docs/security/operator-guide.md` has no word `isolated`; `grep -c "keep saying" docs/issues/open/3450-per-listener-connection-id-validation/ISSUE.md` prints `0`; `grep -c "isolation sentence" docs/issues/open/3450-per-listener-connection-id-validation/ISSUE.md` printed `4` when this row was written, and prints `5` since the progress-log entry of round 3 has the phrase.
 - Resolution reference: docs(issues): [#3450] add the isolation sentence of the operator guide to T7
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108053481
@@ -429,11 +439,103 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#issuecomment-8251960044
 
+### F28 - The audit record lacks the rows of the third review round
+
+- PR number: 3453
+- Source review ID: 6573356387
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108511477
+- Concern: the progress log of the specification named review 6573195393 with nine findings and an inline comment of review 6572830792, while the record ended at F17.
+- Solution: valid when it was posted: the head then had the fixes of round 3 and not yet their audit rows, because the record is committed after the replies and the thread resolutions. The rows F18 to F27 were pushed after it. The thread was resolved by its author before the reply.
+- Current-tree verification: `git show --stat` of the commit that the resolution reference names shows only this record as changed, and the record has the rows F18 to F27 since that commit.
+- Resolution reference: docs(pr-reviews): [#3450] record the review findings F18 to F27 of PR 3453
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108731918
+
+### F29 - The list of additions leaves out two of them and names one review
+
+- PR number: 3453
+- Source review ID: 6573547266
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108673508
+- Concern: the part "Additions after the answers" read as the complete list, but two other parts of the text are younger than the answers: the condition for `disabled`, which the field documentation gives today for all listeners and the specification gives for one, and item 4 of the rule. The relation of the two placement rules as it stands comes from a later review than the one the part named.
+- Solution: valid. The part names the three reviews and has a point for the condition for `disabled`, marked as a weaker condition that needs the maintainer's confirmation, and a point for the fourth part of the rule. The point for the two proposals says which reviews the relation comes from.
+- Current-tree verification: in `docs/issues/open/3450-per-listener-connection-id-validation/ISSUE.md`, the part names the reviews 6572511147, 6573195393 and 6573547266 and has five points; the field documentation in `packages/configuration/src/v3_0_0/udp_tracker_server.rs` says "all listeners are isolated".
+- Resolution reference: docs(issues): [#3450] complete the list of additions and name the three reviews
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108732107
+
+### F30 - The drain budgets are not a case of rule 1
+
+- PR number: 3453
+- Source review ID: 6573547266
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108673518
+- Concern: the text called the drain budgets a case of rule 1. They are related, not equal: the start-up check is `max(H, U) + L < P`, so rule 1 as written would put `udp_request_drain_in_secs` on the listener, and the new ADR would give a reason that the older ADRs do not give.
+- Solution: valid. The two rows are an exception that the older ADRs decided. The new ADR names both ADRs, gives their reasons and does not change their decision. ADR `20261027145446` is a related ADR and a related artifact.
+- Current-tree verification: `grep -c "max(H, U) + L < P" docs/adrs/20261027145446_budget_shutdown_in_two_chained_stages_inside_one_process_deadline.md` prints `1`; the paragraph on `[application.shutdown]` in the specification says "not a case of rule 1".
+- Resolution reference: docs(issues): [#3450] call the verdict for the drain budgets an exception of the older ADRs
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108732342
+
+### F31 - The tie-break does not put `core.private` where the table has it
+
+- PR number: 3453
+- Source review ID: 6573547266
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108673524
+- Concern: the tie-break made it a listener setting whether one listener applies a check to its own requests. The HTTP listeners read `core.private` for such a check, so the rule as written did not keep it global, and the ADR would hold a rule that does not produce its own table.
+- Solution: valid. Rule 1 decides first: a setting that must have one value for the whole tracker is global, also when a listener applies it, with private and listed mode as the case. Rule 2 then decides only whether a listener uses a shared service, and a third bullet says why `connection_id_validation` needs no single value.
+- Current-tree verification: `authenticate` in `packages/http-core/src/services/announce.rs` tests `self.core_config.private`; `should_start_udp_tracker_services` in `src/app.rs` requires `!config.core.private`; `docs/architecture/tracker-instance-architecture.md` has "must have one meaning" in the row for private mode.
+- Resolution reference: docs(issues): [#3450] let rule 1 decide first, for private and listed mode
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108732551
+
+### F32 - AC8 cannot pass once the test of AC5 exists
+
+- PR number: 3453
+- Source review ID: 6573547266
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108673527
+- Concern: the command of AC8 will find the test that AC5 adds, and no exception covered it. It also finds `src/bootstrap/jobs/udp_tracker_server.rs`, a job module of the same name that is neither the section nor the struct; the matches in the specification of #3295 and in the inventory of #2387 name that module, so those files needed no exception.
+- Solution: valid. AC8 excepts the test of AC5, says that the job module is something else and that its matches do not count, and no longer excepts those two files.
+- Current-tree verification: `git grep -n "udp_tracker_server\b" -- docs/issues/open/3295-2411-remove-udp-ip-ban docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md` finds four lines, all with the path of the job module; `src/bootstrap/jobs/udp_tracker_server.rs` exists.
+- Resolution reference: docs(issues): [#3450] except the test of AC5 in AC8 and set the job module apart
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#discussion_r5108732809
+
+### F33 - A count in the row of F11 is no longer the count of the tree
+
+- PR number: 3453
+- Source review ID: 6573547266
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3453#pullrequestreview-6573547266
+- Concern: the row of F11 says that a search for "isolation sentence" prints `4`. It prints `5` since the progress-log entry of round 3 has the phrase.
+- Solution: valid. The row of F11 names both counts. A note above the detail entries says that a count is the count at the commit that added its row, because later entries of the progress log can repeat a phrase.
+- Current-tree verification: the note is the first paragraph under "Finding Details" of this record, and the `Current-tree verification` of F11 has `4` and `5`.
+- Resolution reference: docs(pr-reviews): [#3450] record the review findings F28 to F34 of PR 3453
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#issuecomment-8252776127
+
+### F34 - The description of the pull request says 17 findings
+
+- PR number: 3453
+- Source review ID: 6573547266
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3453#pullrequestreview-6573547266
+- Concern: the summary that CodeRabbit writes into the description said that the record documents 17 findings, while it had 27. The merge copies the description into the merge commit.
+- Solution: valid. The fix is outside the tree: the description was edited and the summary has no number.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3453 --jq .body | grep -c "17 findings"` printed `0` after the edit.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3453#issuecomment-8252776127
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3453#issuecomment-8252776127
+
 ## Processing Log
 
 - 2026-12-30 18:10 UTC - Started audit. Review 6564296745 by `coderabbitai[bot]` holds two inline findings, F1 and F2, and one in its body, F3. The summary comment 8229835722 of `greptile-apps[bot]` says that it found no actionable issue, and the CodeRabbit comment 8229792956 is a summary with no request, so neither has a row. Review 6564258577 by `claude[bot]` was not processed; the maintainer was told of it. The three fixes were pushed, F1 and F2 were answered on their threads and F3 in a comment on the pull request, before this entry was written. The thread of F1 was already resolved when it was read after the reply; the thread of F2 was resolved by the author. A refresh of the threads shows none unresolved.
 - 2026-12-31 09:57 UTC - Review 6572511147 by `da2ce7` (approval with findings, at the head of round 1, the commit "docs(pr-reviews): [#3450] record the review findings F1 to F3 of PR 3453") holds eight inline findings, F4 to F11, and six in its body, F12 to F17: four nits and two suggestions. All were valid against the current tree. The fifteen commits of the round (one for each finding, and one for the progress log of the specification) were pushed in one push; then F4 to F11 were answered on their threads and F12 to F17 in the comment 8250714076 on the pull request, and the eight threads were resolved by the author, all before this entry was written. A refresh of the threads shows none unresolved. The push made two `ACK` comments on that head stale, of `da2ce7` and of `josecelano`; the report of this round to the maintainer says so. Correction of the entry of 2026-12-30 18:10 UTC: it says that the author resolved the thread of F2; GitHub shows `coderabbitai[bot]` as `resolvedBy` for the threads of F1 and F2.
 - 2026-12-31 10:55 UTC - Review 6573195393 by `da2ce7` (a second approval with findings) holds four inline findings, F19 to F22, and five in its body, F23 to F27: four nits and one suggestion. The inline comment 5108075783 of `greptile-apps[bot]` (review 6572830792) is F18; it was posted two minutes after the replies of round 2 and before the commit that added F4 to F17, it was not read in round 2, and its thread was resolved by its author. All ten were valid. The nine commits of the round (one for each of F19 to F21 and F23 to F27, and one for the progress log of the specification) were pushed in one push; then F18 to F22 were answered on their threads and F23 to F27 in the comment 8251960044 on the pull request, and the four threads of `da2ce7` were resolved by the author, all before this entry was written. The thread of F22 was resolved before the push of the commit that adds the row of F18, because this record is committed after the resolutions. A refresh of the threads shows fifteen, none unresolved. The push made the `ACK` comment of `da2ce7` on the head of round 2 stale; the report of this round to the maintainer says so.
+- 2026-12-31 11:33 UTC - Review 6573547266 by `da2ce7` (a third approval with findings) holds four inline findings, F29 to F32, and two nits in its body, F33 and F34. The inline comment 5108511477 of `coderabbitai[bot]` (review 6573356387) is F28; it was posted seventeen seconds before the push of the rows that it asks for, and its thread was resolved by its author. All seven were valid. The five commits of the round (one for each of F29 to F32, and one for the progress log of the specification) were pushed in one push; the description of the pull request was edited for F34; then F28 to F32 were answered on their threads and F33 and F34 in the comment 8252776127 on the pull request, and the four threads of `da2ce7` were resolved by the author, all before this entry was written. A refresh of the threads shows twenty, none unresolved. The push made the `ACK` comment of `da2ce7` on the head of round 3 stale; the report of this round to the maintainer says so. This is the fourth round of fixes.
 
 ## Completion Rules
 
