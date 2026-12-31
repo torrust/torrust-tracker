@@ -52,6 +52,8 @@ Round 2, on the head `chore: [#3405] merge develop into the private mode branch`
 
 Round 3, on the head `docs(pr-reviews): [#3405] record the second review round of PR 3432`: review 6572526625 of `da2ce7`, changes requested (two inline findings, F3 and F4, and four in the body, F5 to F8; all valid).
 
+Round 4, on the head `docs(pr-reviews): [#3405] record the third review round of PR 3432`: review 6572861075 of `da2ce7`, approved (four findings in the body, F9 to F12; none blocks, all valid).
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3432-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
@@ -62,6 +64,10 @@ Round 3, on the head `docs(pr-reviews): [#3405] record the second review round o
 | F6 | review-finding:pr-3432-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F7 | review-finding:pr-3432-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F8 | review-finding:pr-3432-f8 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3432-f9 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3432-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3432-f11 | da2ce7 | Nit | link-integrity | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F12 | review-finding:pr-3432-f12 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -169,12 +175,65 @@ Round 3, on the head `docs(pr-reviews): [#3405] record the second review round o
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250370007
 
+### F9 - The control test notices only the start line of the health check API
+
+- PR number: 3432
+- Source review ID: 6572861075
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#pullrequestreview-6572861075
+- Concern: The fixture already waits for the `Started on` line of the health check API, so the assertion cannot fail on its own, and the fixture has no UDP tracker. Require a match for each started service, UDP included.
+- Solution: The test starts the fixture with a UDP tracker and requires the `Started on:` record of the UDP tracker, the HTTP tracker and the health check API.
+- Current-tree verification: With a prefix added to the start line of the UDP tracker, `cargo test --test cli-configuration recognizes` failed with `no record matches the started listener of UDP TRACKER`; with the file restored it passes.
+- Resolution reference: test(tracker): [#3405] require the start record of every service of a normal start
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250969886
+
+### F10 - A fixture comment is no longer true
+
+- PR number: 3432
+- Source review ID: 6572861075
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#pullrequestreview-6572861075
+- Concern: A comment in `tests/common/native_tracker/command.rs` says that the configuration binary always supplies explicit sources, and the control test uses the default fixture.
+- Solution: The control test supplies explicit sources, so the comment is true again. The same comment in `mod.rs` is restored.
+- Current-tree verification: `grep -rc "NativeTracker::start()" tests/configuration` prints `0` for every file.
+- Resolution reference: test(tracker): [#3405] require the start record of every service of a normal start
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250969886
+
+### F11 - The EPIC 2411 cites moved lines
+
+- PR number: 3432
+- Source review ID: 6572861075
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#pullrequestreview-6572861075
+- Concern: The EPIC cites lines 80 and 84 of `packages/configuration/src/v3_0_0/core.rs`; this change moved them to 83 and 87.
+- Solution: It cites lines 83 and 87.
+- Current-tree verification: Line 83 of the file is `default_inactive_peer_cleanup_interval` and line 87 is `default_listed`.
+- Resolution reference: docs(issues): [#3405] update the moved lines and the dates of the two EPICs
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250969886
+
+### F12 - The edited EPICs keep their old date
+
+- PR number: 3432
+- Source review ID: 6572861075
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3432#pullrequestreview-6572861075
+- Concern: The EPICs #2411 and #2993 were edited and keep `last-updated-utc` of 2026-12-28.
+- Solution: Both have the date of the edit.
+- Current-tree verification: `grep -h last-updated-utc` on the two files prints 2026-12-31 for each.
+- Resolution reference: docs(issues): [#3405] update the moved lines and the dates of the two EPICs
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3432#issuecomment-8250969886
+
 ## Processing Log
 
 - 2026-12-29 15:47 UTC - Started audit before the first reply. Review 6547322247 by `coderabbitai[bot]` has one finding in its body (F1), valid.
 - 2026-12-29 15:51 UTC - After the push of the fix, replied to F1 in the pull request conversation. It has no thread to resolve.
 - 2026-12-30 13:09 UTC - Review 6560579765 by `coderabbitai[bot]` has one inline finding (F2), valid. After the push of the fix, replied in its thread and resolved it.
 - 2026-12-31 09:40 UTC - Review 6572526625 by `da2ce7` has six findings (F3 to F8), all valid. After the push of the fixes, replied to F3 and F4 in their threads and to F5 to F8 in one comment of the pull request, and corrected the pull request description.
+- 2026-12-31 10:08 UTC - Review 6572861075 by `da2ce7` approves and has four findings (F9 to F12), all valid. After the push of the fixes, replied to them in one comment of the pull request.
 
 ## Completion Rules
 
