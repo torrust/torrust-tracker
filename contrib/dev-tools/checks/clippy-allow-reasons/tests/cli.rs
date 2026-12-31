@@ -415,7 +415,11 @@ fn it_should_report_the_stdout_of_a_failed_fixture_git_command() {
     let workspace = FixtureRepository::new();
 
     // Git explains an empty commit on its stdout.
-    let error = try_git(workspace.path(), &["commit", "--message", "Empty commit"]).unwrap_err();
+    let error = try_git(
+        workspace.path(),
+        &["-c", "core.hooksPath=/dev/null", "commit", "--message", "Empty commit"],
+    )
+    .unwrap_err();
 
     assert!(error.contains("nothing to commit"), "{error}");
 }
