@@ -131,8 +131,9 @@ It is a breaking configuration change. The maintainer wants it before the 4.0.0 
 #### Additions after the answers
 
 The table has the answers as the maintainer gave them on 2026-12-30. The points below were added
-on 2026-12-31 by the author of this specification, from the review 6572511147 of PR #3453 by
-`da2ce7`. They are not answers of the maintainer, and he has not confirmed them in a session.
+on 2026-12-31 by the author of this specification, from the reviews 6572511147, 6573195393 and
+6573547266 of PR #3453 by `da2ce7`. They are not answers of the maintainer, and he has not
+confirmed them in a session.
 
 - **To D4, a fact.** Only the override of the option alone is lost. An environment variable can
   still replace the whole list (`TORRUST_TRACKER_CONFIG_OVERRIDE_UDP_TRACKERS` with an inline list
@@ -142,9 +143,19 @@ on 2026-12-31 by the author of this specification, from the review 6572511147 of
   "Consequences for per-listener configuration", and the first "Negative" consequence of the
   shared-services ADR, which repeats the same rule (per-listener policies that interact with
   shared services must be global). A partly superseded ADR has to name what is replaced.
-- **To D5, two proposals.** The verdict `Global` for the two drain budgets, and the relation of
-  the new rule to the placement rule of the architecture document, both in
-  [The rule for the ADR](#the-rule-for-the-adr).
+- **The condition for `disabled`, a relaxed security condition.** The documentation of the field
+  allows `disabled` today only where all listeners are isolated through external network
+  controls. This specification allows it where that one listener is isolated, in
+  [What a `disabled` listener still shares](#what-a-disabled-listener-still-shares) and in AC3.
+  The documentation of the enum already says it this way, but for the field it is a weaker
+  condition, and it is the addition that most needs the maintainer's confirmation.
+- **To D5, a part of the ADR.** D5 gives the scope of the ADR as the rule and a table. The rule
+  now has a fourth part, the effect on shared data, which AC1 requires.
+- **To D5, two proposals.** The verdict `Global` for the two drain budgets, as an exception that
+  two older ADRs decided, and the relation of the new rule to the placement rule of the
+  architecture document, both in [The rule for the ADR](#the-rule-for-the-adr). The relation as it
+  stands (rule 1 first, rule 2 for the use of a shared service, the precedent and its row in the
+  architecture section) comes from the reviews 6573195393 and 6573547266.
 
 ### Order with other work
 
