@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 10:36"
+last-updated-utc: "2026-12-31 10:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -91,7 +91,8 @@ One question decides where a piece of information goes:
 - A person who runs the console client `tracker_client` is a user of that tool, not of the tracker.
   A visible change of the tool goes in its own README, `console/tracker-client/README.md`, which
   already lists breaking changes, and moves with the tool when it gets its own repository. The
-  release notes of the tracker have one fragment that links to that README, not one per change.
+  release notes of the tracker have one fragment that links to that README, not one per change. It
+  takes the number of EPIC #2758, which owns the breaking changes of the tool.
 - A change is **visible** when it changes something one of those users reads, writes or relies
   on: a configuration key, its default or its validation; a command-line argument or an exit code;
   a log line or field covered by the logging convention; a response, a status code or a field of
@@ -170,7 +171,7 @@ Notes on the decisions:
 - **D2, a change without an issue.** Some visible changes have no issue, for example a security fix
   disclosed by its pull request (#3294) or a raise of the MSRV in a routine dependency update. Their
   fragment takes the number of the pull request, and its author adds it once the pull request is
-  open. GitHub numbers issues and pull requests in one sequence, so two fragments cannot collide.
+  open, and then names it in the description. GitHub numbers issues and pull requests in one sequence, so two fragments cannot collide.
 - **D5, the specification marker.** The need for a release note is a section "Release notes" of the
   body of the issue specification, not a frontmatter field, for the same reason. It has one of three
   forms: "not needed", with the reason; "needed, not written yet"; or the file name of the fragment.
@@ -244,11 +245,12 @@ Review steps, written in the skills:
 | `review-pr`                              | For the specification of a subissue, ask whether its release differs from its EPIC's, so that it needs its own roadmap row.                   | Subissue 2    |
 | `implement-task`                         | Write the fragment in the implementation pull request, and update the owning guide.                                                           | Subissue 4    |
 | `structured-runtime-logging`             | For a visible log change, keep the entry in `docs/logging.md` and add a fragment that only links to it.                                       | Subissue 4    |
-| `open-pull-request`                      | Say in the pull request body which fragment the pull request adds, or that none is needed.                                                    | Subissue 4    |
+| `update-dependencies`                    | When the update raises the MSRV, or its author finds another visible change, add the fragment under the number of the pull request once it is open. The description template asks for it. | Subissue 4    |
+| `open-pull-request`                      | Say in the pull request body which fragment the pull request adds, or that none is needed. When the fragment takes the number of the pull request, add both right after opening it.                                                    | Subissue 4    |
 | `review-pr`, `review-task`               | Ask whether the diff changes something a user can see while the specification says that no note is needed. Only a reviewer can judge this.    | Subissue 4    |
 | `cleanup-completed-issues`               | Before archiving, confirm that the fragment exists and that the roadmap row is still right. When an older specification has no "Release notes" section, write it from the diff of the merged change, not from its title: for a visible change, name its fragment, or add the fragment in the same pull request when it does not exist yet.                                                   | Subissue 5    |
 | `commit-changes`, `open-pull-request`    | Mark a breaking change with `!` in the commit subject and in the pull request title, which stays a single line, and with a `BREAKING CHANGE` footer in the commit message only. | Subissue 6    |
-| `release-new-version`                    | Assemble the notes, generate the changelog, and move the roadmap to the next release.                                                         | Subissues 2, 4, 6 |
+| `release-new-version`                    | Confirm that every raise of the MSRV that step 1 of the process lists has its fragment, assemble the notes, generate the changelog, and move the roadmap to the next release.                                                         | Subissues 2, 4, 6 |
 
 ## Subissues
 
@@ -262,7 +264,7 @@ maintainer schedules it.
 | 1     | #[To be assigned] - ADR and placement rule for the release documents   | Not drafted | TODO   | Documentation only. Everything else depends on it.                                                |
 | 2     | #[To be assigned] - Release roadmap with the current work              | Not drafted | TODO   | After 1. Documentation, three skills, two templates, the release process.                         |
 | 3     | #[To be assigned] - Check the roadmap                                  | Not drafted | TODO   | After 2. Code. Needs the exception of D9 recorded in EPIC #2003.                                  |
-| 4     | #[To be assigned] - Release-note fragments and their review steps      | Not drafted | TODO   | After 1. Documentation, one template, seven skills, the release process.                          |
+| 4     | #[To be assigned] - Release-note fragments and their review steps      | Not drafted | TODO   | After 1. Documentation, two templates, eight skills, the release process.                          |
 | 5     | #[To be assigned] - Check the release notes                            | Not drafted | TODO   | After 4 and after issue #3374. Code.                                                              |
 | 6     | #[To be assigned] - Generate the changelog when a release is cut       | Not drafted | TODO   | After 1. Tool configuration, three skills, the release process.                                   |
 | 7     | #[To be assigned] - Backfill the release notes of v4.0.0               | Not drafted | TODO   | After 4. May be split by area when its specification is drafted. G6 checks its fragments once 5 is merged. |
@@ -277,7 +279,9 @@ maintainer schedules it.
   error-texts ADR, as the `create-adr` skill says an accepted ADR is amended. The amendment keeps
   both halves of the ADR's rule: the pull request that changes a text still lists the old and the
   new one in its description, before and after the fragments exist, and the release notes summarize
-  them, from subissue 4 on through a fragment.
+  them, from subissue 4 on through a fragment. Also one prerequisite in the specification of #2583:
+  subissue 8 is approved before the first crate is published, so that whoever starts the publication
+  reads it there.
 - **Skills:** none.
 - **Checks:** none.
 
@@ -316,7 +320,9 @@ maintainer schedules it.
   security fix or upgrade step; issue or pull request; what changed; what to do; link to the owning
   guide), and the header that says the
   notes are incomplete until the release is cut; the "Release notes" section of
-  `docs/templates/ISSUE.md`; the step of `docs/release-process/tracker.md` that assembles the
+  `docs/templates/ISSUE.md`; the question about the fragment in
+  `docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md`; the step of `docs/release-process/tracker.md` that
+  confirms that every raise of the MSRV listed in its step 1 has a fragment, and the one that assembles the
   fragments into the body of the GitHub release and into `docs/releases/v4.0.0/release-notes.md`.
   The fragment of issue #3295 is the first example of the form: two removed configuration keys, four statistics
   of API v1 that are always `0`, and no reply to an invalid UDP connection ID under `strict`.
@@ -327,7 +333,7 @@ maintainer schedules it.
   a correction is made in the file first. The fragments stay as the record of the source and are not
   edited any more.
 - **Skills:** `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task`,
-  `structured-runtime-logging`, `release-new-version`.
+  `structured-runtime-logging`, `update-dependencies`, `release-new-version`.
 - **Checks:** none; they are subissue 5.
 - **Constraint:** `docs/logging.md` and the configuration migration guide stay the owners of
   their detail. The section "Changes in 4.0.0" of `docs/logging.md` is not moved. Section 8 of the
@@ -364,7 +370,8 @@ maintainer schedules it.
   specifications that say "breaking", and one pass over the titles and the descriptions of the
   merged `feat`, `fix` and breaking pull requests. The descriptions are read too, because a title
   can hide a visible change: #3425 reads as a dependency migration. They also hold the lists of
-  changed error texts.
+  changed error texts. The raises of the MSRV have `chore` titles, so that pass misses them: the
+  command in step 1 of `docs/release-process/tracker.md` lists them.
 - **Skills:** none.
 - **Checks:** G6 covers the fragments it adds, once subissue 5 is merged. G6 reads the whole folder, so
   this subissue does not have to wait for it.
@@ -394,7 +401,8 @@ The order of the table is the default order, one subissue at a time:
 
 - Subissues 2, 4 and 6 each need only subissue 1, but they edit the same skills
   (`create-issue`, `open-pull-request`, `release-new-version`) and
-  `docs/release-process/tracker.md`, so they do not run in parallel.
+  `docs/release-process/tracker.md`, so they do not run in parallel. Subissues 2 and 4 also both
+  edit `review-pr`.
 - A subissue that edits a skill or a template does not start while an issue of EPIC #2003 is in
   progress on the same file (#3374, #2969, #2980, #2503, #2982). The coordinator checks this
   before proposing each subissue.
@@ -474,7 +482,7 @@ the date of the decision when that is another day. No time is later than the com
 
 - [ ] AC1: An accepted ADR records the three documents, the placement rule and decisions D1 to D5, and the error-texts ADR no longer says that the tracker keeps no changelog.
 - [ ] AC2: `docs/releases/roadmap.md` covers every specification in `docs/issues/open/` and `docs/issues/drafts/` with a row, its own or its EPIC's, within the limits stated in [Guardrails](#guardrails), and checks G1 to G3 fail in the pre-commit hook and in CI when one is missing or malformed.
-- [ ] AC3: The issue template has the "Release notes" section, and `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task`, `structured-runtime-logging` and `cleanup-completed-issues` have the review steps of [Guardrails](#guardrails).
+- [ ] AC3: The issue template has the "Release notes" section, and `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task`, `structured-runtime-logging`, `update-dependencies` and `cleanup-completed-issues` have the review steps of [Guardrails](#guardrails).
 - [ ] AC4: Checks G4 to G6 fail in the pre-commit hook and in CI on a missing section in an added specification, a missing section or fragment at archive time, and a malformed fragment.
 - [ ] AC5: `docs/releases/v4.0.0/notes/` has the fragments of the visible changes merged since `v3.0.0`, with a coverage record of the sources read.
 - [ ] AC6: The release process and the `release-new-version` skill say how to assemble the release notes, how to generate `CHANGELOG.md` and how to move the roadmap to the next release, and a trial changelog of `v3.0.0..develop` is recorded as evidence.
