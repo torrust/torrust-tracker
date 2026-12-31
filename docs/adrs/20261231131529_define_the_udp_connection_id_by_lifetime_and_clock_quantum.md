@@ -52,7 +52,7 @@ clock quantum $`q`$, determine its behavior, and the properties below follow fro
   or an ID replayed from another address, is accepted. The bound depends on $`L`$, $`q`$, the number of
   requests and the strength of the two primitives.
 - **Live reconfiguration.** $`L`$ can change while the tracker runs, without a new key. The new
-  value applies at once, also to IDs that are already issued.
+  value applies at once, also to issued IDs whose key the tracker still holds.
 - **Key rotation in bounded epochs.** The key changes after a bounded number of operations. The IDs
   that clients already hold keep their full lifetime, provided that rotations keep the required
   distance.
@@ -76,8 +76,10 @@ when it is implemented; this ADR changes no code.
    quantum, with $`0 < q \le L`$. An ID carries the tick in which it was issued, and it is accepted
    while that tick is at most $`W = \lceil L / q \rceil`$ ticks old. The configuration option
    `cookie_lifetime` is $`L`$. If it changes while the tracker runs, the new value applies at once
-   to every ID, also to those already issued (Proposition 1). After a decrease, an ID issued earlier
-   is guaranteed only the new lifetime, counted from the moment of issue.
+   to every ID whose key the tracker still holds, also to those already issued (Proposition 1).
+   After a decrease, an ID issued earlier is guaranteed only the new lifetime, counted from the
+   moment of issue. An increase can make an expired ID valid again, but not when a key rotation has
+   already discarded its key (Section 7.2).
 2. **Time is a count of ticks on a monotonic clock** that starts with the process (Section 2). A
    tick is an integer, and at most $`W + 1`$ ticks are accepted at any moment.
 3. **The client address enters through a keyed cryptographic PRF** over a canonical encoding of IP
@@ -153,7 +155,7 @@ This ADR leaves these choices open:
 #### Positive
 
 - `cookie_lifetime` is a guaranteed minimum: while the tracker runs and the setting is not lowered,
-  a client can use an ID for at least that long.
+  a client can use an ID for at least the lifetime that was set when the ID was issued.
 - The forgery bound can be recomputed for any parameters, and the cost of a finer quantum is known:
   half the quantum costs one bit.
 - The lifetime can change while the tracker runs, and with key rotation the number of operations
@@ -177,6 +179,9 @@ This ADR leaves these choices open:
 - A decrease of `cookie_lifetime` while the tracker runs also shortens the life of the IDs that
   clients already hold. An ID that is too old for the new value expires at once, and its client has
   to connect again.
+- An increase of `cookie_lifetime` does not bring back every expired ID. When the previous key is
+  discarded after a rotation, the IDs that were issued under it stay invalid. The rotation limits of
+  Section 7.1 depend on the lifetime, so they have to hold for the new value too.
 - A `cookie_lifetime` shorter than the quantum is not a valid configuration.
 - Ticks of a monotonic clock have a meaning only inside one process. Several processes that share
   keys need synchronized ticks and a skew tolerance (Section 8.3).
