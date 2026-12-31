@@ -55,7 +55,8 @@ to the same section, for the same reason.
 Issue [#3295](../../open/3295-2411-remove-udp-ip-ban/ISSUE.md) removes the ban service and the
 two other keys of the section (`max_connection_id_errors_per_ip`,
 `ip_bans_reset_interval_in_secs`). After it, `connection_id_validation` is the only key left in
-`[udp_tracker_server]`, and nothing that it controls is shared between listeners.
+`[udp_tracker_server]`, and no service that it controls is shared between listeners. The swarm
+stays shared: see [What a `disabled` listener still shares](#what-a-disabled-listener-still-shares).
 
 The maintainer decided on 2026-12-30 to move the option to each listener and to record the rule.
 His view is that the option should have been per listener even while the ban service existed: each
@@ -83,6 +84,27 @@ Read at `develop` commit `7b94e011a`, before the implementation of #3295 is merg
   the configuration package. That stays as it is.
 - `packages/udp-server/src/testing/environment.rs` reads the policy from a `UdpTrackerServer`
   value.
+
+### What a `disabled` listener still shares
+
+Without the check, a UDP listener takes the source address of the datagram as the address of the
+peer (`AnnounceService::handle_announce` in `packages/udp-core/src/services/announce.rs`), and
+`src/container.rs` builds one tracker core for all listeners. A sender with a forged source address
+can therefore put a third party into the swarm that the `strict` UDP listeners and the HTTP
+listeners also serve. The check of a `strict` listener itself is not weakened.
+
+This is true today for every UDP listener when the global option is `disabled`. After the move it
+is true for a tracker that has one `disabled` listener, so the specification names it in three
+places: the ADR (T2), the documentation of the field (T3) and the risks below.
+
+The documentation of the field allows `disabled` today only "on deployments where all listeners
+are isolated through external network controls". That sentence cannot move to `UdpTracker`
+unchanged. After the move the documentation of the field says:
+
+- nothing about a global setting or the ban service;
+- that `disabled` is only for a listener that is isolated through external network controls;
+- that the announces which such a listener accepts from forged addresses put those addresses into
+  the swarm that every other listener of the tracker serves.
 
 ### Decisions
 
@@ -123,7 +145,11 @@ The ADR (T2) records:
    same one. Only the settings of the service itself are global.
 3. **The known cost (D4).** An environment variable cannot override a key of a list item, so a
    setting that moves to an instance loses its environment override.
-4. **The verdicts (D5)**, in this table. The author of the ADR checks each row against the code.
+4. **The effect on shared data.** A setting of one instance can still change data that the
+   instances share. The ADR names the case of this option: a `disabled` listener writes peers with
+   unproven addresses into the shared swarm (see
+   [What a `disabled` listener still shares](#what-a-disabled-listener-still-shares)).
+5. **The verdicts (D5)**, in this table. The author of the ADR checks each row against the code.
 
 | Setting                                                                  | Verdict                                                           |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
@@ -149,7 +175,9 @@ default with a per-instance override; and a custom error for a moved key.
 - An amendment of the ADR that #3295 adds, if it says that the option stays global and that a
   follow-up moves it.
 - The v3 configuration schema: the field `connection_id_validation` on `UdpTracker`, with the
-  default `strict`; the enum in `udp_tracker.rs`; no `UdpTrackerServer` struct, no
+  default `strict` and the field documentation of
+  [What a `disabled` listener still shares](#what-a-disabled-listener-still-shares); the enum in
+  `udp_tracker.rs`; no `UdpTrackerServer` struct, no
   `udp_tracker_server` field of `Configuration`, and no `udp_tracker_server.rs` file.
 - `src/app.rs`: each UDP listener starts with the value of its own configuration.
 - `packages/udp-server/src/testing/environment.rs` and the tests, the benchmark and the example
@@ -218,7 +246,7 @@ T3 and T4 are one commit.
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | TODO   | Check the precondition and this specification     | The implementation pull request of #3295 is merged. The facts of "What the code does today" and the "In Scope" list are compared with `develop`; differences are recorded in the progress log, and a change of scope goes through a spec-only PR.     |
 | T2  | TODO   | Write the ADR                                     | The root ADR with the rule, the verdict table, the known cost and the alternatives; its index row; `Status: Partly superseded by` on the shared-services ADR; the amendment of the #3295 ADR if it applies. Depends on T1.                          |
-| T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the configuration tests of the verification plan. Depends on T1.                  |
+| T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function and the new field documentation; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the configuration tests of the verification plan. Depends on T1.                  |
 | T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the benchmark, the example and the contract tests no longer use `UdpTrackerServer`. Same commit as T3.                                                           |
 | T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
 | T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` and `manual-torrent-cleanup-e2e`; every default file still loads. Depends on T3.                                                                                                                         |
@@ -382,7 +410,10 @@ Notes:
 - **A second breaking change if a server-wide UDP setting appears later (D2).** The section would
   be added again. That is an addition, not a break.
 - **A tracker can now have a `disabled` listener next to `strict` ones.** That is the purpose, but
-  the `disabled` listener answers senders whose address nothing has proven. The start-up warning
+  the `disabled` listener answers senders whose address nothing has proven, and it writes those
+  addresses as peers into the swarm that the `strict` UDP listeners and the HTTP listeners serve
+  (see [What a `disabled` listener still shares](#what-a-disabled-listener-still-shares)). The
+  check of a `strict` listener is not weakened. The start-up warning
   and the operator guide keep saying that such a listener must be isolated.
 - **The A10 sub-issue of EPIC #2411 must start from the per-listener option.** T8 records the
   order in the EPIC.
