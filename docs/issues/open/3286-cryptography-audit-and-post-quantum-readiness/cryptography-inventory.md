@@ -37,7 +37,8 @@ Row 7 describes the tracker after the audit. It selects the explicit-tick
 MAC in the [ID package](../../../../packages/udp-connection-id/README.md).
 The OS supplies one random 256-bit key per process. Restart resets the clock
 and key. The longest lifetime and shared quantum fix the tick width
-and leave 48 to 63 tag bits.
+and leave 48 to 63 tag bits with the default minimum. The configured
+minimum can move the lower boundary.
 Verification evaluates one HMAC and compares in constant time. The package
 also provides the LRW and bucketed MAC constructions for other callers.
 

@@ -25,7 +25,7 @@ configuration before loading it with the active runtime.
 | No logging style option      | `[logging] trace_style`                                          | #889     | DONE   |
 | `threshold`                  | `trace_filter`                                                   | #889     | DONE   |
 | No connection ID policy      | `[udp_tracker_server] connection_id_validation`                  | #1136    | DONE   |
-| `cookie_lifetime`            | `[[udp_trackers]] cookie_lifetime` (1 to 65,535 ticks)          | Step 6   | DONE   |
+| `cookie_lifetime`            | `[[udp_trackers]] cookie_lifetime` (shared tag policy)          | Step 6   | DONE   |
 | Hardcoded IP bans interval   | `[udp_tracker_server] ip_bans_reset_interval_in_secs`            | #1453    | Active |
 | Per-listener UDP error limit | `[udp_tracker_server] max_connection_id_errors_per_ip`           | #2083    | Active |
 | Flat `[core.database]`       | Database enum with per-driver config                             | #1490    | DONE   |
@@ -229,6 +229,7 @@ v2 behaviour).
 # v3 — explicit policy (optional)
 [udp_tracker_server]
 connection_id_validation = "strict"
+connection_id_minimum_tag_bits = 48
 connection_id_quantum_in_ms = 1000
 ```
 
@@ -252,8 +253,8 @@ and another at 120 seconds, set `connection_id_quantum_in_ms = 500` and
 check the longest listener again. Restart after changing the quantum.
 Outstanding IDs expire when the process replaces the key.
 
-Round each lifetime up to ticks, W = ceil(L / q). Each W must be at most
-65,535 and L must be at least q. An ID is valid from its issue tick through
+Round each lifetime up to ticks, W = ceil(L / q). Each L must cover at least q.
+An ID is valid from its issue tick through
 age W inclusive. Its validity lasts more than W × q and at most (W + 1) × q.
 Choose a smaller quantum to reduce the variation in expiry time.
 
@@ -263,9 +264,16 @@ the ID. These bits are visible. The remaining 64 − b bits authenticate the
 full tick, IP address and UDP port with HMAC-SHA-256. Every socket uses the
 same layout, including sockets with shorter windows.
 
+Set `connection_id_minimum_tag_bits` in `[udp_tracker_server]` to an integer
+from 1 through 63. Omission keeps the previous 48-bit minimum. At least one
+tick bit is needed even when L equals q. For a requested minimum m, the
+largest permitted W is 2^(64 − m) − 1. The default reserves at least 48 bits
+to authenticate each ID across all listeners. Startup fails if the shared
+layout leaves fewer. The following table uses that default.
+
 | Longest lifetime | Quantum | Ticks | Tick bits | Tag bits | Largest lifetime in this layout |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 120 s | 1 ms | 120,000 | 17 | 47 | Rejected |
+| 120 s | 1 ms | 120,000 | 17 | 47 | Rejected at 48 |
 | 120 s | 2 ms | 60,000 | 16 | 48 | 131.07 s |
 | 120 s | 10 ms | 12,000 | 14 | 50 | 163.83 s |
 | 120 s | 250 ms | 480 | 9 | 55 | 127.75 s |
@@ -276,15 +284,21 @@ same layout, including sockets with shorter windows.
 | 65,535 s | 1 s | 65,535 | 16 | 48 | 65,535 s |
 | 131,070 s | 2 s | 65,535 | 16 | 48 | 131,070 s |
 
+The cut moves with the minimum. At 47 bits, 120 seconds with a 1 ms quantum
+fits in 17 tick bits. At 58 bits, the default 120 seconds with 1 s ticks
+fails because only 57 bits remain. Shorten the longest lifetime, increase the
+quantum within the shortest listener or lower the minimum. Lowering the
+minimum allows shorter tags. Each bit lost doubles the ideal chance per guess.
+
 When changing a listener on the running service, stay within the last column.
 Crossing it requires a restart and invalidates outstanding IDs. Increasing the
-window can make an expired ID valid again. Check `connection_id_quantum_in_ms`, `tick_bits` and `tag_bits`
+window can make an expired ID valid again. Check `connection_id_minimum_tag_bits`,
+`connection_id_quantum_in_ms`, `tick_bits` and `tag_bits`
 in the startup log. Verification costs one MAC regardless of lifetime.
 
 Assuming HMAC behaves as a pseudorandom function, each new guess has at most
 one chance in 2 to the power of the tag length in the ideal model. Keeping
 at least 48 bits limits a billion guesses to less than one chance in 280,000.
-Shorten windows above 65,535 ticks or increase q within the shortest lifetime.
 Keep upstream traffic limits in place to bound the number of guesses.
 
 ## Step 7: Configure IP bans reset interval
@@ -611,6 +625,7 @@ path = "/var/lib/torrust/tracker/database/sqlite3.db"
 
 [udp_tracker_server]
 connection_id_validation = "strict"
+connection_id_minimum_tag_bits = 48
 connection_id_quantum_in_ms = 1000
 ip_bans_reset_interval_in_secs = 86400
 max_connection_id_errors_per_ip = 10
@@ -665,7 +680,7 @@ Use this checklist to verify your configuration is ready for v3:
 - [ ] `trace_style` added to `[logging]` (optional, defaults to `"json"`)
 - [ ] `public_url` added to trackers and API (optional, recommended for reverse proxies)
 - [ ] `connection_id_validation` reviewed in `[udp_tracker_server]` (optional, defaults to `"strict"`)
-- [ ] Every UDP lifetime covers the shared quantum and rounds up to at most 65,535 ticks. Check the shared tag width in Step 6.
+- [ ] Every UDP lifetime covers the quantum and the shared tag meets `connection_id_minimum_tag_bits` (default 48). See Step 6.
 - [ ] `ip_bans_reset_interval_in_secs` reviewed in `[udp_tracker_server]` (optional, defaults to `86400`)
 - [ ] `use_ip_from_query_string` left disabled unless client-supplied peer IPs are trusted
 - [ ] `interval` and `interval_min` in `[core.announce_policy]` are at most `2147483647`

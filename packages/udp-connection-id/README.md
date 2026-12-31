@@ -56,9 +56,32 @@ A tick starts on its lower boundary and expires at the start of tick W + 1
 after issue. The tracker defaults to 120 seconds and one-second ticks,
 giving more than 120 and at most 121 seconds of validity. Set
 `udp_tracker_server.connection_id_quantum_in_ms` in whole milliseconds
-(default 1000, minimum 1). The tracker requires q ≤ L ≤ 65,535 × q for
-each listener to keep at least 48 tag bits. The package accepts other
-positive quanta up to the shortest lifetime. Restart the tracker to change q.
+(default 1000, minimum 1). Each listener must cover at least one tick.
+Restart the tracker to change q.
+
+`Config::with_minimum_tag_bits` sets the MAC policy. It defaults to 48.
+`Config::validate` checks the layout without generating a key. The service
+constructor runs that check before startup. BMAC always supplies 64 bits.
+LRW has no separate tag and ignores the minimum.
+
+The tracker uses `udp_tracker_server.connection_id_minimum_tag_bits` (1–63).
+For minimum m the largest allowed window is 2^(64 − m) − 1 ticks. The default
+admits 65,535 ticks. Lowering m allows wider windows at the cost of fewer
+authentication bits. Raising m can reject a previously valid startup layout.
+The longest window determines the actual width. A lower minimum alone leaves
+the wire layout unchanged.
+
+| Longest lifetime | Quantum | Tick bits | Tag bits |
+| --- | ---: | ---: | ---: |
+| 120 s | 2 s | 6 | 58 |
+| 120 s | 1 s | 7 | 57 |
+| 120 s | 250 ms | 9 | 55 |
+| 120 s | 2 ms | 16 | 48 |
+| 65,535 s | 1 s | 16 | 48 |
+
+At 1 ms, 120 seconds needs 17 tick bits and leaves 47 tag bits. This
+requires a minimum of 47 or less. A minimum of 58 excludes the default
+120-second lifetime at one second per tick.
 
 At fixed q a new listener handle can narrow or widen verification immediately.
 An increase can readmit previously expired IDs. TMAC lets a listener grow
@@ -66,9 +89,10 @@ through 2^b − 1 ticks, including spare values in its startup field. A larger
 window needs a new service. LRW and BMAC enforce the configured ceiling.
 Changing the quantum requires a new key and invalidates outstanding IDs.
 In the tracker, b is fixed once from the longest configured window at startup.
-Live increases beyond that width require a restart. The tracker caps b at 16
-to retain 48 tag bits. The library allows b through
-63 for other policies. Neither MAC service uses the LRW retirement budget.
+A live update cannot consume any tag bits, even when the actual width
+exceeds the minimum. A larger tick field needs a restart. The explicit tick
+occupies 1 through 63 bits. Both MAC services operate independently of the
+LRW retirement budget.
 
 ### LRW admission and rotation
 

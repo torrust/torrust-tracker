@@ -13,8 +13,8 @@ use crate::v3_0_0::public_url::UdpUrl;
 
 /// Minimum connection ID lifetime for one UDP socket.
 ///
-/// The tracker reserves at most 16 of 64 bits for the low tick, leaving
-/// at least 48 authentication bits even on the shortest listener.
+/// The longest listener and the shared quantum fix the explicit tick width.
+/// Every listener uses the remaining bits for authentication.
 #[derive(Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Debug, Clone, Copy)]
 #[serde(try_from = "Duration", into = "Duration")]
 pub struct CookieLifetime(Duration);
