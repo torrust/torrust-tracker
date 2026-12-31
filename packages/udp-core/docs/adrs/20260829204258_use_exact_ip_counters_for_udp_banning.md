@@ -13,6 +13,8 @@ semantic-links:
 
 # Use Exact IP Counters for UDP Banning
 
+- Status: Superseded by [Remove the UDP IP Ban and Ignore Requests with an Invalid Connection ID](../../../../docs/adrs/20261230142741_remove_the_udp_ip_ban_and_ignore_requests_with_an_invalid_connection_id.md)
+
 ## Scope
 
 Package-local ADR. This decision affects only the UDP core package's banning

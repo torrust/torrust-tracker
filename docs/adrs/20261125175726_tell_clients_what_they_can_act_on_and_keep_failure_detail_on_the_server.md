@@ -19,6 +19,8 @@ semantic-links:
 
 # Tell clients what they can act on and keep failure detail on the server
 
+- Status: Partly superseded by [Remove the UDP IP Ban and Ignore Requests with an Invalid Connection ID](20261230142741_remove_the_udp_ip_ban_and_ignore_requests_with_an_invalid_connection_id.md): section 6 (the UDP connection-id error) and the `Connection cookie` and `Banned IP` rows of the table of replies
+
 > Amended: see [Amendments](#amendments).
 
 ## Scope
