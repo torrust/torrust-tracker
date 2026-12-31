@@ -61,6 +61,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F11 | review-finding:pr-3443-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F12 | review-finding:pr-3443-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3443-f13 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F14 | review-finding:pr-3443-f14 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -233,12 +234,27 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8250322458
 
+### F14 - The plan does not require the review of the new tests
+
+- PR number: 3443
+- Source review ID: 6572666044
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107943183
+- Concern: The plan adds tests, but it does not require the progressive test-development loop or a recorded prose-first Arrange-Act-Assert review.
+- Solution: A "Test Development" part in the regression test strategy requires both, also for the cases that use `serve_once`; T2, T3 and T4 name the review.
+- Current-tree verification: The `create-issue` skill and `docs/templates/ISSUE.md` ask for the loop and the recorded review in every plan that adds tests.
+- Resolution reference: docs(issues): require the test review in the plan of the announce optional keys fix
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107987594
+
 ## Processing Log
 
 - 2026-12-30 14:39 UTC - Started processing the review of `greptile-apps[bot]` (6561759323): one finding, confirmed and fixed. CodeRabbit posted no review because its free limit was reached.
 - 2026-12-30 14:43 UTC - Pushed the fix, replied to F1 and resolved its thread.
 - 2026-12-31 09:30 UTC - Started processing the approving review of `da2ce7` (6572198889): three inline findings and nine in the review body, all confirmed and fixed in five commits. In this audit, F9 is a review finding, not finding F9 of issue #3192.
 - 2026-12-31 09:38 UTC - Pushed the fixes, replied to F2, F3 and F4 and resolved their threads, and answered F5 to F13 in one conversation comment. The push makes the earlier `ACK` comments stale.
+- 2026-12-31 09:43 UTC - Started processing the review of `coderabbitai[bot]` (6572666044): one finding, confirmed and fixed.
+- 2026-12-31 09:47 UTC - Pushed the fix, replied to F14 and resolved its thread.
 
 ## Completion Rules
 
