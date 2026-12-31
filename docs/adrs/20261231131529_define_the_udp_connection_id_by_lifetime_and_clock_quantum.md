@@ -45,12 +45,14 @@ An ID is valid for 120 seconds by default.
 This ADR gives the connection ID a formal definition. Two parameters, a minimum lifetime $`L`$ and a
 clock quantum $`q`$, determine its behavior, and the properties below follow from them:
 
-- **A defined lifetime and jitter.** An ID is accepted for at least $`L`$ after it is issued, never
-  for longer than $`(\lceil L / q \rceil + 1)\,q`$, and the moment of expiry varies by at most $`q`$.
+- **A defined lifetime and jitter.** While the parameters do not change, an ID is accepted for at
+  least $`L`$ after it is issued, never for longer than $`(\lceil L / q \rceil + 1)\,q`$, and the moment
+  of expiry varies by at most $`q`$.
 - **Proven bounds.** For the block-cipher tier, a theorem bounds the probability that a forged ID,
   or an ID replayed from another address, is accepted. The bound depends on $`L`$, $`q`$, the number of
   requests and the strength of the two primitives.
-- **Live reconfiguration.** $`L`$ can change while the tracker runs, without a new key.
+- **Live reconfiguration.** $`L`$ can change while the tracker runs, without a new key. The new
+  value applies at once, also to IDs that are already issued.
 - **Key rotation in bounded epochs.** The key changes after a bounded number of operations. The IDs
   that clients already hold keep their full lifetime, provided that rotations keep the required
   distance.
@@ -73,7 +75,9 @@ when it is implemented; this ADR changes no code.
 1. **Two parameters define an ID.** $`L`$ is the guaranteed minimum lifetime and $`q`$ is the clock
    quantum, with $`0 < q \le L`$. An ID carries the tick in which it was issued, and it is accepted
    while that tick is at most $`W = \lceil L / q \rceil`$ ticks old. The configuration option
-   `cookie_lifetime` is $`L`$.
+   `cookie_lifetime` is $`L`$. If it changes while the tracker runs, the new value applies at once
+   to every ID, also to those already issued (Proposition 1). After a decrease, an ID issued earlier
+   is guaranteed only the new lifetime, counted from the moment of issue.
 2. **Time is a count of ticks on a monotonic clock** that starts with the process (Section 2). A
    tick is an integer, and at most $`W + 1`$ ticks are accepted at any moment.
 3. **The client address enters through a keyed cryptographic PRF** over a canonical encoding of IP
@@ -94,8 +98,8 @@ Section 6 has the same figures for other quanta. The example is not a chosen def
 
 The reason for the decision is that lifetime, jitter and forgery resistance are stated quantities
 of this construction. Each one can be computed from the parameters before a deployment and compared
-between parameters, and Theorem 1 gives the exact interval in which an ID is accepted, so a test
-can check it.
+between parameters, and Theorem 1 gives, for fixed parameters, the exact interval in which an ID is
+accepted, so a test can check it.
 
 This ADR leaves these choices open:
 
@@ -148,8 +152,8 @@ This ADR leaves these choices open:
 
 #### Positive
 
-- `cookie_lifetime` is a guaranteed minimum: while the tracker runs, a client can use an ID for at
-  least that long.
+- `cookie_lifetime` is a guaranteed minimum: while the tracker runs and the setting is not lowered,
+  a client can use an ID for at least that long.
 - The forgery bound can be recomputed for any parameters, and the cost of a finer quantum is known:
   half the quantum costs one bit.
 - The lifetime can change while the tracker runs, and with key rotation the number of operations
@@ -170,6 +174,9 @@ This ADR leaves these choices open:
   deployments with local cache-timing attackers in scope to the MAC-only tiers.
 - A change of $`q`$ needs a new key or a restart. In $`\Pi_{\mathrm{TMAC}}`$, $`L`$ can only grow up to
   $`W \le 2^b - 1`$ without a new token layout.
+- A decrease of `cookie_lifetime` while the tracker runs also shortens the life of the IDs that
+  clients already hold. An ID that is too old for the new value expires at once, and its client has
+  to connect again.
 - A `cookie_lifetime` shorter than the quantum is not a valid configuration.
 - Ticks of a monotonic clock have a meaning only inside one process. Several processes that share
   keys need synchronized ticks and a skew tolerance (Section 8.3).
