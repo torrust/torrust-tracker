@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
-last-updated-utc: "2026-12-30 14:45"
+last-updated-utc: "2026-12-30 18:16"
 ---
 
 # Manual Verification Evidence

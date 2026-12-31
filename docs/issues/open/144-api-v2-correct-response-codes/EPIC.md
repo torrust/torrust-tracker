@@ -6,7 +6,7 @@ epic: null
 github-issue: 144
 spec-path: docs/issues/open/144-api-v2-correct-response-codes/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-30 14:39"
+last-updated-utc: "2026-12-30 17:09"
 semantic-links:
   skill-links:
     - create-issue
