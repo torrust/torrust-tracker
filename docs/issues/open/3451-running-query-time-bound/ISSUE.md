@@ -182,9 +182,11 @@ Two other pieces of work fix the disagreement, and this issue waits for neither:
 
 - **Issue #3364** fixes the removal of a key. The maintainer approved there, on 2026-12-25, that
   `KeysHandler::remove_peer_key` removes the key from memory first and from the database second (its Q1), and left the
-  whitelist out (its Q3). Once it is implemented, a removed key is refused before the statement runs, so a timeout, of
-  this deadline or of the REST layer, cannot leave the running tracker accepting it. If the database never applies the
-  delete, the key returns at the next reload or restart, which #3364 records as the cost of that order.
+  whitelist out (its Q3). Once it is implemented, a removed key is refused before the statement runs, so a timeout alone,
+  of this deadline or of the REST layer, cannot leave the running tracker accepting it. A reload can still put the key
+  back: at the next reload or restart when the database never applies the delete, which #3364 records as the cost of
+  that order, and when a reload runs while the delete still waits in the database, which is one of the concurrent
+  orders that #3364 lists for its T3.
 - **A separate EPIC** about the in-memory copy of keys and whitelist owns the rest: the removal of a torrent from the
   whitelist, additions, and changes that run at the same time (decision 5). The maintainer decided on 2026-12-28 that
   it will exist; it has no issue and no draft yet.
