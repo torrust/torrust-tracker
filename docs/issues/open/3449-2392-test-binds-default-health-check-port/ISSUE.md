@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 09:34"
+last-updated-utc: "2026-12-31 09:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -81,8 +81,9 @@ Reproduced on 2026-12-30 on `develop` at `7b94e011a` (`manual-verification-evide
 with `127.0.0.1:1313` held the test fails at once; of 100 pairs of the built binary started at
 the same time, 97 had one failure, each with the health-check `AddrInUse` error.
 
-No other test has the defect. The whole workspace suite was run with the default ports held
-(V1c and V1d in the evidence): only this test binary failed. Every other tracker configuration
+No other test has the defect. The whole workspace suite was run twice: with default features and
+`127.0.0.1:1313` held (V1c in the evidence), and with all features and the four default ports held,
+TCP `1313`, `1212` and `7070` and UDP `6969` (V1d). Only this test binary failed in both runs. Every other tracker configuration
 under `tests/` sets `[health_check_api]` to port `0`, and the shared `ephemeral*()`
 configurations of `packages/test-helpers` do the same. The shared-resource audit (#2394) could not
 find the defect: the test was added after it.
@@ -278,8 +279,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| V1 | Reproduce | Hold `127.0.0.1:1313` and run the test; start the built binary twice at once, 100 times; run the workspace suite with the default ports held | The test fails with the health-check `AddrInUse` error; no other test fails | DONE | `manual-verification-evidence.md` section V1 (outcome: Reproduced) |
-| V2 | Recheck | The same three steps on the fixed code | The test passes with the port held; 200 of 200 runs pass; the workspace suite passes | TODO | `manual-verification-evidence.md` section V2 |
+| V1 | Reproduce | Hold `127.0.0.1:1313` and run the test; start the built binary twice at once, 100 times; run the workspace suite with port `1313` held, then with all features and the four default ports held | The test fails with the health-check `AddrInUse` error; no other test fails | DONE | `manual-verification-evidence.md` section V1 (outcome: Reproduced) |
+| V2 | Recheck | The same steps on the fixed code; of the two suite runs, only the one with all features and the four ports held | The test passes with the port held; 200 of 200 runs pass; the workspace suite passes | TODO | `manual-verification-evidence.md` section V2 |
 
 Evidence policy: every recorded command result names the toolchain that produced it, and the
 evidence file follows `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`. V2 runs after the last
