@@ -11,7 +11,7 @@ semantic-links:
 
 Direct normal (non-dev, non-build) dependencies between workspace packages and on external
 `torrust-*` crates, as declared in each `Cargo.toml`. Verified against
-`cargo metadata --no-deps` on 2026-11-09: 135 edges, plus the later UDP core dependency on udp-connection-id. One more edge,
+`cargo metadata --no-deps` on 2026-11-09: 135 edges, plus two later edges to `udp-connection-id` from `udp-core` and `configuration`. One more edge,
 `torrust-server-lib --> torrust-net-primitives`, is drawn for context: it is a dependency between
 two external crates, so no workspace manifest declares it. See the
 [2026-11-09 coupling report](../../issues/open/1669-overhaul-packages/workspace-coupling-report-2026-11-09.md)
@@ -56,7 +56,6 @@ flowchart TB
         direction TB
         tracker-core["tracker-core"]
         http-core["http-core"]
-        udp-id["udp-connection-id"]
         udp-core["udp-core"]
     end
 
@@ -71,6 +70,7 @@ flowchart TB
         direction TB
         swarm["swarm-coordination-registry"]
         config["configuration"]
+        udp-id["udp-connection-id"]
         primitives["primitives"]
         events["events"]
     end
@@ -229,6 +229,7 @@ flowchart TB
     swarm --> primitives
 
     config --> primitives
+    config --> udp-id
 
     primitives --> clock
     primitives --> info-hash

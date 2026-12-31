@@ -79,44 +79,15 @@ pub(crate) async fn handle_packet(
         {
             Ok((response, req_kid)) => return Some((response, Some(req_kid))),
             Err(boxed_err) => {
-                let (error, transaction_id, req_kind) = *boxed_err;
-                if let Error::ConnectionIdUnavailable { source } = &error {
-                    tracing::debug!(
-                        target: UDP_TRACKER_LOG_TARGET,
-                        %request_id,
-                        client_socket_addr = %udp_request.from,
-                        error = %source,
-                        "Discarding UDP request after a local connection ID service failure"
-                    );
-                    if let Some(sender) = udp_tracker_server_container.stats_event_sender.as_deref() {
-                        sender
-                            .send(Event::UdpRequestDiscarded {
-                                context: ConnectionContext::new(
-                                    udp_tracker_core_container.configuration_instance_id,
-                                    udp_request.from,
-                                    server_service_binding,
-                                ),
-                            })
-                            .await;
-                    }
-                    return None;
-                }
-                let response = handle_error(
-                    Some(req_kind.clone()),
+                let (response, req_kind) = handle_request_error(
+                    *boxed_err,
                     udp_request.from,
                     server_service_binding,
-                    udp_tracker_core_container.configuration_instance_id,
-                    udp_tracker_core_container
-                        .udp_tracker_config
-                        .public_url
-                        .as_ref()
-                        .map(ToString::to_string),
                     request_id,
-                    &udp_tracker_server_container.stats_event_sender,
-                    &error,
-                    Some(transaction_id),
+                    &udp_tracker_core_container,
+                    &udp_tracker_server_container,
                 )
-                .await;
+                .await?;
 
                 (response, Some(req_kind))
             }
@@ -154,6 +125,57 @@ pub(crate) async fn handle_packet(
     tracing::trace!(?latency, "responded");
 
     Some((response, opt_req_kind))
+}
+
+async fn handle_request_error(
+    failure: (Error, TransactionId, UdpRequestKind),
+    client_socket_addr: SocketAddr,
+    server_service_binding: ServiceBinding,
+    request_id: Uuid,
+    udp_tracker_core_container: &UdpTrackerCoreContainer,
+    udp_tracker_server_container: &UdpTrackerServerContainer,
+) -> Option<(Response, UdpRequestKind)> {
+    let (error, transaction_id, req_kind) = failure;
+    // Only clock exhaustion can reach this branch with the tracker's explicit-tick MAC.
+    // Other constructions can also report admission or key rotation failures.
+    if let Error::ConnectionIdUnavailable { source } = &error {
+        tracing::debug!(
+            target: UDP_TRACKER_LOG_TARGET,
+            %request_id,
+            %client_socket_addr,
+            error = %source,
+            "Discarding UDP request after a local connection ID service failure"
+        );
+        if let Some(sender) = udp_tracker_server_container.stats_event_sender.as_deref() {
+            sender
+                .send(Event::UdpRequestDiscarded {
+                    context: ConnectionContext::new(
+                        udp_tracker_core_container.configuration_instance_id,
+                        client_socket_addr,
+                        server_service_binding,
+                    ),
+                })
+                .await;
+        }
+        return None;
+    }
+    let response = handle_error(
+        Some(req_kind.clone()),
+        client_socket_addr,
+        server_service_binding,
+        udp_tracker_core_container.configuration_instance_id,
+        udp_tracker_core_container
+            .udp_tracker_config
+            .public_url
+            .as_ref()
+            .map(ToString::to_string),
+        request_id,
+        &udp_tracker_server_container.stats_event_sender,
+        &error,
+        Some(transaction_id),
+    )
+    .await;
+    Some((response, req_kind))
 }
 
 /// It dispatches the request to the correct handler.
@@ -263,11 +285,12 @@ pub(crate) mod tests {
     use torrust_tracker_udp_protocol::{
         ConnectRequest, ConnectionId, ErrorResponse, InfoHash, Request, Response, ScrapeRequest, TransactionId,
     };
+    use uuid::Uuid;
     use zerocopy::byteorder::network_endian::{I32, I64};
 
     use crate::event::UdpRequestKind;
     use crate::handlers::announce::tests::announce_request::AnnounceRequestBuilder;
-    use crate::handlers::{handle_packet, handle_request};
+    use crate::handlers::{handle_packet, handle_request, handle_request_error};
     use crate::testing::environment::EnvContainer;
     use crate::{RawRequest, event as server_event};
 
@@ -641,6 +664,38 @@ pub(crate) mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn it_should_record_one_discard_without_reply_on_clock_exhaustion() {
+        let mut environment = initialize_udp_handler_environment().await;
+        let (sent, mut events) = mpsc::unbounded_channel();
+        let mut observer = MockUdpServerStatsEventSender::new();
+        observer.expect_send().times(1).returning(move |event| {
+            sent.send(event).expect("receiver still present");
+            Box::pin(ready(Some(Ok(1))))
+        });
+        Arc::get_mut(&mut environment.udp_tracker_server_container)
+            .expect("test owns the server container")
+            .stats_event_sender = Some(Arc::new(observer));
+        let error = crate::error::Error::ConnectionIdUnavailable {
+            source: connection_cookie::ServiceError::Clock.into(),
+        };
+        let binding = ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("valid binding");
+
+        let response = handle_request_error(
+            (error, TransactionId(I32::new(42)), UdpRequestKind::Connect),
+            sample_ipv4_remote_addr(),
+            binding,
+            Uuid::nil(),
+            &environment.udp_tracker_core_container,
+            &environment.udp_tracker_server_container,
+        )
+        .await;
+
+        assert!(response.is_none());
+        assert!(matches!(events.try_recv(), Ok(server_event::Event::UdpRequestDiscarded { .. })));
+        assert!(events.try_recv().is_err());
+    }
+
     #[derive(Clone, Copy)]
     enum PacketAction {
         Connect,
@@ -700,7 +755,7 @@ pub(crate) mod tests {
         let mut payload = Vec::new();
         request.write_bytes(&mut payload).expect("serialize request");
 
-        // Exercise all 16 tick bits under a sustained stream of requests.
+        // Check 2,048 replies without a request limit using a 16-bit tick field.
         for _ in 0..2_048 {
             let response = handle_packet(
                 RawRequest {

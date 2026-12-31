@@ -92,11 +92,11 @@ Notes:
 
 ### Existing Controls
 
-The ID service shares its admission budget across all UDP listeners. Other controls bound local costs.
+These controls bound local costs. None bounds aggregate work across requests or clients (A1).
 
 | Control | Where | What it bounds | Configuration (default) | Cases |
 | --- | --- | --- | --- | --- |
-| UDP connection-ID validation | `packages/udp-connection-id/src/rotation.rs` | Strict announce and scrape check the client endpoint and listener window. Connect and verification share one operation budget across all listeners. Local admission drops do not count as invalid IDs. | `udp_tracker_server.connection_id_validation`, strict by default, and `udp_trackers[].cookie_lifetime`, 120 s by default | A1, A8 |
+| UDP connection-ID validation | `packages/udp-connection-id/src/mac.rs` | Strict announce and scrape check the client endpoint and listener window. Issuing or verifying an ID costs one MAC. The ID service imposes no request rate limit. | `udp_tracker_server.connection_id_validation` (strict), `udp_trackers[].cookie_lifetime` (120 s), `udp_tracker_server.connection_id_quantum_in_ms` (1000) and `udp_tracker_server.connection_id_minimum_tag_bits` (48) | A1, A8 |
 | UDP IP banning | `should_discard_request` in `packages/udp-server/src/server/launcher.rs` | Drops, without a response, datagrams from an IP with more connection-ID errors than the limit; only connection-ID errors count (`handle_event` in `packages/udp-server/src/banning/event/handler.rs`); shared by all UDP listeners; enforced only under `strict` | `udp_tracker_server.max_connection_id_errors_per_ip`, 10 (`default_max_connection_id_errors_per_ip` in `packages/configuration/src/v3_0_0/udp_tracker_server.rs`); `udp_tracker_server.ip_bans_reset_interval_in_secs`, 86400, minimum 3600 (`DEFAULT_IP_BANS_RESET_INTERVAL_IN_SECS` in the same file) | A1, A8, A13 |
 | UDP active-request ring | `packages/udp-server/src/server/request_buffer.rs:9` | When every tracked processor is unfinished, aborts the oldest after one yield to admit a new datagram (`packages/udp-server/src/server/launcher.rs:336`); not an exact concurrency bound, as the [ring ADR](../../../../packages/udp-server/docs/adrs/20260929181216_bound_udp_request_concurrency_with_task_per_request_ring.md) records | Not configurable, 50 | A1 |
 | UDP source-port-zero discard | `packages/udp-server/src/server/launcher.rs:369` | Discards, before processing, datagrams that cannot receive a response | None | A1 |

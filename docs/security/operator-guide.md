@@ -154,8 +154,7 @@ Leave `connection_id_validation = "strict"`, which is the default
 ([`udp_tracker_server.rs`][code-udp-server]). A connect reply carries an opaque 64-bit ID
 bound to the client IP address and UDP source port. A change of endpoint requires a new
 connect. Strict validation refuses invalid IDs on announce and scrape. Disabled validation
-still records failures and permits the action. A local ID service failure drops
-the packet before acceptance in either mode, without charging the client an invalid ID.
+still records failures and permits the action.
 
 Set [`cookie_lifetime`][code-udp-tracker] on each UDP listener. All listeners
 share `connection_id_quantum_in_ms` in `[udp_tracker_server]`. This positive
@@ -199,13 +198,10 @@ the number of authentication bits in an accepted layout unchanged.
 | 65,535 s | 1 s | 16 | 48 |
 | 131,070 s | 2 s | 16 | 48 |
 
-The listener API can change its window with the same key up to the largest
-age that fits. With the default clock, 120 seconds allows growth to 127. At 128 seconds
-the process needs a new layout and key. Increasing a window can readmit an
-expired ID. A shorter listener enforces its own age limit but shares the
-same tag length. Route a client to the same process behind a load balancer.
-Restarting replaces the key and invalidates outstanding IDs. Have clients
-reconnect after deployment and keep clocks and keys local to the process.
+The tracker reads each lifetime at startup. Restart after editing a lifetime.
+The process sizes the layout again and replaces the key, invalidating outstanding
+IDs. Clients must reconnect. Each listener enforces its own age limit and shares
+the tag length. Route a client to the same process behind a load balancer.
 
 Verification recovers a single candidate age modulo the tick field. The
 tracker rejects ages beyond this listener's window or before startup.
@@ -228,17 +224,11 @@ tag length is acceptable. Each bit lost doubles the ideal chance per guess.
 The one-bit minimum is a representation limit. It would leave only two
 possible tags. The setting affects every UDP listener.
 
-A live lifetime change cannot reduce the startup tag width, even if the
-configured minimum would allow a shorter tag. Restart to reserve more tick
-bits and check the new layout against the minimum.
-
 The process generates one random 256-bit key at startup. There is no block
 cipher budget, refill worker or lifetime-dependent request cap. Bound traffic
-upstream to control CPU load and the total number of guesses. Enable
-`tracker_usage_statistics = true` on each listener to monitor local drops.
-Statistics default to off. The `udp_tracker_server_requests_discarded_total`
-counter includes port-zero packets and local ID service failures. The UDP
-debug log includes the reason and request ID.
+upstream to control CPU load and the total number of guesses. To count requests from source
+port zero, enable `tracker_usage_statistics = true` on each listener and
+check `udp_tracker_server_requests_discarded_total`. Statistics default to off.
 
 ## Planned Before 4.0.0
 
