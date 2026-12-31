@@ -102,7 +102,7 @@ impl Rotation {
             if self.retiring.is_some() {
                 return Err(Error::Unavailable);
             }
-            let key = self.spare.take().ok_or(Error::Unavailable)?;
+            let key = self.spare.take().ok_or(Error::AwaitingKey)?;
             let next = Epoch::new(key, now, tick);
             self.retiring = Some(std::mem::replace(&mut self.current, next));
         }

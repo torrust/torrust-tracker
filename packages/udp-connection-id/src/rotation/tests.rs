@@ -127,7 +127,7 @@ fn it_should_refuse_to_use_a_key_past_either_budget() {
 
     keys.current.operations = ACTIVE_LIMIT;
     let missing = keys.reserve(Duration::from_secs(8), false);
-    assert!(matches!(missing, Err(Error::Unavailable)));
+    assert!(matches!(missing, Err(Error::AwaitingKey)));
     assert_eq!(keys.current.operations, ACTIVE_LIMIT);
 }
 
@@ -245,4 +245,72 @@ fn it_should_serialize_parallel_admission_at_the_rotation_threshold() {
     for id in ids {
         assert!(keys.reserve(at, true).expect("verify").verify(endpoint(), id, 3));
     }
+}
+
+#[test]
+fn it_should_wake_on_a_packet_and_retry_refills_without_using_an_exhausted_epoch() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::sync::mpsc;
+    use std::thread;
+    use std::time::Instant;
+
+    use crate::Rotating;
+
+    let clock = Arc::new(AtomicU64::new(0));
+    let worker_clock = Arc::clone(&clock);
+    let (scheduled, waits) = mpsc::channel();
+    let mut keys = [Ok(Key::fixture(0)), Ok(Key::fixture(2)), Err(Error::Entropy), Ok(Key::fixture(4))].into_iter();
+    let service = Rotating::with_worker(
+        policy(),
+        move || Duration::from_secs(worker_clock.load(Ordering::SeqCst)),
+        move || keys.next().expect("only one retry"),
+        move |duration| {
+            scheduled.send(duration).expect("observer present");
+            thread::park();
+        },
+    )
+    .expect("start worker");
+    let next_wait = || waits.recv_timeout(Duration::from_secs(5)).expect("worker should park");
+    let start = Instant::now();
+    assert_eq!(next_wait(), Duration::from_secs(3_600));
+    service.shared.lock().expect("rotation").rotation.current.operations = ACTIVE_LIMIT - 1;
+
+    service.reserve(start, true).expect("last operation wakes worker");
+    let retry = next_wait();
+
+    assert_eq!(retry, Duration::from_secs(1));
+    assert!(service.shared.lock().expect("rotation").rotation.needs_key());
+    assert!(service.reserve(start, false).is_ok());
+    let worker = service.worker.as_ref().expect("running worker");
+    worker.thread().unpark();
+    assert_eq!(next_wait(), retry, "an early wake must respect the backoff");
+
+    clock.store(1, Ordering::SeqCst);
+    worker.thread().unpark();
+    assert_eq!(next_wait(), Duration::from_secs(3));
+    assert!(!service.shared.lock().expect("rotation").rotation.needs_key());
+}
+
+#[test]
+fn it_should_stop_the_worker_and_refuse_reservations_after_lock_poisoning() {
+    use std::thread;
+    use std::time::Instant;
+
+    use crate::Rotating;
+
+    let start = Instant::now();
+    let mut service = Rotating::new(policy(), start).expect("start worker");
+    let shared = Arc::clone(&service.shared);
+
+    let poison = thread::spawn(move || {
+        let _guard = shared.lock().expect("initially healthy");
+        panic!("simulate a panic inside the state lock");
+    });
+    assert!(poison.join().is_err());
+    let worker = service.worker.take().expect("worker");
+    worker.thread().unpark();
+    worker.join().expect("supervisor handles poisoned state");
+
+    assert!(matches!(service.reserve(start, true), Err(Error::Unavailable)));
+    assert!(service.shared.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stopped);
 }

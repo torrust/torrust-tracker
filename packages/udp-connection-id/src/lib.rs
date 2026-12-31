@@ -62,7 +62,7 @@ pub enum Construction {
 }
 
 /// A service failure. Invalid or expired IDs are ordinary verification results.
-#[derive(Debug, Error)]
+#[derive(Debug, Clone, Error)]
 #[non_exhaustive]
 pub enum Error {
     /// The shared token bucket is empty.
@@ -79,7 +79,10 @@ pub enum Error {
     KeySetup,
     /// The maintenance thread could not start.
     #[error("cannot start connection ID maintenance, check the process thread limit")]
-    Worker(#[source] std::io::Error),
+    Worker(#[source] Arc<std::io::Error>),
+    /// Rotation is due while the worker is retrying a failed refill.
+    #[error("connection ID rotation waiting for a key, check system randomness")]
+    AwaitingKey,
     /// The packet cannot reserve a usable epoch.
     #[error("connection ID rotation unavailable, check system randomness and restart the service")]
     Unavailable,
@@ -203,7 +206,16 @@ struct State {
 
 impl Rotating {
     fn new(config: Config, start: Instant) -> Result<Self, Error> {
-        let rotation = Rotation::new(config, Arc::new(Key::random()?), Arc::new(Key::random()?));
+        Self::with_worker(config, move || start.elapsed(), Key::random, thread::park_timeout)
+    }
+
+    fn with_worker(
+        config: Config,
+        elapsed: impl Fn() -> Duration + Send + 'static,
+        mut generate: impl FnMut() -> Result<Key, Error> + Send + 'static,
+        park: impl FnMut(Duration) + Send + 'static,
+    ) -> Result<Self, Error> {
+        let rotation = Rotation::new(config, Arc::new(generate()?), Arc::new(generate()?));
         let shared = Arc::new(Mutex::new(State {
             rotation,
             stopped: false,
@@ -211,8 +223,16 @@ impl Rotating {
         let state = Arc::clone(&shared);
         let worker = thread::Builder::new()
             .name("udp-id-rotation".into())
-            .spawn(move || maintain(&state, start))
-            .map_err(Error::Worker)?;
+            .spawn(move || {
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    maintain(&state, elapsed, generate, park)
+                }));
+                if let Err(error) = result.unwrap_or(Err(Error::Unavailable)) {
+                    state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stopped = true;
+                    tracing::error!(%error, "UDP connection ID maintenance stopped. Restart the tracker");
+                }
+            })
+            .map_err(|source| Error::Worker(Arc::new(source)))?;
         Ok(Self {
             shared,
             worker: Some(worker),
@@ -225,8 +245,9 @@ impl Rotating {
         if state.stopped || worker.is_finished() {
             return Err(Error::Unavailable);
         }
+        let had_spare = !state.rotation.needs_key();
         let reservation = state.rotation.reserve(start.elapsed(), verify);
-        let wake = state.rotation.needs_attention();
+        let wake = had_spare && state.rotation.needs_attention();
         drop(state);
         if wake {
             worker.thread().unpark();
@@ -248,32 +269,57 @@ impl Drop for Rotating {
 
 // The worker owns only the state, so it cannot keep its own join handle alive.
 // Unpark tokens survive a notification between unlocking and parking.
-fn maintain(shared: &Mutex<State>, start: Instant) {
+fn maintain(
+    shared: &Mutex<State>,
+    elapsed: impl Fn() -> Duration,
+    mut generate: impl FnMut() -> Result<Key, Error>,
+    mut park: impl FnMut(Duration),
+) -> Result<(), Error> {
+    let mut retry_at = None;
+    let mut backoff = Duration::from_secs(1);
     loop {
-        let Ok(mut state) = shared.lock() else {
-            return;
-        };
+        let mut state = shared.lock().map_err(|_| Error::Unavailable)?;
         if state.stopped {
-            return;
+            return Ok(());
         }
-        let wait = state.rotation.maintain(start.elapsed());
-        if state.rotation.needs_key() {
-            drop(state);
-            let fresh = Key::random().map(Arc::new);
-            let Ok(mut state) = shared.lock() else {
-                return;
-            };
-            let Ok(key) = fresh else {
-                state.stopped = true;
-                return;
-            };
-            state.rotation.replenish(key);
-        } else if let Ok(delay) = wait {
-            drop(state);
-            thread::park_timeout(delay);
-        } else {
-            state.stopped = true;
-            return;
+        let now = elapsed();
+        let wait = state.rotation.maintain(now);
+        let needs_key = state.rotation.needs_key();
+        drop(state);
+
+        // A missing standby may block rotation. Keep the existing budgets
+        // and retry even when the rotation deadline has already passed.
+        let deadline = match wait {
+            Ok(delay) => delay,
+            Err(Error::AwaitingKey) => Duration::MAX,
+            Err(error) => return Err(error),
+        };
+        if !needs_key {
+            park(deadline);
+            continue;
+        }
+        if let Some(retry) = retry_at
+            && now < retry
+        {
+            park(deadline.min(retry - now));
+            continue;
+        }
+
+        match generate() {
+            Ok(key) => {
+                shared.lock().map_err(|_| Error::Unavailable)?.rotation.replenish(Arc::new(key));
+                if retry_at.take().is_some() {
+                    tracing::info!("UDP connection ID standby key restored");
+                    backoff = Duration::from_secs(1);
+                }
+            }
+            Err(error) => {
+                if retry_at.is_none() {
+                    tracing::warn!(%error, "UDP connection ID standby key unavailable. Retrying in the background");
+                }
+                retry_at = Some(elapsed().saturating_add(backoff));
+                backoff = (backoff * 2).min(Duration::from_secs(60));
+            }
         }
     }
 }
