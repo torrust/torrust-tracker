@@ -598,11 +598,16 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M4  | Completed-count write                 | Lock the row of a torrent with a persisted count, send `event=completed` for it, commit after 10 s | One `ERROR` for the write; after the commit the stored count is exactly 1 higher; a completed event sent after the commit is persisted | TODO   | `manual-verification-evidence.md` section V4 |
 | M5  | Frozen server                         | Lock `torrents`, send an announce, `docker pause` the database before the deadline         | Fixed sentence within about 3 s                          | TODO   | `manual-verification-evidence.md` section V5 |
 | M6  | Pool full of abandoned statements; recheck of R2 and R3 | Lock `torrents`, send 12 announces, then release the lock and send another | Every announce gets a reply; after release it succeeds   | TODO   | `manual-verification-evidence.md` section V6 |
-| M7  | Startup                               | Start the tracker against a database with data, and with a locked `torrents` table         | Starts as today; in-memory requests unaffected           | TODO   | `manual-verification-evidence.md` section V7 |
+| M7  | Startup                               | Private mode with keys stored: lock `keys` for 10 s and start the tracker. Then listed mode with torrents stored and `whitelist` locked | The tracker waits and starts when the lock is released, with no `ERROR`; the stored keys and torrents are accepted | TODO   | `manual-verification-evidence.md` section V7 |
 
 R1 to R3 are the reproduction, run before the fix on the unchanged build. M1, M2 and M6 are its like-for-like recheck on
 the final build: M1 and M2 repeat the single statement of R1 and R3, and M6 repeats the full pool of R2 and R3. M3, M4,
 M5 and M7 check the fix and have no run before it.
+
+M7 locks a table that startup reads in full, for longer than the deadline. On a database that is already migrated,
+startup reads the migration history, `keys` in private mode, `whitelist` in listed mode, and one row of
+`torrent_aggregate_metrics`. It does not read `torrents`, so a lock on that table would delay nothing and the scenario
+would pass even with the deadline applied to the loads by mistake.
 
 M4 uses a row lock, not a table lock. The writer reads the row of the torrent before it writes it
 (`packages/tracker-core/src/statistics/persisted/downloads.rs`), so under a table lock the read times out and the write
