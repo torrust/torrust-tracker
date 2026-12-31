@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:41"
+last-updated-utc: "2026-12-31 09:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -409,6 +409,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-29 13:40 UTC - Claude Code (Claude Fable 5.2) - AC1 is DONE again: the maintainer linked order 14 (#3303) as a sub-issue of #2392 on 2026-12-25. The sub-issue list was checked on GitHub on 2026-12-29: it holds the 14 orders of the Subissues table. The AC1 box is ticked by the checker of the links, not by their author.
 - 2026-12-30 17:04 UTC - Claude Code (Claude Fable 5.2) - Added order 15: `tests/protocol/announce_port_parity.rs` binds the default health-check address `127.0.0.1:1313` and fails while another process holds it (found on 2026-12-29, reproduced on 2026-12-30). The maintainer decided on 2026-12-30, in a Claude Code session, with the words "New sub-issue", that the bug is tracked as a sub-issue of this EPIC and not as a standalone issue. Its draft spec is `docs/issues/drafts/2392-test-binds-default-health-check-port/ISSUE.md`. AC1 is TODO again until the GitHub issue exists and is linked; the AC2 evidence says that order 15 gates it. AC4 stays DONE: the test was added after the audit, and the finding is tracked by this subissue.
 - 2026-12-30 17:47 UTC - Claude Code (Claude Fable 5.2) - Order 15 is GitHub issue #3449, created on 2026-12-30 after the maintainer approved its draft ("Approve, create issue", given in a Claude Code session). Its spec moved to `docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md`; the path in the entry before this one was the draft's. AC1 stays TODO until the maintainer links #3449 as a sub-issue of #2392.
+- 2026-12-31 09:43 UTC - Claude Code (Claude Opus 5.6) - Review of PR #3452 by da2ce7. The order 15 row gives the reproduction count as runs (97 of 200) and no longer as pairs, and says that the guard checks the loaded configuration. The AC4 evidence names order 15.
 
 ## Acceptance Criteria
 

@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 09:40"
+last-updated-utc: "2026-12-31 09:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -274,6 +274,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   request comes first (default of `create-issue`).
 - 2026-12-30 17:53 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3452 against
   `develop`.
+- 2026-12-31 09:43 UTC - Claude Code (Claude Opus 5.6) - First review round of PR #3452 (Greptile, CodeRabbit
+  and da2ce7). Corrected the number of fixture-based binaries (13), the ports held in each
+  workspace run, the count of V1b (runs, not pairs) and the V1a commands. Design changes: the guard
+  checks the loaded configuration in `start_tracker_with_config`, and it gets maintained tests, at
+  the maintainer's instruction of 2026-12-31 to fix the findings (Architectural Decisions).
 
 ## Acceptance Criteria
 
