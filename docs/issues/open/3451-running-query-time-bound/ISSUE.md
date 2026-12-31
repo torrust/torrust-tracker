@@ -452,7 +452,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Failing driver tests (MySQL, PostgreSQL)       | Locked-table test per driver through today's constructor; red output recorded.                                               |
 | T2  | TODO   | Configuration key                              | Newtype field, default 3, `0` rejected, SQLite rejects it, serialization, tests.                                             |
 | T3  | TODO   | Deadline and error variant in the MySQL driver | Helper with its unit test; MySQL statements use it; MySQL test green; vertical-slice design review.                          |
-| T4  | TODO   | Deadline in the PostgreSQL driver              | PostgreSQL statements use it; PostgreSQL test green; recovery after more timeouts than pooled connections covered per driver. |
+| T4  | TODO   | Deadline in the PostgreSQL driver              | PostgreSQL statements use it; PostgreSQL test green; recovery after more timed-out calls than pooled connections covered per driver. |
 | T5  | TODO   | Completed-count writer                         | A write that times out after its read answered is logged once, not retried, and the listener continues; test.                |
 | T6  | TODO   | ADR and documentation                          | ADR; the key, the sum with the acquire timeout, and the unknown outcome of a write documented; examples updated.             |
 | T7  | TODO   | Manual verification and evidence               | M1 to M7 on MySQL and PostgreSQL.                                                                                            |
@@ -555,7 +555,8 @@ messages with the narrow scope, signed with GPG.
 - [ ] AC5: A frozen database server (`docker pause` after the connection was acquired) gives the same reply within the
       same time.
 - [ ] AC6: After the database answers again the next request succeeds without restarting the tracker, also after more
-      timed-out statements than pooled connections.
+      timed-out requests than pooled connections. Each timed-out statement keeps its slot, so at most as many statements
+      as the pool has connections time out; the requests after them fail at the acquire timeout.
 - [ ] AC7: A completed-count write that times out is logged, is not retried, and later events are still processed.
 - [ ] AC8: Table creation, migrations and whole-table loads are not limited by the key.
 - [ ] AC9: `query_timeout_in_secs` is optional for MySQL and PostgreSQL with default 3, rejects `0`, is rejected for
