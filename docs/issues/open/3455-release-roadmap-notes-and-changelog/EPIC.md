@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:47"
+last-updated-utc: "2026-12-31 09:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -469,7 +469,7 @@ the date of the decision when that is another day. No time is later than the com
 
 - [ ] AC1: An accepted ADR records the three documents, the placement rule and decisions D1 to D5, and the error-texts ADR no longer says that the tracker keeps no changelog.
 - [ ] AC2: `docs/releases/roadmap.md` covers every specification in `docs/issues/open/` and `docs/issues/drafts/` with a row, its own or its EPIC's, within the limits stated in [Guardrails](#guardrails), and checks G1 to G3 fail in the pre-commit hook and in CI when one is missing or malformed.
-- [ ] AC3: The issue template has the "Release notes" section, and `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task` and `cleanup-completed-issues` have the review steps of [Guardrails](#guardrails).
+- [ ] AC3: The issue template has the "Release notes" section, and `create-issue`, `implement-task`, `open-pull-request`, `review-pr`, `review-task`, `structured-runtime-logging` and `cleanup-completed-issues` have the review steps of [Guardrails](#guardrails).
 - [ ] AC4: Checks G4 to G6 fail in the pre-commit hook and in CI on a missing section in an added specification, a missing section or fragment at archive time, and a malformed fragment.
 - [ ] AC5: `docs/releases/v4.0.0/notes/` has the fragments of the visible changes merged since `v3.0.0`, with a coverage record of the sources read.
 - [ ] AC6: The release process and the `release-new-version` skill say how to assemble the release notes, how to generate `CHANGELOG.md` and how to move the roadmap to the next release, and a trial changelog of `v3.0.0..develop` is recorded as evidence.
