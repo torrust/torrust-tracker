@@ -245,7 +245,7 @@ default with a per-instance override; and a custom error for a moved key.
   (`docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/09-udp-connection-cookie-construction.md`):
   it cites `udp_tracker_server.rs:25-39` for the option; it cites the new place.
 - The documentation and the skill that name the section or its file: the module documentation of
-  `packages/configuration/src/v3_0_0/mod.rs`, `docs/logging.md`, `docs/security/operator-guide.md`
+  `packages/configuration/src/v3_0_0/mod.rs`, `docs/security/operator-guide.md`
   (it links `udp_tracker_server.rs`, and its section 5 gets the isolation sentence below), the section "Configuration Placement Rule" of
   `docs/architecture/tracker-instance-architecture.md`, and `.claude/skills/manual-torrent-cleanup-e2e/SKILL.md`.
 - The isolation sentence of the operator guide. Section 5 of `docs/security/operator-guide.md`,
@@ -254,6 +254,8 @@ default with a per-instance override; and a custom error for a moved key.
   to section 5: the option belongs to one listener; a `disabled` listener must be isolated through
   external network controls; and the peers it accepts from forged addresses are served by every
   other listener of the tracker.
+- Not `docs/logging.md`: it names the option, not the section or its file, and what it says stays
+  true.
 - EPIC #2411: its sub-issue row for case A10 names this issue as a dependency, and the
   `Configuration` cell of its control row "UDP connection-ID validation" names the per-listener
   key instead of `udp_tracker_server.connection_id_validation`.
@@ -318,7 +320,7 @@ pre-commit script does not run them: run `cargo test --workspace` before that co
 | T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the contract tests and the production-style example no longer use `UdpTrackerServer`; both examples of `packages/udp-server` build their `UdpTracker` literal with the new field, and the production-style example passes its value instead of a fixed `Strict`. Same commit as T3.                                                           |
 | T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
 | T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` (the key in each active `[[udp_trackers]]` table, a commented line in the three files whose table is commented out) and `manual-torrent-cleanup-e2e`; every default file still loads. Same commit as T3 and T4.                                                                                                                         |
-| T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide (its link and the isolation sentence of its section 5), finding 09 of issue #3286, the "Configuration Placement Rule" of `docs/architecture/tracker-instance-architecture.md`; a search of the tree finds the old section only in history. Depends on T3. |
+| T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, the operator guide (its link and the isolation sentence of its section 5), finding 09 of issue #3286, the "Configuration Placement Rule" of `docs/architecture/tracker-instance-architecture.md`; a search of the tree finds the old section only in history. Depends on T3. |
 | T8  | TODO   | Update EPIC #2411                                 | The A10 sub-issue row names this issue as merged before it. The control row "UDP connection-ID validation" names the key of each `[[udp_trackers]]` item and the place of its default, not `udp_tracker_server.connection_id_validation`.             |
 | T9  | TODO   | Manual verification and completion review         | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria reviewed; the completion review recorded.                                                                                                                                |
 
