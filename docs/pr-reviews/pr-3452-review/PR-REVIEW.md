@@ -60,6 +60,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F10 | review-finding:pr-3452-f10 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F11 | review-finding:pr-3452-f11 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F12 | review-finding:pr-3452-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3452-f13 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -219,6 +220,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3452#issuecomment-8250504484
 
+### F13 - Isolate the guard tests from inherited overrides
+
+- PR number: 3452
+- Source review ID: 6572734656
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3452#discussion_r5108000605
+- Concern: An inherited `TORRUST_TRACKER_CONFIG_OVERRIDE_HEALTH_CHECK_API__BIND_ADDRESS` with port `0` makes the guard accept every configuration, so the tests that expect its panic fail. Asks how the tests run without that override.
+- Solution: The Regression Test Strategy now says that the tests run with no per-value override in the environment, and the Risks accept the case. The suggested child process is not planned: the failure is visible, no test passes by mistake, and unsetting the variable removes it.
+- Current-tree verification: Read the Regression Test Strategy and the Risks of `ISSUE.md`.
+- Resolution reference: docs(issues): [#3449] say that the guard tests need no inherited override
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3452#discussion_r5108035301
+
 ## Processing Log
 
 - 2026-12-31 09:46 UTC - Pushed the fixes of the first round: reviews 6564233188 (Greptile), 6564234752
@@ -233,6 +247,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-31 09:47 UTC - Resolved the five threads.
 - 2026-12-31 09:47 UTC - Created this record. It was created after the first replies, not
   before them as the workflow asks; the findings were normalized before the replies were posted.
+- 2026-12-31 09:54 UTC - Pushed the fix of the second round: review 6572734656 (CodeRabbit).
+- 2026-12-31 09:54 UTC - Replied to the thread of F13 and resolved it.
 
 ## Completion Rules
 
