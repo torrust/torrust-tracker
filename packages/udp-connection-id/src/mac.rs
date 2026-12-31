@@ -27,6 +27,10 @@ impl Authenticator {
         })
     }
 
+    pub(super) const fn has_explicit_tick(&self) -> bool {
+        self.layout.is_some()
+    }
+
     pub(super) fn issue(&self, address: SocketAddr, tick: u64) -> u64 {
         let prefix = tag(endpoint(&self.key, address), tick);
         self.layout.map_or(prefix, |layout| layout.pack(tick, prefix))
@@ -35,10 +39,12 @@ impl Authenticator {
     pub(super) fn verify(&self, address: SocketAddr, id: u64, now: u64, window: u64) -> bool {
         let mac = endpoint(&self.key, address);
         if let Some(layout) = self.layout {
-            let Some(tick) = layout.candidate(id, now, window) else {
-                return false;
-            };
-            return bool::from(layout.pack(tick, tag(mac, tick)).ct_eq(&id));
+            // The low bits are public. Keep one MAC and one constant-time
+            // comparison even for a tick outside the window or before startup.
+            let candidate = layout.candidate(id, now, window);
+            let tick = candidate.unwrap_or(0);
+            let expected = layout.pack(tick, tag(mac, tick));
+            return candidate.is_some() & bool::from(expected.ct_eq(&id));
         }
 
         bool::from(scan(candidates(now, window), id, |tick| tag(mac.clone(), tick)))
@@ -93,7 +99,7 @@ struct Layout {
 }
 
 impl Layout {
-    // The configuration guarantees 1 <= W <= 2^63 - 1. The bit length
+    // TMAC startup guarantees 1 <= W <= 2^63 - 1. The bit length
     // of W equals ceil(log2(W + 1)), including at powers of two.
     const fn new(maximum_window: u64) -> Self {
         Self {

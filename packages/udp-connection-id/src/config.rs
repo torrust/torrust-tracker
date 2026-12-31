@@ -20,8 +20,8 @@ pub struct Config {
 #[derive(Debug, Error, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ConfigError {
-    /// A listener exceeds the process ceiling.
-    #[error("increase the shared connection ID lifetime ceiling to cover this listener")]
+    /// A listener exceeds the configured lifetime or reserved tick width.
+    #[error("restart with a higher connection ID lifetime ceiling to cover this listener")]
     AboveCeiling,
     /// The quantum is zero or longer than the lifetime.
     #[error("use a positive connection ID quantum no longer than the listener lifetime")]
@@ -29,7 +29,7 @@ pub enum ConfigError {
     /// The window or its expiry tick exceeds the clock range.
     #[error("reduce the connection ID lifetime or increase the quantum to fit the clock range")]
     WindowOverflow,
-    /// The grace period leaves too little refill credit.
+    /// The LRW grace period leaves too little refill credit.
     #[error("reduce the longest listener lifetime to allow at least one operation per second during key retirement")]
     InsufficientBudget,
 }
@@ -45,8 +45,8 @@ impl Config {
     ///
     /// # Errors
     ///
-    /// Returns an error for an invalid quantum, a window outside the clock range
-    /// or a lifetime that would exhaust the retiring key's operation budget.
+    /// Returns an error for an invalid quantum or an unrepresentable window.
+    /// Construction-specific limits are checked when the service starts.
     pub fn new(quantum: Duration, maximum_lifetime: Duration) -> Result<Self, ConfigError> {
         let maximum_window = window(maximum_lifetime, quantum)?;
         let ticks = maximum_window.checked_add(1).ok_or(ConfigError::WindowOverflow)?;
@@ -57,10 +57,6 @@ impl Config {
         let seconds = u64::try_from(nanos / NANOS_PER_SECOND).map_err(|_| ConfigError::WindowOverflow)?;
         let fraction = u32::try_from(nanos % NANOS_PER_SECOND).map_err(|_| ConfigError::WindowOverflow)?;
         let grace = Duration::new(seconds, fraction);
-        if grace > Duration::from_secs(ACTIVE_LIMIT - BURST - 1) {
-            return Err(ConfigError::InsufficientBudget);
-        }
-
         Ok(Self {
             maximum_lifetime,
             quantum,
@@ -73,11 +69,22 @@ impl Config {
         u64::try_from(now.as_nanos() / self.quantum.as_nanos()).map_err(|_| crate::Error::Clock)
     }
 
-    pub(super) fn listener_window(&self, lifetime: Duration) -> Result<u64, ConfigError> {
-        if lifetime > self.maximum_lifetime {
+    pub(super) fn listener_window(&self, lifetime: Duration, explicit: bool) -> Result<u64, ConfigError> {
+        let age = window(lifetime, self.quantum)?;
+        if explicit {
+            if age.bit_width() > self.tick_bits() {
+                return Err(ConfigError::AboveCeiling);
+            }
+        } else if lifetime > self.maximum_lifetime {
             return Err(ConfigError::AboveCeiling);
         }
-        window(lifetime, self.quantum)
+        Ok(age)
+    }
+
+    /// Bits reserved for the explicit tick if TMAC is selected.
+    #[must_use]
+    pub const fn tick_bits(&self) -> u32 {
+        self.maximum_window.bit_width()
     }
 
     /// The common clock resolution, fixed for the life of this service.
@@ -137,10 +144,6 @@ mod tests {
         assert_eq!(
             Config::new(Duration::from_nanos(1), Duration::MAX).unwrap_err(),
             ConfigError::WindowOverflow
-        );
-        assert_eq!(
-            Config::new(second, Duration::from_secs(1 << 25)).unwrap_err(),
-            ConfigError::InsufficientBudget
         );
     }
 }

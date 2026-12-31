@@ -66,7 +66,10 @@ pub enum Construction {
 #[derive(Debug, Clone, Error)]
 #[non_exhaustive]
 pub enum Error {
-    /// The shared token bucket is empty.
+    /// The selected construction cannot support this policy.
+    #[error("adjust the connection ID policy for this construction: {0}")]
+    Policy(#[from] ConfigError),
+    /// The shared LRW token bucket is empty.
     #[error("connection ID operation rate exceeded, drop the packet and retry later")]
     RateLimited,
     /// The monotonic clock cannot supply another valid tick.
@@ -119,7 +122,7 @@ impl ConnectionIds {
     ///
     /// # Errors
     ///
-    /// Returns an error if entropy, key setup or thread creation fails.
+    /// Returns an error if the LRW budget, entropy, key setup or thread creation fails.
     pub fn new(config: Config) -> Result<Self, Error> {
         Self::with_construction(config, Construction::Lrw)
     }
@@ -130,8 +133,13 @@ impl ConnectionIds {
     ///
     /// # Errors
     ///
-    /// Returns an error if key generation or rotation startup fails.
+    /// Returns an error if the layout, LRW budget, key generation or worker startup fails.
     pub fn with_construction(config: Config, construction: Construction) -> Result<Self, Error> {
+        match construction {
+            Construction::Lrw if config.operations_per_second() == 0 => return Err(ConfigError::InsufficientBudget.into()),
+            Construction::Tmac if config.tick_bits() >= u64::BITS => return Err(ConfigError::WindowOverflow.into()),
+            _ => {}
+        }
         let start = Instant::now();
         let backend = match construction {
             Construction::Lrw => Backend::Lrw(Rotating::new(config, start)?),
@@ -139,7 +147,13 @@ impl ConnectionIds {
             Construction::Tmac => Backend::Mac(Box::new(Authenticator::random(Some(config.maximum_window()))?)),
         };
         Ok(Self {
-            inner: Arc::new(Service { config, start, backend }),
+            inner: Arc::new(Service {
+                config,
+                start,
+                backend,
+                #[cfg(test)]
+                elapsed: None,
+            }),
         })
     }
 
@@ -147,11 +161,13 @@ impl ConnectionIds {
     ///
     /// # Errors
     ///
-    /// The lifetime must lie between the quantum and the configured maximum.
+    /// The lifetime must cover one quantum. TMAC accepts any window fitting
+    /// the reserved tick width. Other constructions use the configured ceiling.
     pub fn listener(&self, lifetime: Duration) -> Result<Listener, ConfigError> {
+        let explicit = matches!(&self.inner.backend, Backend::Mac(mac) if mac.has_explicit_tick());
         Ok(Listener {
             service: self.clone(),
-            window: self.inner.config.listener_window(lifetime)?,
+            window: self.inner.config.listener_window(lifetime, explicit)?,
         })
     }
 }
@@ -166,7 +182,7 @@ impl Listener {
         let service = &self.service.inner;
         match &service.backend {
             Backend::Lrw(keys) => Ok(keys.reserve(service.start, false)?.issue(address)),
-            Backend::Mac(mac) => Ok(mac.issue(address, service.config.tick(service.start.elapsed())?)),
+            Backend::Mac(mac) => Ok(mac.issue(address, service.config.tick(service.elapsed())?)),
         }
     }
 
@@ -179,7 +195,7 @@ impl Listener {
         let service = &self.service.inner;
         match &service.backend {
             Backend::Lrw(keys) => Ok(keys.reserve(service.start, true)?.verify(address, id, self.window)),
-            Backend::Mac(mac) => Ok(mac.verify(address, id, service.config.tick(service.start.elapsed())?, self.window)),
+            Backend::Mac(mac) => Ok(mac.verify(address, id, service.config.tick(service.elapsed())?, self.window)),
         }
     }
 }
@@ -188,6 +204,18 @@ struct Service {
     config: Config,
     start: Instant,
     backend: Backend,
+    #[cfg(test)]
+    elapsed: Option<Duration>,
+}
+
+impl Service {
+    fn elapsed(&self) -> Duration {
+        #[cfg(test)]
+        if let Some(elapsed) = self.elapsed {
+            return elapsed;
+        }
+        self.start.elapsed()
+    }
 }
 
 enum Backend {
@@ -350,7 +378,78 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use super::{Config, ConfigError, ConnectionIds};
+    use super::{Config, ConfigError, ConnectionIds, Construction, Error, Listener};
+
+    #[test]
+    fn it_should_apply_the_inclusive_tmac_interval_through_the_listener_api() {
+        let q = Duration::from_secs(1);
+        let policy = Config::new(q, 120 * q).expect("tracker policy");
+        let service = ConnectionIds::with_construction(policy, Construction::Tmac).expect("TMAC");
+        let mut listener = service.listener(120 * q).expect("default lifetime");
+        let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));
+        let other = SocketAddr::from((Ipv4Addr::LOCALHOST, 6882));
+        drop(service);
+
+        let at = |listener: &mut Listener, tick: u32| {
+            let service = Arc::get_mut(&mut listener.service.inner).expect("sole listener");
+            service.elapsed = Some(tick * q);
+        };
+        for issued in [0_u32, 1, 127, 128] {
+            at(&mut listener, issued);
+            let id = listener.issue(address).expect("issue");
+
+            assert_eq!(id >> 57, u64::from(issued % 128));
+            if issued == 127 {
+                at(&mut listener, 0);
+                assert!(!listener.verify(address, id).expect("no tick before startup"));
+                at(&mut listener, issued);
+            }
+            assert!(!listener.verify(other, id).expect("other port"));
+            for age in [0, 1, 119, 120, 121] {
+                at(&mut listener, issued + age);
+                assert_eq!(listener.verify(address, id).expect("verify"), age <= 120);
+            }
+        }
+    }
+
+    #[test]
+    fn it_should_allow_live_growth_exactly_to_the_reserved_tick_limit() {
+        let q = Duration::from_secs(1);
+        let policy = Config::new(q, 120 * q).expect("tracker policy");
+        let service = ConnectionIds::with_construction(policy, Construction::Tmac).expect("TMAC");
+        let first = service.listener(q).expect("short listener");
+        let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));
+
+        let id = first.issue(address).expect("issue at startup");
+        let edge = service.listener(127 * q).expect("seven bits");
+        let beyond = service.listener(127 * q + Duration::from_nanos(1));
+
+        assert!(edge.verify(address, id).expect("shared layout"));
+        assert_eq!(beyond.unwrap_err(), ConfigError::AboveCeiling);
+    }
+
+    #[test]
+    fn it_should_apply_retirement_credit_only_to_lrw() {
+        let lifetime = Duration::from_secs(1 << 25);
+        let policy = Config::new(Duration::from_secs(1), lifetime).expect("representable window");
+
+        let rotation = ConnectionIds::new(policy);
+
+        assert!(matches!(rotation, Err(Error::Policy(ConfigError::InsufficientBudget))));
+        for construction in [Construction::Tmac, Construction::Bmac] {
+            let service = ConnectionIds::with_construction(policy, construction).expect("MAC service");
+            assert!(service.listener(lifetime).is_ok());
+        }
+    }
+
+    #[test]
+    fn it_should_reject_an_explicit_tick_that_leaves_no_tag() {
+        let policy = Config::new(Duration::from_secs(1), Duration::from_secs(1 << 63)).expect("representable duration");
+
+        let result = ConnectionIds::with_construction(policy, Construction::Tmac);
+
+        assert!(matches!(result, Err(Error::Policy(ConfigError::WindowOverflow))));
+    }
 
     #[test]
     fn it_should_share_the_service_across_listeners_and_join_on_last_drop() {
