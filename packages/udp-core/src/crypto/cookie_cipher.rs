@@ -5,6 +5,9 @@
 //! cryptographically secure random number generator and injected into every
 //! component that issues or validates connection IDs. See the ADR
 //! `docs/adrs/20261007085634_inject_the_udp_connection_cookie_cipher.md`.
+//!
+//! The ADR `docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md`
+//! defines a connection ID with a different key type. It is not implemented yet.
 use std::fmt;
 
 use blowfish::BlowfishLE;
