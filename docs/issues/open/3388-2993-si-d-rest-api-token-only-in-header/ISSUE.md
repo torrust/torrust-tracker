@@ -9,7 +9,7 @@ github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
 branch: "3388-si-d-rest-api-token-only-in-header"
 related-pr: 3445
-last-updated-utc: "2026-12-31 09:42"
+last-updated-utc: "2026-12-31 09:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -299,6 +299,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-30 14:55 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Wrote the briefs of T11 (the Index, the Deployer and the Demo) and gave them to the maintainer; nothing was opened in those repositories. The Deployer generates the query form from its Prometheus template and the Demo sends it, so the pull request description and the Background section say so.
 - 2026-12-30 18:16 UTC - Claude Code (Claude Fable 5.2), SI-D session - Rebased the branch on `develop` twice on 2026-12-30, each time for a conflict in `docs/security/operator-guide.md`: first with the database TLS mode change, then with the TLS 1.3 change. After the second, no change of the release plan is left unmerged on this branch, so the section "Planned Before 4.0.0" of the guide became "Changes Decided for 4.0.0" and lists the four merged changes; no other page linked to the old heading. The pre-push and pre-commit checks passed after each rebase. Between the rebases, the review of `coderabbitai[bot]` was processed (three findings, record in `docs/pr-reviews/pr-3445-review/PR-REVIEW.md`).
 - 2026-12-31 09:42 UTC - Claude Code (Claude Fable 5.2), SI-D session - Unticked the fourteen acceptance criteria (review-finding:pr-3445-f6). The author of the work had ticked them in the commit "docs(issues): [#3388] record the implementation and its verification"; the issue template and the `implement-task` and `commit-changes` skills leave the ticks to a reviewer. The author's own results stay in the Acceptance Verification table, and the checkpoint "Reviewer validated acceptance criteria and updated checkboxes" stays open.
+- 2026-12-31 09:44 UTC - Claude Code (Claude Fable 5.2), SI-D session - Correction of the entry of 2026-12-30 18:16 (review-finding:pr-3445-f5). It said that the pre-push and pre-commit checks passed after each rebase, and for the second rebase it was written before they ran. The times of 2026-12-30: the second rebase ended at 18:16:31 UTC (the committer time of its last commit); the commit with that entry was made at 18:17:06 UTC, and its pre-commit hook passed then; the run of `./contrib/dev-tools/git/hooks/pre-push.sh` ended at 18:19:47 UTC (the modification time of its saved output), all 6 steps passed in 1m 49s; GitHub records the push at 18:21:59 UTC. The checks did pass before the push, but the entry stated a result that did not exist yet. The other entries of this log and of the review audit were compared with the commit, reply and pull request times; no other entry is ahead of its event.
 
 ## Acceptance Criteria
 
