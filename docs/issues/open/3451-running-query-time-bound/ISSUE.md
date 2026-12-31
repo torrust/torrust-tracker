@@ -359,8 +359,12 @@ feature after the other. So this issue only reports the error.
   - For: these writes behave exactly as today, so this issue adds no way to leave memory and the database in
     disagreement; the completed-count writer keeps its deadline.
   - Against: a REST key or whitelist request whose statement is not answered keeps ending in the empty `408` after 5
-    seconds, with no line that names the statement (AC3 and M3 would go); the drivers need a second kind of statement
-    without the deadline, chosen by caller and not by how its duration grows.
+    seconds, with no line that names the statement. The exemption would follow the statement, as in design point 3,
+    because the four writes are driver methods of their own (`add_key_to_keys`, `remove_key_from_keys`,
+    `add_info_hash_to_whitelist`, `remove_info_hash_from_whitelist`); but its reason is not the one of point 3, how
+    the duration grows.
+  - What it would change here: design point 3; the window of design point 5 and the first risk, which would go; AC3
+    and M3, which would go; AC4 and AC11, which would no longer cover these writes; and the tasks T3, T4 and T6.
 - **Not part of this issue: a delete changes memory first**, so a deleted key or torrent stops working even when the
   database write fails. Issue #3364 does this for the removal of a key (its Q1, approved on 2026-12-25). For the
   removal of a torrent from the whitelist it stays with the EPIC (#3364 left it out, its Q3).
