@@ -62,7 +62,7 @@ impl ScrapeBenchmarkContext {
                 .await;
         }
 
-        let listener = connection_cookie::standalone(Duration::from_secs(120));
+        let listener = connection_cookie::standalone(Duration::from_secs(5));
         let request = ScrapeRequest {
             connection_id: connection_cookie::issue(&listener, client_socket_addr).expect("issue benchmark ID"),
             transaction_id: TransactionId::new(0i32),

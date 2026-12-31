@@ -115,12 +115,11 @@ issue #2342, and issue #2314.
 
 ## Checking That a Benchmark Measures Something
 
-A connect request includes admission, a keyed endpoint hash and a block operation.
-The ID benchmark creates the service outside the timed loop and prepares each
-verification input separately. A benchmark above its admission budget fails
-instead of reporting a rejection as a successful issue or verification.
-for each verification. It fails on admission errors. A service run above
-its shared operation budget cannot measure steady successful throughput.
+A benchmark can pass without running the operation it names. Compare the result
+with a known cost. For example, a UDP connect performs admission, an endpoint MAC
+and a block encryption. A result faster than one block encryption warrants a check.
+The ID benchmark prepares each verification input outside the timed loop and fails
+if admission refuses a request.
 
 The common cause is an `async fn` passed to Criterion's `b.iter`: the closure returns a future that
 is never polled, so only the creation of the future is timed. Build the service once, outside the
@@ -299,7 +298,6 @@ Check that the generator uses one source socket throughout the exchange. Reconne
 after expiry. Compare attempted operations per second with the [shared budget](security/operator-guide.md#5-keep-udp-connection-id-validation-on).
 A local admission drop produces no error packet. Count missing replies separately
 from invalid ID refusals before interpreting the throughput.
-
 
 #### Result variance
 

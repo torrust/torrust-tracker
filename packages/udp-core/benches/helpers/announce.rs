@@ -50,7 +50,7 @@ impl AnnounceBenchmarkContext {
         let whitelist_authorization = Arc::new(WhitelistAuthorization::new(&core, &Arc::new(InMemoryWhitelist::default())));
         let torrents = Arc::new(InMemoryTorrentRepository::default());
         let announce_handler = AnnounceHandler::new_public(&core, &whitelist_authorization, &torrents);
-        let listener = connection_cookie::standalone(std::time::Duration::from_secs(120));
+        let listener = connection_cookie::standalone(std::time::Duration::from_secs(5));
         let event_bus = Arc::new(EventBus::new(SenderStatus::Disabled, Broadcaster::default()));
 
         let client_socket_addr = sample_ipv4_remote_addr();

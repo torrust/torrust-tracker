@@ -169,7 +169,7 @@ root.
 
 - [`connection_cookie.rs`](../../packages/udp-core/src/connection_cookie.rs): `make`, `check`, and
   the cookie builder.
-- [`crypto/`](../../packages/udp-core/src/crypto/): the key type, which replaces `keys.rs` and
+- `crypto/`: the key type, which replaces `keys.rs` and
   `ephemeral_instance_keys.rs`.
 - [`container.rs`](../../packages/udp-core/src/container.rs): key ownership and wiring.
 - [`services/`](../../packages/udp-core/src/services/): the services that hold the key, and the

@@ -1,4 +1,4 @@
-//! Section 8.4. One independent key per service. The address prefix is
+//! UDP connection ID ADR, Section 8.4. One independent key per service. The address prefix is
 //! absorbed once per packet, including for a full bucket scan.
 
 use std::net::{IpAddr, SocketAddr};

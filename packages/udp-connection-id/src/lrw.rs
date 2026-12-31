@@ -1,4 +1,4 @@
-//! Section 3. Only startup and maintenance expand keys.
+//! UDP connection ID ADR, Section 3. Only startup and maintenance expand keys.
 
 use std::net::SocketAddr;
 
@@ -95,6 +95,20 @@ mod tests {
         assert_eq!(id, 0x4ef9_9745_6198_dd78 ^ tweak);
         assert_eq!(key.recover(mapped, id), tweak);
         assert_ne!(key.recover(SocketAddr::from((ip, 1)), id), tweak);
+    }
+
+    #[test]
+    fn it_should_match_the_network_order_vector_for_an_asymmetric_tick() {
+        let key = Key::fixture(0);
+        let endpoint = SocketAddr::from((Ipv4Addr::new(192, 0, 2, 1), 0x1234));
+        let tick = 0x0102_0304_0506_0708;
+        let expected = 0x5338_dab7_733b_f249;
+
+        let issued = key.issue(endpoint, tick);
+        let recovered = key.recover(endpoint, expected);
+
+        assert_eq!(issued, expected);
+        assert_eq!(recovered, tick);
     }
 
     #[test]

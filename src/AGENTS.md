@@ -32,7 +32,7 @@ main()
       │    ├─ bootstrap::config::initialize_configuration()   ← explicit path / TOML / env vars
       │    ├─ configuration.validate()                        ← returns typed startup errors
        │    ├─ initialize_global_services()                    ← clock; applies the logging configuration
-       │    └─ AppContainer::initialize(&configuration)        ← builds all containers and the UDP cookie key
+       │    └─ AppContainer::initialize(&configuration)        ← builds all containers and the shared UDP connection ID service
        │
        └─ app::start(&config, &app_container)
             ├─ load_data_from_database()                       ← peer keys, whitelist, metrics
