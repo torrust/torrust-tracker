@@ -39,7 +39,8 @@ mod rotation;
 
 use std::fmt;
 use std::net::SocketAddr;
-use std::sync::{Arc, Mutex};
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
@@ -72,8 +73,8 @@ pub enum Error {
     #[error("connection ID clock outside its tick range, restart the service")]
     Clock,
     /// The system could not supply random key bytes.
-    #[error("cannot generate connection ID keys, check system randomness")]
-    Entropy,
+    #[error("cannot generate connection ID keys, check system randomness: {0}")]
+    Entropy(#[from] getrandom::Error),
     /// A primitive refused its key material.
     #[error("cannot initialize connection ID keys, check the installed cipher and MAC versions")]
     KeySetup,
@@ -224,9 +225,9 @@ impl Rotating {
         let worker = thread::Builder::new()
             .name("udp-id-rotation".into())
             .spawn(move || {
-                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| maintain(&state, elapsed, generate, park)));
+                let result = catch_unwind(AssertUnwindSafe(|| maintain(&state, elapsed, generate, park)));
                 if let Err(error) = result.unwrap_or(Err(Error::Unavailable)) {
-                    state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stopped = true;
+                    state.lock().unwrap_or_else(PoisonError::into_inner).stopped = true;
                     tracing::error!(%error, "UDP connection ID maintenance stopped. Restart the tracker");
                 }
             })
@@ -238,8 +239,11 @@ impl Rotating {
     }
 
     fn reserve(&self, start: Instant, verify: bool) -> Result<Reservation, Error> {
-        let mut state = self.shared.lock().map_err(|_| Error::Unavailable)?;
         let worker = self.worker.as_ref().ok_or(Error::Unavailable)?;
+        let mut state = self.shared.lock().map_err(|_| {
+            worker.thread().unpark();
+            Error::Unavailable
+        })?;
         if state.stopped || worker.is_finished() {
             return Err(Error::Unavailable);
         }
@@ -257,7 +261,7 @@ impl Rotating {
 impl Drop for Rotating {
     fn drop(&mut self) {
         if let Some(worker) = self.worker.take() {
-            self.shared.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stopped = true;
+            self.shared.lock().unwrap_or_else(PoisonError::into_inner).stopped = true;
             worker.thread().unpark();
             // A poisoned state already refuses requests. Drop cannot return a failure.
             drop(worker.join());
@@ -273,6 +277,7 @@ fn maintain(
     mut generate: impl FnMut() -> Result<Key, Error>,
     mut park: impl FnMut(Duration),
 ) -> Result<(), Error> {
+    let mut blocked = false;
     let mut retry_at: Option<Duration> = None;
     let mut backoff = Duration::from_secs(1);
     loop {
@@ -289,7 +294,13 @@ fn maintain(
         // and retry even when the rotation deadline has already passed.
         let deadline = match wait {
             Ok(delay) => delay,
-            Err(Error::AwaitingKey) => Duration::MAX,
+            Err(Error::AwaitingKey) => {
+                if !blocked {
+                    tracing::error!("UDP ID rotation blocked. Dropping all UDP requests. Check system randomness");
+                    blocked = true;
+                }
+                Duration::MAX
+            }
             Err(error) => return Err(error),
         };
         if !needs_key {
@@ -311,7 +322,12 @@ fn maintain(
                     .rotation
                     .replenish(Arc::new(key));
                 if retry_at.take().is_some() {
-                    tracing::info!("UDP connection ID standby key restored");
+                    if blocked {
+                        tracing::info!("UDP connection ID rotation can resume");
+                        blocked = false;
+                    } else {
+                        tracing::info!("UDP connection ID standby key restored");
+                    }
                     backoff = Duration::from_secs(1);
                 }
             }

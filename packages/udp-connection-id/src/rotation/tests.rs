@@ -2,13 +2,15 @@
 //! inside the admission lock. No test waits for a tick or an epoch.
 
 use std::net::{Ipv4Addr, SocketAddr};
-use std::sync::Arc;
-use std::time::Duration;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, PoisonError, mpsc};
+use std::thread;
+use std::time::{Duration, Instant};
 
 use super::{Bucket, Rotation};
 use crate::config::{ACTIVE_LIMIT, BURST};
 use crate::lrw::Key;
-use crate::{Config, Error};
+use crate::{Config, Error, Rotating};
 
 fn endpoint() -> SocketAddr {
     SocketAddr::from((Ipv4Addr::LOCALHOST, 6881))
@@ -217,9 +219,6 @@ fn it_should_keep_serving_while_a_standby_is_being_prepared() {
 
 #[test]
 fn it_should_serialize_parallel_admission_at_the_rotation_threshold() {
-    use std::sync::Mutex;
-    use std::thread;
-
     let mut keys = rotation(policy());
     keys.current.operations = ACTIVE_LIMIT - 4;
     let shared = Mutex::new(keys);
@@ -249,21 +248,15 @@ fn it_should_serialize_parallel_admission_at_the_rotation_threshold() {
 
 #[test]
 fn it_should_wake_on_a_packet_and_retry_refills_without_using_an_exhausted_epoch() {
-    use std::sync::atomic::{AtomicU64, Ordering};
-    use std::sync::mpsc;
-    use std::thread;
-    use std::time::Instant;
-
-    use crate::Rotating;
-
     let clock = Arc::new(AtomicU64::new(0));
     let worker_clock = Arc::clone(&clock);
     let (scheduled, waits) = mpsc::channel();
-    let mut attempts = [Ok(0), Ok(2), Err(Error::Entropy), Ok(4)].into_iter();
+    let failure = || Err(Error::Entropy(getrandom::Error::UNSUPPORTED));
+    let mut attempts = [Ok(0), Ok(2), failure(), failure(), failure(), Ok(4), Ok(6)].into_iter();
     let service = Rotating::with_worker(
         policy(),
         move || Duration::from_secs(worker_clock.load(Ordering::SeqCst)),
-        move || attempts.next().expect("only one retry").map(Key::fixture),
+        move || attempts.next().expect("bounded retries").map(Key::fixture),
         move |duration| {
             scheduled.send(duration).expect("observer present");
             thread::park();
@@ -285,19 +278,29 @@ fn it_should_wake_on_a_packet_and_retry_refills_without_using_an_exhausted_epoch
     worker.thread().unpark();
     assert_eq!(next_wait(), retry, "an early wake must respect the backoff");
 
-    clock.store(1, Ordering::SeqCst);
+    // Two more failed attempts. The grace deadline precedes retry at 7 s.
+    for (now, delay) in [(1, 2), (3, 1)] {
+        clock.store(now, Ordering::SeqCst);
+        worker.thread().unpark();
+        assert_eq!(next_wait(), Duration::from_secs(delay));
+    }
+    service.shared.lock().expect("rotation").rotation.current.operations = ACTIVE_LIMIT;
+    clock.store(4, Ordering::SeqCst);
     worker.thread().unpark();
     assert_eq!(next_wait(), Duration::from_secs(3));
-    assert!(!service.shared.lock().expect("rotation").rotation.needs_key());
+    let blocked = service.shared.lock().expect("rotation").rotation.reserve(Duration::from_secs(4), true);
+    assert!(matches!(blocked, Err(Error::AwaitingKey)));
+
+    clock.store(7, Ordering::SeqCst);
+    worker.thread().unpark();
+    assert_eq!(next_wait(), Duration::from_secs(4));
+    let mut state = service.shared.lock().expect("rotation");
+    assert!(!state.rotation.needs_key());
+    assert!(state.rotation.reserve(Duration::from_secs(7), true).is_ok());
 }
 
 #[test]
 fn it_should_stop_the_worker_and_refuse_reservations_after_lock_poisoning() {
-    use std::thread;
-    use std::time::Instant;
-
-    use crate::Rotating;
-
     let start = Instant::now();
     let mut service = Rotating::new(policy(), start).expect("start worker");
     let shared = Arc::clone(&service.shared);
@@ -307,8 +310,8 @@ fn it_should_stop_the_worker_and_refuse_reservations_after_lock_poisoning() {
         panic!("simulate a panic inside the state lock");
     });
     assert!(poison.join().is_err());
+    assert!(matches!(service.reserve(start, true), Err(Error::Unavailable)));
     let worker = service.worker.take().expect("worker");
-    worker.thread().unpark();
     worker.join().expect("supervisor handles poisoned state");
 
     assert!(matches!(service.reserve(start, true), Err(Error::Unavailable)));
@@ -316,7 +319,7 @@ fn it_should_stop_the_worker_and_refuse_reservations_after_lock_poisoning() {
         service
             .shared
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .unwrap_or_else(PoisonError::into_inner)
             .stopped
     );
 }

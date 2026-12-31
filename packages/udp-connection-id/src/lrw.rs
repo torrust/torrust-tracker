@@ -19,8 +19,8 @@ impl Key {
     pub(super) fn random() -> Result<Self, Error> {
         let mut encryption = Zeroizing::new([0; 32]);
         let mut fingerprint = Zeroizing::new([0; 32]);
-        getrandom::fill(encryption.as_mut()).map_err(|_| Error::Entropy)?;
-        getrandom::fill(fingerprint.as_mut()).map_err(|_| Error::Entropy)?;
+        getrandom::fill(encryption.as_mut())?;
+        getrandom::fill(fingerprint.as_mut())?;
         Self::expand(&encryption, &fingerprint)
     }
 

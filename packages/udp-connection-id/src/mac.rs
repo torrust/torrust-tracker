@@ -19,7 +19,7 @@ pub struct Authenticator {
 impl Authenticator {
     pub(super) fn random(explicit_window: Option<u64>) -> Result<Self, Error> {
         let mut bytes = Zeroizing::new([0; 32]);
-        getrandom::fill(bytes.as_mut()).map_err(|_| Error::Entropy)?;
+        getrandom::fill(bytes.as_mut())?;
         let key = Hmac::<Sha256>::new_from_slice(bytes.as_ref()).map_err(|_| Error::KeySetup)?;
         Ok(Self {
             key,

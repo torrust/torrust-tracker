@@ -181,11 +181,14 @@ Startup warns below the default rate. Check all listener settings before
 upgrading. Lifetimes outside 1 to 335,533 seconds fail configuration so
 the service can sustain at least 100 operations per second. Bound incoming traffic upstream. Budget exhaustion can look like packet loss.
 
-Watch `udp_tracker_server_requests_discarded_total` for local drops, including
-ID service refusals and packets from port zero. The UDP debug log records the
-reason and request ID. Rate limits clear as credit returns. A standby key warning
-means the service is retrying in the background. Check system randomness if it
-persists. A maintenance stop at error level requires a restart.
+Enable `tracker_usage_statistics = true` on each UDP listener you want to monitor.
+Statistics are off by default. Watch `udp_tracker_server_requests_discarded_total`
+for local drops, including ID service refusals and packets from port zero.
+The UDP debug log records the reason and request ID. Rate limits clear as credit
+returns. A standby key warning includes the cause and starts background retries.
+If rotation becomes due before a replacement is ready, an error reports that
+the tracker is dropping every UDP request. Check system randomness. Rotation resumes
+automatically when the key becomes available. A maintenance stop requires a restart.
 
 The tracker uses LRW with Blowfish and HMAC-SHA-256 over the endpoint. Its table lookups can
 leak timing to a local observer. The package also offers MAC constructions for
