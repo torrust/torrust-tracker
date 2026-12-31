@@ -10,6 +10,7 @@ semantic-links:
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/09-udp-connection-cookie-construction.md
     - docs/security/operator-guide.md
     - packages/configuration/src/v3_0_0/udp_tracker.rs
+    - packages/configuration/src/v3_0_0/udp_tracker_server.rs
     - packages/udp-core/src/connection_cookie.rs
     - packages/udp-core/src/crypto/cookie_cipher.rs
     - packages/udp-core/src/container.rs
@@ -26,9 +27,10 @@ semantic-links:
 
 Root ADR. The decision defines protocol behavior: what a UDP connection ID is, and for how long the
 tracker accepts it. It also defines what the shared configuration option `cookie_lifetime`
-guarantees, and it changes the `udp-core` cookie API and the time values that `udp-server` passes
-to it. The [placement rule](20260830124000_place_adrs_by_decision_scope.md) asks for a root ADR for
-each of these, although most of the code is in one package.
+guarantees and adds an option for the clock quantum, and it changes the `udp-core` cookie API and
+the time values that `udp-server` passes to it. The
+[placement rule](20260830124000_place_adrs_by_decision_scope.md) asks for a root ADR for each of
+these, although most of the code is in one package.
 
 ## Description
 
@@ -43,9 +45,9 @@ Blowfish under a random key that is new on every start (see
 An ID is valid for 120 seconds by default.
 
 This ADR gives the connection ID a formal definition. Two parameters, a minimum lifetime $`L`$ and a
-clock quantum $`q`$, determine its behavior. Two tiers share them: the tracker uses the one that is
-built on a 256-bit-keyed message authentication code (MAC), and the other one is built on a block
-cipher. The definition gives the connection ID these properties:
+clock quantum $`q`$, determine its behavior, and an operator can set both. Two tiers share them: the
+tracker uses the one that is built on a 256-bit-keyed message authentication code (MAC), and the
+other one is built on a block cipher. The definition gives the connection ID these properties:
 
 - **A defined lifetime and jitter.** While the parameters do not change, an ID is accepted for at
   least $`L`$ after it is issued. It expires after at most $`(\lceil L / q \rceil + 1)\,q`$, and the
@@ -95,20 +97,35 @@ this ADR changes no code.
 4. **The tracker uses the explicit-tick MAC, $`\Pi_{\mathrm{TMAC}}`$** (Section 8.4). An ID consists
    of the low $`b = \lceil \log_2 (W + 1) \rceil`$ bits of the tick and a tag of $`64 - b`$ bits.
    The tag is a truncated, 256-bit-keyed MAC over the address and the whole tick. The number $`b`$
-   is set when the tracker starts, and a live change of $`L`$ keeps it. For every choice of $`q`$,
-   the tracker verifies an ID with one MAC evaluation, in constant time. One key serves all
-   listeners for the life of the process.
-5. **The block-cipher tier $`\Pi`$ remains specified and available behind the same parameters.** The
+   is set when the tracker starts, from the largest lifetime of the listeners that share the key,
+   and a live change of $`L`$ keeps it. For every choice of $`q`$, the tracker verifies an ID with
+   one MAC evaluation, in constant time. One key serves all listeners for the life of the process.
+5. **The quantum is an operator setting, and its default is one second.** It belongs to the key and
+   not to a listener, so all listeners that share the key have the same quantum. Applied to these
+   listeners, the specification gives the following rules:
+   - The condition $`0 < q \le L`$ has to hold for the lifetime of every listener, so the quantum is
+     at most the smallest lifetime.
+   - A change of $`q`$ needs a new key or a restart (Proposition 1). The tracker keeps one key for
+     the life of the process, so the tracker needs a restart.
+   - The quantum and the largest lifetime together fix the number of tick bits $`b`$ of the
+     tracker's tier, and so the length of its tag, $`64 - b`$ bits.
+   - The moment of expiry varies by at most one quantum.
+6. **The block-cipher tier $`\Pi`$ remains specified and available behind the same parameters.** The
    tracker does not use it. It is the Liskov–Rivest–Wagner (LRW) tweakable block cipher over
    Blowfish (Section 3), and its keys rotate in bounded epochs (Section 7). Accepted ticks are
    divided between the current and the previous key at the rotation tick, so a rotation adds one
    accepted `(key, tick)` pair instead of doubling the accepted set. The bucketed MAC,
    $`\Pi_{\mathrm{BMAC}}`$ (Section 8.4), also remains specified.
 
-For example, $`L = 120\text{ s}`$ and $`q = 1\text{ s}`$ give IDs that live for more than 120 and at
+With the defaults, $`L = 120\text{ s}`$ and $`q = 1\text{ s}`$, an ID lives for more than 120 and at
 most 121 seconds. The tick takes $`b = 7`$ bits, so one forged ID is accepted with a probability of
 $`2^{-57}`$ (57.0 bits), and the lifetime can be raised to 127 seconds while the tracker runs.
-Section 8.5 compares the tiers at this lifetime for two quanta. The example is not a chosen default.
+Section 8.5 compares the tiers at this lifetime for this quantum and for one of 60 seconds.
+
+The quantum is a trade-off, so the best value depends on the deployment. A finer quantum makes the
+moment of expiry more exact and takes bits from the tag, and a coarser one does the reverse. Section
+6 shows this for the block-cipher tier at a lifetime of 120 seconds, and it marks one second as the
+balanced value.
 
 The reason for the construction is that lifetime, jitter and forgery resistance are stated
 quantities. Each one can be computed from the parameters before a deployment and compared between
@@ -132,14 +149,12 @@ rests on the MAC being a PRF (see [Negative](#negative)).
 
 This ADR leaves these choices open:
 
-- the default quantum $`q`$, and whether an operator can configure it;
 - the PRF (Section 8.2 compares the candidates); in the tracker's tier it is the MAC, which has a
   256-bit key, and Section 8.4 names keyed BLAKE3 and HMAC-SHA-256 as examples;
 - for the block-cipher tier, the rotation cap $`q_{\max}`$, the maximum epoch duration
   $`T_{\mathrm{rot}}`$ and the rate cap $`R_{\max}`$ (Section 7.1);
-- how listeners that share one key and have different lifetimes share the quantum and the number of
-  tick bits $`b`$, and in the block-cipher tier also the rotation state (see
-  [Relation to Earlier Decisions](#relation-to-earlier-decisions)).
+- in the block-cipher tier, how listeners that share one key and have different lifetimes share the
+  rotation state (see [Relation to Earlier Decisions](#relation-to-earlier-decisions)).
 
 ### Relation to Earlier Decisions
 
@@ -159,15 +174,17 @@ This ADR leaves these choices open:
     again when the MAC is chosen.
 - [Shared Services Across Tracker Instances](20260727180000_shared_services_across_tracker_instances.md)
   keeps the cookie lifetime as a setting of each listener, and all UDP listeners of a process share
-  one key. $`L`$ can stay a setting of the listener. The quantum belongs to the key, because the
-  number of a tick has a meaning only together with the quantum, so it has to suit every listener
-  that uses the key. The number of tick bits $`b`$ follows from the lifetime, so listeners with
-  different lifetimes have different token layouts unless they share one $`b`$. In the block-cipher
-  tier, the operation count of an epoch, the grace period after a rotation and the rate cap belong
-  to the key as well. The tracker's tier has none of them.
+  one key. $`L`$ stays a setting of the listener. The quantum belongs to the key, because the number
+  of a tick has a meaning only together with the quantum. The record asks for a global setting where
+  a setting affects something that listeners share, so the quantum is one setting for all UDP
+  listeners. The number of tick bits $`b`$ belongs to the key too: it follows from the quantum and
+  the largest lifetime, and listeners with a shorter lifetime use the same $`b`$. In the
+  block-cipher tier, the operation count of an epoch, the grace period after a rotation and the rate
+  cap belong to the key as well. The tracker's tier has none of them.
 - [Separate Configuration Value Invariants from Consistency Validation](20260723184019_separate_configuration_value_invariants_from_consistency_validation.md)
-  says where the condition $`0 < q \le L`$ is checked if $`q`$ becomes a configuration option: it
-  relates two options, so it is a consistency check.
+  says where the quantum option is checked. That $`q`$ is greater than zero is a rule for one value,
+  so the type of the option enforces it. The condition $`q \le L`$ relates two options, so it is a
+  consistency check, and it covers the `cookie_lifetime` of every UDP listener.
 
 ### Alternatives Considered
 
@@ -177,11 +194,11 @@ This ADR leaves these choices open:
 - **Use the block-cipher tier $`\Pi`$ for the tracker.** Its forgery bound uses all 64 bits of the
   ID and has a proof, and the token layout sets no upper limit for a live increase of $`L`$. Not
   chosen: its key rotation couples the request rate to the lifetime (Section 7.1), and it has the
-  constraints of Blowfish that Section 8.1 lists. $`\Pi_{\mathrm{TMAC}}`$ has neither, and its
-  forgery bound is less than one bit weaker.
+  constraints of Blowfish that Section 8.1 lists. $`\Pi_{\mathrm{TMAC}}`$ has neither, and for the
+  listener with the largest lifetime, its forgery bound is less than one bit weaker.
 - **Use the bucketed MAC $`\Pi_{\mathrm{BMAC}}`$ for the tracker.** It has no birthday bound either,
   it spends no bits on the tick, and $`L`$ can change to any value from $`q`$ up. Not chosen: it
-  needs one MAC evaluation per accepted tick, up to 121 in the example above, and
+  needs one MAC evaluation per accepted tick, up to 121 with the defaults, and
   $`\Pi_{\mathrm{TMAC}}`$ needs one.
 - **Specify only the MAC-only tiers.** Not chosen: the $`\Pi`$ tier has a proven bound and a live
   increase without a limit from the token layout, at a verification cost that does not depend on the
@@ -204,7 +221,8 @@ This ADR leaves these choices open:
 - `cookie_lifetime` is a guaranteed minimum: while the tracker runs and the setting is not lowered,
   a client can use an ID for at least the lifetime that was set when the ID was issued.
 - The forgery bound can be recomputed for any parameters, and the cost of a finer quantum is known:
-  half the quantum costs at most one bit.
+  half the quantum costs at most one bit. An operator can weigh a quantum before a deployment, and
+  the default needs no configuration.
 - The lifetime can change while the tracker runs, up to the limit that the tick bits set.
 - One key serves all listeners for the life of the process. The tracker needs no rotation, no count
   of operations and no limit on the request rate that depends on the lifetime.
@@ -220,9 +238,15 @@ This ADR leaves these choices open:
 - EPIC #3286 puts writing cryptographic code out of its scope, and this construction composes
   library primitives in first-party code.
 - The tick takes $`b`$ bits of the ID, and only the other $`64 - b`$ bits resist forgery. A longer
-  lifetime or a finer quantum therefore weakens the forgery bound, in steps of whole bits. The bound
-  of the block-cipher tier also depends on both, and the tracker's tier loses less than one bit
-  against it: 57.0 bits against 57.1 in the example above (Section 8.5).
+  lifetime or a finer quantum therefore weakens the forgery bound, in steps of whole bits. The
+  largest lifetime decides for all listeners that share the key: with the default quantum, one
+  listener with a lifetime of one hour leaves 52 bits for each of them.
+- The bound of the block-cipher tier also depends on the lifetime and the quantum. For the listener
+  with the largest lifetime, the tracker's tier loses less than one bit against it: 57.0 bits
+  against 57.1 with the defaults (Section 8.5). A listener with a shorter lifetime can lose more,
+  because it uses the same $`b`$.
+- An operator can weaken the forgery bound with a very fine quantum. At a lifetime of 120 seconds, a
+  quantum of one millisecond leaves 47 bits.
 - The low $`b`$ bits of the tick are readable in the ID. They show the time since the start of the
   process, modulo $`2^b`$ ticks. The tag covers the whole tick, so an ID with other tick bits is a
   forged ID.
@@ -230,11 +254,13 @@ This ADR leaves these choices open:
   tick bits. That is a new token layout, and IDs of the old layout are not valid in it.
 - The forgery bound of the tracker's tier is stated in Section 8.4 without a proof, and it rests on
   the MAC being a PRF. The proofs of Section 5 are for the block-cipher tier.
-- A change of $`q`$ needs a new key or a restart.
+- A change of $`q`$ needs a new key or a restart, so an operator cannot change the quantum while the
+  tracker runs.
 - A decrease of `cookie_lifetime` while the tracker runs also shortens the life of the IDs that
   clients already hold. An ID that is too old for the new value expires at once, and its client has
   to connect again.
-- A `cookie_lifetime` shorter than the quantum is not a valid configuration.
+- A `cookie_lifetime` shorter than the quantum is not a valid configuration. A lifetime of less than
+  one second therefore needs a quantum below the default.
 - Ticks of a monotonic clock have a meaning only inside one process. Several processes that share
   keys need synchronized ticks and a skew tolerance (Section 8.3).
 - `udp-core` needs a MAC as a new direct dependency.
@@ -259,14 +285,16 @@ These places change when the construction is implemented:
 - [`crypto/cookie_cipher.rs`](../../packages/udp-core/src/crypto/cookie_cipher.rs): the key type,
   which holds a MAC key.
 - [`container.rs`](../../packages/udp-core/src/container.rs): the creation of the key that the
-  services share.
+  services share, together with the quantum and the number of tick bits that belong to it.
 - [`services/`](../../packages/udp-core/src/services/): the connect, announce and scrape services,
   which issue and check IDs.
 - [`handlers/mod.rs`](../../packages/udp-server/src/handlers/mod.rs) and
   [`server/processor.rs`](../../packages/udp-server/src/server/processor.rs) in `udp-server`:
   `CookieTimeValues`, `CookieValidationContext` and the lifetime that is passed to them.
 - [`udp_tracker.rs`](../../packages/configuration/src/v3_0_0/udp_tracker.rs): the documentation of
-  `cookie_lifetime`, and a quantum option if there is one.
+  `cookie_lifetime`.
+- [`udp_tracker_server.rs`](../../packages/configuration/src/v3_0_0/udp_tracker_server.rs): the
+  quantum option and its default, in the configuration that every UDP listener shares.
 - [`connection_cookie_benchmark.rs`](../../packages/udp-core/benches/connection_cookie_benchmark.rs):
   the benchmark of issuing and checking.
 
