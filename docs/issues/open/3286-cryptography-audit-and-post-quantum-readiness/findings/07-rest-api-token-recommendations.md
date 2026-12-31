@@ -5,7 +5,7 @@
 | Priority        | Low (author's proposal)         |
 | Type of fix     | Documentation; an API change    |
 | Quantum-related | No                              |
-| Status          | Not started. Before the release |
+| Status          | Token recipe and API change implemented: [issue #3388](https://github.com/torrust/torrust-tracker/issues/3388), [specification](../../3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md). Required before the release. The example token is not changed |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
@@ -53,6 +53,11 @@ token out of the URL (`packages/axum-rest-api-server/src/v1/middlewares/auth.rs:
 - **It becomes a subissue of EPIC #2993** (maintainer, 2026-12-10), not a new issue of this
   audit. The coordinator of that EPIC searched the GitHub issues and the specs on 2026-12-10
   and found no existing issue for it.
+- **Implemented in [issue #3388](https://github.com/torrust/torrust-tracker/issues/3388)**
+  (2026-12-30): the server refuses a request that sends the token only in the `token` query
+  parameter, and the README recipe creates 32 random bytes. The sections Problem, Where and Related
+  work describe the tree at the time of the audit; the example token `MyAccessToken` of the
+  development configurations is unchanged.
 
 ## Ideas for the fix
 
