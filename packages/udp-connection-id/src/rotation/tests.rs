@@ -301,7 +301,9 @@ fn it_should_wake_on_a_packet_and_retry_refills_without_using_an_exhausted_epoch
     assert_eq!(next_wait(), Duration::from_secs(4));
     let mut state = service.shared.lock().expect("rotation");
     assert!(!state.rotation.needs_key());
-    assert!(state.rotation.reserve(Duration::from_secs(7), true).is_ok());
+    let resumed = state.rotation.reserve(Duration::from_secs(7), true);
+    drop(state);
+    assert!(resumed.is_ok());
 }
 
 #[test]
