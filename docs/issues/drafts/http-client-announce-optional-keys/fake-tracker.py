@@ -1,4 +1,4 @@
-"""Answers every announce with one fixed bencoded reply. Usage: fake_tracker.py PORT REPLY"""
+"""Answers every announce with one fixed bencoded reply. Usage: fake-tracker.py PORT REPLY"""
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 port, reply = int(sys.argv[1]), sys.argv[2].encode()

@@ -41,11 +41,11 @@ last-updated-utc: "2026-12-31 09:30"
 
 ```text
 14:27:21.607
-$ tracker_client http announce http://127.0.0.1:18181 9c38422213e30bff212b30c360d26f9a02136422 
+$ tracker_client http announce http://127.0.0.1:18181 9c38422213e30bff212b30c360d26f9a02136422
 {"complete":1,"incomplete":0,"interval":1800,"min interval":900,"peers":[{"ip":"127.0.0.1","peer id":[45,82,67,51,48,48,48,45,48,48,48,48,48,48,48,48,48,48,48,49],"port":28784}]}
 exit 0
 14:27:21.617
-$ tracker_client http announce http://127.0.0.1:18182 9c38422213e30bff212b30c360d26f9a02136422 
+$ tracker_client http announce http://127.0.0.1:18182 9c38422213e30bff212b30c360d26f9a02136422
 {"kind":"unrecognized_response","protocol":"http","command":"announce","body":{"interval":1800,"peers":[{"ip":"127.0.0.1","peer id":"-RC3000-000000000001","port":28784}]}}
 {"error":{"kind":"runtime_failure","source":"runtime","message":"unrecognized announce response from tracker"}}
 exit 1
