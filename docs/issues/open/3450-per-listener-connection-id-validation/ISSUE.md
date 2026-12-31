@@ -252,9 +252,10 @@ default with a per-instance override; and a custom error for a moved key.
   literals in the workspace use `..UdpTracker::default()`.
 - Not the benchmark `packages/udp-server/benches/udp_tracker_server_benchmark.rs`: it builds no
   `UdpTrackerServer` and uses the `udp-core` enum, so it needs no change.
-- Any other reader of the struct that is left after #3295. Today `src/container.rs`,
-  `src/bootstrap/jobs/tracker_apis.rs`, `packages/rest-api-runtime-adapter` and
-  `packages/axum-rest-api-server` read it only for the two keys that #3295 removes; T1 checks that
+- Any other reader of the struct that is left after #3295. Today `src/container.rs`, `src/app.rs`
+  (the ban cleanup job), `src/bootstrap/jobs/tracker_apis.rs`, `tests/num_want_parity.rs`,
+  `packages/rest-api-runtime-adapter`, `packages/axum-rest-api-server` and tests in
+  `packages/udp-server/src` read it only for the two keys that #3295 removes; T1 checks that
   none is left.
 - The seven default files in `share/default/config/`. The section `[udp_tracker_server]` is removed
   from all of them. The four files with an active `[[udp_trackers]]` table get the key in each
