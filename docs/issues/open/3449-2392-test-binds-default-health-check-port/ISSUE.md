@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 09:50"
+last-updated-utc: "2026-12-31 10:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -207,7 +207,8 @@ whose configuration leaves the health-check address on its default fails, whethe
 
 The guard has its own maintained tests, because the 13 binaries that use the fixture have valid
 configurations after the fix and would still pass without it. Three tests call the fixture and
-expect the guard's panic: no `[health_check_api]` section, a section with no `bind_address`, and a
+expect the guard's panic, each by text that only the guard's message has (`[health_check_api]`; the
+start error says `health check API`): no `[health_check_api]` section, a section with no `bind_address`, and a
 fixed port. The guard panics before a tracker starts, so the tests bind no port and can share one
 binary. They go in an existing test binary of the fixture where they fit
 (`tests/lifecycle/fixture_shutdown_assertion.rs` is the precedent), otherwise in a new one. They run
@@ -218,7 +219,9 @@ The guard and its tests are proven by:
 
 - the red run of step 4 above (the faulty configuration, port `1313` free); and
 - one mutation check, reverted after its run: with the guard removed and port `1313` free, the
-  three tests fail because no panic arrives.
+  three tests, run one at a time (`-- --test-threads=1`), fail because no panic arrives. In
+  parallel, two of them load the same address `127.0.0.1:1313`, and the second can meet the start
+  error of the tracker instead.
 
 ## Implementation Plan
 
