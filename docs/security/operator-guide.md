@@ -103,10 +103,11 @@ anyone on the network path can read it.
 ### 2. Protect the REST API
 
 - **Replace the example token.** The example configurations use `MyAccessToken`. Create a random
-  token of 16 bytes or more ([finding 07][f07], S18):
+  token of 32 bytes, as the [README](../../README.md) does. The audit recommends 16 bytes
+  (128 bits) or more ([finding 07][f07], S18):
 
   ```sh
-  gpg --armor --gen-random 1 16
+  gpg --armor --gen-random 1 32
   ```
 
 - **Keep the token out of the configuration file.** Pass it with the environment variable
