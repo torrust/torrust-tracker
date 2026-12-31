@@ -160,7 +160,8 @@ The outcome of a write that passes the deadline is unknown: the server may still
 
 - **Completed-download counts.** The write is logged with `ERROR` and dropped. It is not retried, also not by the 30
   second retry of #3121, which repeats only statements that never ran: repeating an increment that may have been
-  applied would count it twice. The listener then continues with the next event.
+  applied would count it twice. The listener then continues: it still writes the global count of the same event,
+  which is a statement of its own with its own deadline, and then takes the next event.
 - **REST key and whitelist changes.** The request returns the error, as for any database error, and the `ERROR` line
   says that the outcome is unknown. This issue changes nothing else in the key and whitelist services: what memory holds
   after such an error is what the service leaves after any database error.
