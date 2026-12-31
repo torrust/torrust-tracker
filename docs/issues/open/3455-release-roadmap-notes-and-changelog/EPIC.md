@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 10:02"
+last-updated-utc: "2026-12-31 10:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -83,7 +83,7 @@ One question decides where a piece of information goes:
 | ------------------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------- |
 | A decision about which release a piece of work belongs to          | The roadmap       | "Issue #3295 is in v4.0.0", "the rate-limiting design of EPIC #2411 is after v4.0.0"     |
 | A change that a user of the tracker can see or must act on         | The release notes | "The configuration keys `max_connection_id_errors_per_ip` and `ip_bans_reset_interval_in_secs` were removed" |
-| A merged change of a type the changelog lists (D1), and every breaking change | The changelog | A refactor, a fix, a feature; the changelog also lists the changes that have a release note |
+| A merged change of a type the changelog lists (D1), and every breaking change | The changelog | A refactor, a fix, a feature; a change with a release note is here too only when its type is listed or it is breaking |
 
 - A **user** is an operator who runs the tracker, the author of a BitTorrent client that talks to
   it, or a user of the REST API or the health check API. A developer who depends on a published
@@ -160,7 +160,8 @@ Notes on the decisions:
 - **D1, the types.** The subissue fixes the list. The starting point is: `feat`, `fix`, `perf`,
   `refactor`, `revert` and `build` are listed, any breaking change is listed whatever its type,
   and `docs`, `test`, `ci`, `chore` and `style` are left out, so a dependency update titled
-  `chore: update dependencies` is not in the changelog. An entry per pull request, not per
+  `chore: update dependencies` is not in the changelog, also when it raises the MSRV and so has a
+  release note. An entry per pull request, not per
   commit, because the repository keeps the intermediate commits of a branch, including a mistake
   and its correction.
 - **D2, frontmatter.** A fragment gets frontmatter only when the frontmatter model of EPIC #2264
