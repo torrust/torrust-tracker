@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-30 18:08"
+last-updated-utc: "2026-12-31 09:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -31,7 +31,7 @@ keep them correct while the work goes on:
 1. a **release roadmap** that says which work must be finished before a release and which waits;
 2. **release notes** that say what an operator, a BitTorrent client author or a REST API user must
    know and do when upgrading;
-3. a **changelog** that lists every change of a release.
+3. a **changelog** that lists the merged changes of a release, of the types that decision D1 names.
 
 Version 4.0.0 is the first release that uses them. It must not start its notes from scratch on the
 day of the release.
@@ -66,7 +66,7 @@ Findings of the research for this draft (read on `develop` at `7b94e011a`, 2026-
 - **An ADR works around the gap.** The ADR
   `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`
   says "The tracker keeps no changelog", so a pull request that changes an error text lists the old
-  and the new text in its description.
+  and the new text in its description, "and the notes of the GitHub release summarize them".
 - **The release process writes the notes last.** Step 7 of `docs/release-process/tracker.md` is
   the only step that mentions release notes, and only for raises of the MSRV.
 - **Packages have no notes.** A workspace package gets no GitHub release.
@@ -81,16 +81,24 @@ One question decides where a piece of information goes:
 | ------------------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------- |
 | A decision about which release a piece of work belongs to          | The roadmap       | "Issue #3295 is in v4.0.0", "the rate-limiting design of EPIC #2411 is after v4.0.0"     |
 | A change that a user of the tracker can see or must act on         | The release notes | "The configuration keys `max_connection_id_errors_per_ip` and `ip_bans_reset_interval_in_secs` were removed" |
-| Any change that was merged                                         | The changelog     | A refactor, a fix, a feature; the changelog also lists the changes that have a release note |
+| A merged change of a type the changelog lists (D1), and every breaking change | The changelog | A refactor, a fix, a feature; the changelog also lists the changes that have a release note |
 
 - A **user** is an operator who runs the tracker, the author of a BitTorrent client that talks to
   it, or a user of the REST API or the health check API. A developer who depends on a published
   workspace crate is a user of that package, not of the tracker; see subissue 8.
+- A person who runs the console client `tracker_client` is a user of that tool, not of the tracker.
+  A visible change of the tool goes in its own README, `console/tracker-client/README.md`, which
+  already lists breaking changes, and moves with the tool when it gets its own repository. The
+  release notes of the tracker have one fragment that links to that README, not one per change.
 - A change is **visible** when it changes something one of those users reads, writes or relies
   on: a configuration key, its default or its validation; a command-line argument or an exit code;
   a log line or field covered by the logging convention; a response, a status code or a field of
   an API; the name, the type or the meaning of a metric; the behaviour of a tracker protocol; the
   container image; the minimum supported Rust version.
+- A changed **error text** is a visible change too, because operators and API users read it, so it
+  gets a short release note. The note does not make the text a contract: the error-texts ADR still
+  says that any text may change in any release. The list of the old and the new texts stays in the
+  description of the pull request, as that ADR asks, and the note summarizes it.
 - A release note says what changed and what the user must do. The detail stays in its owning
   guide (for example `docs/logging.md` or the configuration migration guide), and the note links
   to it. The same text is not kept twice.
@@ -149,7 +157,8 @@ Notes on the decisions:
 
 - **D1, the types.** The subissue fixes the list. The starting point is: `feat`, `fix`, `perf`,
   `refactor`, `revert` and `build` are listed, any breaking change is listed whatever its type,
-  and `docs`, `test`, `ci`, `chore` and `style` are left out. An entry per pull request, not per
+  and `docs`, `test`, `ci`, `chore` and `style` are left out, so a dependency update titled
+  `chore: update dependencies` is not in the changelog. An entry per pull request, not per
   commit, because the repository keeps the intermediate commits of a branch, including a mistake
   and its correction.
 - **D2, frontmatter.** A fragment gets frontmatter only when the frontmatter model of EPIC #2264
@@ -236,7 +245,10 @@ maintainer schedules it.
 - **Artifacts:** an ADR in `docs/adrs/` that adopts the three documents, the placement rule and
   decisions D1 to D5; `docs/releases/README.md` with the rule and the life of each document; an
   entry in `docs/index.md`; an amendment of the sentence "The tracker keeps no changelog" in the
-  error-texts ADR, as the `create-adr` skill says an accepted ADR is amended.
+  error-texts ADR, as the `create-adr` skill says an accepted ADR is amended. The amendment keeps
+  both halves of the ADR's rule: the pull request that changes a text still lists the old and the
+  new one in its description, before and after the fragments exist, and the release notes summarize
+  them, from subissue 4 on through a fragment.
 - **Skills:** none.
 - **Checks:** none.
 
