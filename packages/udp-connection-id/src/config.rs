@@ -14,6 +14,7 @@ pub struct Config {
     maximum_lifetime: Duration,
     quantum: Duration,
     maximum_window: u64,
+    minimum_tag_bits: u32,
     grace: Duration,
 }
 
@@ -30,6 +31,18 @@ pub enum ConfigError {
     /// The window or its expiry tick exceeds the clock range.
     #[error("reduce the connection ID lifetime or increase the quantum to fit the clock range")]
     WindowOverflow,
+    /// The explicit tick leaves fewer authentication bits than requested.
+    #[error(
+        "cookie_lifetime requires {tick_bits} tick bits, leaving {tag_bits} tag bits below connection_id_minimum_tag_bits ({minimum}). Shorten the longest cookie_lifetime, increase connection_id_quantum_in_ms or lower connection_id_minimum_tag_bits."
+    )]
+    TagTooShort {
+        tick_bits: u32,
+        tag_bits: u32,
+        minimum: u32,
+    },
+    /// A MAC needs a positive tag length within the wire field.
+    #[error("set the minimum connection ID tag length between 1 and 64 bits")]
+    InvalidMinimumTagBits,
     /// The LRW grace period leaves too little refill credit.
     #[error("reduce the longest listener lifetime to allow at least one operation per second during key retirement")]
     InsufficientBudget,
@@ -62,6 +75,7 @@ impl Config {
             maximum_lifetime,
             quantum,
             maximum_window,
+            minimum_tag_bits: Self::DEFAULT_MINIMUM_TAG_BITS,
             grace,
         })
     }
@@ -80,6 +94,50 @@ impl Config {
             return Err(ConfigError::AboveCeiling);
         }
         Ok(age)
+    }
+
+    /// Default minimum authentication width for MAC constructions.
+    pub const DEFAULT_MINIMUM_TAG_BITS: u32 = 48;
+
+    /// Require at least this many authentication bits at service creation.
+    /// BMAC always authenticates with 64 bits. LRW has no tag and ignores this setting.
+    #[must_use]
+    pub const fn with_minimum_tag_bits(mut self, minimum: u32) -> Self {
+        self.minimum_tag_bits = minimum;
+        self
+    }
+
+    /// Check the startup layout without allocating keys or starting workers.
+    ///
+    /// # Errors
+    ///
+    /// Rejects unrepresentable layouts, insufficient tags and invalid LRW budgets.
+    pub fn validate(&self, construction: crate::Construction) -> Result<(), ConfigError> {
+        if construction == crate::Construction::Lrw {
+            return if self.operations_per_second() == 0 {
+                Err(ConfigError::InsufficientBudget)
+            } else {
+                Ok(())
+            };
+        }
+        if !(1..=u64::BITS).contains(&self.minimum_tag_bits) {
+            return Err(ConfigError::InvalidMinimumTagBits);
+        }
+        if construction == crate::Construction::Tmac {
+            let tick_bits = self.tick_bits();
+            if tick_bits >= u64::BITS {
+                return Err(ConfigError::WindowOverflow);
+            }
+            let tag_bits = u64::BITS - tick_bits;
+            if tag_bits < self.minimum_tag_bits {
+                return Err(ConfigError::TagTooShort {
+                    tick_bits,
+                    tag_bits,
+                    minimum: self.minimum_tag_bits,
+                });
+            }
+        }
+        Ok(())
     }
 
     /// Bits reserved for the explicit tick if TMAC is selected.

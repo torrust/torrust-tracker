@@ -137,11 +137,7 @@ impl ConnectionIds {
     ///
     /// Returns an error if the layout, LRW budget, key generation or worker startup fails.
     pub fn with_construction(config: Config, construction: Construction) -> Result<Self, Error> {
-        match construction {
-            Construction::Lrw if config.operations_per_second() == 0 => return Err(ConfigError::InsufficientBudget.into()),
-            Construction::Tmac if config.tick_bits() >= u64::BITS => return Err(ConfigError::WindowOverflow.into()),
-            _ => {}
-        }
+        config.validate(construction)?;
         let start = Instant::now();
         let backend = match construction {
             Construction::Lrw => Backend::Lrw(Rotating::new(config, start)?),
@@ -446,7 +442,7 @@ mod tests {
     #[test]
     fn it_should_allow_live_growth_exactly_to_the_reserved_tick_limit() {
         let q = Duration::from_secs(1);
-        let policy = Config::new(q, 120 * q).expect("tracker policy");
+        let policy = Config::new(q, 120 * q).expect("tracker policy").with_minimum_tag_bits(57);
         let mut service = ConnectionIds::with_construction(policy, Construction::Tmac).expect("TMAC");
         set_elapsed(&mut service, Duration::ZERO);
         let first = service.listener(q).expect("short listener");
@@ -470,13 +466,47 @@ mod tests {
         let lifetime = Duration::from_secs(1 << 25);
         let policy = Config::new(Duration::from_secs(1), lifetime).expect("representable window");
 
-        let rotation = ConnectionIds::new(policy);
+        let rotation = ConnectionIds::new(policy.with_minimum_tag_bits(1));
 
         assert!(matches!(rotation, Err(Error::Policy(ConfigError::InsufficientBudget))));
         for construction in [Construction::Tmac, Construction::Bmac] {
-            let service = ConnectionIds::with_construction(policy, construction).expect("MAC service");
+            let service = ConnectionIds::with_construction(policy.with_minimum_tag_bits(38), construction).expect("MAC service");
             assert!(service.listener(lifetime).is_ok());
         }
+    }
+
+    #[test]
+    fn it_should_enforce_the_requested_tag_at_service_creation() {
+        let q = Duration::from_secs(1);
+        let edge = Config::new(q, 65_535 * q).expect("sixteen bits");
+        let longer = Config::new(q, 65_536 * q).expect("seventeen bits");
+        let start = |policy| ConnectionIds::with_construction(policy, Construction::Tmac);
+
+        assert!(start(edge).is_ok());
+        assert!(matches!(
+            start(longer),
+            Err(Error::Policy(ConfigError::TagTooShort {
+                tick_bits: 17,
+                tag_bits: 47,
+                minimum: 48
+            }))
+        ));
+        assert!(start(edge.with_minimum_tag_bits(49)).is_err());
+        assert!(start(longer.with_minimum_tag_bits(47)).is_ok());
+        assert!(start(edge.with_minimum_tag_bits(0)).is_err());
+        assert!(ConnectionIds::with_construction(longer.with_minimum_tag_bits(64), Construction::Bmac).is_ok());
+        assert!(ConnectionIds::new(edge.with_minimum_tag_bits(64)).is_ok());
+    }
+
+    #[test]
+    fn it_should_allow_the_full_explicit_tick_range_with_one_tag_bit() {
+        let q = Duration::from_secs(1);
+        let maximum = Duration::from_secs(u64::MAX >> 1);
+        let policy = Config::new(q, maximum).expect("representable window").with_minimum_tag_bits(1);
+
+        let service = ConnectionIds::with_construction(policy, Construction::Tmac).expect("63 tick bits");
+
+        assert!(service.listener(maximum).is_ok());
     }
 
     #[test]
