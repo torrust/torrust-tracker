@@ -12,7 +12,7 @@ semantic-links:
     - packages/configuration/src/v3_0_0/udp_tracker.rs
     - packages/configuration/src/v3_0_0/udp_tracker_server.rs
     - packages/udp-core/src/connection_cookie.rs
-    - packages/udp-connection-id/src/lrw.rs
+    - packages/udp-connection-id/src/mac.rs
     - packages/udp-core/src/container.rs
     - packages/udp-server/src/handlers/mod.rs
 ---
@@ -349,8 +349,7 @@ These places change when the construction is implemented:
 
 - [`connection_cookie.rs`](../../packages/udp-core/src/connection_cookie.rs): `make`, `check`,
   `gen_remote_fingerprint`, `ConnectionCookieError` and the module documentation.
-- [`crypto/cookie_cipher.rs`](../../packages/udp-core/src/crypto/cookie_cipher.rs): the key type,
-  which holds a MAC key.
+- [`mac.rs`](../../packages/udp-connection-id/src/mac.rs): the key type, which holds a MAC key.
 - [`container.rs`](../../packages/udp-core/src/container.rs): the creation of the key that the
   services share, together with the quantum and the number of tick bits that belong to it, and the
   check of the minimum tag length at the construction.
