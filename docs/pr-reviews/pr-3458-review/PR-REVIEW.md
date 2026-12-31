@@ -53,6 +53,12 @@ no finding.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3458-f1 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3458-f2 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3458-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3458-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3458-f5 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3458-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3458-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3458-f8 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -82,12 +88,92 @@ no finding.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5102044459>
 
+### F3 - The test of the run report checks only two of its four parts
+
+- PR number: 3458
+- Source review ID: 6572575181
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5107867976>
+- Concern: The new test of `ValidatorRun` looked for the command and the stderr only. The exit status or the stdout could be removed from the report and the test would still pass, while section R17 of the evidence and the description name all four parts.
+- Solution: The test also looks for the exit status and for a text that it puts in the stdout, because the validator prints nothing there. It has a new name that says so.
+- Current-tree verification: With the exit status removed from `fmt`, and then with the stdout removed, in local edits that were not committed, the test failed each time. `cargo test -p clippy-allow-reasons --test cli` passes without them.
+- Resolution reference: `test(dev-tools): [#2972] cover every part of the clippy-allow-reasons run report`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5107930106>
+
+### F4 - A log entry and a reviewer reply disagree
+
+- PR number: 3458
+- Source review ID: 6572575181
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5107867983>
+- Concern: The log entry of 2026-12-30 17:47 UTC in `ISSUE.md` records the first acceptance review, and the second reviewer reply, created at 17:55 UTC, says that the log has no such entry. The entry also describes section R17 and the test change as present, and both came in the next commit.
+- Solution: A new dated entry says that the reply is wrong and gives the times of both commits. The old entry and the reply are unchanged.
+- Current-tree verification: The local reflog and the author dates of the two commits give 17:47:26 UTC for the commit with the entry and 17:48:28 UTC for the test change with section R17.
+- Resolution reference: `docs(issues): [#2972] correct the progress log about the first acceptance review`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5107930379>
+
+### F5 - The title names an issue that is already closed
+
+- PR number: 3458
+- Source review ID: 6572575181
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#pullrequestreview-6572575181>
+- Concern: The title of the pull request had `[#2972]`. The `open-pull-request` skill puts an issue that is already closed in the description only.
+- Solution: The title has no issue reference. The description keeps `Related to #2972`.
+- Current-tree verification: GitHub returned the new title after the edit.
+- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3458#issuecomment-8250328731>
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#issuecomment-8250328731>
+
+### F6 - The specification log does not have the last corrections of the test file
+
+- PR number: 3458
+- Source review ID: 6572575181
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#pullrequestreview-6572575181>
+- Concern: The log of `ISSUE.md` ended with the approval of the test change. The two later corrections, the UTF-8 decoding (F1) and the missing `message` (F2), were only in this record.
+- Solution: The new log entry names the corrections made after that approval, also those of F3 and F8, and points to this record.
+- Current-tree verification: Read the new entry against the commits of the branch that change `tests/cli.rs`.
+- Resolution reference: `docs(issues): [#2972] correct the progress log about the first acceptance review`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#issuecomment-8250328731>
+
+### F7 - This record counts reviews that Greptile did not submit
+
+- PR number: 3458
+- Source review ID: 6572575181
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#pullrequestreview-6572575181>
+- Concern: This record said "the two reviews of `greptile-apps[bot]`". That account has one conversation comment, which it edits, and no submitted review.
+- Solution: The sentence above the table says so.
+- Current-tree verification: The list of submitted reviews of the pull request on GitHub has none of `greptile-apps[bot]`, and the list of conversation comments has one.
+- Resolution reference: `docs(pr-reviews): [#2972] correct what Greptile posted on PR 3458`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#issuecomment-8250328731>
+
+### F8 - A failed fixture `git` command does not show its stdout
+
+- PR number: 3458
+- Source review ID: 6572575181
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#pullrequestreview-6572575181>
+- Concern: The message of a failed fixture `git` command had only the stderr. `git commit` explains an empty commit on its stdout.
+- Solution: The message has the stdout and the stderr. A new test makes an empty commit and looks for the explanation of Git.
+- Current-tree verification: With the stdout removed from the message in a local edit that was not committed, the new test failed. `cargo test -p clippy-allow-reasons --test cli` passes without it.
+- Resolution reference: `test(dev-tools): [#2972] show the stdout of a failed fixture git command`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#issuecomment-8250328731>
+
 ## Processing Log
 
 - 2026-12-30 19:02 UTC - Read review 6565023205 of `coderabbitai[bot]`: one inline finding (F1).
 - 2026-12-30 19:05 UTC - After pushing the fix, replied to F1 and resolved its thread. No thread of the pull request is open.
 - 2026-12-30 19:09 UTC - Read review 6565095875 of `coderabbitai[bot]`: one inline finding (F2). It arrived while the audit of round 1 was pushed.
 - 2026-12-30 19:12 UTC - After pushing the fix, replied to F2 and resolved its thread. No thread of the pull request is open.
+- 2026-12-31 09:31 UTC - Read review 6572575181 of `da2ce7`, an approval with two inline findings (F3, F4) and four findings in its body (F5 to F8). None blocks. The maintainer asked for the fixes in the session.
+- 2026-12-31 09:38 UTC - After pushing the fixes, replied to F3 and F4 and resolved their threads, and answered F5 to F8 in one conversation comment. No thread of the pull request is open.
 
 ## Completion Rules
 
