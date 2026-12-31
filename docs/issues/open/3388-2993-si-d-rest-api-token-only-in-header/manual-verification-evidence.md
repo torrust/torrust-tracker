@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
-last-updated-utc: "2026-12-30 18:16"
+last-updated-utc: "2026-12-31 09:48"
 ---
 
 # Manual Verification Evidence
@@ -265,17 +265,26 @@ Run on 2026-12-30 on the implementation branch.
   documentation builds, packaging, and all tests).
 - The pre-commit hook, which runs `linter all` and the documentation tests, passed on every commit.
 
+Run again on 2026-12-31, after the fixes of the review of that day:
+
+- `./contrib/dev-tools/git/hooks/pre-push.sh`: all 6 steps passed (2m 6s; the run ended at
+  09:47 UTC).
+- `cargo test -p torrust-tracker-axum-rest-api-server --test request_logging`: 1 passed. Its log
+  lines show `200 OK` for `GET /api/v1/stats?token=***` with the header, `409 Conflict` for
+  `DELETE /api/v1/key/***?token=***` with the header (the key does not exist; the handler answers),
+  and `500 Internal Server Error` for `GET /api/v1/torrents?token=***` without the header.
+
 ## Token Inventory After the Change (AC6)
 
-`git grep -n "token="` outside `docs/issues/` and `docs/pr-reviews/` now gives 39 lines (counted again on 2026-12-30 after the second rebase on `develop`):
+`git grep -n "token="` outside `docs/issues/` and `docs/pr-reviews/` now gives 40 lines (counted again on 2026-12-31 after the review fixes; it gave 39 on 2026-12-30 after the second rebase on `develop`, and the request log test of the REST API has one more request with the parameter since review-finding:pr-3445-f4):
 
 | Lines | Kind |
 | --- | --- |
-| `handle-secrets` skill (84), `use-rest-api` skill (40), `docs/containers.md` (631), `docs/security/operator-guide.md` (116), `packages/axum-rest-api-server/src/lib.rs` (89), `src/lib.rs` (288), `auth.rs` (14) | Text that says the server refuses the query form |
+| `handle-secrets` skill (84), `use-rest-api` skill (40), `docs/containers.md` (631), `docs/security/operator-guide.md` (117), `packages/axum-rest-api-server/src/lib.rs` (89), `src/lib.rs` (288), `auth.rs` (14) | Text that says the server refuses the query form |
 | `auth.rs` (289, 319, 345, 363, 364, 365, 367, 369, 392) | Tests of the refusal |
 | `auth.rs` (266, 267, 268) | Tests that a valid header is served and the parameter ignored (D2) |
 | `handle-secrets` skill (79), the two `request_logging.rs`, `request_log.rs`, `tests/http_health_check.rs` (203) | The log masking |
-| `packages/rest-api-client/src/v1/client.rs` (687, 720) | The client's URL stripping |
+| `packages/rest-api-client/src/v1/client.rs` (692, 725) | The client's URL stripping |
 | `docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md` (36) | Not the admin token (`cancellation_token=`) |
 
 ## Failures and Follow-up
