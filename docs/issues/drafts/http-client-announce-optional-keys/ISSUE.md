@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
 branch: "chore/http-client-announce-optional-keys-spec"
 related-pr: 3443
-last-updated-utc: "2026-12-31 09:30"
+last-updated-utc: "2026-12-31 09:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -39,8 +39,9 @@ send instead of refusing the response or inventing a value.
 
 ## Background
 
-Found while writing the tests of the `http-protocol` package (issue #3192, finding F9). The maintainer decided on
-2026-12-30, in that issue's implementation session, that it gets its own issue.
+Found while writing the tests of the `http-protocol` package (issue #3192), where it is finding F9. The row of F9 is on
+the branch of slice S3 of that issue, which has not merged yet, so this specification is the record of the finding. The
+maintainer decided on 2026-12-30, in that issue's implementation session, that it gets its own issue.
 
 What happens:
 
@@ -172,6 +173,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-30 14:28 UTC - Claude Code (Opus 5.6) - Draft written from finding F9 of issue #3192. Reproduced with the announce command and the checker on `torrust/develop` `7b94e011a` (V1, V2). Waiting for the maintainer's review and answers to Q1 to Q3.
 - 2026-12-30 14:34 UTC - Claude Code (Opus 5.6) - Opened the draft spec PR #3443.
+- 2026-12-31 09:31 UTC - Claude Code (Opus 5.6) - Correction to the first entry: finding F9 is not in the #3192 specification on `develop` yet; its row is on the unmerged branch of slice S3. This specification is the record of the finding.
 
 ## Acceptance Criteria
 
@@ -237,5 +239,5 @@ stays in this folder with the evidence and is not maintained.
 
 ## References
 
-- Related issues: #3192 (finding F9), #3207 (compact peer decoding), #672 (unrecognized responses)
+- Related issues: #3192 (finding F9, on the unmerged branch of its slice S3), #3207 (compact peer decoding), #672 (unrecognized responses)
 - BEP 3 (<https://www.bittorrent.org/beps/bep_0003.html>) and BEP 7 (<https://www.bittorrent.org/beps/bep_0007.html>)
