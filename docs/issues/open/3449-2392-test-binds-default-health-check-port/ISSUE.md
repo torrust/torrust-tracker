@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 09:43"
+last-updated-utc: "2026-12-31 09:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -210,7 +210,9 @@ configurations after the fix and would still pass without it. Three tests call t
 expect the guard's panic: no `[health_check_api]` section, a section with no `bind_address`, and a
 fixed port. The guard panics before a tracker starts, so the tests bind no port and can share one
 binary. They go in an existing test binary of the fixture where they fit
-(`tests/lifecycle/fixture_shutdown_assertion.rs` is the precedent), otherwise in a new one.
+(`tests/lifecycle/fixture_shutdown_assertion.rs` is the precedent), otherwise in a new one. They run
+with no `TORRUST_TRACKER_CONFIG_OVERRIDE_*` variable in the environment, as every fixture-based
+test does, and their documentation says so.
 
 The guard and its tests are proven by:
 
@@ -342,7 +344,10 @@ not test code, and a Rust program would need a build for a socket that only has 
 - **An inherited `TORRUST_TRACKER_CONFIG_OVERRIDE_*` variable can make the guard fail.** When the
   environment moves the health-check address to a fixed port, every fixture-based test fails with
   the guard's message although its configuration is right. That is intended: the tracker would
-  bind that port.
+  bind that port. When the variable moves the address to port `0`, the three tests of the guard
+  fail instead, because the guard accepts what it loads. Accepted: the failure is visible, no test
+  passes by mistake, and the remedy is to unset the variable. Running these tests in a child
+  process without the variable would cost more than the case is worth.
 - **The rule is stricter than the need.** A fixed health-check port on a per-run loopback address
   would be isolated too, and the guard refuses it. No test needs one; the test that does relaxes
   the guard and says why.
