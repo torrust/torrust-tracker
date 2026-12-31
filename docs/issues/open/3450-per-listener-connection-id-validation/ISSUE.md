@@ -189,7 +189,7 @@ The verdicts for `[application.shutdown]` follow
 [the ADR that places process-wide settings in `[application]`](../../../adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md),
 which rejects per-service drain budgets. The new ADR names that ADR and says that it does not
 change its decision: the budgets of a shutdown are related to each other, so they must be set and
-validated together, which is a case of "the value must apply to all instances".
+validated together, which is a case of rule 1: their value "must be the same for all instances".
 
 #### The placement rule that already exists
 
