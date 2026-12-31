@@ -70,6 +70,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F14 | review-finding:pr-3454-f14 | da2ce7 | Suggestion | documentation | RE_RAISE_OF:F4 | FIXED | NON_RESOLVABLE |
 | F15 | review-finding:pr-3454-f15 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F16 | review-finding:pr-3454-f16 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F17 | review-finding:pr-3454-f17 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -281,6 +282,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8250757173>
 
+### F17 - AC6 excludes the maximum lifetime exception
+
+- PR number: 3454
+- Source review ID: 6572843322
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#discussion_r5108087425>
+- Concern: AC6, as changed for F11, says that each timed-out statement keeps its slot and caps the timed-out statements at the pool size. Design point 4, as changed for F15, says that a connection past its maximum lifetime frees its slot at once and can leave one more statement on the server. A reviewer who tests with older connections could reject a correct implementation. The reviewer asks to qualify AC6 or to include the exception in its expected result.
+- Solution: AC6 says that a timed-out statement keeps its slot while its connection is below the maximum lifetime, that the cap holds with such connections, and that a connection past its maximum lifetime frees its slot instead, which is also correct. The lifetimes note of "Design and Ownership Review" has the same exception. The severity is inferred from the reviewer's `P2` badge.
+- Current-tree verification: AC6 and the lifetimes note of `docs/issues/open/3451-running-query-time-bound/ISSUE.md` both refer to design point 4. A search of that file for "keeps its slot", "keep the slot" and "stays taken" finds no other sentence that says every timed-out statement keeps its slot without pointing to design point 4 or sitting in it.
+- Resolution reference: `docs(issues): [#3451] allow the maximum lifetime exception in AC6`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#discussion_r5108150814>
+
 ## Processing Log
 
 - 2026-12-30 18:04 UTC - Started audit. Reviews on the pull request so far: `6564260164` by `claude[bot]`, a notice that automated review is disabled for a pull request from a fork, with no finding and no row; `6564286314` by `greptile-apps[bot]`, with one inline finding (F1). CodeRabbit shows a review in progress.
@@ -289,6 +303,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-31 09:02 UTC - Review `6572329641` by `da2ce7`, state `APPROVED`, at the same pushed head: six inline findings (F5 to F10) and six in the review body with no thread (F11 to F16). F5 re-raises F2, F8 re-raises F1 and F14 re-raises F4. `da2ce7` at 09:02 and `josecelano` at 09:23 each commented an `ACK` of that head.
 - 2026-12-31 09:54 UTC - F2 and F6 to F16 fixed in twelve commits, made between 09:38 and 09:51, each after the pre-commit script passed. F2 is fixed for the design as the maintainer approved it: the specification states the window, and records the option that removes it as not decided. Two more commits record the round in the progress log of the specification and update the timestamp of the evidence.
 - 2026-12-31 09:59 UTC - Pushed the 17 commits made since the reviewed head, which makes both `ACK` comments stale. Then replied on the nine threads (09:58 to 09:59), posted one conversation comment for F4 (<https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8250756695>) and one for F11 to F16 (<https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8250757173>), and resolved the seven threads that were still open. The two threads of `coderabbitai[bot]` (F2, F3) were already resolved when the replies were posted. A GraphQL read of the review threads after that showed nine threads, all resolved.
+- 2026-12-31 10:00 UTC - Review `6572843322` by `greptile-apps[bot]`, at the head of the first push of the day: one inline finding (F17), caused by the changes for F11 and F15. In the same minute the sentence about this record was added to the pull request description and the record, without F17, was committed; it was pushed after that.
+- 2026-12-31 10:08 UTC - F17 fixed in one commit and pushed; replied on its thread at 10:08 and resolved it. A GraphQL read of the review threads after that showed ten threads, all resolved.
 
 ## Completion Rules
 
