@@ -6,7 +6,7 @@ epic: null
 github-issue: 2993
 spec-path: docs/issues/open/2993-secrets-and-client-error-text/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-28 12:31"
+last-updated-utc: "2026-12-31 10:04"
 semantic-links:
   skill-links:
     - create-issue
