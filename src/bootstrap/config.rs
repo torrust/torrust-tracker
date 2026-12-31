@@ -286,24 +286,29 @@ mod tests {
     fn it_should_load_every_shipped_configuration_template() {
         // Arrange
         let _environment_lock = ENVIRONMENT_LOCK.lock().expect("lock environment access");
-        // The MySQL and PostgreSQL container templates do not load by themselves: see
-        // `it_should_require_a_database_tls_mode_for_the_network_database_templates`.
         let templates = [
+            "./share/default/config/tracker.container.mysql.toml",
             "./share/default/config/tracker.container.no-persistence.toml",
+            "./share/default/config/tracker.container.postgresql.toml",
             "./share/default/config/tracker.container.sqlite3.toml",
             "./share/default/config/tracker.development.sqlite3.toml",
             "./share/default/config/tracker.e2e.container.sqlite3.toml",
             "./share/default/config/tracker.udp.benchmarking.toml",
         ];
 
-        // Act and assert
         for template in templates {
+            // The network database templates leave the TLS mode to the operator: see
+            // `it_should_require_a_database_tls_mode_for_the_network_database_templates`.
+            let needs_a_tls_mode = NETWORK_DATABASE_TEMPLATES.contains(&template);
+            let _tls_mode = needs_a_tls_mode.then(|| DatabaseTlsModeGuard::set("required"));
             let info = Info::new(template.to_string()).expect("configuration source should be valid");
 
+            // Act
             let configuration =
                 Configuration::load(&info).unwrap_or_else(|error| panic!("template should load: {template}: {error}"));
             let result = configuration.validate();
 
+            // Assert
             assert!(result.is_ok(), "template should be consistent: {template}: {result:?}");
         }
     }
