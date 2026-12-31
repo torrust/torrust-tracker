@@ -459,7 +459,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T7  | TODO   | Manual verification and evidence               | M1 to M7 on MySQL and PostgreSQL.                                                                                            |
 
 This issue does not need #3121 to be implemented first. Whichever of the two is implemented second adapts to the first:
-in particular the #3121 retry must not repeat a statement that timed out.
+in particular the #3121 retry must not repeat a statement that timed out. If this issue is implemented first, the
+acquire still has the 30 second `sqlx` default, so a request can take up to 33 seconds (design point 2), and T6
+documents that figure.
 
 The same holds for #3364, in either order. It changes `KeysHandler::remove_peer_key`, which this issue does not touch;
 this issue changes the drivers below it.
