@@ -33,11 +33,12 @@ of 128 bits or more.
 
 ## Inventory
 
-Row 7 tracks the implementation following the audit. The
-[connection ID package](../../../../packages/udp-connection-id/README.md)
-also supplies bucketed and explicit-tick HMAC-SHA-256 constructions.
-The tracker uses the block tier. Its key bytes come from the operating system
-and its local clock and keys reset on restart.
+Row 7 describes the tracker after the audit. It selects the explicit-tick
+MAC in the [ID package](../../../../packages/udp-connection-id/README.md).
+The OS supplies one random 256-bit key per process. Restart resets the clock
+and key. The startup window fixes the tick width and leaves 48 to 63 tag bits.
+Verification evaluates one HMAC and compares in constant time. The package
+also provides the LRW and bucketed MAC constructions for other callers.
 
 | #   | Where                            | Algorithm and library, at the commit above                               | Quantum-vulnerable         | Finding                                                                                                          |
 | --- | -------------------------------- | ------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +48,7 @@ and its local clock and keys reset on restart.
 | 4   | Outbound HTTP clients            | `reqwest` 0.13.5 on `rustls` and `aws-lc-rs`                              | Yes, key exchange          | [02](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)                                              |
 | 5   | MySQL and PostgreSQL connections | `sqlx` 0.8.6 on `native-tls` 0.2.18 and OpenSSL; no TLS mode set          | Yes; also weak classically | [01](findings/01-database-tls-not-enforced.md), [04](findings/04-database-driver-uses-openssl.md)               |
 | 6   | Database authentication          | `rsa` 0.9.10 and `md-5` 0.10.6, pulled by `sqlx`                          | Partly (`rsa`)             | [05](findings/05-database-authentication-pulls-rsa-and-md5.md)                                                   |
-| 7   | UDP connection ID | LRW over Blowfish with HMAC-SHA-256 endpoint tweaks and independent 256-bit keys per epoch | No | [09](findings/09-udp-connection-cookie-construction.md) |
+| 7   | UDP connection ID | TMAC with HMAC-SHA-256 over the endpoint and full one-second tick | No | [09](findings/09-udp-connection-cookie-construction.md) |
 | 8   | HTTP tracker authentication keys | 32 random alphanumeric characters, stored in plain text                   | No                         | [08](findings/08-http-tracker-keys-stored-in-plain-text.md)                                                      |
 | 9   | REST API access tokens           | Chosen by the operator, compared in constant time with `subtle` 2.6.1     | No                         | [07](findings/07-rest-api-token-recommendations.md) (documentation, and the token leaves the URL)                |
 | 10  | Releases and CI                  | No signatures or attestations; images and actions referenced by tag       | Nothing to migrate         | [10](findings/10-build-and-release-supply-chain.md)                                                              |

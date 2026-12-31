@@ -35,7 +35,7 @@ To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not ope
 | HTTP tracker traffic          | TLS, only when the listener has a `tls_config` table. Only TLS 1.3 is accepted, unless `min_tls_version = "1.2"` allows TLS 1.2 too                                                                    | [`tls.rs`][code-tls], [`http_tracker.rs`][code-http-tracker], [finding 03][f03]                                                                       |
 | REST API traffic              | TLS, only when `[http_api]` has a `tls_config` table, with the same minimum version                                                                                                 | [`tracker_api.rs`][code-tracker-api]                                                                                                                  |
 | REST API access               | An access token that the operator defines. The time of the comparison does not depend on the content of the token; its length can still be observed                                     | [`auth.rs`][code-auth], [inventory][inventory]                                                                                                        |
-| UDP tracker, spoofed sources | Endpoint-bound 64-bit connection IDs, strict by default, with bounded key rotation | [ID service][code-cookie], [finding 09][f09], S14 |
+| UDP tracker, spoofed sources | Endpoint-bound HMAC-SHA-256 and explicit ticks, strict by default | [ID service][code-cookie], [finding 09][f09], S14 |
 | Access to a private tracker   | With `private = true`, an HTTP announce needs a key of 32 letters and digits. A key that the tracker generates is random; a key that the operator supplies is not checked for randomness ([finding 08][f08]) | [`peer_key.rs`][code-peer-key]                                                                                                                        |
 | Secrets in the request logs   | The logs show `***` in place of the key in the path and of the `token` query parameter                                                                | [`request_log.rs`][code-request-log]                                                                                                                  |
 
@@ -154,46 +154,65 @@ Leave `connection_id_validation = "strict"`, which is the default
 ([`udp_tracker_server.rs`][code-udp-server]). A connect reply carries an opaque 64-bit ID
 bound to the client IP address and UDP source port. A change of endpoint requires a new
 connect. Strict validation refuses invalid IDs on announce and scrape. Disabled validation
-still records failures and permits the action. Both modes drop requests on local overload
-without sending a reply or charging the client an invalid ID.
+still records failures and permits the action. A local ID service failure drops
+the packet before acceptance in either mode, without charging the client an invalid ID.
 
-Set [`cookie_lifetime`][code-udp-tracker] on each UDP listener. Its existing duration format stays the same.
-The minimum is one second and the largest supported duration is 335,533 seconds.
-The fixed quantum is one second. The default of 120 seconds gives more than 120 and at most 121 seconds of validity.
-For a fractional lifetime, round up to seconds and add one second for the upper bound.
-The refusal reads `Invalid or expired connection id: send a new connect request`. Restarting the process invalidates outstanding IDs.
+Set [`cookie_lifetime`][code-udp-tracker] between 1 and 65,535 seconds on each UDP
+listener. Keep the existing duration format. The clock advances once per second.
+Round fractional seconds up. At the default 120 seconds a client gets more than
+120 and at most 121 seconds of validity. After a refusal, send a new connect
+request from the socket that will use the ID.
 
-Keep connect, announce and scrape on the same process behind a load balancer.
-Listeners in one process share keys and one monotonic clock. The receiving listener
-applies its own lifetime. Use a consistent policy if traffic moves between sockets.
+#### How the longest lifetime affects every listener
 
-The tracker rounds the longest lifetime up to seconds and adds one second for key
-retirement. Call that duration G. Each active key rotates after 33,554,432 operations
-or the greater of one hour and G, whichever comes first. The retiring key can still
-verify outstanding IDs through their original window. The process prepares the next
-key in the background.
+The tracker uses the explicit-tick MAC in Section 8.4 ([finding 09][f09]).
+At startup it rounds the longest lifetime up to whole seconds and reserves
+enough bits for every age from zero through that value. Check the startup
+fields `tick_bits` and `tag_bits`. The high field exposes the low bits of the
+one-second issue tick. Anyone who sees IDs can follow time modulo that field.
+Clients should echo all eight bytes unchanged.
 
-The process admits a burst of 1,024 UDP ID operations. Its refill rate is
-33,553,407 divided by the longest lifetime rounded up to seconds plus one,
-rounded down to whole operations per second. The default 120 seconds gives
-277,300/s. One listener at 3,600 seconds limits every listener to 9,317/s.
-Startup warns below the default rate. Check all listener settings before
-upgrading. Lifetimes outside 1 to 335,533 seconds fail configuration so
-the service can sustain at least 100 operations per second. Bound incoming traffic upstream. Budget exhaustion can look like packet loss.
+| Longest lifetime in seconds | Tick bits | Tag bits |
+| --- | ---: | ---: |
+| 1 | 1 | 63 |
+| 60 | 6 | 58 |
+| 120 to 127 | 7 | 57 |
+| 128 | 8 | 56 |
+| 600 | 10 | 54 |
+| 3,600 | 12 | 52 |
+| 65,535 | 16 | 48 |
 
-Enable `tracker_usage_statistics = true` on each UDP listener you want to monitor.
-Statistics are off by default. Watch `udp_tracker_server_requests_discarded_total`
-for local drops, including ID service refusals and packets from port zero.
-The UDP debug log records the reason and request ID. Rate limits clear as credit
-returns. A standby key warning includes the cause and starts background retries.
-If rotation falls due before a replacement is ready, the tracker drops every UDP
-request. The worker reports this outage at error level within a minute, at its
-next retry. Check system randomness. Rotation resumes automatically when the key
-becomes available. A maintenance stop requires a restart.
+The listener API can change its window with the same key up to the largest
+age that fits. For example, 120 seconds allows growth to 127. At 128 seconds
+the process needs a new layout and key. Increasing a window can readmit an
+expired ID. A shorter listener enforces its own age limit but shares the
+same tag length. Route a client to the same process behind a load balancer.
+Restarting replaces the key and invalidates outstanding IDs. Have clients
+reconnect after deployment and keep clocks and keys local to the process.
 
-The tracker uses LRW with Blowfish and HMAC-SHA-256 over the endpoint. Its table lookups can
-leak timing to a local observer. The package also offers MAC constructions for
-applications that require them ([finding 09][f09]).
+Verification recovers a single candidate age modulo the tick field. The
+tracker rejects ages beyond this listener's window or before startup.
+It always evaluates one HMAC-SHA-256 over the canonical client IP address,
+source port and full tick and uses a constant-time comparison. At the default,
+the visible field repeats every 128 seconds. The MAC covers the full tick.
+
+Assume HMAC-SHA-256 acts as a pseudorandom function (PRF). For a tag of t
+bits and N fresh guesses the forgery bound is `N / 2^t` plus the PRF
+advantage. The default gives 57 bits. Longer lifetimes cost tag bits.
+With at least 48 bits a billion guesses have less than one chance in
+280,000 in the ideal model. A captured ID can be replayed from its endpoint
+during its window. Keep UDP debug logs private because they contain packets.
+
+A lifetime above 65,535 seconds fails configuration because it needs a
+seventeenth tick bit. Check existing settings before upgrading.
+
+The process generates one random 256-bit key at startup. There is no block
+cipher budget, refill worker or lifetime-dependent request cap. Bound traffic
+upstream to control CPU load and the total number of guesses. Enable
+`tracker_usage_statistics = true` on each listener to monitor local drops.
+Statistics default to off. The `udp_tracker_server_requests_discarded_total`
+counter includes port-zero packets and local ID service failures. The UDP
+debug log includes the reason and request ID.
 
 ## Planned Before 4.0.0
 

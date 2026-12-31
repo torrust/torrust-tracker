@@ -8,11 +8,12 @@
 //! use std::net::SocketAddr;
 //! use std::time::Duration;
 //!
-//! use torrust_tracker_udp_connection_id::{Config, ConnectionIds};
+//! use torrust_tracker_udp_connection_id::{Config, ConnectionIds, Construction};
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let lifetime = Duration::from_secs(120);
-//! let service = ConnectionIds::new(Config::new(Duration::from_secs(1), lifetime)?)?;
+//! let config = Config::new(Duration::from_secs(1), lifetime)?;
+//! let service = ConnectionIds::with_construction(config, Construction::Tmac)?;
 //! let listener = service.listener(lifetime)?;
 //! let client: SocketAddr = "192.0.2.1:6881".parse()?;
 //! let id = listener.issue(client)?;
@@ -21,6 +22,7 @@
 //! # }
 //! ```
 //!
+//! The tracker selects [`Construction::Tmac`] as specified in Section 8.4 of the UDP connection ID ADR.
 //! The last handle releases the keys and joins the LRW worker when present.
 //! The service and listeners expose no key material.
 //!

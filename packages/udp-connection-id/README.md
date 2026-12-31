@@ -6,22 +6,23 @@ lifetime. It needs no per-client storage.
 
 ## Where it fits
 
-The library owns time quantization and ID policy. The UDP core uses this package for issuance and verification
-and chooses a lifetime per listener. See the [design decision](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md).
+The tracker selects `Construction::Tmac` explicitly at startup. Its one-second
+clock and 256-bit key span every UDP listener. At the 120-second default the
+tracker sends seven public tick bits and 57 authentication bits. The longest
+configured window determines the split. See the [design decision](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md).
 
 ## Main API
 
 Use `Config::new` with the clock quantum and the longest listener lifetime.
 Create one `ConnectionIds` with that configuration, then call `listener` for
 each socket. Use `issue` on connect and `verify` on announce and scrape. A
-failed check returns `Ok(false)`. Drop a rate-limited packet before reporting
-any client error. All listeners share the clock and keys. LRW listeners also share admission.
+failed check returns `Ok(false)`. A local service failure is separate from a client error. All listeners share the clock and keys. LRW listeners also share admission.
 
 ## Choosing a construction
 
 `ConnectionIds::new` selects LRW. Use `ConnectionIds::with_construction` to
 choose `Construction::Bmac` or `Construction::Tmac` with the same configuration.
-Each MAC service draws a fresh 256-bit key, shares it across listeners and
+Each MAC service draws a fresh random 256-bit key, shares it across listeners and
 drops it with the last handle. Changing construction requires a fresh service.
 Both use HMAC-SHA-256 as a pseudorandom function over the canonical endpoint
 followed by the full big-endian tick.
@@ -36,11 +37,15 @@ followed by the full big-endian tick.
   120 ticks reserves seven bits and leaves 57 tag bits, including for shorter
   listeners. Choose the smallest ceiling that covers planned lifetime changes.
   The public tick bits identify at most one candidate. Startup and age checks
-  reject impossible ticks before a constant-time tag comparison.
+  exclude impossible ticks. Verification computes one MAC, using tick zero
+  as a dummy when no candidate exists, and compares the packed ID in constant
+  time. Assuming HMAC is a pseudorandom function, the probability of a fresh
+  forgery in N guesses is bounded by `N / 2^(64 - b)` plus the advantage in
+  distinguishing HMAC from a random function. The tick reveals time modulo
+  2^b.
 
 Both check the exact candidate interval. Truncation permits tag collisions
-between different ticks. The verification cost depends on public parameters
-and the current tick. The MAC services have no block schedule, rotation worker
+between different ticks. The BMAC scan length depends on the public window and the current tick. The MAC services have no block schedule, rotation worker
 or LRW operation budget.
 
 ## Lifetime and load
@@ -54,9 +59,16 @@ other positive quanta up to the shortest lifetime. Making the tracker quantum
 configurable remains open.
 
 At fixed q a new listener handle can narrow or widen verification immediately.
-An increase can readmit previously expired IDs. Reserve the largest lifetime
-at startup to keep the retiring key long enough. Changing q requires a fresh
-service and invalidates outstanding IDs.
+An increase can readmit previously expired IDs. TMAC lets a listener grow
+through 2^b − 1 ticks, including spare values in its startup field. A larger
+window needs a new service. LRW and BMAC enforce the configured ceiling.
+Changing the quantum requires a new key and invalidates outstanding IDs.
+In the tracker, b is fixed once from the longest configured window at startup.
+Live increases beyond that width require a restart. The tracker caps b at 16
+to retain 48 tag bits. The library allows b through
+63 for other policies. Neither MAC service uses the LRW retirement budget.
+
+### LRW admission and rotation
 
 For LRW, let G be the longest listener's (W + 1) q in seconds. A shared token bucket
 allows a burst of 1,024 and refills at floor((2^25 − 1,025) / G) operations
@@ -72,11 +84,14 @@ grace interval ends. Both keys accept the boundary tick. The retiring key
 accepts only earlier ticks and that boundary, through age W. Each listener
 applies its own age check.
 
-The tracker requires at least 100 operations per second, enough for a one-day
-lifetime and a full burst to refill in about ten seconds. One retiring slot
-keeps memory bounded and makes the admission limit depend on the longest window.
+The rate, retiring slot, operation limits and worker belong to LRW.
+Its startup checks the retirement budget before creating keys or a thread.
 
 ## Key handling
+
+TMAC and BMAC hold one random HMAC key until the last listener or service
+handle drops. Restarting creates a new key. The schedule, replacement thread
+and retry behavior below apply only to LRW.
 
 The LRW construction uses independent random 32-byte keys for big-endian
 Blowfish and HMAC-SHA-256. The first eight bytes of the endpoint MAC form
