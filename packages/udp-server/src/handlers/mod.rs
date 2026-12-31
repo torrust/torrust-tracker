@@ -50,7 +50,7 @@ pub struct CookieValidationContext {
 /// - Parsing the incoming packet.
 /// - Delegating the request to the correct handler depending on the request type.
 ///
-/// Drops the packet on a local ID clock failure. Protocol errors retain their transaction ID.
+/// Drops the packet on a local connection ID service failure. Protocol errors retain their transaction ID.
 #[instrument(fields(request_id), skip(udp_request, udp_tracker_core_container, udp_tracker_server_container), ret(level = Level::TRACE))]
 pub(crate) async fn handle_packet(
     udp_request: RawRequest,

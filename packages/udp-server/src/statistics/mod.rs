@@ -59,7 +59,7 @@ pub fn describe_metrics() -> Metrics {
         &metric_name!(UDP_TRACKER_SERVER_REQUESTS_DISCARDED_TOTAL),
         Some(Unit::Count),
         Some(MetricDescription::new(
-            "Total number of UDP requests discarded at admission (source port zero or local ID clock failure)",
+            "Total number of UDP requests discarded at admission (source port zero or local connection ID failure)",
         )),
     );
 

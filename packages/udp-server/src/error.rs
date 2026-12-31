@@ -22,7 +22,7 @@ pub struct ConnectionCookie(pub ConnectionId);
 #[derive(Error, Debug, Clone)]
 #[non_exhaustive]
 pub enum Error {
-    /// Discard locally if the ID service cannot read its clock.
+    /// Discard locally if the local ID service fails.
     #[error("connection ID service unavailable, drop the request: {source}")]
     ConnectionIdUnavailable { source: ConnectionCookieError },
 
