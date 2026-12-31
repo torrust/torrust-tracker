@@ -160,10 +160,18 @@ The outcome of a write that passes the deadline is unknown: the server may still
   after such an error is what it holds today after any database error.
 
 Today the database is written first and memory second, so after a write of unknown outcome the two can disagree: a
-deleted key or torrent can stay allowed, and an added one can stay refused. This does not come from the deadline. It
-happens today when the 5 second REST timeout cancels a request or the connection is lost, and two requests at the same
-time can cause it with no database fault. The deadline adds one more way to reach an existing state and makes it no
-worse. Fixing it is the work of a separate EPIC about the in-memory copy of keys and whitelist (decision 5).
+deleted key or torrent can stay allowed, and an added one can stay refused. The state is not new. It happens today when
+the 5 second REST timeout cancels a request or the connection is lost, and two requests at the same time can cause it
+with no database fault.
+
+The deadline makes this state easier to reach. A key or whitelist write that the database answers after 3 to 5 seconds
+completes today, in the database and in memory. With the default deadline the same request fails after 3 seconds, before
+memory is changed, and the server still applies the write. So a slow removal that works today leaves the key or the
+torrent allowed until a reload or restart, and a slow addition leaves it refused until then. Repeating the removal of a
+key does not repair it (decision 5). A deadline above 5 seconds has no such window, because the REST timeout then ends
+the request first, as today.
+
+Fixing the disagreement is the work of a separate EPIC about the in-memory copy of keys and whitelist (decision 5).
 
 ### Alternatives considered
 
@@ -304,9 +312,10 @@ feature after the other. So this issue only reports the error.
 - **Chosen: report the error and change nothing else in the key and whitelist services** (design point 5). The EPIC
   decides how memory and the database are kept in agreement. On 2026-12-29 the maintainer chose, in the session, that
   the EPIC first measures an announce with and without the in-memory copy, and decides after that whether to keep it.
-  - For: the bound on the wait is not delayed by a larger design; the deadline makes the existing disagreement no worse;
-    the EPIC can choose its design, including not keeping a copy in memory, without undoing work done here.
+  - For: the bound on the wait is not delayed by a larger design; the EPIC can choose its design, including not keeping
+    a copy in memory, without undoing work done here.
   - Against: until the EPIC is done, a key or whitelist delete of unknown outcome can leave the entry allowed, as today.
+    The deadline adds the writes that the database answers after 3 to 5 seconds, which complete today (design point 5).
 - **Discarded: document that the administrator reloads after such an error.**
   - For: no code, and a reload replaces what memory holds with what the database holds.
   - Against: the advice can be wrong. A reload can read the table before the abandoned statement is applied, and nobody
@@ -316,7 +325,17 @@ feature after the other. So this issue only reports the error.
 - **Discarded: no deadline on writes.**
   - For: the deadline never leaves a write with an unknown outcome.
   - Against: the completed-count writer could wait without limit again, and it is the one path that nothing else
-    bounds; a REST write is still cancelled after 5 seconds with the same unknown outcome, so nothing is gained there.
+    bounds. When this option was discarded, the specification also said that nothing is gained for a REST write, which
+    is still cancelled after 5 seconds with the same unknown outcome. That is wrong for a write answered after 3 to 5
+    seconds (design point 5); the next option records it.
+- **Not decided: no deadline on the REST key and whitelist writes only.** The review of pull request #3454 showed the
+  window of design point 5, and this option removes it. The maintainer was asked in the session on 2026-12-30; until he
+  answers, the chosen option stands.
+  - For: these writes behave exactly as today, so this issue adds no way to leave memory and the database in
+    disagreement; the completed-count writer keeps its deadline.
+  - Against: a REST key or whitelist request whose statement is not answered keeps ending in the empty `408` after 5
+    seconds, with no line that names the statement (AC3 and M3 would go); the drivers need a second kind of statement
+    without the deadline, chosen by caller and not by how its duration grows.
 - **Discarded here, left to the EPIC: a delete changes memory first**, so a deleted key or torrent stops working even
   when the database write fails.
   - For: a revocation takes effect at once, and any interruption leaves the entry refused.
@@ -585,8 +604,9 @@ None planned.
 
 - **A timed-out write may be applied later.** For a REST key or whitelist change the database is written first and memory
   second, so after an error the database may change while memory does not, until a reload or restart: a deleted key can
-  still authenticate. The same can happen today when the 5 second REST timeout cancels the request. This issue does not
-  fix it; a separate EPIC does (decision 5).
+  still authenticate. The same can happen today when the 5 second REST timeout cancels the request. With the default
+  deadline it also happens to a write that the database answers after 3 to 5 seconds, which completes today (design
+  point 5). This issue does not fix it; a separate EPIC does (decision 5).
 - **A legitimately slow statement now fails.** An overloaded database or a long maintenance lock turns slow answers into
   errors after 3 seconds. The operator can raise the value.
 - **A connection whose server disappeared can keep its pool slot for good.** `sqlx` does not enable TCP keep-alive probes. When
