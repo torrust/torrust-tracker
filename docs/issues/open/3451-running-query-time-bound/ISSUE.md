@@ -148,6 +148,10 @@ The deadline stops the tracker from waiting. It does not cancel the statement on
 - `sqlx` returns the connection to the pool only after the server has answered the abandoned statement, so the pool slot
   stays taken until then, or until the connection fails (measured in R5 of the evidence). Further requests fail at the acquire timeout instead of
   piling new statements on a server that is not answering. The tracker recovers by itself when the server answers.
+- One exception, read in `sqlx` 0.8.6 and not measured: a connection older than the maximum lifetime, 30 minutes by
+  default, is closed when its statement is abandoned, without waiting for the server, and its slot is free at once. The
+  server does not notice while the statement waits (decision 4), so each such connection can leave one more statement
+  on the server.
 - A write that timed out may still be applied later.
 
 ### 5. A write that times out
@@ -296,7 +300,8 @@ answer pending. R5 of the evidence shows what `sqlx` does with such a connection
 server answers. Chosen by the maintainer on 2026-12-28.
 
 - **Chosen: keep the slot** (design point 4), which is what `sqlx` does and needs no code.
-  - For: at most as many statements as the pool has connections (10) ever wait on a server that does not answer;
+  - For: at most as many statements as the pool has connections (10) wait on a server that does not answer, plus one
+    for each connection that had passed its maximum lifetime (design point 4);
     further requests fail at the acquire timeout and add no statement; the tracker recovers by itself when the server
     answers (R5).
   - Against: once the pool is full, a lock on one table also fails the requests that need another table. A connection
