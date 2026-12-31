@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-client-announce-optional-keys/ISSUE.md
 branch: "chore/http-client-announce-optional-keys-spec"
 related-pr: 3443
-last-updated-utc: "2026-12-31 09:32"
+last-updated-utc: "2026-12-31 09:33"
 semantic-links:
   skill-links:
     - create-issue
@@ -22,6 +22,8 @@ semantic-links:
     - packages/http-protocol/src/v1/responses/announce/deserialization.rs
     - console/tracker-client/src/console/clients/unified/http.rs
     - console/tracker-client/src/console/clients/checker/checks/http.rs
+    - console/tracker-client/tests/output_contract.rs
+    - packages/http-protocol/src/v1/responses/announce/encoding.rs
     - docs/issues/drafts/http-client-announce-optional-keys/manual-verification-evidence.md
     - docs/issues/drafts/http-client-announce-optional-keys/fake-tracker.py
 ---
@@ -73,8 +75,8 @@ Proposed; the maintainer decides when reviewing this specification.
 
 | ID | Question | Recommendation | Other options |
 | --- | --- | --- | --- |
-| Q1 | How do the types represent a key that the tracker did not send? | `Option<u32>` for `complete`, `incomplete` and `min_interval` in `DeserializedNormal`, `DeserializedCompact` and `DeserializedCompactParsed`. A caller can tell "not sent" from "zero". It changes public fields of a `0.x` package. | Default to `0`: no API change, but "0 seeders" would be a false statement. |
-| Q2 | What does the announce command print for a missing key? | Leave the key out of the JSON, as in the response. The output for a response with every key does not change. | Print `null`. |
+| Q1 | How do the types represent a key that the tracker did not send? | `Option<u32>` for `complete`, `incomplete` and `min_interval` in `DeserializedNormal`, `DeserializedCompact` and `DeserializedCompactParsed`, and in `CompactAnnounceOutput`, the type that the announce command prints for a compact response. A caller can tell "not sent" from "zero". It changes public fields of a `0.x` package. | Default to `0`: no API change, but "0 seeders" would be a false statement. |
+| Q2 | What does the announce command print for a missing key? | Leave the key out of the JSON, as in the response. The output for a response with every key does not change. `Option` alone prints `null`, so `DeserializedNormal` and `CompactAnnounceOutput` need `skip_serializing_if` on the three fields. | Print `null`. |
 | Q3 | Is a response with `peers6` but without `peers` accepted? | No. BEP 3 requires `peers`, and BEP 7 adds `peers6` next to it. The ADR on malformed values accepts a deviation only with evidence that it is needed, and there is none. | Default `peers` to empty. |
 | Q4 | What merges first: this fix, or the tests of slice S3 of #3192 for the same file, `deserialization.rs`? | The tests. They are written, on a branch that has not merged; they change no production code and use only responses with every key, while this fix has no GitHub issue yet. The fix then puts `Some(..)` around the three values. | The fix, as engineering policy 10 of `AGENTS.md` orders by default: slice S3 waits until it merges. |
 
@@ -82,19 +84,22 @@ Proposed; the maintainer decides when reviewing this specification.
 
 ### In Scope
 
-- Make the three keys optional in the client-side announce types (Q1), with unit tests.
-- Print the announce response without the missing keys (Q2), for the normal and the compact form, with unit tests.
+- Make the three keys optional in the client-side announce types and in `CompactAnnounceOutput` (Q1), with unit tests.
+- Print the announce response without the missing keys (Q2), for the normal and the compact form, with
+  tests of the real command.
 - Update the callers: the announce command, the checker, and the tests of `axum-http-server` that build these types.
 
 ### Out of Scope
 
 - The server side: the tracker keeps sending every key.
 - A response without `interval` or `peers` (Q3), which stays refused.
+- A peer dictionary without `peer id`, which stays refused: BEP 3 lists `peer id`, `ip` and `port` for every peer.
 - Other optional keys of a response (`tracker id`, `warning message`), which are ignored today, and how the commands
   show a `failure reason`.
 - Compact responses in the checker. It asks for a non-compact response and decodes only that form, as decided in issue
   #3207 (its Q5). It still refuses the example response of BEP 7 after this change.
-- The scrape response types.
+- The scrape response types. They have their own parser, and BEP 48 is their specification, so they need their own
+  analysis. The specification of issue #672 names a public tracker that leaves out `downloaded`.
 
 ## Architectural Decisions
 
@@ -130,7 +135,14 @@ Unit tests in `deserialization.rs`, because the defect is a pure function of the
 
 To see the first two fail before the fix, they first assert only that the response is read (`is_ok`), because the
 absent values cannot be written against the old types; the full assertion comes with the fix. The change of the
-printed JSON (Q2) gets its own unit tests in `console/tracker-client`.
+printed JSON (Q2) is tested in `console/tracker-client/tests/output_contract.rs`, whose `serve_once` already runs the
+real binary against one fixed reply: new cases for the minimal response, the example response of BEP 7 and a
+non-compact response with every key. The compact response with every key has its test there.
+
+The server keeps its guard. `assert_is_announce_response`, `is_a_compact_announce_response` and
+`tests/protocol/announce_port_parity.rs` only check that a reply decodes, so after this change they no longer notice a
+server that drops one of the three keys. The tests of `packages/http-protocol/src/v1/responses/announce/encoding.rs`,
+which compare the whole response, still do.
 
 ## Implementation Plan
 
@@ -142,7 +154,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | TODO | The maintainer answers Q1 to Q4 | Recorded in Design Decisions. |
 | T2 | TODO | Regression tests, seen red | Failing output in V3. The failing tests are not committed. |
 | T3 | TODO | Fix the types and their callers | Tests of T2 with their full assertions, green. Depends on T2. |
-| T4 | TODO | Print the response without the missing keys | Unit tests in `console/tracker-client`; README checked. Depends on T3. |
+| T4 | TODO | Print the response without the missing keys | New cases in `tests/output_contract.rs` of `console/tracker-client`; README checked. Depends on T3. |
 | T5 | TODO | Final recheck | V4, after the last production change. Depends on T4. |
 
 ## Commit Points
@@ -213,9 +225,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 ### Disposable Verification Scripts
 
 [`fake-tracker.py`](fake-tracker.py) answers every request with one fixed reply. The Torrust tracker cannot send a
-response without these keys, so a stand-in is needed to run the real binary; the maintained tests cover the decoding
-itself. It is Python because it is a few lines of the standard library, and a Rust binary would need its own crate. It
-stays in this folder with the evidence and is not maintained.
+response without these keys, so the recorded runs needed a stand-in; it serves the final recheck (M3, M4) too. The
+maintained tests do not use it: they cover the announce command with `serve_once`, in Rust. It is Python because it is a
+few lines of the standard library for manual runs, and a Rust binary would need its own crate. The implementer of this
+issue owns it: it stays in this folder with the evidence, moves with it to `closed/`, and is not maintained.
 
 ### Acceptance Verification
 
@@ -224,7 +237,7 @@ stays in this folder with the evidence and is not maintained.
 | AC1 | TODO | Unit tests; V3 |
 | AC2 | TODO | Unit tests; V3 |
 | AC3 | TODO | Unit tests; V3 |
-| AC4 | TODO | V4; unit tests in `console/tracker-client` |
+| AC4 | TODO | V4; `console/tracker-client/tests/output_contract.rs` |
 | AC5 | TODO | V4 |
 
 ## Risks and Trade-offs
