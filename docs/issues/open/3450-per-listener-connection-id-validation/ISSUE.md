@@ -121,7 +121,7 @@ specification.
 | D1  | Standalone issue or sub-issue                    | Standalone. It is a configuration design change, not an abuse case, and its former parent EPIC #1978 is closed. EPIC #2411 names it as a dependency of its sub-issue for case A10.                                                              | A sub-issue of EPIC #2411.                                                                                                                                      |
 | D2  | The section `[udp_tracker_server]`               | Removed, with the struct `UdpTrackerServer`, because it has no key left.                                                                                                                                                                      | Keep an empty section for a later server-wide setting.                                                                                                          |
 | D3  | A file that still has the global key             | Rejected by the standard unknown-field check. With D2 the error names the section `udp_tracker_server`. The migration guide says where the key goes. The v3 schema is not in any release, so only users of `develop` have this key.            | A custom error that names the key and its new place: more code for a schema nobody has in a release. Accept the old key for one release: against D4 of #3295. |
-| D4  | Environment override of the option               | Lost, and recorded as a known cost in the ADR and the migration guide. An environment variable cannot set a key of a list item. An operator who needs `disabled` sets it in the TOML, which can come from `TORRUST_TRACKER_CONFIG_TOML`.       | A global default with a per-listener override: two places for one setting. Indexed overrides for list items: a separate, larger issue.                         |
+| D4  | Environment override of the option               | The override of this option alone is lost, and recorded as a known cost in the ADR and the migration guide. An environment variable cannot set a key of one list item. It can still replace the whole list (`TORRUST_TRACKER_CONFIG_OVERRIDE_UDP_TRACKERS` with an inline list of tables), which then replaces every key of every UDP listener. An operator who needs `disabled` sets it in the TOML, which can come from `TORRUST_TRACKER_CONFIG_TOML`.       | A global default with a per-listener override: two places for one setting. Indexed overrides for list items: a separate, larger issue.                         |
 | D5  | Scope of the ADR                                 | The rule, and a table with a verdict for each setting that is global today. The ADR moves none of the other settings; each move is its own issue.                                                                                             | The rule only.                                                                                                                                                  |
 | D6  | Place of the ADR, and the shared-services ADR    | A root ADR in `docs/adrs/`. The shared-services ADR gets `Status: Partly superseded by`, which names the parts that the new ADR replaces: the part "Consequences for per-listener configuration", and the first "Negative" consequence, which repeats the same rule (per-listener policies that interact with shared services must be global).                                                                                  | A package ADR in `packages/configuration/`: the rule also binds `src/` and the server packages.                                                                 |
 | D7  | Default value, issue type and place of the enum  | The default stays `strict`. The issue type is `Task`. The enum `ConnectionIdValidationPolicy` moves to `udp_tracker.rs` with the field.                                                                                                       | None.                                                                                                                                                           |
@@ -148,8 +148,9 @@ The ADR (T2) records:
 2. **Shared services.** A service that instances share does not make the settings of its users
    global. Each instance decides whether it uses the service; the instances that use it share the
    same one. Only the settings of the service itself are global.
-3. **The known cost (D4).** An environment variable cannot override a key of a list item, so a
-   setting that moves to an instance loses its environment override.
+3. **The known cost (D4).** An environment variable cannot override a key of one list item, so a
+   setting that moves to an instance loses the environment override of its own. An override can
+   still replace the whole list of instances.
 4. **The effect on shared data.** A setting of one instance can still change data that the
    instances share. The ADR names the case of this option: a `disabled` listener writes peers with
    unproven addresses into the shared swarm (see
@@ -389,7 +390,7 @@ unticked.
 - [ ] AC4: Two UDP listeners of one tracker can have different values, and each one behaves by its own value: with an invalid connection ID, the `disabled` listener answers the announce normally and the `strict` listener does what #3295 defines for `strict`.
 - [ ] AC5: The v3 schema has no `[udp_tracker_server]` section. A configuration file that has it is rejected at load, and the error names `udp_tracker_server`.
 - [ ] AC6: No file in `share/default/config/` has a `[udp_tracker_server]` section, and every file loads. Each active `[[udp_trackers]]` table has the key. The three container files whose table is commented out have the key as a commented line inside that table, and still start no UDP listener.
-- [ ] AC7: The migration guide shows the key under `[[udp_trackers]]` in its table, its step, its full example and its checklist, says what to do with a file that has `[udp_tracker_server]`, and says that the option has no environment override.
+- [ ] AC7: The migration guide shows the key under `[[udp_trackers]]` in its table, its step, its full example and its checklist, says what to do with a file that has `[udp_tracker_server]`, says that the option has no environment override of its own, and says that an override of the whole list `udp_trackers` still works and replaces every listener.
 - [ ] AC8: `git grep -n "udp_tracker_server\b"`, without the matches of longer names such as `udp_tracker_server_errors_total`, finds the section or the struct only in ADRs, closed issue specifications, review records, evidence files, and the text of the migration guide and of this issue that describes the removed section.
 - [ ] AC9: EPIC #2411 names this issue as a dependency of its sub-issue for case A10, and its control row "UDP connection-ID validation" names the per-listener key.
 - [ ] `linter all` exits with code `0`
@@ -419,7 +420,9 @@ Tests to add or move:
 - Configuration, in `v3_0_0/mod.rs`: a file with two `[[udp_trackers]]` items, one `strict` and
   one `disabled`, loads and each item keeps its value; a file with a `[udp_tracker_server]`
   section is rejected and the error text contains `udp_tracker_server` (AC5); the default
-  configuration has no such section.
+  configuration has no such section; an environment override of the whole list `udp_trackers`
+  with an inline list of tables replaces the listeners of the file, and a listener in it can set
+  `connection_id_validation`.
 - `src/app.rs`: the function that maps the configuration value to the `udp-core` policy takes one
   `UdpTracker` and returns its value, for both values.
 - Main application (`tests/`, T5): one tracker with two UDP listeners, one `strict` and one
@@ -474,7 +477,7 @@ Notes:
 - **The environment override is lost (D4).** A deployment that sets
   `TORRUST_TRACKER_CONFIG_OVERRIDE_UDP_TRACKER_SERVER__CONNECTION_ID_VALIDATION` fails to load
   after this change, because the variable creates the removed section. The migration guide says
-  so. Assumption: few deployments set it, because the default is `strict` and the v3 schema is not
+  so, and names the override of the whole list as what is left. Assumption: few deployments set it, because the default is `strict` and the v3 schema is not
   released.
 - **The rejection error names the section, not the key (D3).** An operator reads
   `udp_tracker_server` in the error and finds the new place in the migration guide.
