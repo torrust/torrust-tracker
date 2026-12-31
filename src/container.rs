@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use torrust_server_lib::registar::Registar;
 use torrust_tracker_configuration::v3_0_0::Configuration;
+use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 use torrust_tracker_configuration::v3_0_0::application::Application;
 use torrust_tracker_configuration::v3_0_0::tracker_api::HttpApi;
 use torrust_tracker_core::container::TrackerCoreContainer;
@@ -9,7 +10,7 @@ use torrust_tracker_http_core::container::{HttpTrackerCoreContainer, HttpTracker
 use torrust_tracker_primitives::{ConfigurationInstanceId, Readiness};
 use torrust_tracker_rest_api_runtime_adapter::v1::container::TrackerHttpApiCoreContainer;
 use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
-use torrust_tracker_udp_core::connection_cookie::{Config as IdConfig, ConnectionIds};
+use torrust_tracker_udp_core::connection_cookie::{BURST, Config as IdConfig, ConfigError, ConnectionIds, QUANTUM, ServiceError};
 use torrust_tracker_udp_core::container::{UdpTrackerCoreContainer, UdpTrackerCoreServices};
 use torrust_tracker_udp_core::{self};
 use torrust_tracker_udp_server::container::UdpTrackerServerContainer;
@@ -20,12 +21,12 @@ use tracing::instrument;
 pub enum Error {
     #[error("cannot configure UDP connection IDs, check the listener lifetimes: {source}")]
     ConnectionIdPolicy {
-        source: torrust_tracker_udp_core::connection_cookie::ConfigError,
+        source: ConfigError,
     },
 
     #[error("cannot start UDP connection IDs, check system resources: {source}")]
     ConnectionIds {
-        source: torrust_tracker_udp_core::connection_cookie::StartupError,
+        source: ServiceError,
     },
 
     #[error("Could not compose the tracker application. Review the configured persistence settings: {source}")]
@@ -241,8 +242,22 @@ impl AppContainer {
             let Some(ceiling) = udp_trackers.iter().map(|tracker| tracker.cookie_lifetime).max() else {
                 return Ok(containers);
             };
-            let policy = IdConfig::new(std::time::Duration::from_secs(1), ceiling.into())
+            let policy = IdConfig::new(QUANTUM, ceiling.into())
                 .map_err(|source| Error::ConnectionIdPolicy { source })?;
+            let default = CookieLifetime::default();
+            let baseline = IdConfig::new(QUANTUM, default.into()).map_err(|source| Error::ConnectionIdPolicy { source })?;
+            let operations_per_second = policy.operations_per_second();
+            let cookie_lifetime_in_secs = policy.maximum_window();
+            if operations_per_second < baseline.operations_per_second() {
+                tracing::warn!(
+                    cookie_lifetime_in_secs,
+                    %operations_per_second,
+                    burst = BURST,
+                    "Longest UDP lifetime reduces capacity across all listeners. Shorten it to raise the shared limit"
+                );
+            } else {
+                tracing::info!(cookie_lifetime_in_secs, %operations_per_second, burst = BURST, "Starting UDP connection IDs");
+            }
             let ids = ConnectionIds::new(policy).map_err(|source| Error::ConnectionIds { source })?;
             for (index, udp_tracker_config) in udp_trackers.iter().enumerate() {
                 let id = ConfigurationInstanceId::new(ServiceRole::UdpTracker, index);

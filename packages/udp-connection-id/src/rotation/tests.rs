@@ -152,7 +152,7 @@ fn it_should_leave_enough_budget_for_a_full_grace_period_even_at_the_rate_limit(
     for lifetime in [1, 120, 3600, ACTIVE_LIMIT - BURST - 2] {
         let config = Config::new(Duration::from_secs(1), Duration::from_secs(lifetime)).expect("supported lifetime");
 
-        let bucket = Bucket::new(config.grace());
+        let bucket = Bucket::new(config);
         let reservations = u128::from(BURST) + bucket.rate * u128::from(config.grace().as_secs());
 
         assert!(bucket.rate >= 1);

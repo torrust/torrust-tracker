@@ -45,7 +45,7 @@ use std::time::{Duration, Instant};
 
 use thiserror::Error;
 
-pub use self::config::{Config, ConfigError};
+pub use self::config::{BURST, Config, ConfigError};
 use self::lrw::Key;
 use self::mac::Authenticator;
 use self::rotation::{Reservation, Rotation};
@@ -63,17 +63,24 @@ pub enum Construction {
 
 /// A service failure. Invalid or expired IDs are ordinary verification results.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum Error {
+    /// The shared token bucket is empty.
     #[error("connection ID operation rate exceeded, drop the packet and retry later")]
     RateLimited,
+    /// The monotonic clock cannot supply another valid tick.
     #[error("connection ID clock outside its tick range, restart the service")]
     Clock,
+    /// The system could not supply random key bytes.
     #[error("cannot generate connection ID keys, check system randomness")]
     Entropy,
+    /// A primitive refused its key material.
     #[error("cannot initialize connection ID keys, check the installed cipher and MAC versions")]
     KeySetup,
+    /// The maintenance thread could not start.
     #[error("cannot start connection ID maintenance, check the process thread limit")]
     Worker(#[source] std::io::Error),
+    /// The packet cannot reserve a usable epoch.
     #[error("connection ID rotation unavailable, check system randomness and restart the service")]
     Unavailable,
 }

@@ -233,6 +233,16 @@ connection_id_validation = "strict"
 Supported values: `"strict"`, `"disabled"`. Use `"disabled"` only for
 isolated compatibility listeners that accept non-compliant clients.
 
+### UDP connection ID capacity
+
+The process admits a burst of 1,024 UDP ID operations. Its refill rate is
+33,553,407 divided by the longest `cookie_lifetime` rounded up to seconds plus one,
+rounded down to whole operations per second. The default 120 seconds gives
+277,300/s. One listener at 3,600 seconds limits every listener to 9,317/s.
+Startup warns below the default rate. Check all listener settings before
+upgrading. Lifetimes outside 1 to 335,533 seconds fail configuration so
+the service can sustain at least 100 operations per second.
+
 ## Step 7: Configure IP bans reset interval
 
 **Subissue**: #1453 — IP bans reset interval configurable

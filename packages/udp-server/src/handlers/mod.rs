@@ -219,6 +219,7 @@ pub(crate) mod tests {
     use mockall::mock;
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
     use torrust_tracker_configuration::v3_0_0::Configuration;
+    use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
     use torrust_tracker_configuration::v3_0_0::core::Core;
     use torrust_tracker_core::announce_handler::AnnounceHandler;
     use torrust_tracker_core::databases::TorrentMetricsStore;
@@ -625,7 +626,7 @@ pub(crate) mod tests {
 
     #[tokio::test]
     async fn it_should_drop_an_over_budget_connect_without_sending_a_client_error() {
-        let environment = environment_with_lifetime(configuration::ephemeral(), std::time::Duration::from_secs(33_553_406)).await;
+        let environment = environment_with_lifetime(configuration::ephemeral(), CookieLifetime::MAX.into()).await;
         let binding = ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("valid binding");
         let request = Request::Connect(ConnectRequest {
             transaction_id: TransactionId(I32::new(42)),
@@ -633,7 +634,7 @@ pub(crate) mod tests {
         let mut payload = Vec::new();
         request.write_bytes(&mut payload).expect("serialize connect");
 
-        // One operation per second at this ceiling. Drain the initial burst
+        // One hundred operations per second at this ceiling. Drain the initial burst
         // through the real packet path and stop at the first local drop.
         for _ in 0..2_048 {
             let response = handle_packet(

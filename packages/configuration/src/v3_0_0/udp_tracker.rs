@@ -12,14 +12,22 @@ use crate::v3_0_0::public_url::UdpUrl;
 
 /// Minimum connection ID lifetime for one UDP socket.
 ///
-/// The one-second tracker quantum needs a full tick. Reserving 1,024 burst
-/// operations plus one operation per second leaves at most 2^25 - 1,025
-/// seconds for grace, including the final tick.
+/// With the fixed one-second quantum, reserve the burst and 100 requests per
+/// second for retirement. The final tick is part of the grace interval.
 #[derive(Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Debug, Clone, Copy)]
 #[serde(try_from = "Duration", into = "Duration")]
 pub struct CookieLifetime(Duration);
 
+impl std::fmt::Display for CookieLifetime {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "{:?}", self.0)
+    }
+}
+
 impl CookieLifetime {
+    /// Largest supported lifetime with the shared tracker rate floor.
+    pub const MAX: Self = Self(Duration::from_secs(335_533));
+
     /// Wrap a lifetime that fits the one-second clock and the retirement budget.
     ///
     /// # Errors
@@ -34,8 +42,8 @@ impl TryFrom<Duration> for CookieLifetime {
     type Error = &'static str;
 
     fn try_from(value: Duration) -> Result<Self, Self::Error> {
-        if !(Duration::from_secs(1)..=Duration::from_secs(33_553_406)).contains(&value) {
-            return Err("set cookie_lifetime between 1 and 33553406 seconds for UDP key retirement");
+        if !(Duration::from_secs(1)..=Self::MAX.0).contains(&value) {
+            return Err("set cookie_lifetime between 1 and 335533 seconds to sustain at least 100 shared UDP operations per second");
         }
         Ok(Self(value))
     }
@@ -66,7 +74,10 @@ pub struct UdpTracker {
     /// Guaranteed minimum lifetime for endpoint-bound UDP IDs. With a one-second
     /// quantum, expiry occurs at the start of the tick after the rounded-up window.
     /// Defaults to 120 seconds. All listeners share the longest retirement interval.
-    #[serde(default)]
+    /// The longest lifetime sets the process-wide rate. Divide 33,553,407 by
+    /// the ceiling in whole seconds plus one, rounding the result down.
+    /// The default allows 277,300 operations/s and one hour allows 9,317.
+    #[serde(default = "UdpTracker::default_cookie_lifetime")]
     pub cookie_lifetime: CookieLifetime,
 
     /// Whether the tracker should collect statistics about tracker usage.
@@ -87,7 +98,7 @@ impl Default for UdpTracker {
     fn default() -> Self {
         Self {
             bind_address: Self::default_bind_address(),
-            cookie_lifetime: CookieLifetime::default(),
+            cookie_lifetime: Self::default_cookie_lifetime(),
             tracker_usage_statistics: Self::default_tracker_usage_statistics(),
             public_url: Self::default_public_url(),
             network: Self::default_network(),
@@ -96,6 +107,10 @@ impl Default for UdpTracker {
 }
 
 impl UdpTracker {
+    fn default_cookie_lifetime() -> CookieLifetime {
+        CookieLifetime::default()
+    }
+
     const fn default_bind_address() -> SocketAddr {
         SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 6969)
     }
@@ -175,8 +190,8 @@ mod tests {
             (0, 999_999_999, false),
             (1, 0, true),
             (120, 1, true),
-            (33_553_406, 0, true),
-            (33_553_406, 1, false),
+            (335_533, 0, true),
+            (335_533, 1, false),
         ] {
             let input = format!("cookie_lifetime = {{ secs = {seconds}, nanos = {nanos} }}");
 

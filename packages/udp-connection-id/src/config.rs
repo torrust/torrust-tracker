@@ -1,4 +1,4 @@
-//! Domain library for UDP tracker connection IDs.
+//! Clock and lifetime parameters shared by UDP listeners.
 //!
 //! All listeners in one process share a monotonic clock and a lifetime ceiling.
 //! A listener may shorten its own verification window within that ceiling.
@@ -18,18 +18,29 @@ pub struct Config {
 
 /// A duration cannot be represented by the connection ID policy.
 #[derive(Debug, Error, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ConfigError {
+    /// A listener exceeds the process ceiling.
     #[error("increase the shared connection ID lifetime ceiling to cover this listener")]
     AboveCeiling,
+    /// The quantum is zero or longer than the lifetime.
     #[error("use a positive connection ID quantum no longer than the listener lifetime")]
     InvalidQuantum,
+    /// The window or its expiry tick exceeds the clock range.
     #[error("reduce the connection ID lifetime or increase the quantum to fit the clock range")]
     WindowOverflow,
+    /// The grace period leaves too little refill credit.
     #[error("reduce the longest listener lifetime to allow at least one operation per second during key retirement")]
     InsufficientBudget,
 }
 
 impl Config {
+    /// Whole LRW operations admitted per second across all listeners, excluding the initial burst.
+    #[must_use]
+    pub fn operations_per_second(&self) -> u128 {
+        u128::from(ACTIVE_LIMIT - BURST - 1) * NANOS_PER_SECOND / self.grace.as_nanos()
+    }
+
     /// Reserve enough time for the longest listener, including its final partial tick.
     ///
     /// # Errors

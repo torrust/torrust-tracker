@@ -157,8 +157,8 @@ connect. Strict validation refuses invalid IDs on announce and scrape. Disabled 
 still records failures and permits the action. Both modes drop requests on local overload
 without sending a reply or charging the client an invalid ID.
 
-Set `cookie_lifetime` on each UDP listener. Its existing duration format stays the same.
-The minimum is one second and the largest supported duration is 33,553,406 seconds.
+Set [`cookie_lifetime`][code-udp-tracker] on each UDP listener. Its existing duration format stays the same.
+The minimum is one second and the largest supported duration is 335,533 seconds.
 The fixed quantum is one second. The default of 120 seconds gives more than 120 and at most 121 seconds of validity.
 For a fractional lifetime, round up to seconds and add one second for the upper bound.
 The refusal reads `Invalid or expired connection id: send a new connect request`. Restarting the process invalidates outstanding IDs.
@@ -173,14 +173,16 @@ or the greater of one hour and G, whichever comes first. The retiring key can st
 verify outstanding IDs through their original window. The process prepares the next
 key in the background.
 
-The longest configured lifetime determines the shared request budget. At the default,
-allow 277,300 operations per second with a burst of 1,024. Issuance and verification
-both count, including failed checks. See [capacity and rotation][code-cookie] for the
-formula. Bound incoming traffic upstream. Budget exhaustion can look like packet loss.
+The process admits a burst of 1,024 UDP ID operations. Its refill rate is
+33,553,407 divided by the longest lifetime rounded up to seconds plus one,
+rounded down to whole operations per second. The default 120 seconds gives
+277,300/s. One listener at 3,600 seconds limits every listener to 9,317/s.
+Startup warns below the default rate. Check all listener settings before
+upgrading. Lifetimes outside 1 to 335,533 seconds fail configuration so
+the service can sustain at least 100 operations per second. Bound incoming traffic upstream. Budget exhaustion can look like packet loss.
 The tracker uses LRW with Blowfish and HMAC-SHA-256 over the endpoint. Its table lookups can
 leak timing to a local observer. The package also offers MAC constructions for
 applications that require them ([finding 09][f09]).
-
 
 ## Planned Before 4.0.0
 

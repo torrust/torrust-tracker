@@ -211,7 +211,6 @@ mod tests {
     const MAX_CONNECTION_ID_ERRORS_PER_IP: u32 = 10;
     const INSTANCE_ID: ConfigurationInstanceId = ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0);
 
-    /// tracker, no database.
     async fn standalone_udp_tracker_core_container() -> Arc<UdpTrackerCoreContainer> {
         udp_tracker_core_container_with(UdpTracker::default(), MAX_CONNECTION_ID_ERRORS_PER_IP, INSTANCE_ID).await
     }
@@ -428,7 +427,7 @@ mod tests {
             ..UdpTracker::default()
         });
         let ceiling = udp_tracker_config.cookie_lifetime.into();
-        let policy = crate::connection_cookie::Config::new(std::time::Duration::from_secs(1), ceiling).expect("valid policy");
+        let policy = crate::connection_cookie::Config::new(crate::connection_cookie::QUANTUM, ceiling).expect("valid policy");
         let ids = crate::connection_cookie::ConnectionIds::new(policy).expect("start ID service");
         let first = UdpTrackerCoreContainer::initialize_from_services(
             &tracker_core_container,
@@ -461,5 +460,25 @@ mod tests {
             Ok(()),
             "a container rejected a connection ID issued by another container built from the same services"
         );
+    }
+
+    #[test]
+    fn it_should_start_at_the_configuration_ceiling_and_reject_one_more_second() {
+        use std::time::Duration;
+
+        use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
+
+        use crate::connection_cookie::{Config, ConnectionIds, QUANTUM};
+
+        let ceiling = Duration::from(CookieLifetime::MAX);
+        let config = Config::new(QUANTUM, ceiling).expect("supported maximum");
+
+        let service = ConnectionIds::new(config).expect("start ID service");
+
+        assert_eq!(config.operations_per_second(), 100);
+        assert!(service.listener(ceiling).is_ok());
+        let next = ceiling + Duration::from_secs(1);
+        assert!(CookieLifetime::new(next).is_err());
+        assert!(Config::new(QUANTUM, next).expect("representable window").operations_per_second() < 100);
     }
 }

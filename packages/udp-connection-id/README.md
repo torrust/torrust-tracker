@@ -72,6 +72,10 @@ grace interval ends. Both keys accept the boundary tick. The retiring key
 accepts only earlier ticks and that boundary, through age W. Each listener
 applies its own age check.
 
+The tracker requires at least 100 operations per second, enough for a one-day
+lifetime and a full burst to refill in about ten seconds. One retiring slot
+keeps memory bounded and makes the admission limit depend on the longest window.
+
 ## Key handling
 
 The LRW construction uses independent random 32-byte keys for big-endian
@@ -81,14 +85,17 @@ variable-length constructor accepts the recommended 256 bits directly.
 The OS supplies the key bytes through `getrandom` so startup can report
 entropy failure. Startup prepares a standby key. A dedicated thread refills
 that slot outside the packet lock and maintains deadlines during idle periods.
-If a required key is unavailable, the service refuses the operation.
+The worker belongs to the standalone library and joins on last drop, independently
+of the host runtime. A failed refill retries after one second with exponential
+backoff up to one minute. Current keys remain usable within their budgets.
+At a rotation deadline the service drops requests until a fresh key is ready.
 
 Raw buffers use `Zeroizing`. The cipher and hash enable zeroization on drop.
 Retirement removes the key from admission at the first expired tick. The
 last outstanding operation releases its schedule. Wiping is best effort
-because compiler and OS copies can outlive an object.
+because library, compiler and OS copies can outlive an object.
 
-Section 8.1 describes a weak-key class. The library samples uniformly because
+Section 8.1 of the linked UDP connection ID ADR describes a weak-key class. The library samples uniformly because
 the full-round cipher has no practical break from this class and the public
 API keeps its tables private. Software Blowfish uses key-dependent table
 lookups. Deployments with local cache-timing attackers in scope should use

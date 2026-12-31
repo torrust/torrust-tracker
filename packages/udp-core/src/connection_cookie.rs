@@ -6,8 +6,11 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use thiserror::Error;
-pub use torrust_tracker_udp_connection_id::{Config, ConfigError, ConnectionIds, Error as StartupError, Listener};
+pub use torrust_tracker_udp_connection_id::{BURST, Config, ConfigError, ConnectionIds, Error as ServiceError, Listener};
 use torrust_tracker_udp_protocol::ConnectionId;
+
+/// Fixed tracker tick duration shared by every UDP listener.
+pub const QUANTUM: Duration = Duration::from_secs(1);
 
 /// Only a refused ID counts against the client's failure budget.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
@@ -25,7 +28,7 @@ pub enum ConnectionCookieError {
 /// Panics if standalone settings are invalid or the service cannot start.
 #[must_use]
 pub fn standalone(lifetime: Duration) -> Listener {
-    let config = Config::new(Duration::from_secs(1), lifetime).expect("valid standalone UDP lifetime");
+    let config = Config::new(QUANTUM, lifetime).expect("valid standalone UDP lifetime");
     ConnectionIds::new(config)
         .expect("start UDP connection IDs")
         .listener(lifetime)

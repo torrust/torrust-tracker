@@ -17,10 +17,10 @@ struct Bucket {
 }
 
 impl Bucket {
-    fn new(grace: Duration) -> Self {
+    fn new(config: Config) -> Self {
         // Strictly less than half the per-key budget in any grace interval,
         // even with a full initial burst and verification on both keys.
-        let rate = u128::from(ACTIVE_LIMIT - BURST - 1) * NANOS_PER_SECOND / grace.as_nanos();
+        let rate = config.operations_per_second();
         Self {
             credit: u128::from(BURST) * NANOS_PER_SECOND,
             updated: Duration::ZERO,
@@ -69,7 +69,7 @@ impl Rotation {
     pub(super) fn new(config: Config, current: Arc<Key>, spare: Arc<Key>) -> Self {
         Self {
             config,
-            bucket: Bucket::new(config.grace()),
+            bucket: Bucket::new(config),
             current: Epoch::new(current, Duration::ZERO, 0),
             retiring: None,
             spare: Some(spare),
