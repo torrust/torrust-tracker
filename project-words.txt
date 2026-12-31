@@ -10,6 +10,8 @@ Arvid
 Asio
 Avicora
 Azureus
+BLAKE
+BMAC
 Beránek
 Biriukov
 Bitflu
@@ -24,6 +26,7 @@ CDLA
 CISA
 CLOEXEC
 CNSA
+CSPRNG
 CURLOPT
 Celano
 Cinstrument
@@ -86,6 +89,7 @@ Kibibytes
 LOGNAME
 LVJDMDAwMDAwMDAwMDAwMDAwMDE
 Laravel
+Liskov
 LoadTest
 Lphant
 MAXMULTISCRAPE
@@ -135,6 +139,7 @@ Rakshasa
 Rasterbar
 Registar
 Rerequester
+Rivest
 Rustls
 Ryzen
 SETPORT
@@ -157,6 +162,8 @@ Swiftbit
 Sylvain
 Symfony
 TARGETARCH
+TMAC
+TPRP
 TSIG
 Tebibytes
 Tera
@@ -171,6 +178,7 @@ Unsendable
 VALR
 VARCHAR
 Vagaa
+Vaudenay
 Vitaly
 Vuze
 WEBUI
@@ -235,10 +243,13 @@ beps
 bidirectionality
 bigbody
 biglybt
+bijection
 binascii
 bindv6only
 binstall
 bitcode
+bitstring
+bitstrings
 bools
 bottlenecked
 bufs
@@ -249,6 +260,7 @@ callsites
 camino
 canonicalize
 canonicalized
+canonicalizing
 categorisation
 cdylib
 certbot
@@ -257,6 +269,7 @@ chihaya
 chowned
 chrono
 ciphertext
+ciphertexts
 clippy
 clnt
 cloneable
@@ -266,6 +279,7 @@ codegen
 codepoints
 coderabbit
 coderabbitai
+codomain
 colour
 colours
 commiter
@@ -295,6 +309,7 @@ depgraph
 devpriv
 dfsg
 didn
+disambiguated
 dispositioned
 distroless
 distros
@@ -352,6 +367,7 @@ fromjson
 frontmatter
 frontmattered
 fscanf
+func
 gecos
 getaddrinfo
 gethostbyname
@@ -400,11 +416,14 @@ infohash
 infohashes
 infoschema
 initialisation
+injective
+injectivity
 inlines
 inodes
 insens
 intervali
 inuse
+invertibility
 io_uring
 isready
 issuecomment
@@ -519,6 +538,7 @@ overlayfs
 parallelisable
 parallelise
 parallelised
+parameterization
 paramslist
 parentless
 parseable
@@ -543,6 +563,7 @@ pkey
 pkill
 porti
 prealloc
+prev
 println
 prioritise
 programatik
@@ -550,6 +571,7 @@ promtool
 proot
 proptest
 proto
+pseudorandom
 psql
 ptsname
 pullrequestreview
@@ -558,6 +580,8 @@ pycache
 pythondontwritebytecode
 qbittorrent
 qstr
+quadratically
+quantized
 quickcheck
 randomised
 rcgen
@@ -703,6 +727,7 @@ torrust
 torrustracker
 tostring
 trackerid
+tradeoff
 trecho
 triaging
 trivy
@@ -712,11 +737,13 @@ trunc
 tryhackx
 tslconfig
 ttwu
+tweakable
 typenum
 udpv
 uidbug
 uids
 ulnp
+unallocated
 unconfigured
 underflows
 ungated
@@ -724,10 +751,12 @@ ungetwc
 uninit
 unistd
 unittests
+unkeyed
 unlockpt
 unmutated
 unparked
 unpushed
+unqueried
 unreaped
 unrecognised
 unrecordable
@@ -742,6 +771,7 @@ unspawned
 unstarted
 unsync
 untampered
+unthrottled
 untick
 unticked
 untuple
@@ -778,6 +808,7 @@ xxxxxxxxxxxxxxxxxxxxd
 yyyyyyyyyyyyyyyyyyyyd
 zerocopy
 zeroize
+zeroized
 zstd
 zzaaaaaaaaaaaaaaaaa
 zzaaaaaaaaaaaaaaaaad
