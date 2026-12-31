@@ -45,7 +45,7 @@ impl Authenticator {
     }
 }
 
-pub(super) fn endpoint(key: &Hmac<Sha256>, address: SocketAddr) -> Hmac<Sha256> {
+pub fn endpoint(key: &Hmac<Sha256>, address: SocketAddr) -> Hmac<Sha256> {
     let mut mac = key.clone();
     encode(&mut mac, address);
     mac
@@ -71,7 +71,7 @@ fn tag(mut mac: Hmac<Sha256>, tick: u64) -> u64 {
     prefix(mac)
 }
 
-pub(super) fn prefix(mac: Hmac<Sha256>) -> u64 {
+pub fn prefix(mac: Hmac<Sha256>) -> u64 {
     let digest = mac.finalize().into_bytes();
     let mut prefix = [0; 8];
     prefix.copy_from_slice(&digest[..8]);
@@ -97,7 +97,7 @@ impl Layout {
     // of W equals ceil(log2(W + 1)), including at powers of two.
     const fn new(maximum_window: u64) -> Self {
         Self {
-            bits: u64::BITS - maximum_window.leading_zeros(),
+            bits: maximum_window.bit_width(),
         }
     }
 

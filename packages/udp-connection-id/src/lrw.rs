@@ -4,7 +4,7 @@ use std::net::SocketAddr;
 
 use blowfish::Blowfish;
 use cipher::{Block, BlockCipherDecrypt, BlockCipherEncrypt, KeyInit};
-use hmac::{Hmac, Mac};
+use hmac::Hmac;
 use sha2::Sha256;
 use zeroize::Zeroizing;
 
