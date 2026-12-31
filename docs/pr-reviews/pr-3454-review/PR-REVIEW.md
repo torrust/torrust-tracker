@@ -71,6 +71,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F15 | review-finding:pr-3454-f15 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F16 | review-finding:pr-3454-f16 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F17 | review-finding:pr-3454-f17 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3454-f18 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3454-f19 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F20 | review-finding:pr-3454-f20 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F21 | review-finding:pr-3454-f21 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F22 | review-finding:pr-3454-f22 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F23 | review-finding:pr-3454-f23 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F24 | review-finding:pr-3454-f24 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -295,6 +302,97 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#discussion_r5108150814>
 
+### F18 - M4 produces no write unless the same peer announced before
+
+- PR number: 3454
+- Source review ID: 6573198938
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#discussion_r5108381498>
+- Concern: The tracker counts a download only when a peer it already knows changes to completed. A first announce with `event=completed` only adds the peer, and a second one from a peer that has already completed counts nothing. M4 says only to send `event=completed`, so the client that creates the persisted count produces no `UPDATE` and no `ERROR` afterwards, and the scenario looks like a failure of the fix. The reviewer asks to say that each counted event is a `started` followed by a `completed` from the same address and port.
+- Solution: A paragraph below the scenarios table says that each counted event of M4 is a `started` and then a `completed` from the same address and port, and that M4 needs three peers. The M4 row points to it.
+- Current-tree verification: `upsert_peer` and `update_metadata_on_update` in `packages/swarm-coordination-registry/src/swarm/coordinator.rs`: a download is counted only when a previous announce of the peer exists and was not completed.
+- Resolution reference: `docs(issues): [#3451] say which announces make a counted completed event`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#discussion_r5108474455>
+
+### F19 - A reload can put a removed key back while its delete still waits
+
+- PR number: 3454
+- Source review ID: 6573198938
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#pullrequestreview-6573198938>
+- Concern: Design point 5 says that with #3364 a timeout cannot leave the running tracker accepting a removed key. That leaves out a case that #3364 still lists for its T3: the removal has failed, its delete still waits, and a reload puts the key back.
+- Solution: The sentence says "a timeout alone", and names the two reloads that can put the key back: when the database never applies the delete, and when a reload runs while the delete still waits, as one of the orders of T3 in #3364.
+- Current-tree verification: Order 3 of "Concurrent reload or upload" in `docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md` describes that case.
+- Resolution reference: `docs(issues): [#3451] name the reload that can put a removed key back`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>
+
+### F20 - Decision 5 lists options that are neither chosen nor discarded
+
+- PR number: 3454
+- Source review ID: 6573198938
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#pullrequestreview-6573198938>
+- Concern: The introduction of "Alternatives considered" says that each decision lists the chosen option and then the discarded ones. Decision 5 now also has an option that is not decided and one that is not part of the issue.
+- Solution: The introduction says that decision 5 also lists one option that is not decided yet and one that belongs to another issue.
+- Current-tree verification: The introduction of "Alternatives considered" in `docs/issues/open/3451-running-query-time-bound/ISSUE.md` has the sentence.
+- Resolution reference: `docs(issues): [#3451] say that decision 5 lists more than chosen and discarded options`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>
+
+### F21 - The slot of an abandoned REST reload lacks the lifetime exception
+
+- PR number: 3454
+- Source review ID: 6573198938
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#pullrequestreview-6573198938>
+- Concern: Decision 3 says that a REST reload whose statement is not answered keeps a pool slot until the server answers, without the maximum lifetime exception of design point 4.
+- Solution: The sentence ends with "with the exception of design point 4".
+- Current-tree verification: The "Against" of the chosen option of decision 3 in `docs/issues/open/3451-running-query-time-bound/ISSUE.md` has the reference.
+- Resolution reference: `docs(issues): [#3451] point the slot of an abandoned reload to the lifetime exception`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>
+
+### F22 - The AC6 change has no progress entry
+
+- PR number: 3454
+- Source review ID: 6573198938
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#pullrequestreview-6573198938>
+- Concern: The change that qualified AC6 and the lifetimes note, made for F17, has no entry in the progress log of the specification.
+- Solution: The progress log has an entry for it, stamped 10:04 UTC, the time of that commit.
+- Current-tree verification: `git log -1 --format=%cI` of the commit `docs(issues): [#3451] allow the maximum lifetime exception in AC6` prints `2026-12-31T10:04:16Z`.
+- Resolution reference: `docs(issues): [#3451] add the progress entry of the AC6 change`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>
+
+### F23 - The undecided option would change more than AC3 and M3
+
+- PR number: 3454
+- Source review ID: 6573198938
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#pullrequestreview-6573198938>
+- Concern: The option without the deadline on the REST key and whitelist writes names AC3 and M3. It would also change AC4, AC11, design point 3, the window of design point 5, the first risk, and T3, T4 and T6. The four writes are driver methods of their own, so they can be exempt by statement, as in design point 3.
+- Solution: The "Against" of the option no longer says that the drivers need a kind of statement chosen by caller: it says that the exemption would follow the statement and names the four methods. A new bullet lists everything the option would change.
+- Current-tree verification: `add_key_to_keys` and `remove_key_from_keys` are methods of `AuthKeyStore`, and `add_info_hash_to_whitelist` and `remove_info_hash_from_whitelist` of `WhitelistStore`, in `packages/tracker-core/src/databases/traits/`.
+- Resolution reference: `docs(issues): [#3451] list what the undecided option would change`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>
+
+### F24 - No scenario delays a migration
+
+- PR number: 3454
+- Source review ID: 6573198938
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#pullrequestreview-6573198938>
+- Concern: AC8 also names table creation and migrations, and no scenario delays them. A lock on `_sqlx_migrations` would.
+- Solution: M7 has a third run that locks `_sqlx_migrations`, and its paragraph says that this delays a schema statement of AC8 and that it was read in the code and not run.
+- Current-tree verification: The MySQL and PostgreSQL drivers run the `sqlx` migrator from their `schema_migrator.rs`, and it reads the applied migrations from `_sqlx_migrations`. No tracker was started against a locked `_sqlx_migrations` table.
+- Resolution reference: `docs(issues): [#3451] delay the schema step too in the startup scenario`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>
+
 ## Processing Log
 
 - 2026-12-30 18:04 UTC - Started audit. Reviews on the pull request so far: `6564260164` by `claude[bot]`, a notice that automated review is disabled for a pull request from a fork, with no finding and no row; `6564286314` by `greptile-apps[bot]`, with one inline finding (F1). CodeRabbit shows a review in progress.
@@ -305,6 +403,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-31 09:59 UTC - Pushed the 17 commits made since the reviewed head, which makes both `ACK` comments stale. Then replied on the nine threads (09:58 to 09:59), posted one conversation comment for F4 (<https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8250756695>) and one for F11 to F16 (<https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8250757173>), and resolved the seven threads that were still open. The two threads of `coderabbitai[bot]` (F2, F3) were already resolved when the replies were posted. A GraphQL read of the review threads after that showed nine threads, all resolved.
 - 2026-12-31 10:00 UTC - Review `6572843322` by `greptile-apps[bot]`, at the head of the first push of the day: one inline finding (F17), caused by the changes for F11 and F15. In the same minute the sentence about this record was added to the pull request description and the record, without F17, was committed; it was pushed after that.
 - 2026-12-31 10:08 UTC - F17 fixed in one commit and pushed; replied on its thread at 10:08 and resolved it. A GraphQL read of the review threads after that showed ten threads, all resolved.
+- 2026-12-31 10:41 UTC - Review `6573198938` by `da2ce7`, state `APPROVED`, at the head that holds this record with F17: one inline finding (F18) and six in the review body with no thread (F19 to F24). `da2ce7` commented an `ACK` of that head at 10:41.
+- 2026-12-31 10:54 UTC - F18 to F24 fixed in seven commits, made between 10:44 and 10:49, with an eighth for the progress log of the specification, and pushed, which makes that `ACK` stale. Replied on the thread of F18 at 10:53, posted one conversation comment for F19 to F24 (<https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>), and resolved the thread. A GraphQL read of the review threads after that showed eleven threads, all resolved.
 
 ## Completion Rules
 
