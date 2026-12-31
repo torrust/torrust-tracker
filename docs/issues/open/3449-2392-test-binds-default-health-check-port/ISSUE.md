@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 09:35"
+last-updated-utc: "2026-12-31 09:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -78,8 +78,8 @@ Observed: on 2026-12-29 a pre-push hook run (`cargo test --workspace`) failed in
 another run used the same machine; a retry passed. What held the port was not observed.
 
 Reproduced on 2026-12-30 on `develop` at `7b94e011a` (`manual-verification-evidence.md`, V1):
-with `127.0.0.1:1313` held the test fails at once; of 100 pairs of the built binary started at
-the same time, 97 had one failure, each with the health-check `AddrInUse` error.
+with `127.0.0.1:1313` held the test fails at once; the built binary was started twice at the same
+time, 100 times, and 97 of the 200 runs failed, with 97 health-check `AddrInUse` errors.
 
 No other test has the defect. The whole workspace suite was run twice: with default features and
 `127.0.0.1:1313` held (V1c in the evidence), and with all features and the four default ports held,

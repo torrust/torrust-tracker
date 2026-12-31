@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
-last-updated-utc: "2026-12-31 09:40"
+last-updated-utc: "2026-12-31 09:36"
 ---
 
 # Manual Verification Evidence
@@ -138,8 +138,8 @@ three lines as V1c and the same `health check API` `AddrInUse` panic as V1a.
 #### Conclusion
 
 The defect is reproduced. The test fails whenever another process holds `127.0.0.1:1313`, and
-two runs started at the same time collide in 97 of 100 pairs (in the other three the first run
-had released the port before the second bound it). No other test of the workspace binds a default
+when it was started twice at the same time, 100 times, 97 of the 200 runs failed. The loop counted
+failed runs, not pairs, so it does not show how the failures were spread over the pairs. No other test of the workspace binds a default
 address: with the four default ports held, only this test binary fails. V1c and V1d do not run
 the tests that need an external service and are skipped without it (for example the MySQL and
 PostgreSQL driver suites).
