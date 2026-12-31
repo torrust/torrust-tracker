@@ -19,6 +19,7 @@ semantic-links:
     - .claude/skills/fix-bug/SKILL.md
     - .claude/skills/create-issue/SKILL.md
     - docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md
+    - docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md
     - docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md
     - docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md
     - packages/tracker-core/src/databases/driver/mysql/mod.rs
@@ -33,7 +34,8 @@ semantic-links:
 # Issue #3451 - A Running Database Query Has No Time Bound
 
 Related: issue #3121, which bounds the wait for a database connection. This issue bounds the statement that runs on it.
-Found in the review of pull request #3123.
+Found in the review of pull request #3123. Issue #3364 changes the removal of an authentication key, which design
+point 5 of this issue leaves as it is.
 
 ## Goal
 
@@ -157,7 +159,7 @@ The outcome of a write that passes the deadline is unknown: the server may still
   applied would count it twice. The listener then continues with the next event.
 - **REST key and whitelist changes.** The request returns the error, as for any database error, and the `ERROR` line
   says that the outcome is unknown. This issue changes nothing else in the key and whitelist services: what memory holds
-  after such an error is what it holds today after any database error.
+  after such an error is what the service leaves after any database error.
 
 Today the database is written first and memory second, so after a write of unknown outcome the two can disagree: a
 deleted key or torrent can stay allowed, and an added one can stay refused. The state is not new. It happens today when
@@ -171,7 +173,20 @@ torrent allowed until a reload or restart, and a slow addition leaves it refused
 key does not repair it (decision 5). A deadline above 5 seconds has no such window, because the REST timeout then ends
 the request first, as today.
 
-Fixing the disagreement is the work of a separate EPIC about the in-memory copy of keys and whitelist (decision 5).
+Two other pieces of work fix the disagreement, and this issue waits for neither:
+
+- **Issue #3364** fixes the removal of a key. The maintainer approved there, on 2026-12-25, that
+  `KeysHandler::remove_peer_key` removes the key from memory first and from the database second (its Q1), and left the
+  whitelist out (its Q3). Once it is implemented, a removed key is refused before the statement runs, so a timeout, of
+  this deadline or of the REST layer, cannot leave the running tracker accepting it. If the database never applies the
+  delete, the key returns at the next reload or restart, which #3364 records as the cost of that order.
+- **A separate EPIC** about the in-memory copy of keys and whitelist owns the rest: the removal of a torrent from the
+  whitelist, additions, and changes that run at the same time (decision 5). The maintainer decided on 2026-12-28 that
+  it will exist; it has no issue and no draft yet.
+
+Until #3364 is implemented, the window above applies to the removal of a key. For the removal of a torrent from the
+whitelist it applies until the EPIC, but there repeating the request repairs it, because a delete that finds no row is
+not an error and memory is then changed.
 
 ### Alternatives considered
 
@@ -309,19 +324,21 @@ choice is unsafe (see "document the reload" below) and that the disagreement bet
 that do not need the deadline. On 2026-12-28 he decided that an EPIC fixes these problems for keys and whitelist, one
 feature after the other. So this issue only reports the error.
 
-- **Chosen: report the error and change nothing else in the key and whitelist services** (design point 5). The EPIC
-  decides how memory and the database are kept in agreement. On 2026-12-29 the maintainer chose, in the session, that
+- **Chosen: report the error and change nothing else in the key and whitelist services** (design point 5). Issue #3364
+  fixes the removal of a key, and the EPIC decides how memory and the database are kept in agreement in the other
+  cases. On 2026-12-29 the maintainer chose, in the session, that
   the EPIC first measures an announce with and without the in-memory copy, and decides after that whether to keep it.
   - For: the bound on the wait is not delayed by a larger design; the EPIC can choose its design, including not keeping
     a copy in memory, without undoing work done here.
-  - Against: until the EPIC is done, a key or whitelist delete of unknown outcome can leave the entry allowed, as today.
+  - Against: a delete of unknown outcome can leave the entry allowed, as today: a key until #3364 is implemented, a
+    whitelisted torrent until the EPIC is done.
     The deadline adds the writes that the database answers after 3 to 5 seconds, which complete today (design point 5).
 - **Discarded: document that the administrator reloads after such an error.**
   - For: no code, and a reload replaces what memory holds with what the database holds.
   - Against: the advice can be wrong. A reload can read the table before the abandoned statement is applied, and nobody
     can tell when a reload is late enough. When the 5 second REST timeout fires first, the administrator receives an
     empty `408` and does not learn that a reload is needed. Sending a key delete again does not help either: a delete
-    that finds no row returns an error before memory is changed.
+    that finds no row returns an error before memory is changed (today; #3364 changes the order).
 - **Discarded: no deadline on writes.**
   - For: the deadline never leaves a write with an unknown outcome.
   - Against: the completed-count writer could wait without limit again, and it is the one path that nothing else
@@ -336,11 +353,13 @@ feature after the other. So this issue only reports the error.
   - Against: a REST key or whitelist request whose statement is not answered keeps ending in the empty `408` after 5
     seconds, with no line that names the statement (AC3 and M3 would go); the drivers need a second kind of statement
     without the deadline, chosen by caller and not by how its duration grows.
-- **Discarded here, left to the EPIC: a delete changes memory first**, so a deleted key or torrent stops working even
-  when the database write fails.
+- **Not part of this issue: a delete changes memory first**, so a deleted key or torrent stops working even when the
+  database write fails. Issue #3364 does this for the removal of a key (its Q1, approved on 2026-12-25). For the
+  removal of a torrent from the whitelist it stays with the EPIC (#3364 left it out, its Q3).
   - For: a revocation takes effect at once, and any interruption leaves the entry refused.
-  - Against: it changes the order of an existing operation for every database error, not only a timeout, and it is safe
-    only together with one writer at a time and retries that repair memory. That is a design of its own.
+  - Against, as a change of this issue: it changes the order of an existing operation for every database error, not
+    only a timeout, and it has to deal with a reload or another change that runs at the same time. #3364 specifies
+    that for keys; doing it here would give one fix two owners.
 - **Discarded: reload the whole table automatically after a write that timed out.**
   - For: memory follows the database without the administrator.
   - Against: the reload can only run once the server answers, so it needs a background task with its own failure
@@ -375,8 +394,8 @@ feature after the other. So this issue only reports the error.
 - A per-request timeout in the UDP server, and its ring of 50 active requests.
 - The empty `408` and the missing log line of the HTTP and REST timeout layers.
 - Retrying or queueing completed-count writes that fail.
-- Keeping the in-memory copy of keys and whitelist in agreement with the database. It is the work of a separate EPIC
-  (decision 5).
+- Keeping the in-memory copy of keys and whitelist in agreement with the database. It is the work of #3364 for the
+  removal of a key, and of a separate EPIC for the rest (design point 5, decision 5).
 - Bounding migrations, startup loads or REST reloads.
 - SQLite: the database is a local file and `sqlx` already sets a 5 second `busy_timeout` for lock waits.
 - `max_connections` and the other pool options.
@@ -440,6 +459,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 This issue does not need #3121 to be implemented first. Whichever of the two is implemented second adapts to the first:
 in particular the #3121 retry must not repeat a statement that timed out.
+
+The same holds for #3364, in either order. It changes `KeysHandler::remove_peer_key`, which this issue does not touch;
+this issue changes the drivers below it.
 
 ## Commit Points
 
@@ -539,7 +561,9 @@ messages with the narrow scope, signed with GPG.
       SQLite, and is documented.
 - [ ] AC10: A maintained test per driver fails on the unchanged drivers and passes after the fix.
 - [ ] AC11: A REST key or whitelist change whose statement times out returns its error reply and writes an `ERROR` line
-      that says the outcome is unknown; the key and whitelist services are not changed.
+      that says the outcome is unknown. This issue does not change the key and whitelist services: what memory holds
+      after the error is what the service leaves after any other database error, in the code this issue is implemented
+      on. If #3364 is implemented first, that means a removed key is already out of memory.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -606,7 +630,8 @@ None planned.
   second, so after an error the database may change while memory does not, until a reload or restart: a deleted key can
   still authenticate. The same can happen today when the 5 second REST timeout cancels the request. With the default
   deadline it also happens to a write that the database answers after 3 to 5 seconds, which completes today (design
-  point 5). This issue does not fix it; a separate EPIC does (decision 5).
+  point 5). This issue does not fix it: #3364 does for the removal of a key, and a separate EPIC for the rest (design
+  point 5).
 - **A legitimately slow statement now fails.** An overloaded database or a long maintenance lock turns slow answers into
   errors after 3 seconds. The operator can raise the value.
 - **A connection whose server disappeared can keep its pool slot for good.** `sqlx` does not enable TCP keep-alive probes. When
@@ -627,6 +652,6 @@ changes, unexpected validation findings and reusable lessons.
 
 ## References
 
-- Related issues: #3121
+- Related issues: #3121, #3364
 - Related PRs: #3123 (finding F2 of its review); #3454 (this specification)
 - Related ADRs: see Architectural Decisions
