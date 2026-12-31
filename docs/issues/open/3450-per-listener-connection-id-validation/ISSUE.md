@@ -24,6 +24,7 @@ semantic-links:
     - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
     - docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md
     - docs/adrs/20261027145429_place_process_wide_settings_in_the_application_configuration_section.md
+    - docs/architecture/tracker-instance-architecture.md
     - packages/configuration/src/v3_0_0/udp_tracker.rs
     - packages/configuration/docs/migrate-v2-to-v3.md
 ---
@@ -168,6 +169,30 @@ which rejects per-service drain budgets. The new ADR names that ADR and says tha
 change its decision: the budgets of a shutdown are related to each other, so they must be set and
 validated together, which is a case of "the value must apply to all instances".
 
+#### The placement rule that already exists
+
+`docs/architecture/tracker-instance-architecture.md` has a section "Configuration Placement Rule":
+a setting goes on a listener only when each listener can apply it "without changing shared state,
+shared security behavior, or the logical tracker's meaning for another listener". ADR
+`20261027145429` links to that section as the rule. No file in `docs/architecture/` names
+`connection_id_validation`.
+
+That rule is narrower than rules 1 and 2 above, and this option does not clearly pass it, because
+the announces of a `disabled` listener reach the shared swarm. The repository must not have two
+rules, so the ADR says how they relate:
+
+- The ADR is the decision. The section of the architecture document describes it, and T7 rewrites
+  the section so that it says the same as the ADR.
+- What the section protects stays: a setting that governs shared data, authorization, security
+  state or a service built once for the process is global.
+- What changes: a setting that decides how one listener admits or reads its own requests is a
+  listener setting, also when the requests it admits write to shared data. The section already has
+  such a case: reverse-proxy trust is a listener setting, and it decides which address a listener
+  writes into the shared swarm as the address of the peer.
+- T7 adds a row for connection-ID validation to the examples of the section, with the effect on
+  the swarm, and removes the row for the invalid-connection-ID limit and the ban-reset policy if
+  #3295 has left it.
+
 The ADR has an `Alternatives Considered` section with at least: keep the option global; a global
 default with a per-instance override; and a custom error for a moved key.
 
@@ -207,8 +232,8 @@ default with a per-instance override; and a custom error for a moved key.
   (D4).
 - The documentation and the skill that name the section or its file: the module documentation of
   `packages/configuration/src/v3_0_0/mod.rs`, `docs/logging.md`, `docs/security/operator-guide.md`
-  (it links `udp_tracker_server.rs`), `docs/architecture/` where it says that the option is global,
-  and `.claude/skills/manual-torrent-cleanup-e2e/SKILL.md`.
+  (it links `udp_tracker_server.rs`), the section "Configuration Placement Rule" of
+  `docs/architecture/tracker-instance-architecture.md`, and `.claude/skills/manual-torrent-cleanup-e2e/SKILL.md`.
 - EPIC #2411: its sub-issue row for case A10 names this issue as a dependency, and the
   `Configuration` cell of its control row "UDP connection-ID validation" names the per-listener
   key instead of `udp_tracker_server.connection_id_validation`.
@@ -265,12 +290,12 @@ T3 and T4 are one commit.
 | ID  | Status | Task                                              | Notes / Expected Output                                                                                                                                                                                                                              |
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | TODO   | Check the precondition and this specification     | The implementation pull request of #3295 is merged. The facts of "What the code does today" and the "In Scope" list are compared with `develop`; differences are recorded in the progress log, and a change of scope goes through a spec-only PR.     |
-| T2  | TODO   | Write the ADR                                     | The root ADR with the rule, the verdict table, the known cost and the alternatives; its index row; `Status: Partly superseded by` on the shared-services ADR; the amendment of the #3295 ADR if it applies. Depends on T1.                          |
+| T2  | TODO   | Write the ADR                                     | The root ADR with the rule, its relation to the "Configuration Placement Rule" of the architecture document, the verdict table, the known cost and the alternatives; its index row; `Status: Partly superseded by` on the shared-services ADR; the amendment of the #3295 ADR if it applies. Depends on T1.                          |
 | T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function and the new field documentation; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the configuration tests of the verification plan. Depends on T1.                  |
 | T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the contract tests and the production-style example no longer use `UdpTrackerServer`; both examples of `packages/udp-server` build their `UdpTracker` literal with the new field, and the production-style example passes its value instead of a fixed `Strict`. Same commit as T3.                                                           |
 | T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
 | T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` and `manual-torrent-cleanup-e2e`; every default file still loads. Depends on T3.                                                                                                                         |
-| T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, `docs/architecture/`; a search of the tree finds the old section only in history. Depends on T3. |
+| T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, the "Configuration Placement Rule" of `docs/architecture/tracker-instance-architecture.md`; a search of the tree finds the old section only in history. Depends on T3. |
 | T8  | TODO   | Update EPIC #2411                                 | The A10 sub-issue row names this issue as merged before it. The control row "UDP connection-ID validation" names the key of each `[[udp_trackers]]` item and the place of its default, not `udp_tracker_server.connection_id_validation`.             |
 | T9  | TODO   | Manual verification and completion review         | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria reviewed; the completion review recorded.                                                                                                                                |
 
@@ -334,7 +359,7 @@ entry that names the one it corrects.
 A reviewer ticks a criterion once it is verified; the author of the work leaves the criteria
 unticked.
 
-- [ ] AC1: A root ADR states the rule, the rule for shared services, the verdict for each setting that is global today, the lost environment override and the alternatives. It is registered in `docs/adrs/index.md`.
+- [ ] AC1: A root ADR states the rule, the rule for shared services, the verdict for each setting that is global today, the lost environment override and the alternatives, and says how it relates to the "Configuration Placement Rule" of `docs/architecture/tracker-instance-architecture.md`, which says the same as the ADR. It is registered in `docs/adrs/index.md`.
 - [ ] AC2: The shared-services ADR has the line `Status: Partly superseded by` with a link to the new ADR and the name of the replaced part. If the ADR of #3295 says that the option stays global, it has an amendment that names this issue.
 - [ ] AC3: `connection_id_validation` is a key of each `[[udp_trackers]]` item, with the values `strict` and `disabled`. A listener that omits it uses `strict`.
 - [ ] AC4: Two UDP listeners of one tracker can have different values, and each one behaves by its own value: with an invalid connection ID, the `disabled` listener answers the announce normally and the `strict` listener does what #3295 defines for `strict`.
