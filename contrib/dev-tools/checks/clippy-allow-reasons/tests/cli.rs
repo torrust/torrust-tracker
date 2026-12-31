@@ -171,12 +171,17 @@ fn run_validator(directory: &Path, arguments: &[&str]) -> ValidatorRun {
 }
 
 #[test]
-fn it_should_report_the_command_and_the_stderr_of_a_validator_run() {
+fn it_should_report_the_command_the_exit_status_and_the_output_of_a_validator_run() {
     let directory = fixture_root();
 
-    let report = run_validator(directory.path(), &["--unexpected"]).to_string();
+    let mut run = run_validator(directory.path(), &["--unexpected"]);
+    // The validator prints nothing on its stdout, so the test puts a text there to look for.
+    run.output.stdout = b"text of the stdout".to_vec();
+    let report = run.to_string();
 
     assert!(report.contains("command: clippy-allow-reasons --unexpected"), "{report}");
+    assert!(report.contains(&run.output.status.to_string()), "{report}");
+    assert!(report.contains("stdout:\ntext of the stdout"), "{report}");
     assert!(report.contains("\"kind\":\"usage_error\""), "{report}");
 }
 
