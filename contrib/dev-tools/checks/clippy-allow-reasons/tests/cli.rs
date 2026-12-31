@@ -1,7 +1,7 @@
 use std::ffi::OsStr;
-use std::fs;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Output};
+use std::{fmt, fs};
 
 use serde_json::Value;
 use tempfile::{Builder, TempDir};
@@ -12,21 +12,17 @@ fn it_should_report_a_changed_allow_without_a_native_reason() {
     workspace.establish_baseline();
     workspace.add_undocumented_allow();
 
-    let output = fixture_command(env!("CARGO_BIN_EXE_clippy-allow-reasons"))
-        .args(["--base-ref", "develop"])
-        .current_dir(workspace.path())
-        .output()
-        .expect("failed to run clippy-allow-reasons");
+    let run = run_validator(workspace.path(), &["--base-ref", "develop"]);
 
-    assert!(!output.status.success());
-    assert_eq!(output.status.code(), Some(1));
-    assert_eq!(output.stdout, b"");
-    let diagnostic = parse_single_diagnostic(&output.stderr);
-    assert_eq!(diagnostic["kind"], "validation_error");
-    assert_eq!(diagnostic["file"], "src/lib.rs");
-    assert_eq!(diagnostic["line"], 3);
-    assert!(diagnostic["message"].as_str().unwrap().contains("require `reason"));
-    assert_eq!(diagnostic["exit_code"], 1);
+    assert_eq!(run.output.status.code(), Some(1), "{run}");
+    assert_eq!(run.output.stdout, b"", "{run}");
+    let diagnostic = parse_single_diagnostic(&run);
+    assert_eq!(diagnostic["kind"], "validation_error", "{run}");
+    assert_eq!(diagnostic["file"], "src/lib.rs", "{run}");
+    assert_eq!(diagnostic["line"], 3, "{run}");
+    let message = diagnostic["message"].as_str();
+    assert!(message.is_some_and(|text| text.contains("require `reason")), "{run}");
+    assert_eq!(diagnostic["exit_code"], 1, "{run}");
 }
 
 #[test]
@@ -42,10 +38,10 @@ fn it_should_detect_an_undocumented_allow_despite_local_git_diff_configuration()
         ["diff.external", "false"],
     ] {
         git(workspace.path(), ["config", configuration[0], configuration[1]]);
-        let output = run_validator(workspace.path(), &["--base-ref", "develop"]);
+        let run = run_validator(workspace.path(), &["--base-ref", "develop"]);
 
-        assert_eq!(output.status.code(), Some(1));
-        assert_eq!(parse_single_diagnostic(&output.stderr)["kind"], "validation_error");
+        assert_eq!(run.output.status.code(), Some(1), "{run}");
+        assert_eq!(parse_single_diagnostic(&run)["kind"], "validation_error", "{run}");
     }
 }
 
@@ -55,11 +51,11 @@ fn it_should_not_write_output_when_validation_succeeds() {
     workspace.establish_documented_baseline();
     workspace.add_documented_allow();
 
-    let output = run_validator(workspace.path(), &["--base-ref", "develop"]);
+    let run = run_validator(workspace.path(), &["--base-ref", "develop"]);
 
-    assert!(output.status.success());
-    assert_eq!(output.stdout, b"");
-    assert_eq!(output.stderr, b"");
+    assert!(run.output.status.success(), "{run}");
+    assert_eq!(run.output.stdout, b"", "{run}");
+    assert_eq!(run.output.stderr, b"", "{run}");
 }
 
 #[test]
@@ -68,11 +64,11 @@ fn it_should_use_a_local_develop_branch_when_no_expected_remote_exists() {
     workspace.establish_documented_baseline();
     workspace.add_documented_allow();
 
-    let output = run_validator(workspace.path(), &[]);
+    let run = run_validator(workspace.path(), &[]);
 
-    assert!(output.status.success());
-    assert_eq!(output.stdout, b"");
-    assert_eq!(output.stderr, b"");
+    assert!(run.output.status.success(), "{run}");
+    assert_eq!(run.output.stdout, b"", "{run}");
+    assert_eq!(run.output.stderr, b"", "{run}");
 }
 
 #[test]
@@ -83,11 +79,11 @@ fn it_should_validate_staged_content_without_failing_for_unstaged_edits() {
     git(workspace.path(), ["add", "src/lib.rs"]);
     workspace.add_undocumented_allow();
 
-    let output = run_validator(workspace.path(), &["--staged"]);
+    let run = run_validator(workspace.path(), &["--staged"]);
 
-    assert!(output.status.success());
-    assert_eq!(output.stdout, b"");
-    assert_eq!(output.stderr, b"");
+    assert!(run.output.status.success(), "{run}");
+    assert_eq!(run.output.stdout, b"", "{run}");
+    assert_eq!(run.output.stderr, b"", "{run}");
 }
 
 #[test]
@@ -99,52 +95,94 @@ fn it_should_accept_supported_documented_attribute_shapes() {
         "#![allow(\n    clippy::module_name_repetitions,\n    reason = \"The generated compatibility module is intentionally named.\"\n)]\n\nstruct Example;\n\nimpl Example {\n    #[allow(clippy::too_many_lines, reason = \"The generated method mirrors the protocol.\")]\n    fn method(&self) {}\n}\n\nfn statement() {\n    #[allow(clippy::let_and_return, reason = \"The binding keeps the example readable.\")]\n    let value = 1;\n    let _ = value;\n}\n",
     );
 
-    let output = run_validator(workspace.path(), &["--base-ref", "develop"]);
+    let run = run_validator(workspace.path(), &["--base-ref", "develop"]);
 
-    assert!(output.status.success());
-    assert_eq!(output.stdout, b"");
-    assert_eq!(output.stderr, b"");
+    assert!(run.output.status.success(), "{run}");
+    assert_eq!(run.output.stdout, b"", "{run}");
+    assert_eq!(run.output.stderr, b"", "{run}");
 }
 
 #[test]
 fn it_should_report_usage_errors_as_ndjson() {
     let directory = fixture_root();
 
-    let output = run_validator(directory.path(), &["--unexpected"]);
+    let run = run_validator(directory.path(), &["--unexpected"]);
 
-    assert_eq!(output.status.code(), Some(2));
-    assert_eq!(output.stdout, b"");
-    let diagnostic = parse_single_diagnostic(&output.stderr);
-    assert_eq!(diagnostic["kind"], "usage_error");
-    assert_eq!(diagnostic["exit_code"], 2);
+    assert_eq!(run.output.status.code(), Some(2), "{run}");
+    assert_eq!(run.output.stdout, b"", "{run}");
+    let diagnostic = parse_single_diagnostic(&run);
+    assert_eq!(diagnostic["kind"], "usage_error", "{run}");
+    assert_eq!(diagnostic["exit_code"], 2, "{run}");
 }
 
 #[test]
 fn it_should_report_runtime_errors_as_ndjson() {
     let workspace = FixtureRepository::new();
 
-    let output = run_validator(workspace.path(), &["--base-ref", "missing-base-reference"]);
+    let run = run_validator(workspace.path(), &["--base-ref", "missing-base-reference"]);
 
-    assert_eq!(output.status.code(), Some(1));
-    assert_eq!(output.stdout, b"");
-    let diagnostic = parse_single_diagnostic(&output.stderr);
-    assert_eq!(diagnostic["kind"], "runtime_error");
-    assert_eq!(diagnostic["exit_code"], 1);
+    assert_eq!(run.output.status.code(), Some(1), "{run}");
+    assert_eq!(run.output.stdout, b"", "{run}");
+    let diagnostic = parse_single_diagnostic(&run);
+    assert_eq!(diagnostic["kind"], "runtime_error", "{run}");
+    assert_eq!(diagnostic["exit_code"], 1, "{run}");
 }
 
-fn parse_single_diagnostic(stderr: &[u8]) -> Value {
-    let lines = std::str::from_utf8(stderr).unwrap().lines().collect::<Vec<_>>();
+fn parse_single_diagnostic(run: &ValidatorRun) -> Value {
+    let stderr =
+        std::str::from_utf8(&run.output.stderr).unwrap_or_else(|error| panic!("the stderr is not UTF-8: {error}\n{run}"));
+    let lines = stderr.lines().collect::<Vec<_>>();
 
-    assert_eq!(lines.len(), 1);
-    serde_json::from_str(lines[0]).unwrap()
+    assert_eq!(lines.len(), 1, "{run}");
+    serde_json::from_str(lines[0]).unwrap_or_else(|error| panic!("the diagnostic is not JSON: {error}\n{run}"))
 }
 
-fn run_validator(directory: &Path, arguments: &[&str]) -> std::process::Output {
-    fixture_command(env!("CARGO_BIN_EXE_clippy-allow-reasons"))
+/// A finished run of the validator. It is displayed as the command and everything it printed, for the message of a
+/// failed assertion.
+struct ValidatorRun {
+    command: String,
+    output: Output,
+}
+
+impl fmt::Display for ValidatorRun {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "command: {}\n{}\nstdout:\n{}\nstderr:\n{}",
+            self.command,
+            self.output.status,
+            String::from_utf8_lossy(&self.output.stdout),
+            String::from_utf8_lossy(&self.output.stderr)
+        )
+    }
+}
+
+fn run_validator(directory: &Path, arguments: &[&str]) -> ValidatorRun {
+    let output = fixture_command(env!("CARGO_BIN_EXE_clippy-allow-reasons"))
         .args(arguments)
         .current_dir(directory)
         .output()
-        .expect("failed to run clippy-allow-reasons")
+        .expect("failed to run clippy-allow-reasons");
+
+    ValidatorRun {
+        command: format!("clippy-allow-reasons {} (in {})", arguments.join(" "), directory.display()),
+        output,
+    }
+}
+
+#[test]
+fn it_should_report_the_command_the_exit_status_and_the_output_of_a_validator_run() {
+    let directory = fixture_root();
+
+    let mut run = run_validator(directory.path(), &["--unexpected"]);
+    // The validator prints nothing on its stdout, so the test puts a text there to look for.
+    run.output.stdout = b"text of the stdout".to_vec();
+    let report = run.to_string();
+
+    assert!(report.contains("command: clippy-allow-reasons --unexpected"), "{report}");
+    assert!(report.contains(&run.output.status.to_string()), "{report}");
+    assert!(report.contains("stdout:\ntext of the stdout"), "{report}");
+    assert!(report.contains("\"kind\":\"usage_error\""), "{report}");
 }
 
 struct FixtureRepository {
@@ -353,11 +391,12 @@ fn try_git(directory: &Path, arguments: &[&str]) -> Result<(), String> {
     }
 
     Err(format!(
-        "`git {}` failed in {} with {}: {}",
+        "`git {}` failed in {} with {}\nstdout:\n{}\nstderr:\n{}",
         arguments.join(" "),
         directory.display(),
         output.status,
-        String::from_utf8_lossy(&output.stderr).trim_end()
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
     ))
 }
 
@@ -369,6 +408,20 @@ fn it_should_report_the_command_and_the_stderr_of_a_failed_fixture_git_command()
 
     assert!(error.contains("`git switch missing-branch` failed"), "{error}");
     assert!(error.contains("fatal: invalid reference: missing-branch"), "{error}");
+}
+
+#[test]
+fn it_should_report_the_stdout_of_a_failed_fixture_git_command() {
+    let workspace = FixtureRepository::new();
+
+    // Git explains an empty commit on its stdout.
+    let error = try_git(
+        workspace.path(),
+        &["-c", "core.hooksPath=/dev/null", "commit", "--message", "Empty commit"],
+    )
+    .unwrap_err();
+
+    assert!(error.contains("nothing to commit"), "{error}");
 }
 
 fn write_file(path: &Path, contents: &str) {

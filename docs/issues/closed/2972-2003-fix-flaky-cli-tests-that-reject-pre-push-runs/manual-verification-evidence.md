@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-28 19:07"
+issue-spec: docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
+last-updated-utc: "2026-12-30 17:57"
 ---
 
 # Manual Verification Evidence
@@ -624,6 +624,29 @@ The 24,725 rounds are more than the 20,000 of R15. At the rate before the fix th
 average was 13.3 at the start and 22.2 at the end, against 14.9 and 9.5 in R8, and the tests ran 24.7 rounds a second,
 against 27.9. After the loop no folder of a fixture was left in the temporary directory.
 
+### R17 - The F4 tests say what the validator printed (AC4)
+
+The first acceptance review found that a test of `clippy-allow-reasons` whose validator run fails printed only
+`assertion failed: output.status.success()`. `run_validator` now returns the run with its command, and every assertion
+about a run shows the command, the exit status, the stdout and the stderr. A new test covers that report, and it failed
+when the stderr was left out of the report.
+
+On 2026-12-30, 17:47 UTC, `rustc 1.100.1`, the base of the F4 test was replaced by `missing-base` in a local edit that was not
+committed:
+
+```text
+$ cargo test -p clippy-allow-reasons --test cli -- it_should_accept
+thread 'it_should_accept_supported_documented_attribute_shapes' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:99:5:
+command: clippy-allow-reasons --base-ref missing-base (in /tmp/clippy-allow-reasons-6aV0D0)
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"runtime_error","message":"Git command failed: fatal: Not a valid object name missing-base","exit_code":1}
+```
+
+The fixtures did not change, so the loop of R16 still applies.
+
 ### V1, V2 and V3 - F1, F2 and F3 before and after the fix (M1, M2, M3)
 
 The commands, the toolchain, the load and the output are in R8 to R10 (before) and in R12 and R13 (after).
@@ -640,6 +663,11 @@ R13 is the run on the final fixture of the poller tests.
 | Failed rounds before the fix | Failed rounds after the fix | Result |
 | ---------------------------- | --------------------------- | ------ |
 | 62 of 176,710 (R1, R6, R8, R12, R14) | 0 of 24,725 (R16) | Passed |
+
+Four of the failed rounds of R8 and R12 have no `File exists` in their logs: rounds 5471 and 8236 of R8, and rounds
+42324 and 60567 of the 2,000-second loop of R12. They fit the same cause. The logs of three of them show a second
+`git init` in one folder (`re-init: ignored --initial-branch=develop`). That of round 5471 shows a branch reference that
+already existed and a working folder that was gone.
 
 ### V5 - The F4 failure message (M5)
 

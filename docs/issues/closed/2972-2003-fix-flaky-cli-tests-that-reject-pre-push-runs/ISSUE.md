@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p1
 epic: 2003
 github-issue: 2972
-spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
+spec-path: docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-clippy-allow-reasons-fixture"
 related-pr: 3428
-last-updated-utc: "2026-12-29 13:36"
+last-updated-utc: "2026-12-31 09:34"
 semantic-links:
   skill-links:
     - create-issue
@@ -433,7 +433,7 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 | T14 | DONE   | F4: design review of the fix                            | As T4. Compares a unique root from the `tempfile` crate (as the two other test files use) with keeping the hand-made name.                                                                      |
 | T15 | DONE | F4: fix and recheck                                     | As T5, with the loop of T12: `evidence/loop.sh`, the same three packages, with the rounds of "Regression Test Strategy".                                                                                                                                                                    |
 | T16 | DONE   | Update the EPIC record                                  | The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and its register row is updated when F4 is done.                                                                |
-| T17 | IN_PROGRESS | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. These checks are done for each of the two pull requests, after its last loop and before it is opened: its branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`, so the temporary patch is not in it. Acceptance criteria reviewed.                                                                                                                 |
+| T17 | DONE | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. These checks are done for each of the two pull requests, after its last loop and before it is opened: its branch changes nothing under `.claude/skills/wait-for-pr-review/tool/src`, so the temporary patch is not in it. Acceptance criteria reviewed.                                                                                                                 |
 | T18 | DONE   | Print the tool's diagnostics when an affected test fails | Runs first, before T3. The tests of `wait-for-pr-review` and `shipped-features-check` that use a fake command show the command, everything the tool printed and, for the poller, the calls that the fake received (AC4).                                       |
 | T19 | DONE   | Hook fixture of `frontmatter-validator`                 | Runs with T5, T8 and T11. The fixture no longer writes a script and starts it (D4), or the evidence says why it is safe.                                                                       |
 
@@ -512,15 +512,15 @@ GPG.
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -546,37 +546,42 @@ GPG.
 - 2026-12-28 19:07 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - PR #3372 was merged on 2026-12-28, and the maintainer said to start the second pull request in the session ("Start PR 2"). A failed fixture of `clippy-allow-reasons` now says what failed (T13), the design review is recorded (T14), and each fixture has its own folder from `tempfile` (T15). The loop after the fix had no failure in 24,725 rounds. T13 and T15 stay open until the maintainer has reviewed the test changes.
 - 2026-12-29 13:30 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test changes of F4 and approved them and the opening of the second pull request on 2026-12-29 in the session ("Approve, open PR 2"). T13 and T15 are done. The branch was rebased on `develop`, and `linter all`, `cargo machete --with-metadata` and the pre-push hook pass on it, so M6 is done (section V6). T17 stays open for the review of the acceptance criteria.
 - 2026-12-29 13:36 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Opened PR #3428, the second and last implementation pull request (F4).
+- 2026-12-30 17:40 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - PR #3428 was merged on 2026-12-30 at 17:39 UTC, which closed the GitHub issue. The macOS build job of its last head got no runner; that job does not compile tests. The implementation retrospective is written. The acceptance criteria wait for the independent review.
+- 2026-12-30 17:47 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The first acceptance review failed on AC4 (`agent-replies/task-reviewer-pr3428-r1.json`): the tests of `clippy-allow-reasons` reported a failed `git` command, but not a failed run of the validator. Every assertion about a run now shows the command, the exit status and the output (section R17), and the evidence names four failed rounds whose logs do not have `File exists`. A second review follows.
+- 2026-12-30 17:57 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The second acceptance review passed (`agent-replies/task-reviewer-pr3428-r2.json`). The specification moved to `docs/issues/closed/`.
+- 2026-12-30 18:53 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The maintainer reviewed the test change for AC4 and approved it and the opening of the close-out pull request on 2026-12-30 in the session ("Approve, open the PR").
+- 2026-12-31 09:34 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Two entries in one. Correction to a reviewer reply: `agent-replies/task-reviewer-pr3428-r2.json`, created on 2026-12-30 at 17:55 UTC, says that this log has no entry for the first acceptance review, its failure and the fix. The entry of 17:47 UTC was already there: the commit `docs(issues): [#2972] record the first acceptance review` was made at 17:47:26 UTC. The test change and section R17, which that entry describes as present, came in the next commit, at 17:48:28 UTC. Late entry: after the approval of 18:53 UTC, the reviews of PR #3458 led to more corrections of the test file. A diagnostic that is not UTF-8 is refused again, a diagnostic without a `message` shows the run, the test of the run report covers all its parts, and a failed fixture `git` command also shows its stdout. The review audit of PR #3458 has the details.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The test reported as "gh_identity" (F3) is named in this specification, or F3 is closed
+- [x] AC1: The test reported as "gh_identity" (F3) is named in this specification, or F3 is closed
       as not identified with the reason recorded.
-- [ ] AC2: For each of F1 to F4, `manual-verification-evidence.md` records the reproduction
+- [x] AC2: For each of F1 to F4, `manual-verification-evidence.md` records the reproduction
       command, the toolchain, the number of rounds, the number of failures and the failure output,
       or the infeasibility record that the `fix-bug` skill asks for.
-- [ ] AC3: For each reproduced failure, the cause is named and the fix removes that cause. The
+- [x] AC3: For each reproduced failure, the cause is named and the fix removes that cause. The
       same loop, with the same load and the number of rounds that "Regression Test Strategy" asks
       for, runs after the fix with no failure.
-- [ ] AC4: Each of F1 to F4, reproduced or not, now reports the command it ran and the error text
+- [x] AC4: Each of F1 to F4, reproduced or not, now reports the command it ran and the error text
       when it fails (decision D2, widened here to the reproduced ones). The poller does not print why
       a login lookup failed, so for that case F1 and F3 report everything the poller printed and the
       calls that the fake received, which show whether the command started.
-- [ ] AC5: The `git` helper of `contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs`
+- [x] AC5: The `git` helper of `contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs`
       reports the command and its stderr when a `git` command fails, and a fixture root that
       already exists is reported as an error that names the path.
-- [ ] AC6: No test was removed, ignored or given a retry to make it pass.
-- [ ] AC7: The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and
+- [x] AC6: No test was removed, ignored or given a retry to make it pass.
+- [x] AC7: The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and
       its state matches the result of F4.
-- [ ] AC8: No test of `wait-for-pr-review`, `shipped-features-check` or `frontmatter-validator`
+- [x] AC8: No test of `wait-for-pr-review`, `shipped-features-check` or `frontmatter-validator`
       writes a script and then starts it (decision D4), or the evidence names the exception and why
       it is safe.
-- [ ] AC9: F1 sends its signal after an observed event, not after a fixed time, and the wait for
+- [x] AC9: F1 sends its signal after an observed event, not after a fixed time, and the wait for
       that event ends well below the 10 second bound of the lookup (decision D5).
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -621,7 +626,7 @@ outcomes that this plan allows:
 
 | ID  | Scenario                             | Human-oriented command/steps                                                                                                                                                                                              | Expected Result                                                              | Status | Evidence                                     |
 | --- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | F1 before and after the fix          | From the repository root: `bash docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh <seconds> <empty directory> clippy-allow-reasons shipped-features-check wait-for-pr-review`. Count the rounds of `wait-for-pr-review` in which `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command` fails. | Before: at least one failure with its output. After: no failure.             | DONE   | `manual-verification-evidence.md` section V1 |
+| M1  | F1 before and after the fix          | From the repository root: `bash docs/issues/closed/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh <seconds> <empty directory> clippy-allow-reasons shipped-features-check wait-for-pr-review`. Count the rounds of `wait-for-pr-review` in which `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command` fails. | Before: at least one failure with its output. After: no failure.             | DONE   | `manual-verification-evidence.md` section V1 |
 | M2  | F2 before and after the fix          | The same loop. Count the rounds of `shipped-features-check` in which `it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output` fails. | As M1.                                                                       | DONE   | `manual-verification-evidence.md` section V2 |
 | M3  | F3 before and after the fix          | The same loop. Count the rounds of `wait-for-pr-review` in which the test found in T2 fails. | As M1.                                                                       | DONE   | `manual-verification-evidence.md` section V3 |
 | M4  | F4 before and after the fix          | The same loop. Count the failed rounds of `clippy-allow-reasons`. | As M1. A failure before the fix of T13 may show only `Git command failed`.   | DONE   | `manual-verification-evidence.md` section V4 |
@@ -649,15 +654,15 @@ it is not a maintained test, because it measures a failure rate and does not ass
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
-| AC8   | TODO                   |          |
-| AC9   | TODO                   |          |
+| AC1   | DONE                   | F3 is named in "Analysis of 2026-12-22"; it is the only test with `gh_identity` in its name. |
+| AC2   | DONE                   | Sections R1 and R8 to R10 of the evidence file. The counts were checked against the raw logs of the loops of 2026-12-25 and 2026-12-28. |
+| AC3   | DONE                   | Causes: R8 to R10 and R14. Fixes: PR #3372 and PR #3428. Loops after the fix: R12, R13 and R16, all above the numbers of R10 and R15, no failure. |
+| AC4   | DONE                   | Sections R7, R14 and R17 of the evidence file. Each test was made to fail on purpose and printed the command and the error text; F4 did so for a failed `git` command and for a rejected validator run. |
+| AC5   | DONE                   | `try_git` and `create_root` in the test file, with one test for each message. A broken `git init` printed the command and its stderr. |
+| AC6   | DONE                   | Test names compared before PR #3372 and after PR #3428: none removed, four added (the fourth after PR #3428), no `#[ignore]` and no retry. |
+| AC7   | DONE                   | EPIC.md, "Findings Without an Owning Subissue": owner #2972, state DONE, PR #3428. |
+| AC8   | DONE                   | No test of the three packages sets a mode or writes a script. The three scripts are tracked with mode 100755. |
+| AC9   | DONE                   | F1 waits for the logged `api user` call for 5 seconds at most (`CALL_DEADLINE`); the bound of the lookup is 10 seconds. |
 
 ## Risks and Trade-offs
 
@@ -679,7 +684,7 @@ After implementation, compare the result with this specification. Record
 invalidated assumptions, material design changes, unexpected validation
 findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: [implementation-retrospective.md](implementation-retrospective.md)
 - If needed, create `implementation-retrospective.md` from the repository
   template at `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue
   specification's directory.
