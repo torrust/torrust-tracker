@@ -226,7 +226,13 @@ default with a per-instance override; and a custom error for a moved key.
   `src/bootstrap/jobs/tracker_apis.rs`, `packages/rest-api-runtime-adapter` and
   `packages/axum-rest-api-server` read it only for the two keys that #3295 removes; T1 checks that
   none is left.
-- The seven default files in `share/default/config/`: the key moves under `[[udp_trackers]]`.
+- The seven default files in `share/default/config/`. The section `[udp_tracker_server]` is removed
+  from all of them. The four files with an active `[[udp_trackers]]` table get the key in each
+  active table; `tracker.development.sqlite3.toml` has two. In `tracker.container.sqlite3.toml`,
+  `tracker.container.mysql.toml` and `tracker.container.postgresql.toml` the table is commented out
+  under "Uncomment to enable services": they get the key as a commented line inside the commented
+  table, and no UDP listener is switched on. An active key below the commented table would belong
+  to the table before it and be rejected at load.
 - The migration guide `packages/configuration/docs/migrate-v2-to-v3.md`: the row of its table, its
   step for #1136, the full example and the checklist. It also names the lost environment override
   (D4).
@@ -297,7 +303,7 @@ pre-commit script does not run them: run `cargo test --workspace` before that co
 | T3  | TODO   | Move the option in the v3 schema                  | `UdpTracker::connection_id_validation` with a default function and the new field documentation; the enum in `udp_tracker.rs`; `UdpTrackerServer`, its file and the `Configuration` field removed; the configuration tests of the verification plan. Depends on T1.                  |
 | T4  | TODO   | Read the option per listener                      | `src/app.rs` maps the value of each `UdpTracker`; the UDP server test environment, the contract tests and the production-style example no longer use `UdpTrackerServer`; both examples of `packages/udp-server` build their `UdpTracker` literal with the new field, and the production-style example passes its value instead of a fixed `Strict`. Same commit as T3.                                                           |
 | T5  | TODO   | Add the two-listener test                         | A main-application integration test in `tests/`: one tracker, one `strict` and one `disabled` UDP listener, each behaves by its own value. Depends on T4.                                                                                           |
-| T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` and `manual-torrent-cleanup-e2e`; every default file still loads. Same commit as T3 and T4.                                                                                                                         |
+| T6  | TODO   | Update the default files and the skill            | The seven files in `share/default/config/` (the key in each active `[[udp_trackers]]` table, a commented line in the three files whose table is commented out) and `manual-torrent-cleanup-e2e`; every default file still loads. Same commit as T3 and T4.                                                                                                                         |
 | T7  | TODO   | Update the migration guide and the documentation  | The migration guide (table, step, example, checklist, lost environment override), the module documentation, `docs/logging.md`, the operator guide, the "Configuration Placement Rule" of `docs/architecture/tracker-instance-architecture.md`; a search of the tree finds the old section only in history. Depends on T3. |
 | T8  | TODO   | Update EPIC #2411                                 | The A10 sub-issue row names this issue as merged before it. The control row "UDP connection-ID validation" names the key of each `[[udp_trackers]]` item and the place of its default, not `udp_tracker_server.connection_id_validation`.             |
 | T9  | TODO   | Manual verification and completion review         | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria reviewed; the completion review recorded.                                                                                                                                |
@@ -366,7 +372,7 @@ unticked.
 - [ ] AC3: `connection_id_validation` is a key of each `[[udp_trackers]]` item, with the values `strict` and `disabled`. A listener that omits it uses `strict`.
 - [ ] AC4: Two UDP listeners of one tracker can have different values, and each one behaves by its own value: with an invalid connection ID, the `disabled` listener answers the announce normally and the `strict` listener does what #3295 defines for `strict`.
 - [ ] AC5: The v3 schema has no `[udp_tracker_server]` section. A configuration file that has it is rejected at load, and the error names `udp_tracker_server`.
-- [ ] AC6: Every file in `share/default/config/` has the key under `[[udp_trackers]]`, has no `[udp_tracker_server]` section, and loads.
+- [ ] AC6: No file in `share/default/config/` has a `[udp_tracker_server]` section, and every file loads. Each active `[[udp_trackers]]` table has the key. The three container files whose table is commented out have the key as a commented line inside that table, and still start no UDP listener.
 - [ ] AC7: The migration guide shows the key under `[[udp_trackers]]` in its table, its step, its full example and its checklist, says what to do with a file that has `[udp_tracker_server]`, and says that the option has no environment override.
 - [ ] AC8: `git grep -n "udp_tracker_server\b"`, without the matches of longer names such as `udp_tracker_server_errors_total`, finds the section or the struct only in ADRs, closed issue specifications, review records, evidence files, and the text of the migration guide and of this issue that describes the removed section.
 - [ ] AC9: EPIC #2411 names this issue as a dependency of its sub-issue for case A10, and its control row "UDP connection-ID validation" names the per-listener key.
