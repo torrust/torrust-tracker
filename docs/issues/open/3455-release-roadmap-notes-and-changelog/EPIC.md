@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 09:43"
+last-updated-utc: "2026-12-31 09:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -46,8 +46,9 @@ users must know.
 Findings of the research for this draft (read on `develop` at `7b94e011a`, 2026-12-30):
 
 - **The scope of the release is scattered.** 82 specification files mention 4.0.0: 16 in
-  `docs/issues/open/`, 29 in `docs/issues/drafts/` and 37 in `docs/issues/closed/`. Each one says
-  "in 4.0.0", "for 4.0.0" or "after 4.0.0" in its own prose or progress log.
+  `docs/issues/open/`, 29 in `docs/issues/drafts/` and 37 in `docs/issues/closed/`. Most of them say
+  "in 4.0.0", "for 4.0.0" or "after 4.0.0" in their own prose or progress log; some mean the version
+  of a package.
 - **The GitHub milestone is stale.** The `v4.0.0` milestone has 24 closed issues and one open
   issue, #144, whose specification says that no implementation starts before 4.0.0 is released.
   The specification of EPIC #2491 links to that milestone as the roadmap.
@@ -68,7 +69,8 @@ Findings of the research for this draft (read on `develop` at `7b94e011a`, 2026-
   says "The tracker keeps no changelog", so a pull request that changes an error text lists the old
   and the new text in its description, "and the notes of the GitHub release summarize them".
 - **The release process writes the notes last.** Step 7 of `docs/release-process/tracker.md` is
-  the only step that mentions release notes, and only for raises of the MSRV.
+  the step that writes them, and it asks only for the raises of the MSRV, whose list step 1 keeps
+  for it.
 - **Packages have no notes.** A workspace package gets no GitHub release.
   `docs/release-process/workspace-packages.md` says "changelog entry (when the package keeps
   one)", and no package has a `CHANGELOG.md`.
@@ -145,7 +147,7 @@ accepted the recommended answer of each one.
 | D1  | Is the changelog generated or written by hand?           | Generated when the release is cut, with one entry per merged pull request, filtered by commit type, and committed as `CHANGELOG.md` in the release commit. It is not edited between releases. The subissue chooses the tool.               | A hand-written file with an "Unreleased" section: every pull request would edit the same file, and parallel work would conflict. The list GitHub generates: it is not in the repository and is not filtered. |
 | D2  | Are the release notes one draft file or one file per change? | One fragment file per change, named `{number}-{slug}.md` after its issue, or after its pull request when it has no issue, with its audience and its kind, assembled into the final notes when the release is cut. The guides that exist stay as the detailed source.                                     | One draft file per release: merge conflicts, and no simple check. The text kept in the issue specification: specifications are archived, and collecting the texts would be manual.         |
 | D3  | Where do the documents live?                             | `docs/releases/README.md` (the rule), `docs/releases/roadmap.md`, `docs/releases/v{version}/notes/` (the fragments), and `CHANGELOG.md` at the root.                                                                                        | A root `ROADMAP.md`: one more file at the root.                                                                                                                                           |
-| D4  | Is there one roadmap, or one per package?                | One roadmap, for the tracker. The notes of the packages are designed in a late subissue, after the tracker's documents work.                                                                                                                | Leaving packages out: #2583 publishes about 20 crates at 4.0.0. The three documents for every package now: too much before the design is proven.                                          |
+| D4  | Is there one roadmap, or one per package?                | One roadmap, for the tracker. The notes of the packages are designed in a late subissue, after the tracker's documents work.                                                                                                                | Leaving packages out: #2583 publishes about 20 crates, two or three of them at 4.0.0 and the others at 0.1.0. The three documents for every package now: too much before the design is proven.                                          |
 | D5  | Which is the source for "in or out of the release"?      | The roadmap, written by hand, with one row per decision: an EPIC, or a subissue when its release differs from its EPIC's. Values: `v4.0.0`, `after v4.0.0`, `undecided`. A row holds the decision, its date and its reason; an `undecided` row holds the date it was listed and what the decision waits for. The `Subissues` table of an EPIC keeps order and status only. The need for a release note is recorded in the issue specification, not in the row. | A field in the frontmatter of each specification: it cannot hold work that has no specification yet, such as the rate-limiting design of EPIC #2411. The GitHub milestone: against Engineering Policy 9, and already stale. |
 | D6  | Which guardrails are checks and which are review steps?  | As listed in [Guardrails](#guardrails).                                                                                                                                                                                                    | A path-based check in the first version: it would produce false alarms before the mechanism is proven.                                                                                    |
 | D7  | Is the merged work for v4.0.0 backfilled?                | Yes: from the existing documents (the guides, the README of the console client, the lists of #2583, the commits marked as breaking, the closed specifications that say "breaking"), plus one pass over the titles and the descriptions of the merged `feat`, `fix` and breaking pull requests. | No backfill: the notes would miss the configuration overhaul. A backfill from the documents only: not complete enough.                                                                    |
@@ -195,8 +197,8 @@ guardrails). Its answer of 2026-12-30 is input, not a decision:
   progress on the same file.
 - **Titles.** A changelog generated from pull request titles depends on the title rules, which
   `open-pull-request` owns.
-- **Same shape.** The draft check of pull request #3442 (every workspace member has a row in the
-  Package Catalog) compares a table in a document with a generated list, as the roadmap coverage
+- **Same shape.** The check that the draft specification of pull request #3442 proposes (every
+  workspace member has a row in the Package Catalog) compares a table in a document with a generated list, as the roadmap coverage
   check does.
 
 ## Guardrails
@@ -253,13 +255,13 @@ maintainer schedules it.
 | Order | Issue                                                                  | Local Spec  | Status | Notes                                                                                             |
 | ----- | ---------------------------------------------------------------------- | ----------- | ------ | ------------------------------------------------------------------------------------------------- |
 | 1     | #[To be assigned] - ADR and placement rule for the release documents   | Not drafted | TODO   | Documentation only. Everything else depends on it.                                                |
-| 2     | #[To be assigned] - Release roadmap with the current work              | Not drafted | TODO   | After 1. Documentation, one skill, one template.                                                  |
+| 2     | #[To be assigned] - Release roadmap with the current work              | Not drafted | TODO   | After 1. Documentation, three skills, two templates, the release process.                         |
 | 3     | #[To be assigned] - Check the roadmap                                  | Not drafted | TODO   | After 2. Code. Needs the exception of D9 recorded in EPIC #2003.                                  |
-| 4     | #[To be assigned] - Release-note fragments and their review steps      | Not drafted | TODO   | After 1. Documentation, one template, five skills, the release process.                           |
+| 4     | #[To be assigned] - Release-note fragments and their review steps      | Not drafted | TODO   | After 1. Documentation, one template, seven skills, the release process.                          |
 | 5     | #[To be assigned] - Check the release notes                            | Not drafted | TODO   | After 4 and after issue #3374. Code.                                                              |
 | 6     | #[To be assigned] - Generate the changelog when a release is cut       | Not drafted | TODO   | After 1. Tool configuration, three skills, the release process.                                   |
-| 7     | #[To be assigned] - Backfill the release notes of v4.0.0               | Not drafted | TODO   | After 4. May be split by area when its specification is drafted.                                  |
-| 8     | #[To be assigned] - Design the notes of the published packages         | Not drafted | TODO   | After 4 and 6. A design first; its implementation may become more subissues.                      |
+| 7     | #[To be assigned] - Backfill the release notes of v4.0.0               | Not drafted | TODO   | After 4. May be split by area when its specification is drafted. G6 checks its fragments once 5 is merged. |
+| 8     | #[To be assigned] - Design the notes of the published packages         | Not drafted | TODO   | After 4, and before #2583 publishes its first crate. A design first; its implementation may become more subissues. |
 | 9     | #[To be assigned] - Close-out                                          | Not drafted | TODO   | Last.                                                                                             |
 
 ### 1. ADR and placement rule
@@ -300,7 +302,7 @@ maintainer schedules it.
 - **Artifacts:** the entry for the exception of D9 in the specification of EPIC #2003.
 - **Skills:** `run-linters` or `run-pre-commit-checks`, where the new step is listed.
 - **Checks:** G1, G2 and G3, in the pre-commit hook and in `Docs Lint`. The specification decides
-  the tool (D10) after reading `frontmatter-validator` and the check of pull request #3442.
+  the tool (D10) after reading `frontmatter-validator` and the draft specification of pull request #3442.
 
 ### 4. Release-note fragments and their review steps
 
@@ -359,7 +361,8 @@ maintainer schedules it.
   can hide a visible change: #3425 reads as a dependency migration. They also hold the lists of
   changed error texts.
 - **Skills:** none.
-- **Checks:** G6 covers the fragments it adds.
+- **Checks:** G6 covers the fragments it adds, once subissue 5 is merged. G6 reads the whole folder, so
+  this subissue does not have to wait for it.
 
 ### 8. Design the notes of the published packages
 
@@ -367,6 +370,9 @@ maintainer schedules it.
   breaking changes of a published crate are recorded and what
   `docs/release-process/workspace-packages.md` means by "changelog entry". It moves the lists
   that #2583 keeps in its specification to that place.
+- **Order:** #2583 publishes crates before the tracker release, so the design is approved before its
+  first crate is published. If #2583 is ready earlier than the default order allows, this subissue
+  moves forward: it needs subissue 4, not subissue 6.
 - **Skills:** `release-workspace-package`, if the design changes its steps.
 - **Checks:** decided by the design.
 
@@ -377,7 +383,8 @@ maintainer schedules it.
 
 ## Delivery Strategy
 
-The roadmap comes first, because the other two documents are checked against the work it lists.
+The roadmap comes first, because until it exists nothing says which work belongs to the release whose
+notes and changelog the other subissues prepare. No check compares those two documents with it.
 The order of the table is the default order, one subissue at a time:
 
 - Subissues 2, 4 and 6 each need only subissue 1, but they edit the same skills
@@ -386,7 +393,8 @@ The order of the table is the default order, one subissue at a time:
 - A subissue that edits a skill or a template does not start while an issue of EPIC #2003 is in
   progress on the same file (#3374, #2969, #2980, #2503, #2982). The coordinator checks this
   before proposing each subissue.
-- Subissue 5 waits for issue #3374.
+- Subissue 5 waits for issue #3374. Subissues 6 and 7 do not wait for subissue 5.
+- Subissue 8 is approved before #2583 publishes its first crate.
 - Subissues 3 and 5 are code. All the others are documentation, templates and skills.
 
 For each subissue implementation in this EPIC, the default completion policy is:
@@ -405,17 +413,18 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - Exit criteria: the ADR is accepted, the roadmap has a row for all current work, and G1 to G3
   run in the pre-commit hook and in CI.
 
-### Phase 2 - Release notes (subissues 4, 5 and 7)
+### Phase 2 - Release notes and changelog (subissues 4 to 7)
 
-- Outcome: every new visible change brings its note, and the changes already merged have theirs.
-- Exit criteria: the review steps are in the skills, G4 to G6 run, and the backfill has its
-  coverage record.
+- Outcome: every new visible change brings its note, and the changes already merged have theirs. A
+  release can be cut with its notes and its changelog.
+- Exit criteria: the review steps are in the skills, G4 to G6 run, the backfill has its coverage
+  record, a trial changelog of `v3.0.0..develop` is recorded, and the release process has the new
+  steps.
 
-### Phase 3 - Changelog and packages (subissues 6, 8 and 9)
+### Phase 3 - Packages and close-out (subissues 8 and 9)
 
-- Outcome: a release can be cut with its changelog and its notes, and the packages have a design.
-- Exit criteria: a trial changelog of `v3.0.0..develop` is recorded, the release process has the
-  new steps, and the package design is approved.
+- Outcome: the notes of the published packages have a design.
+- Exit criteria: the package design is approved and the EPIC is closed out.
 
 ## Progress Tracking
 
@@ -512,7 +521,7 @@ the date of the decision when that is another day. No time is later than the com
 - Related issues: #3295 (the first release note), #2411 (the first "after v4.0.0" row), #2003
   and #2264 (checks and the frontmatter model), #3374 (the archive check), #2583 (the breaking
   changes of the packages), #144 (the open issue of the stale milestone)
-- Related PRs: #3442 (a check of the same shape, draft)
+- Related PRs: #3442 (the draft specification of a check of the same shape)
 - Related ADRs: `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`,
   `docs/adrs/20260629000000_adopt_independent_package_versioning.md`,
   `docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md`
