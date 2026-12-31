@@ -3,7 +3,7 @@ name: handle-secrets
 description: Keep API tokens, passwords and other credentials in secrecy types, never a plain String; expose_secret only where needed. Use when handling secrets or sensitive configuration.
 metadata:
   author: torrust
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Handling Sensitive Data (Secrets)
@@ -76,11 +76,12 @@ The peer authentication key, a REST API key and the admin token are secrets wher
   rule for its characters (`expected 32 characters, got 14`), or that it is not registered or has
   expired. Do not add a `key` field to an error variant.
 - **Secrets in URLs**: the peer key is a path segment (`/announce/<key>`, `/scrape/<key>`,
-  `/api/v1/key/<key>`) and a token may be a `?token=` query value. Log a request URI only through
+  `/api/v1/key/<key>`) and a client may send a token as a `?token=` query value, although the REST
+  API refuses it there. Log a request URI only through
   `torrust_tracker_axum_server::request_log::redact_uri` (and `RedactedMakeSpan` for the span), which
   replaces them with `***`. Never log `request.uri()` directly.
 - **The admin token goes in the `Authorization: Bearer` header**, in clients, scripts and
-  documentation. `?token=` is still accepted by the server but it ends up in proxy and browser
+  documentation. The server does not accept `?token=`, because a URL ends up in proxy and browser
   logs. Do not write it in an example. The header only keeps the token out of logged URLs (a proxy
   set to log headers still sees it); it does not protect it in transit, so do not call it safe
   without HTTPS.

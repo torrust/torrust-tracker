@@ -3,7 +3,7 @@ name: use-rest-api
 description: "Call the tracker REST API: authentication, stats, metrics, torrents, auth keys and whitelist. Use when querying or testing the API, for example with curl."
 metadata:
   author: torrust
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Use REST API
@@ -31,24 +31,22 @@ Use the marker `skill-link: use-rest-api` in affected artifacts.
 
 All API endpoints (except `/api/health_check`) require an access token.
 
-### Header Method (preferred)
+Send the token in the `Authorization` header. It is the only form the server accepts:
 
 ```bash
 curl -H "Authorization: Bearer MyAccessToken" http://localhost:1212/api/v1/stats
 ```
 
-### Query Parameter Method (accepted, not recommended)
+The server does not accept the token in the URL: a request with a `?token=` query parameter and no
+header is refused with `unauthorized: the token query parameter is not accepted, send the header
+Authorization: Bearer <token>`. A URL, with its query, is written to proxy, browser and server
+logs. The header is not written to every log either (a proxy or server set to log request headers
+records it), and it does not protect the token in transit, which needs HTTPS.
 
-The server still accepts the token as a `?token=` query parameter, but a URL, with its query, is
-written to proxy, browser and server logs. Send the header instead: it keeps the token out of the
-URL. That is not every log (a proxy or server set to log request headers still records it), and
-it does not protect the token in transit, which needs HTTPS. Do not write the query form in
-examples (see the `handle-secrets` skill).
-
-Neither form keeps a token out of your shell history: a token typed on a command line is saved
-there, in a header as much as in a URL. For a real token, read it from a file or an environment
-variable inside the command (for example `-H "Authorization: Bearer $(cat token-file)"`), as the
-examples here use a placeholder only.
+The header does not keep a token out of your shell history: a token typed on a command line is
+saved there. For a real token, read it from a file or an environment variable inside the command
+(for example `-H "Authorization: Bearer $(cat token-file)"`), as the examples here use a
+placeholder only.
 
 ### Configuration
 

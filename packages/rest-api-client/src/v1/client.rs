@@ -17,6 +17,11 @@ use uuid::Uuid;
 use crate::common::http::{Query, ReqwestQuery};
 use crate::connection_info::ConnectionInfo;
 
+/// The name of the query parameter in which old clients sent the admin token.
+///
+/// The REST API server refuses a request that sends the token only in this parameter: it accepts
+/// the `Authorization: Bearer` header only. This client never adds the parameter itself; the
+/// server tests of that refusal pass it as an explicit query parameter.
 pub const TOKEN_PARAM_NAME: &str = "token";
 pub const AUTH_BEARER_TOKEN_HEADER_PREFIX: &str = "Bearer";
 

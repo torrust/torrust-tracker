@@ -136,6 +136,14 @@ pub async fn assert_token_not_valid(response: Response) {
     assert_unhandled_rejection(response, "unauthorized: the token is not valid").await;
 }
 
+pub async fn assert_token_in_query_not_accepted(response: Response) {
+    assert_unhandled_rejection(
+        response,
+        "unauthorized: the token query parameter is not accepted, send the header Authorization: Bearer <token>",
+    )
+    .await;
+}
+
 pub async fn assert_unauthorized(response: Response) {
     assert_unhandled_rejection(response, "unauthorized: send the header Authorization: Bearer <token>").await;
 }

@@ -2,7 +2,8 @@
 //!
 //! The URI of a request can hold a secret: a peer authentication key is a path segment
 //! (`/announce/<key>`, `/scrape/<key>`), a REST API key is a path segment (`/api/v1/key/<key>`) and
-//! the REST API admin token can be a query parameter (`?token=<token>`). The tracker servers log
+//! a client can send the REST API admin token as a query parameter (`?token=<token>`), although the
+//! server does not accept it there. The tracker servers log
 //! the URI of every request, in the `request` event and in the span that wraps the request, so
 //! both go through [`redact_uri`].
 //!

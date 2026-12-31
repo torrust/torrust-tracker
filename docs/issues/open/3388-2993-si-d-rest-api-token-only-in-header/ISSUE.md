@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: 2993
 github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
-branch: "3388-si-d-rest-api-token-only-in-header-spec"
-related-pr: 3392
-last-updated-utc: "2026-12-28 12:30"
+branch: "3388-si-d-rest-api-token-only-in-header"
+related-pr: 3445
+last-updated-utc: "2026-12-31 09:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -86,6 +86,8 @@ Read on GitHub on 2026-12-10; none of these is in this repository:
 - **Torrust Index** (`torrust/torrust-index`, `src/tracker/api.rs`): its tracker API client adds the token as a query parameter to every request (`TOKEN_PARAM_NAME = "token"`, `.query(&self.token_param)`). It stops working against a tracker with this change until it sends the header.
 - **Torrust Tracker Deployer** (`torrust/torrust-tracker-deployer`, `docs/e2e-testing/manual/prometheus-verification.md`): the Prometheus scrape configuration sends the token with `params: token: [...]`, and its documentation uses `?token=` in `curl` examples.
 - `torrust/torrust-compose` and `torrust/torrust-demo` hold environment files with a token; whether their Prometheus configuration uses `params` was not read.
+
+Read again on 2026-12-30, which corrects the two points above about Prometheus: the Deployer's template `templates/prometheus/prometheus.yml.tera` generates `params: token:`, so every deployment made with it sends the query form, and `torrust/torrust-demo` sends it in `share/container/default/config/prometheus.yml`. A code search of `torrust-compose` found no use.
 
 Prometheus is the most likely use outside the project: a scrape of `/api/v1/metrics` or `/api/v1/stats?format=prometheus`. The header form in a scrape configuration is:
 
@@ -217,7 +219,7 @@ Not applicable. The change is inside one synchronous middleware function and its
 Design of the change (with D1 A and D2 A):
 
 - `auth` no longer takes `extract::Query<QueryParams>`. The header is read as today.
-- When there is no `Authorization` header, the middleware looks for a parameter named `token` in the raw query of the request URI (its presence only; the value is never read or compared) and picks between two refusals: the new one when it is there, `unauthorized: send the header ...` when it is not.
+- When there is no `Authorization` header, the middleware looks for a parameter named `token` in the query of the request URI, decoding names as a handler would (its presence only; the value is never compared) and picks between two refusals: the new one when it is there, `unauthorized: send the header ...` when it is not.
 - `AuthError` gets one variant for the new refusal, and one response function beside the three that exist.
 - A malformed query can no longer make the middleware answer `400`: the query is only searched for a name. A handler that reads its own query parameters still rejects them as before.
 
@@ -235,19 +237,19 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T0  | TODO | Baseline on a running tracker | Before any change, run scenario M1 on `develop` and record that `?token=` is served today (`manual-verification-evidence.md`, section V0) |
-| T1  | TODO | Re-run the inventory | `git grep -n "token="` and a search for the phrases "GET param", "query parameter" and "accepts" near "token", outside `docs/issues/` and `docs/pr-reviews/`. Record every line with its decision (move, rewrite, keep and why) in the evidence file. The table in Background is the starting point, not the result |
-| T2  | TODO | The middleware refuses the query form | Unit tests of `auth.rs` first (red), then the change. Cases: only `?token=` with a configured token, with a wrong token, with an empty value, at any position, duplicated: all refused with the D1 text and the handler does not run; a valid header with `?token=` (any value): served (D2); a wrong or malformed header with a valid `?token=`: refused as today. `QueryParams` is removed |
-| T3  | TODO | The tests that used the query form as a credential send the header | `packages/axum-rest-api-server/src/routes.rs`: the four requests with `?token=test-token` and the `a_wrong_token` case |
-| T4  | TODO | The server-boundary test | `tests/server/v1/contract/authentication.rs`: `it_should_allow_the_token_query_param_to_be_at_any_position_in_the_url_query` becomes a test that a started server refuses a request whose only credential is `?token=<configured token>`, with the status and the D1 text |
-| T5  | TODO | The log-masking tests still pass and still say why | `request_logging.rs` of the REST API and of the health-check API, `packages/axum-server/src/request_log.rs`, `tests/http_health_check.rs`: no assertion changes; their comments say the parameter comes from an old client, not that the server accepts it |
-| T6  | TODO | Documentation, rustdoc and skills | The module documentation of `auth.rs` (one way to provide the token), `packages/axum-rest-api-server/src/lib.rs`, `src/lib.rs`, `docs/containers.md` (with the Prometheus example, D4), the skills `use-rest-api` and `handle-secrets` (and their version numbers) |
-| T7  | TODO | ADR amendments | D3 option A: the secrecy ADR and the REST API table of the client error text ADR; one sentence in the Constraints of EPIC #144 |
-| T8  | TODO | The EPIC specification | Row 4 (SI-D) of the Subissues table, and the "Left open" bullet "Planned subissue, not filed yet" points to it: both in the spec-only pull request. The Outcome line "The server still accepts both" becomes the D4 release-note line in the implementation pull request. The row is set to `DONE` by the close-out |
+| T0  | DONE | Baseline on a running tracker | Before any change, run scenario M1 on `develop` and record that `?token=` is served today (`manual-verification-evidence.md`, section V0) |
+| T1  | DONE | Re-run the inventory | `git grep -n "token="` and a search for the phrases "GET param", "query parameter" and "accepts" near "token", outside `docs/issues/` and `docs/pr-reviews/`. Record every line with its decision (move, rewrite, keep and why) in the evidence file. The table in Background is the starting point, not the result |
+| T2  | DONE | The middleware refuses the query form | Unit tests of `auth.rs` first (red), then the change. Cases: only `?token=` with a configured token, with a wrong token, with an empty value, at any position, duplicated: all refused with the D1 text and the handler does not run; a valid header with `?token=` (any value): served (D2); a wrong or malformed header with a valid `?token=`: refused as today. `QueryParams` is removed |
+| T3  | DONE | The tests that used the query form as a credential send the header | `packages/axum-rest-api-server/src/routes.rs`: the four requests with `?token=test-token` and the `a_wrong_token` case |
+| T4  | DONE | The server-boundary test | `tests/server/v1/contract/authentication.rs`: `it_should_allow_the_token_query_param_to_be_at_any_position_in_the_url_query` becomes a test that a started server refuses a request whose only credential is `?token=<configured token>`, with the status and the D1 text |
+| T5  | DONE | The log-masking tests still pass and still say why | `request_logging.rs` of the REST API and of the health-check API, `packages/axum-server/src/request_log.rs`, `tests/http_health_check.rs`: no assertion changes; their comments say the parameter comes from an old client, not that the server accepts it. Changed on 2026-12-31 (review-finding:pr-3445-f4): the REST API test sends the header with its two requests that carry the parameter, adds a request with the parameter only, and asserts that the first is served, the last refused and both logged with a redacted URI |
+| T6  | DONE | Documentation, rustdoc and skills | The module documentation of `auth.rs` (one way to provide the token), `packages/axum-rest-api-server/src/lib.rs`, `src/lib.rs`, `docs/containers.md` (with the Prometheus example, D4), the skills `use-rest-api` and `handle-secrets` (and their version numbers) |
+| T7  | DONE | ADR amendments | D3 option A: the secrecy ADR and the REST API table of the client error text ADR; one sentence in the Constraints of EPIC #144 |
+| T8  | DONE | The EPIC specification | Row 4 (SI-D) of the Subissues table, and the "Left open" bullet "Planned subissue, not filed yet" points to it: both in the spec-only pull request. The Outcome line "The server still accepts both" becomes the D4 release-note line in the implementation pull request. The row is set to `DONE` by the close-out |
 | T8b | DONE | One wrong line of the EPIC specification, in the spec-only pull request | The bullet "UDP trackers are not started in private mode" says that a private configuration with a UDP tracker "will exit with code 1". Configuration and semantic-validation errors exit with code `2` (`USAGE_ERROR`, `src/bootstrap/exit_code.rs` and `Error::exit_code` in `src/bootstrap/app.rs`; `docs/logging.md`, "Exit codes"). The line becomes "will exit with code 2 (the usage-error code)". Added on the maintainer's decision of 2026-12-28; not part of removing the query form |
-| T9  | TODO | The README token recipe | `gpg --armor --gen-random 1 32` (D5) |
-| T10 | TODO | Manual verification | Scenarios M1 to M5 on a running tracker, recorded in `manual-verification-evidence.md` |
-| T11 | TODO | Hand-over notes for the other repositories | One brief per repository (the Index, the Deployer), given to the maintainer (D6); the author opens nothing in those repositories |
+| T9  | DONE | The README token recipe | `gpg --armor --gen-random 1 32` (D5) |
+| T10 | DONE | Manual verification | Scenarios M1 to M5 on a running tracker, recorded in `manual-verification-evidence.md` |
+| T11 | DONE | Hand-over notes for the other repositories | One brief per repository (the Index, the Deployer), given to the maintainer (D6); the author opens nothing in those repositories |
 
 ## Commit Points
 
@@ -272,15 +274,15 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - [x] Folder-style spec drafted in `docs/issues/drafts/2993-si-d-rest-api-token-only-in-header/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer (2026-12-28)
 - [x] GitHub issue created and issue number added to this spec (#3388, 2026-12-28)
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Spec-only PR merged into `develop` before implementation (3392, 2026-12-29)
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
+- [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -291,6 +293,14 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-28 12:13 UTC - Claude Code (Claude Fable 5.2), SI-D session - Created the GitHub issue #3388 as `josecelano-bot` and moved this specification to `docs/issues/open/`. GitHub did not store the issue type `Task` and refused the sub-issue link under #2993, because the contributor account has no push access; both wait for the maintainer. A spec-only pull request comes first (branch `3388-si-d-rest-api-token-only-in-header-spec`).
 - 2026-12-28 12:25 UTC - Claude Code (Claude Fable 5.2), SI-D session - Opened the spec-only pull request 3392. It also carries task T8b (the exit-code line of the EPIC specification) in a commit of its own.
 - 2026-12-28 12:30 UTC - Claude Code (Claude Fable 5.2), SI-D session - Review of pull request 3392 (review-finding:pr-3392-f1): AC6 allowed a remaining `token=` only in tests, so the documentation sentence that D4 requires ("the server does not accept `?token=`") would have failed it. AC6 now also allows text that says the server refuses the query form.
+- 2026-12-29 13:26 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Pull request 3392 was merged at 11:42 UTC and the implementation branch was cut from `develop` `1ba5743bb`. Recorded the baseline (V0: `?token=` is served) and the inventory of T1 in `manual-verification-evidence.md`.
+- 2026-12-30 14:45 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Implemented T2 to T10 and recorded the verification. Differences from the plan: the route tests were committed before the middleware change, and the server tests in the same commit as the middleware, so that every commit passes its tests; four server tests of the query form became one; `docs/security/operator-guide.md` was added to T6; AC6 now also names the tests of D2, which T2 requires and which the old wording did not allow. No retrospective: see the Implementation Completion Review.
+- 2026-12-30 14:50 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Opened the implementation pull request 3445, with the release-note line of D4 in its description (AC8).
+- 2026-12-30 14:55 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Wrote the briefs of T11 (the Index, the Deployer and the Demo) and gave them to the maintainer; nothing was opened in those repositories. The Deployer generates the query form from its Prometheus template and the Demo sends it, so the pull request description and the Background section say so.
+- 2026-12-30 18:16 UTC - Claude Code (Claude Fable 5.2), SI-D session - Rebased the branch on `develop` twice on 2026-12-30, each time for a conflict in `docs/security/operator-guide.md`: first with the database TLS mode change, then with the TLS 1.3 change. After the second, no change of the release plan is left unmerged on this branch, so the section "Planned Before 4.0.0" of the guide became "Changes Decided for 4.0.0" and lists the four merged changes; no other page linked to the old heading. The pre-push and pre-commit checks passed after each rebase. Between the rebases, the review of `coderabbitai[bot]` was processed (three findings, record in `docs/pr-reviews/pr-3445-review/PR-REVIEW.md`).
+- 2026-12-31 09:42 UTC - Claude Code (Claude Fable 5.2), SI-D session - Unticked the fourteen acceptance criteria (review-finding:pr-3445-f6). The author of the work had ticked them in the commit "docs(issues): [#3388] record the implementation and its verification"; the issue template and the `implement-task` and `commit-changes` skills leave the ticks to a reviewer. The author's own results stay in the Acceptance Verification table, and the checkpoint "Reviewer validated acceptance criteria and updated checkboxes" stays open.
+- 2026-12-31 09:44 UTC - Claude Code (Claude Fable 5.2), SI-D session - Correction of the entry of 2026-12-30 18:16 (review-finding:pr-3445-f5). It said that the pre-push and pre-commit checks passed after each rebase, and for the second rebase it was written before they ran. The times of 2026-12-30: the second rebase ended at 18:16:31 UTC (the committer time of its last commit); the commit with that entry was made at 18:17:06 UTC, and its pre-commit hook passed then; the run of `./contrib/dev-tools/git/hooks/pre-push.sh` ended at 18:19:47 UTC (the modification time of its saved output), all 6 steps passed in 1m 49s; GitHub records the push at 18:21:59 UTC. The checks did pass before the push, but the entry stated a result that did not exist yet. The other entries of this log and of the review audit were compared with the commit, reply and pull request times; no other entry is ahead of its event.
+- 2026-12-31 09:48 UTC - Claude Code (Claude Fable 5.2), SI-D session - Processed the review 6572520790 of `da2ce7` on pull request 3445 (three Minor findings inline and six Nit or Suggestion items in its body; record in `docs/pr-reviews/pr-3445-review/PR-REVIEW.md`). Besides the two entries above: the request log test of the REST API has a served and a refused request with the token in its URL again (T5 and AC5), a comment line of that test is wrapped, `TOKEN_PARAM_NAME` is documented, the operator guide creates a token of 32 bytes as the README does, finding 07 of the cryptography audit names this issue as its fix, and two `last-updated-utc` stamps are current. The token inventory of the evidence file is recounted (40 lines). The pre-push script passed on these changes at 09:47 UTC, before this entry and before the push.
 
 ## Acceptance Criteria
 
@@ -299,7 +309,7 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - [ ] AC3: A request with a configured token in `Authorization: Bearer` is served, with or without a `token` query parameter (D2).
 - [ ] AC4: The replies for no credentials, a wrong header token and a malformed header are unchanged.
 - [ ] AC5: The request log still shows `token=***` for a request that carries the parameter, refused or served.
-- [ ] AC6: No line outside `docs/issues/` and `docs/pr-reviews/` teaches the query form or says the server accepts it. Every remaining `token=` is one of these, and the inventory in the evidence file says which: text that says the server refuses the query form (the documentation sentence of D4, the rustdoc and the skills), a test of the refusal, a test of the log masking or of the client's URL stripping, or a line that is not about the admin token.
+- [ ] AC6: No line outside `docs/issues/` and `docs/pr-reviews/` teaches the query form or says the server accepts it. Every remaining `token=` is one of these, and the inventory in the evidence file says which: text that says the server refuses the query form (the documentation sentence of D4, the rustdoc and the skills), a test of the refusal or of the parameter being ignored (D2), a test of the log masking or of the client's URL stripping, or a line that is not about the admin token.
 - [ ] AC7: The decision is recorded in the two ADRs and in EPIC #144 (D3), and the EPIC specification has the SI-D row and the new Outcome line.
 - [ ] AC8: The description of the implementation pull request holds the release-note line of D4.
 - [ ] AC9: The README recipe creates a token of 32 random bytes (D5).
@@ -327,11 +337,11 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | Only the query form | `curl -i "http://127.0.0.1:1212/api/v1/stats?token=MyAccessToken"` | Before the change (V0): `200` with the stats. After: `500` with the D1 text | TODO | `manual-verification-evidence.md` sections V0 and V1 |
-| M2  | The header | `curl -i -H "Authorization: Bearer MyAccessToken" http://127.0.0.1:1212/api/v1/stats` | `200` with the stats | TODO | section V2 |
-| M3  | The header and the query form | `curl -i -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/stats?token=anything"` | `200` with the stats (D2) | TODO | section V3 |
-| M4  | A wrong token in the query form | `curl -i "http://127.0.0.1:1212/api/v1/stats?token=wrong"` | The same reply as M1 after the change, byte for byte | TODO | section V4 |
-| M5  | The request log | The tracker log of M1 and M3, with `trace_filter = "debug"` | The `request` lines show `uri=/api/v1/stats?token=***`; `MyAccessToken` appears in no log line | TODO | section V5 |
+| M1  | Only the query form | `curl -i "http://127.0.0.1:1212/api/v1/stats?token=MyAccessToken"` | Before the change (V0): `200` with the stats. After: `500` with the D1 text | DONE | `manual-verification-evidence.md` sections V0 and V1 |
+| M2  | The header | `curl -i -H "Authorization: Bearer MyAccessToken" http://127.0.0.1:1212/api/v1/stats` | `200` with the stats | DONE | section V2 |
+| M3  | The header and the query form | `curl -i -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/stats?token=anything"` | `200` with the stats (D2) | DONE | section V3 |
+| M4  | A wrong token in the query form | `curl -i "http://127.0.0.1:1212/api/v1/stats?token=wrong"` | The same reply as M1 after the change, byte for byte | DONE | section V4 |
+| M5  | The request log | The tracker log of M1 and M3, with `trace_filter = "debug"` | The `request` lines show `uri=/api/v1/stats?token=***`; `MyAccessToken` appears in no log line | DONE | section V5 |
 
 Notes:
 
@@ -348,15 +358,15 @@ None planned. The scenarios are five `curl` commands.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO | |
-| AC2   | TODO | |
-| AC3   | TODO | |
-| AC4   | TODO | |
-| AC5   | TODO | |
-| AC6   | TODO | |
-| AC7   | TODO | |
-| AC8   | TODO | |
-| AC9   | TODO | |
+| AC1   | DONE | V1; unit refusal cases; the server test of the query form |
+| AC2   | DONE | V1 and V4 are identical; unit cases `a_configured_token`, `a_token_that_is_not_configured`, `an_empty_value` |
+| AC3   | DONE | V2 and V3; the served unit cases |
+| AC4   | DONE | The unit tests of the other three replies are unchanged and pass |
+| AC5   | DONE | V5; the `request_logging` tests |
+| AC6   | DONE | Token Inventory After the Change in the evidence file |
+| AC7   | DONE | Amendments of the two ADRs, the Constraints of EPIC #144, row 4 and the release notes of the EPIC specification |
+| AC8   | DONE | Section "Release note" of the description of pull request 3445 |
+| AC9   | DONE | `README.md`; V6 |
 
 ## Risks and Trade-offs
 
@@ -370,7 +380,12 @@ None planned. The scenarios are five `curl` commands.
 
 After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed. The design held. Three findings are recorded here and in the evidence file.
+  An inventory by a literal string (`token=`) missed server tests that build the parameter from a
+  constant. A document that says the server accepts the form reached `develop` after the
+  specification, so the inventory was run again on the finished tree. Parameter names are decoded
+  before they are compared, as the request log does, so an encoded spelling of `token` gets the same
+  reply as the plain one.
 - If needed, create `implementation-retrospective.md` from the repository template at `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
 - If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
 - When an independent reviewer receives this folder-style specification, it writes its result as a JSON reply file in the `agent-replies/` folder of the specification, named `<agent>-<subject>-r<round>.json` and validated against `docs/schemas/agent-reply-v1.schema.json`.

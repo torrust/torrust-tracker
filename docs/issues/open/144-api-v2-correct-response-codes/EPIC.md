@@ -6,7 +6,7 @@ epic: null
 github-issue: 144
 spec-path: docs/issues/open/144-api-v2-correct-response-codes/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-29 13:30"
+last-updated-utc: "2026-12-30 17:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -68,7 +68,11 @@ Problems with the current (v1) API that v1 cannot fix without breaking clients:
 
 - **v1 stays additive-only.** The contract governance rules of the closed
   [EPIC #1938](../../closed/1938-rest-api-contract-first-migration/EPIC.md#contract-evolution-governance)
-  still apply: no field removal or rename in v1; everything breaking goes to v2.
+  still apply: no field removal or rename in v1; everything breaking goes to v2. One exception was
+  decided on 2026-12-10: [issue #3388](https://github.com/torrust/torrust-tracker/issues/3388)
+  removes the `token` query parameter from v1 authentication before 4.0.0, because a secret must not
+  travel in a URL. The refusal uses the status and body shape that v1 gives every authentication
+  failure. A duplicated `token` parameter, which answered `400`, now follows the same rule as one.
 - **Architecture.** v2 is built on the contract-first layering of the
   [contract-first ADR](../../../adrs/20260623200526_adopt_contract-first_architecture_for_rest_api.md):
   `rest-api-protocol` → `rest-api-application` → `rest-api-runtime-adapter` →

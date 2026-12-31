@@ -3,26 +3,19 @@
 //! It uses a "token" to authenticate the user. The token must be one of the
 //! `access_tokens` in the tracker [HTTP API configuration](torrust_tracker_configuration::v3_0_0::tracker_api::HttpApi).
 //!
-//! There are two ways to provide the token:
-//!
-//! 1. As a `Bearer` token in the `Authorization` header.
-//! 2. As a `token` GET param in the URL.
+//! The only way to provide the token is a `Bearer` token in the `Authorization` header.
 //!
 //! skill-link: use-rest-api
-//! Using the `Authorization` header:
 //!
 //! ```console
 //! curl -H "Authorization: Bearer MyAccessToken" http://<host>:<port>/api/v1/<context>
 //! ```
 //!
-//! Using the `token` GET param (accepted, but a URL ends up in proxy and browser logs, and the
-//! header above keeps the token out of the URL; neither form protects the token in transit
-//! without HTTPS):
-//!
-//! `http://<host>:<port>/api/v1/<context>?token=<token>`.
-//!
-//! > **NOTICE**: the token can be at any position in the URL, not just at the
-//! > beginning or at the end.
+//! The server does not accept the token in the URL (`?token=<token>`): a URL, with its query, is
+//! written to proxy, browser and server logs. A request with a `token` query parameter and no
+//! `Authorization` header is refused with a text that says to send the header. The server only
+//! looks for the name of the parameter, so it can tell an old client what to change, and never
+//! compares its value. A request with a valid header is served and the parameter is ignored.
 //!
 //! The token must be one of the `access_tokens` in the tracker
 //! [HTTP API configuration](torrust_tracker_configuration::v3_0_0::tracker_api::HttpApi).
@@ -34,17 +27,15 @@
 //! admin = "MyAccessToken"
 //! ```
 //!
-//! All the tokes have the same permissions, so it is not possible to have
+//! All the tokens have the same permissions, so it is not possible to have
 //! different permissions for different tokens. The label is only used to
 //! identify the token.
 //!
 //! NOTICE: The token is not encrypted, so it is recommended to use HTTPS to
 //! protect the token from being intercepted.
 //!
-//! NOTICE: If both the `Authorization` header and the `token` GET param are
-//! provided, the `Authorization` header will be used. An `Authorization` header
-//! that is not readable text (not visible ASCII) is rejected like any other
-//! invalid header; it never falls back to the `token` GET param.
+//! NOTICE: An `Authorization` header that is not readable text (not visible ASCII) is rejected
+//! like any other invalid header, not treated as absent.
 use std::sync::Arc;
 
 use axum::extract::{self};
@@ -52,19 +43,16 @@ use axum::http::Request;
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use secrecy::ExposeSecret;
-use serde::Deserialize;
 use subtle::{Choice, ConstantTimeEq};
 use torrust_tracker_configuration::v3_0_0::tracker_api::AccessTokens;
+use url::form_urlencoded;
 
 use crate::v1::responses::unhandled_rejection_response;
 
 pub const AUTH_BEARER_TOKEN_HEADER_PREFIX: &str = "Bearer";
 
-/// Container for the `token` extracted from the query params.
-#[derive(Deserialize, Debug)]
-pub struct QueryParams {
-    pub token: Option<String>,
-}
+/// Name of the query parameter that the server does not accept the token in.
+const TOKEN_QUERY_PARAMETER: &str = "token";
 
 #[derive(Clone, Debug)]
 pub struct State {
@@ -74,26 +62,12 @@ pub struct State {
 /// Middleware for authentication.
 ///
 /// The token must be one of the tokens in the tracker [HTTP API configuration](torrust_tracker_configuration::v3_0_0::tracker_api::HttpApi).
-pub async fn auth(
-    extract::State(state): extract::State<State>,
-    extract::Query(params): extract::Query<QueryParams>,
-    request: Request<axum::body::Body>,
-    next: Next,
-) -> Response {
-    let token_from_header = match extract_bearer_token_from_header(&request) {
-        Ok(token) => token,
+pub async fn auth(extract::State(state): extract::State<State>, request: Request<axum::body::Body>, next: Next) -> Response {
+    let token = match extract_bearer_token_from_header(&request) {
+        Ok(Some(token)) => token,
+        Ok(None) if has_token_query_parameter(&request) => return AuthError::TokenInQueryNotAccepted.into_response(),
+        Ok(None) => return AuthError::Unauthorized.into_response(),
         Err(err) => return err.into_response(),
-    };
-
-    let token_from_get_param = params.token.clone();
-
-    let provided_tokens = (token_from_header, token_from_get_param);
-
-    let token = match provided_tokens {
-        (Some(token_from_header), Some(_token_from_get_param)) => token_from_header,
-        (Some(token_from_header), None) => token_from_header,
-        (None, Some(token_from_get_param)) => token_from_get_param,
-        (None, None) => return AuthError::Unauthorized.into_response(),
     };
 
     if !authenticate(&token, &state.access_tokens) {
@@ -110,8 +84,8 @@ fn extract_bearer_token_from_header(request: &Request<axum::body::Body>) -> Resu
         return Ok(None);
     };
 
-    // A value that is not visible ASCII is a malformed header, not an absent one: treating it as absent would
-    // fall back to the `token` query parameter.
+    // A value that is not visible ASCII is a malformed header, not an absent one: the reply must say that the
+    // header is wrong, not that it is missing.
     let header_value = header_value.to_str().map_err(|_| AuthError::UnknownTokenProvided)?;
 
     if header_value == AUTH_BEARER_TOKEN_HEADER_PREFIX {
@@ -129,9 +103,24 @@ fn extract_bearer_token_from_header(request: &Request<axum::body::Body>) -> Resu
         .map(std::string::ToString::to_string))
 }
 
+// cspell:ignore oken
+/// Whether the query of the request has a parameter named `token`.
+///
+/// Names are decoded before they are compared, so `%74oken` is `token`, as when a handler reads the
+/// query. No value is compared with anything: the server does not accept a token in the query.
+fn has_token_query_parameter(request: &Request<axum::body::Body>) -> bool {
+    request
+        .uri()
+        .query()
+        .is_some_and(|query| form_urlencoded::parse(query.as_bytes()).any(|(name, _value)| name == TOKEN_QUERY_PARAMETER))
+}
+
 enum AuthError {
     /// Missing token for authentication.
     Unauthorized,
+
+    /// No `Authorization` header, but the query has a `token` parameter.
+    TokenInQueryNotAccepted,
 
     /// Token was provided but it is not valid.
     TokenNotValid,
@@ -144,6 +133,7 @@ impl IntoResponse for AuthError {
     fn into_response(self) -> Response {
         match self {
             Self::Unauthorized => unauthorized_response(),
+            Self::TokenInQueryNotAccepted => token_in_query_not_accepted_response(),
             Self::TokenNotValid => token_not_valid_response(),
             Self::UnknownTokenProvided => unknown_auth_data_provided_response(),
         }
@@ -171,6 +161,14 @@ fn authenticate(token: &str, tokens: &AccessTokens) -> bool {
 #[must_use]
 pub fn unauthorized_response() -> Response {
     unhandled_rejection_response("unauthorized: send the header Authorization: Bearer <token>".to_string())
+}
+
+/// `500` error response when the request has no `Authorization` header and its query has a `token` parameter.
+#[must_use]
+pub fn token_in_query_not_accepted_response() -> Response {
+    unhandled_rejection_response(
+        "unauthorized: the token query parameter is not accepted, send the header Authorization: Bearer <token>".to_string(),
+    )
 }
 
 /// `500` error response when the provided token is not valid.
@@ -265,9 +263,9 @@ mod tests {
     #[rstest]
     #[case::the_token_in_the_header(Some("Bearer api-token-12345"), "/")]
     #[case::the_other_configured_token_in_the_header(Some("Bearer other-token-678"), "/")]
-    #[case::the_token_in_the_query(None, "/?token=api-token-12345")]
-    #[case::the_token_in_the_query_at_any_position(None, "/?format=json&token=api-token-12345&limit=1")]
+    #[case::a_valid_header_and_the_same_token_in_the_query(Some("Bearer api-token-12345"), "/?token=api-token-12345")]
     #[case::a_valid_header_and_an_invalid_query_token(Some("Bearer api-token-12345"), "/?token=wrong-token")]
+    #[case::a_valid_header_and_a_duplicated_query_token(Some("Bearer api-token-12345"), "/?token=a&token=b")]
     #[tokio::test]
     async fn it_should_let_the_request_reach_the_handler_when_a_configured_token_is_provided(
         #[case] authorization: Option<&str>,
@@ -288,8 +286,6 @@ mod tests {
 
     #[rstest]
     #[case::an_invalid_token_in_the_header(Some("Bearer wrong-token"), "/")]
-    #[case::an_invalid_token_in_the_query(None, "/?token=wrong-token")]
-    #[case::an_empty_token_in_the_query(None, "/?token=")]
     #[case::an_invalid_header_even_with_a_valid_query_token(Some("Bearer wrong-token"), "/?token=api-token-12345")]
     #[case::the_bearer_scheme_without_a_token(Some("Bearer"), "/")]
     #[case::the_bearer_scheme_followed_by_a_space_and_no_token(Some("Bearer "), "/")]
@@ -364,8 +360,37 @@ mod tests {
     }
 
     #[rstest]
+    #[case::a_configured_token("/?token=api-token-12345")]
+    #[case::a_token_that_is_not_configured("/?token=wrong-token")]
+    #[case::an_empty_value("/?token=")]
+    #[case::the_name_without_a_value("/?token")]
+    #[case::between_other_parameters("/?format=json&token=api-token-12345&limit=1")]
+    #[case::a_percent_encoded_name("/?%74oken=api-token-12345")]
+    #[case::a_duplicated_parameter("/?token=api-token-12345&token=api-token-12345")]
+    #[tokio::test]
+    async fn it_should_refuse_the_token_query_parameter_when_the_request_has_no_authorization_header(#[case] uri: &str) {
+        let request = request(None, uri);
+
+        let sent = send(request).await;
+
+        assert_eq!(
+            sent,
+            Sent {
+                response: Observed::new(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "text/plain; charset=utf-8",
+                    r#"Unhandled rejection: Err { reason: "unauthorized: the token query parameter is not accepted, send the header Authorization: Bearer <token>" }"#
+                ),
+                handler_ran: false,
+            }
+        );
+    }
+
+    #[rstest]
     #[case::no_query("/")]
     #[case::a_query_without_a_token("/?format=json")]
+    #[case::a_parameter_whose_name_only_contains_token("/?access_token=api-token-12345")]
+    #[case::token_as_the_value_of_another_parameter("/?format=token")]
     #[tokio::test]
     async fn it_should_reject_the_request_as_unauthorized_when_no_token_is_provided(#[case] uri: &str) {
         let request = request(None, uri);
@@ -383,17 +408,6 @@ mod tests {
                 handler_ran: false,
             }
         );
-    }
-
-    #[tokio::test]
-    async fn it_should_reject_a_duplicated_token_query_parameter_before_authenticating() {
-        let request = request(None, "/?token=api-token-12345&token=api-token-12345");
-
-        let sent = send(request).await;
-
-        // The text of a query rejection belongs to Axum; the package owns that the handler does not run.
-        assert_eq!(sent.response.status, StatusCode::BAD_REQUEST);
-        assert!(!sent.handler_ran);
     }
 
     #[rstest]
