@@ -63,6 +63,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F13 | review-finding:pr-3443-f13 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F14 | review-finding:pr-3443-f14 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3443-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3443-f16 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3443-f17 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F18 | review-finding:pr-3443-f18 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F19 | review-finding:pr-3443-f19 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F20 | review-finding:pr-3443-f20 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F21 | review-finding:pr-3443-f21 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -100,7 +106,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107557440
 - Concern: The draft cites finding F9 of #3192, but the findings register on `develop` ends at F8.
 - Solution: The background and the references say that the row is on the unmerged branch of slice S3 and that this specification is the record of the finding; the progress log has a correcting entry.
-- Current-tree verification: The register of the #3192 specification on `develop` ends at F8; the row of F9 is on the branch of slice S3.
+- Current-tree verification: The register of the #3192 specification on `develop` ends at F8. The tree cannot show the row of F9: it is on the branch of slice S3, which is only in the author's local checkout.
 - Resolution reference: docs(issues): say where finding F9 of the announce optional keys is recorded
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5107928328
@@ -261,6 +267,84 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5108038023
 
+### F16 - The reasons for the proposed order cannot be checked
+
+- PR number: 3443
+- Source review ID: 6573049009
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5108256527
+- Concern: Q4 rests on tests in a branch that a reader cannot reach, and does not cite the rule of the #3192 specification that gives the default order. Row F3 of this audit gives the branch as current-tree verification.
+- Solution: Q4 names the branch, says that it is local, marks the recommendation as an exception and cites both rules. The verification of F3 is corrected.
+- Current-tree verification: `git ls-remote` of the fork does not list the branch; step 3 of "Findings During Implementation" says that bugs and security findings go first.
+- Resolution reference: docs(issues): give the maintainer the full reasons for the order of the announce fix
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#discussion_r5108293339
+
+### F17 - No task says that the fix may wait for slice S3
+
+- PR number: 3443
+- Source review ID: 6573049009
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6573049009
+- Concern: If Q4 is answered as proposed, the fix waits, but T2 names no dependency.
+- Solution: T2 depends on T1 and, in that case, on the merge of slice S3.
+- Current-tree verification: T2 had no dependency in its row.
+- Resolution reference: docs(issues): plan the order and the checker test of the announce optional keys fix
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8251392468
+
+### F18 - AC5 has only manual evidence
+
+- PR number: 3443
+- Source review ID: 6573049009
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6573049009
+- Concern: One case with `serve_once` could assert the announce result of `check`.
+- Solution: The strategy, T4 and the acceptance table have that case.
+- Current-tree verification: The checker announces before it scrapes, and `serve_once` answers the first request.
+- Resolution reference: docs(issues): plan the order and the checker test of the announce optional keys fix
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8251392468
+
+### F19 - The description gives only the proposal of Q4
+
+- PR number: 3443
+- Source review ID: 6573049009
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6573049009
+- Concern: The default order is the reverse.
+- Solution: The description says so.
+- Current-tree verification: Read back from GitHub after the edit.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8251392468
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8251392468
+
+### F20 - The checker is listed as a caller to update
+
+- PR number: 3443
+- Source review ID: 6573049009
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6573049009
+- Concern: It discards the decoded value and needs no edit.
+- Solution: The scope says so.
+- Current-tree verification: `checks/http.rs` maps the decoded announce to `()`.
+- Resolution reference: docs(issues): plan the order and the checker test of the announce optional keys fix
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8251392468
+
+### F21 - The evidence stamp is older than the last change
+
+- PR number: 3443
+- Source review ID: 6573049009
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3443#pullrequestreview-6573049009
+- Concern: The file changed again after its `last-updated-utc`.
+- Solution: The stamp is updated.
+- Current-tree verification: The stamp has the time of the commit of this fix.
+- Resolution reference: docs(issues): plan the order and the checker test of the announce optional keys fix
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3443#issuecomment-8251392468
+
 ## Processing Log
 
 - 2026-12-30 14:39 UTC - Started processing the review of `greptile-apps[bot]` (6561759323): one finding, confirmed and fixed. CodeRabbit posted no review because its free limit was reached.
@@ -271,6 +355,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-31 09:47 UTC - Pushed the fix, replied to F14 and resolved its thread.
 - 2026-12-31 09:51 UTC - Correction to two entries of 2026-12-31: at 09:30 UTC and at 09:43 UTC only the processing started. The last fix of F2 to F13 was committed at 09:34:23 UTC, and the fix of F14 at 09:43:04 UTC.
 - 2026-12-31 09:54 UTC - Processed the review of `coderabbitai[bot]` (6572694498): pushed the correction, replied to F15 and resolved its thread.
+- 2026-12-31 10:24 UTC - Started processing the second approving review of `da2ce7` (6573049009): one inline finding and five in the review body.
+- 2026-12-31 10:28 UTC - All six are confirmed and fixed. Pushed the fixes, updated the description, replied to F16 and resolved its thread, and answered F17 to F21 in one conversation comment. Corrected the verification text of F3. The push makes the `ACK` of the previous head stale.
 
 ## Completion Rules
 
