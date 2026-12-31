@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3416-document-pull-request-merge-state/ISSUE.md
-last-updated-utc: "2026-12-30 12:16"
+issue-spec: docs/issues/closed/3416-document-pull-request-merge-state/ISSUE.md
+last-updated-utc: "2026-12-30 16:45"
 ---
 
 # Manual Verification Evidence
