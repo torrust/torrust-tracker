@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 10:20"
+last-updated-utc: "2026-12-31 10:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -232,7 +232,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | TODO | Reproduce on the `develop` the work starts from | V1a and V1b repeated and recorded. Depends on nothing. |
 | T2 | TODO | Add the guard to the fixture with its tests, and prove it red | The three tests of the guard pass; the guard's message in a single run of `protocol-announce-port-parity` with port `1313` free, recorded; the other 12 fixture-based binaries pass. Depends on T1. |
 | T3 | TODO | Fix the test's configuration | `cargo test --test protocol-announce-port-parity` passes; the mutation check recorded; design review recorded. Depends on T2. |
-| T4 | TODO | Document the rule in `tests/AGENTS.md` | The Test Infrastructure Requirements name the health-check default and the port-`0` rule. Depends on T3. |
+| T4 | TODO | Document the rule in `tests/AGENTS.md` | The Test Infrastructure Requirements name the health-check default and the port-`0` rule. The Execution Model names the tests of the guard as an exception to the single `#[tokio::test]` runner per binary: they start no tracker. Depends on T3. |
 | T5 | TODO | Recheck | V2 recorded; `linter all` passes. Depends on T3. |
 
 ## Commit Points
@@ -299,12 +299,14 @@ unticked.
   same time, have no failure.
 - [ ] AC3: `TrackerApplicationFixture::start` panics before the tracker starts, with a message that
   names the `[health_check_api]` section and port `0`, when the loaded configuration has a
-  health-check port that is not `0`, which includes a configuration with no health-check address; the 13 fixture-based test binaries pass,
+  health-check port that is not `0`, which includes a configuration with no health-check address; the 13 fixture-based test binaries
+  of this specification pass,
   and maintained tests cover the three refused configurations of the Regression Test Strategy.
 - [ ] AC4: `cargo test --workspace --all-features` passes with TCP ports `1313`, `1212` and `7070`
   and UDP port `6969` held on `0.0.0.0`.
 - [ ] AC5: `tests/AGENTS.md` says that the health-check API always starts, names its default
-  address, and requires port `0` for it in test configurations.
+  address, requires port `0` for it in test configurations, and names the tests of the guard as an
+  exception to the single runner per binary.
 - [ ] `linter all` exits with code `0`
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
