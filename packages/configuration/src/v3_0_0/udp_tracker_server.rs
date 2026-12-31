@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use thiserror::Error;
+use torrust_tracker_udp_connection_id::{Config, Construction};
 
 use crate::v3_0_0::types::AtLeastU64;
 use crate::v3_0_0::udp_tracker::CookieLifetime;
@@ -40,9 +41,6 @@ impl From<ConnectionIdQuantumInMs> for u64 {
 }
 
 impl ConnectionIdQuantumInMs {
-    /// Sixteen public bits leave at least 48 tag bits on every listener.
-    pub const MAX_TICKS: u16 = u16::MAX;
-
     /// Shared clock resolution in milliseconds.
     #[must_use]
     pub const fn get(self) -> u64 {
@@ -54,25 +52,33 @@ impl ConnectionIdQuantumInMs {
     pub const fn duration(self) -> Duration {
         Duration::from_millis(self.get())
     }
+}
 
-    /// Check every listener against the same startup layout. The largest
-    /// rounded window determines the width used on all sockets.
-    ///
-    /// # Errors
-    ///
-    /// Each lifetime must cover at least one tick and fit the 16-bit window.
-    /// Even 65,536 ticks of the largest u64 millisecond value fit in a duration.
-    pub(super) fn validate_lifetime(self, lifetime: CookieLifetime) -> Result<(), SemanticValidationError> {
-        let quantum = self.duration();
-        let duration = Duration::from(lifetime);
-        if duration < quantum {
-            return Err(SemanticValidationError::LifetimeBelowQuantum { lifetime: duration, quantum });
+/// Minimum authentication width for explicit-tick UDP connection IDs.
+#[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
+#[serde(try_from = "u32", into = "u32")]
+pub struct ConnectionIdMinimumTagBits(u32);
+
+impl Default for ConnectionIdMinimumTagBits {
+    fn default() -> Self {
+        Self(Config::DEFAULT_MINIMUM_TAG_BITS)
+    }
+}
+
+impl TryFrom<u32> for ConnectionIdMinimumTagBits {
+    type Error = &'static str;
+
+    fn try_from(value: u32) -> Result<Self, Self::Error> {
+        if !(1..u64::BITS).contains(&value) {
+            return Err("set udp_tracker_server.connection_id_minimum_tag_bits between 1 and 63");
         }
-        let ticks = duration.as_nanos().div_ceil(quantum.as_nanos());
-        if ticks > u128::from(Self::MAX_TICKS) {
-            return Err(SemanticValidationError::ConnectionIdTagTooShort { ticks });
-        }
-        Ok(())
+        Ok(Self(value))
+    }
+}
+
+impl From<ConnectionIdMinimumTagBits> for u32 {
+    fn from(value: ConnectionIdMinimumTagBits) -> Self {
+        value.0
     }
 }
 
@@ -144,9 +150,13 @@ pub struct UdpTrackerServer {
     #[serde(default)]
     pub connection_id_validation: ConnectionIdValidationPolicy,
 
-    /// Shared clock quantum in positive whole milliseconds (default 1000). Every UDP
-    /// listener uses one process key and the same tick width. The longest
-    /// cookie lifetime may cover at most 65,535 quanta, leaving 48 tag bits.
+    /// Minimum tag width across all listeners. Defaults to 48 bits.
+    /// The longest lifetime and clock quantum determine the actual width.
+    #[serde(default)]
+    pub connection_id_minimum_tag_bits: ConnectionIdMinimumTagBits,
+
+    /// Shared clock quantum in positive whole milliseconds (default 1000).
+    /// Every UDP listener uses one process key and the same tick width.
     #[serde(default)]
     pub connection_id_quantum_in_ms: ConnectionIdQuantumInMs,
 }
@@ -154,6 +164,7 @@ pub struct UdpTrackerServer {
 impl Default for UdpTrackerServer {
     fn default() -> Self {
         Self {
+            connection_id_minimum_tag_bits: ConnectionIdMinimumTagBits::default(),
             connection_id_quantum_in_ms: ConnectionIdQuantumInMs::default(),
             ip_bans_reset_interval_in_secs: default_ip_bans_reset_interval_in_secs(),
             max_connection_id_errors_per_ip: default_max_connection_id_errors_per_ip(),
@@ -163,6 +174,33 @@ impl Default for UdpTrackerServer {
 }
 
 impl UdpTrackerServer {
+    /// Check the shortest listener before sizing the shared layout from the longest.
+    ///
+    /// # Errors
+    ///
+    /// Reports an uncovered quantum, arithmetic overflow or an insufficient tag.
+    pub(super) fn validate_lifetimes(
+        &self,
+        lifetimes: impl Iterator<Item = CookieLifetime>,
+    ) -> Result<(), SemanticValidationError> {
+        let quantum = self.connection_id_quantum_in_ms.duration();
+        let mut longest = Duration::ZERO;
+        for lifetime in lifetimes {
+            let duration = Duration::from(lifetime);
+            if duration < quantum {
+                return Err(SemanticValidationError::LifetimeBelowQuantum { lifetime: duration, quantum });
+            }
+            longest = longest.max(duration);
+        }
+        if !longest.is_zero() {
+            Config::new(quantum, longest)?
+                .with_minimum_tag_bits(self.connection_id_minimum_tag_bits.into())
+                .validate(Construction::Tmac)?;
+        }
+        Ok(())
+    }
+
+
     /// The minimum supported IP-ban reset interval, in seconds.
     pub const MINIMUM_IP_BANS_RESET_INTERVAL_IN_SECS: u64 = 60 * 60;
 
@@ -238,6 +276,20 @@ const fn default_max_connection_id_errors_per_ip() -> u32 {
 #[cfg(test)]
 mod tests {
     use crate::v3_0_0::udp_tracker_server::{ConnectionIdValidationPolicy, IpBansResetIntervalInSecs, UdpTrackerServer};
+
+    #[test]
+    fn it_should_require_a_representable_positive_tag_minimum() {
+        let omitted: UdpTrackerServer = toml::from_str("").expect("default policy");
+
+        assert_eq!(u32::from(omitted.connection_id_minimum_tag_bits), 48);
+        for bits in [0, 1, 47, 48, 63, 64] {
+            let input = format!("connection_id_minimum_tag_bits = {bits}");
+
+            let decoded = toml::from_str::<UdpTrackerServer>(&input);
+
+            assert_eq!(decoded.is_ok(), (1..=63).contains(&bits));
+        }
+    }
 
     #[test]
     fn it_should_default_the_clock_to_one_second_and_enforce_its_minimum() {

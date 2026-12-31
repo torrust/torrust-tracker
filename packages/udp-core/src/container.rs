@@ -85,7 +85,7 @@ impl UdpTrackerCoreContainer {
         let udp_tracker_core_services =
             UdpTrackerCoreServices::initialize_from(tracker_core_container, server.max_connection_id_errors_per_ip);
         let lifetime = udp_tracker_config.cookie_lifetime;
-        let ids = ConnectionIds::new(lifetime, server.connection_id_quantum_in_ms).expect("start standalone UDP connection IDs");
+        let ids = ConnectionIds::new(lifetime, server).expect("start standalone UDP connection IDs");
 
         Self::initialize_from_services(
             tracker_core_container,
@@ -207,6 +207,7 @@ mod tests {
     use torrust_tracker_configuration::v3_0_0::core::Core;
     use torrust_tracker_configuration::v3_0_0::public_url::UdpUrl;
     use torrust_tracker_configuration::v3_0_0::udp_tracker::UdpTracker;
+    use torrust_tracker_configuration::v3_0_0::udp_tracker_server::UdpTrackerServer;
     use torrust_tracker_primitives::{ConfigurationInstanceId, PeerId, ServiceRole};
     use torrust_tracker_udp_protocol::{
         AnnounceActionPlaceholder, AnnounceEvent, AnnounceRequest, ConnectionId, InfoHash, NumberOfBytes, NumberOfPeers, PeerKey,
@@ -433,7 +434,11 @@ mod tests {
             ..UdpTracker::default()
         });
         let ceiling = udp_tracker_config.cookie_lifetime;
-        let ids = ConnectionIds::new(ceiling, 250_u64.try_into().expect("quarter second")).expect("start ID service");
+        let server = UdpTrackerServer {
+            connection_id_quantum_in_ms: 250_u64.try_into().expect("quarter second"),
+            ..UdpTrackerServer::default()
+        };
+        let ids = ConnectionIds::new(ceiling, &server).expect("start ID service");
         let first = UdpTrackerCoreContainer::initialize_from_services(
             &tracker_core_container,
             &services,

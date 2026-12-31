@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use thiserror::Error;
 use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
-use torrust_tracker_configuration::v3_0_0::udp_tracker_server::ConnectionIdQuantumInMs;
+use torrust_tracker_configuration::v3_0_0::udp_tracker_server::UdpTrackerServer;
 use torrust_tracker_udp_connection_id::{Config, ConnectionIds as SharedIds, Construction};
 pub use torrust_tracker_udp_connection_id::{ConfigError, Error as ServiceError, Listener};
 use torrust_tracker_udp_protocol::ConnectionId;
@@ -69,20 +69,18 @@ impl ConnectionIds {
     ///
     /// # Errors
     ///
-    /// Returns an error for an invalid clock, a window above 65,535 ticks or a key generation failure.
-    pub fn new(ceiling: CookieLifetime, quantum: ConnectionIdQuantumInMs) -> Result<Self, ServiceError> {
+    /// Returns an error for an invalid clock, a tag below the configured minimum or a key generation failure.
+    pub fn new(ceiling: CookieLifetime, server: &UdpTrackerServer) -> Result<Self, ServiceError> {
         let lifetime = Duration::from(ceiling);
-        let policy = Config::new(quantum.duration(), lifetime)?;
-        // Standalone callers can bypass configuration loading. Apply the same
-        // tracker policy before generating a key.
-        if policy.maximum_window() > u64::from(ConnectionIdQuantumInMs::MAX_TICKS) {
-            return Err(ConfigError::AboveCeiling.into());
-        }
+        let quantum = server.connection_id_quantum_in_ms;
+        let minimum = u32::from(server.connection_id_minimum_tag_bits);
+        let policy = Config::new(quantum.duration(), lifetime)?.with_minimum_tag_bits(minimum);
         let service = SharedIds::with_construction(policy, Construction::Tmac)?;
         let tick_bits = policy.tick_bits();
         tracing::info!(
             cookie_lifetime_in_secs = lifetime.as_secs_f64(),
             connection_id_quantum_in_ms = quantum.get(),
+            connection_id_minimum_tag_bits = minimum,
             tick_bits,
             tag_bits = u64::BITS - tick_bits,
             "Started UDP connection IDs with explicit ticks and HMAC-SHA-256"
@@ -108,7 +106,7 @@ impl ConnectionIds {
 #[must_use]
 pub fn standalone(lifetime: Duration) -> Listener {
     let ceiling = CookieLifetime::new(lifetime).expect("valid standalone UDP lifetime");
-    ConnectionIds::new(ceiling, ConnectionIdQuantumInMs::default())
+    ConnectionIds::new(ceiling, &UdpTrackerServer::default())
         .expect("start UDP connection IDs")
         .listener(ceiling)
         .expect("listener within its configured ceiling")
@@ -144,12 +142,12 @@ mod tests {
     use std::net::{Ipv4Addr, SocketAddr};
     use std::time::Duration;
 
-    use super::{ConfigError, ConnectionCookieError, ConnectionIdQuantumInMs, ConnectionIds, CookieLifetime, issue, verify};
+    use super::{ConfigError, ConnectionCookieError, ConnectionIds, CookieLifetime, UdpTrackerServer, issue, verify};
 
     #[test]
     fn it_should_share_the_startup_layout_and_bind_the_observed_endpoint() {
         let lifetime = CookieLifetime::default();
-        let service = ConnectionIds::new(lifetime, ConnectionIdQuantumInMs::default()).expect("tracker service");
+        let service = ConnectionIds::new(lifetime, &UdpTrackerServer::default()).expect("tracker service");
         let short = service.listener(lifetime).expect("default window");
         let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));
         let other_port = SocketAddr::from((Ipv4Addr::LOCALHOST, 6882));
@@ -171,15 +169,22 @@ mod tests {
 
     #[test]
     fn it_should_start_at_the_tag_floor_and_reject_one_more_nanosecond() {
-        let quantum = ConnectionIdQuantumInMs::try_from(2_000).expect("two seconds");
+        let mut server = UdpTrackerServer {
+            connection_id_quantum_in_ms: 2_000_u64.try_into().expect("two seconds"),
+            ..UdpTrackerServer::default()
+        };
         let maximum = Duration::from_secs(131_070);
         let lifetime = CookieLifetime::new(maximum).expect("maximum listener");
         let longer = CookieLifetime::new(maximum + Duration::from_nanos(1)).expect("positive lifetime");
 
-        let service = ConnectionIds::new(lifetime, quantum).expect("sixteen tick bits");
+        let service = ConnectionIds::new(lifetime, &server).expect("sixteen tick bits");
 
         assert!(service.listener(lifetime).is_ok());
         assert_eq!(service.listener(longer).unwrap_err(), ConfigError::AboveCeiling);
-        assert!(ConnectionIds::new(longer, quantum).is_err());
+        assert!(ConnectionIds::new(longer, &server).is_err());
+
+        server.connection_id_minimum_tag_bits = 47_u32.try_into().expect("lower minimum");
+        assert!(ConnectionIds::new(longer, &server).is_ok());
+        assert_eq!(service.listener(longer).unwrap_err(), ConfigError::AboveCeiling);
     }
 }

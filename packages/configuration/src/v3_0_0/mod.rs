@@ -312,6 +312,7 @@
 //! ip_bans_reset_interval_in_secs = 86400
 //! max_connection_id_errors_per_ip = 10
 //! connection_id_validation = "strict"
+//! connection_id_minimum_tag_bits = 48
 //! connection_id_quantum_in_ms = 1000
 //!
 //! [http_api]
@@ -603,9 +604,8 @@ impl Configuration {
 impl Validator for Configuration {
     fn validate(&self) -> Result<(), SemanticValidationError> {
         self.core.validate()?;
-        for tracker in self.udp_trackers.iter().flatten() {
-            self.udp_tracker_server.connection_id_quantum_in_ms.validate_lifetime(tracker.cookie_lifetime)?;
-        }
+        self.udp_tracker_server
+            .validate_lifetimes(self.udp_trackers.iter().flatten().map(|tracker| tracker.cookie_lifetime))?;
         self.application.validate()
     }
 }
@@ -670,6 +670,7 @@ mod tests {
                                 ip_bans_reset_interval_in_secs = 86400
                                 max_connection_id_errors_per_ip = 10
                                 connection_id_validation = "strict"
+                                connection_id_minimum_tag_bits = 48
                                 connection_id_quantum_in_ms = 1000
 
                                 [health_check_api]
@@ -718,6 +719,7 @@ mod tests {
                                 schema_version = "3.0.0"
 
                                 [udp_tracker_server]
+                                connection_id_minimum_tag_bits = 48
                                 connection_id_quantum_in_ms = 1000
                                 connection_id_validation = "strict"
                                 ip_bans_reset_interval_in_secs = 86400
@@ -1172,17 +1174,43 @@ mod tests {
         configuration.udp_trackers = set_listeners(Duration::from_millis(32_767_500));
         assert!(configuration.validate().is_ok());
         configuration.udp_trackers = set_listeners(Duration::new(32_767, 500_000_001));
-        assert!(matches!(
-            configuration.validate(),
-            Err(SemanticValidationError::ConnectionIdTagTooShort { ticks: 65_536 })
-        ));
+        let error = configuration.validate().expect_err("seventeen tick bits").to_string();
+        for part in [
+            "17 tick bits",
+            "47 tag bits",
+            "connection_id_minimum_tag_bits (48)",
+            "Shorten",
+            "increase connection_id_quantum_in_ms",
+            "lower connection_id_minimum_tag_bits",
+        ] {
+            assert!(error.contains(part), "{error}");
+        }
+
+        configuration.udp_tracker_server.connection_id_minimum_tag_bits = 47_u32.try_into().expect("lower minimum");
+        assert!(configuration.validate().is_ok());
 
         configuration.udp_tracker_server.connection_id_quantum_in_ms = 1_u64.try_into().expect("minimum");
         configuration.udp_trackers = set_listeners(Duration::from_secs(1));
-        assert!(matches!(
-            configuration.validate(),
-            Err(SemanticValidationError::ConnectionIdTagTooShort { ticks: 120_000 })
-        ));
+        assert!(configuration.validate().is_ok());
+        configuration.udp_tracker_server.connection_id_minimum_tag_bits = 48_u32.try_into().expect("default");
+        assert!(configuration.validate().is_err());
+    }
+
+    #[test]
+    fn it_should_refuse_a_raised_minimum_above_the_default_layout() {
+        let mut configuration = Configuration {
+            udp_trackers: Some(vec![UdpTracker::default()]),
+            ..Configuration::default()
+        };
+        configuration.udp_tracker_server.connection_id_minimum_tag_bits = 57_u32.try_into().expect("exact tag");
+
+        assert!(configuration.validate().is_ok());
+
+        configuration.udp_tracker_server.connection_id_minimum_tag_bits = 58_u32.try_into().expect("higher minimum");
+        let error = configuration.validate().expect_err("only 57 bits").to_string();
+        assert!(error.contains("7 tick bits"));
+        assert!(error.contains("57 tag bits"));
+        assert!(error.contains("connection_id_minimum_tag_bits (58)"));
     }
 
     #[test]

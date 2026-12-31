@@ -5305,6 +5305,7 @@ dependencies = [
  "thiserror 2.0.27",
  "toml",
  "torrust-tracker-primitives",
+ "torrust-tracker-udp-connection-id",
  "tracing",
  "url",
 ]

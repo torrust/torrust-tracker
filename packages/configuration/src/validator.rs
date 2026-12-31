@@ -22,10 +22,8 @@ pub enum SemanticValidationError {
         quantum: std::time::Duration,
     },
 
-    #[error(
-        "cookie_lifetime spans {ticks} ticks. Shorten it or increase udp_tracker_server.connection_id_quantum_in_ms to stay within 65535 ticks and retain at least 48 tag bits."
-    )]
-    ConnectionIdTagTooShort { ticks: u128 },
+    #[error(transparent)]
+    ConnectionIdPolicy(#[from] torrust_tracker_udp_connection_id::ConfigError),
 
     #[error(
         "application.shutdown.{slowest_drain_key} ({slowest_drain_in_secs} s) plus application.shutdown.event_listener_drain_in_secs ({event_listener_drain_in_secs} s) must be less than application.shutdown.deadline_in_secs ({deadline_in_secs} s): event listeners are stopped only after the HTTP and UDP servers finish draining, so both stages must fit in the deadline. Lower the drain budgets or raise the deadline (and the external stop timeout of your container runtime or service manager with it)."
