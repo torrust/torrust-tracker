@@ -87,7 +87,7 @@ impl NativeTrackerConfigurationSources {
 
     /// Adds a UDP tracker on a port-zero address with `tracker_usage_statistics = false` to the
     /// CLI-selected configuration, next to the HTTP tracker that already has it.
-    // See the type-level allowance: only the statistics-disabled binary uses it.
+    // See the type-level allowance: only the statistics-disabled and configuration binaries use it.
     #[allow(dead_code)]
     pub const fn with_statistics_disabled_udp_tracker(mut self) -> Self {
         self.statistics_disabled_udp_tracker = true;
