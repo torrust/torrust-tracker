@@ -6,7 +6,7 @@ lifetime. It needs no per-client storage.
 
 ## Where it fits
 
-The library owns time quantization and ID policy. The caller owns UDP framing
+The library owns time quantization and ID policy. The UDP core uses this package for issuance and verification
 and chooses a lifetime per listener. See the [design decision](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md).
 
 ## Main API
@@ -15,7 +15,7 @@ Use `Config::new` with the clock quantum and the longest listener lifetime.
 Create one `ConnectionIds` with that configuration, then call `listener` for
 each socket. Use `issue` on connect and `verify` on announce and scrape. A
 failed check returns `Ok(false)`. Drop a rate-limited packet before reporting
-any client error. All listeners share the operation budget, clock and keys.
+any client error. All listeners share the clock and keys. LRW listeners also share admission.
 
 ## Choosing a construction
 

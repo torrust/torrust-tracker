@@ -1,3 +1,7 @@
+//! UDP action services use the listener handle injected by the composition root.
+//! All listeners in the process share a monotonic clock and rotation budget.
+//! See `docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md`.
+
 pub mod connection_cookie;
 pub mod container;
 pub mod event;
@@ -28,10 +32,10 @@ pub const UDP_TRACKER_LOG_TARGET: &str = "UDP TRACKER";
 /// the configuration crate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ConnectionIdValidationPolicy {
-    /// Preserve all existing connection ID validation. This is the secure default.
+    /// Enforce endpoint and lifetime validation. This is the secure default.
     #[default]
     Strict,
-    /// Skip connection ID validation for announce and scrape requests.
+    /// Observe invalid IDs and allow the action. Local admission limits still apply.
     /// Cookie-error metrics are still emitted and the ban counter still counts
     /// invalid IDs for observability, but IP-ban enforcement is skipped.
     Disabled,

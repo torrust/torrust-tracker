@@ -24,7 +24,7 @@ pub struct ConnectBenchmarkContext {
 impl ConnectBenchmarkContext {
     /// # Panics
     ///
-    /// Panics if the fixed server address is not a valid UDP service binding.
+    /// Panics if the ID service cannot start or the fixed UDP service binding is invalid.
     #[must_use]
     pub fn new() -> Self {
         let server_socket_addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(203, 0, 113, 196)), 6969);

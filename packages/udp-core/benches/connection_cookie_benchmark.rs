@@ -1,7 +1,5 @@
-//! Benchmarks for issuing and validating UDP connection IDs (cookies).
-//!
-//! `make` runs for every connect request and `check` for every announce and
-//! scrape request, so these functions sit on the UDP tracker's hot path.
+//! Measure ID issuance on connect and endpoint verification on announce and scrape.
+//! Criterion prepares each verification ID outside the measured operation.
 
 use std::hint::black_box;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};

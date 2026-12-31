@@ -30,7 +30,7 @@ use crate::helpers::utils::sample_ipv4_remote_addr;
 /// announce cost.
 ///
 /// The tracker is public and events are disabled, so an announce measures the
-/// connection-cookie check, the whitelist check, the conversion of the wire
+/// connection ID verification, the whitelist check, the conversion of the wire
 /// request into a domain peer, and the swarm update.
 pub struct AnnounceBenchmarkContext {
     announce_service: AnnounceService,

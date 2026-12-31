@@ -1,5 +1,6 @@
 //! Opaque connection IDs bind the canonical client endpoint to a monotonic tick.
 //! The shared service handles expiry, admission and rotation internally.
+//! See the construction in `docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md`.
 
 use std::net::SocketAddr;
 use std::time::Duration;

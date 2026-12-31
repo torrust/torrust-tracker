@@ -71,7 +71,7 @@ flowchart TB
     Client["rest-api-client<br><em>client</em>"]
     Application["rest-api-application<br><em>ports / use cases</em>"]
     Adapter["rest-api-runtime-adapter<br><em>port impls</em>"]
-    Internals["tracker-core / http-core / udp-core / udp-server<br><em>tracker internals</em>"]
+    Internals["tracker-core / http-core / udp-connection-id / udp-core / udp-server<br><em>tracker internals</em>"]
     Protocol["rest-api-protocol<br><em>wire contract</em>"]
 
     Transport -->|calls| Application

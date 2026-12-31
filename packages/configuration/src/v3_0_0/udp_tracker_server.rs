@@ -16,8 +16,7 @@ use crate::v3_0_0::types::AtLeastU64;
 ///
 /// # Security
 ///
-/// Setting this to `Disabled` removes the narrow timestamp window that makes
-/// arbitrary connection IDs unlikely to be accepted. Operators **must** isolate
+/// Disabled enforcement admits requests with arbitrary IDs. Operators **must** isolate
 /// disabled-validation listeners through external network controls and are
 /// encouraged to use `Strict` wherever possible. Cookie-error metrics continue
 /// to be emitted in disabled mode so operators can quantify non-compliant
@@ -25,12 +24,11 @@ use crate::v3_0_0::types::AtLeastU64;
 #[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Default)]
 #[serde(rename_all = "kebab-case")]
 pub enum ConnectionIdValidationPolicy {
-    /// Preserve all existing connection ID validation: reject non-normal,
-    /// expired, future-dated, and wrong-fingerprint values. This is the
-    /// secure default.
+    /// Refuse invalid IDs, including those outside the listener window or
+    /// bound to another endpoint. This is the secure default.
     #[default]
     Strict,
-    /// Skip connection ID validation for announce and scrape requests.
+    /// Allow invalid IDs on announce and scrape. Rate limits remain in force.
     /// The connect action continues to issue valid connection IDs.
     /// Cookie-error metrics are still emitted and the ban counter still
     /// counts invalid IDs for observability, but IP-ban enforcement is
@@ -62,8 +60,8 @@ pub struct UdpTrackerServer {
     /// UDP instances. A per-instance policy would allow one listener's traffic
     /// to pollute the shared ban counter that another listener enforces against.
     ///
-    /// `strict` (default) preserves all existing validation.
-    /// `disabled` skips validation so non-compliant clients that reuse
+    /// The default strict policy enforces endpoint and lifetime checks.
+    /// `disabled` observes failures and lets clients that reuse
     /// expired or arbitrary connection IDs can still connect. Cookie-error
     /// metrics are still emitted and the ban counter still counts invalid
     /// IDs for observability, but IP-ban enforcement is skipped.

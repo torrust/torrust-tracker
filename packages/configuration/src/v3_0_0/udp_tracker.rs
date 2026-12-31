@@ -65,6 +65,7 @@ pub struct UdpTracker {
 
     /// Guaranteed minimum lifetime for endpoint-bound UDP IDs. With a one-second
     /// quantum, expiry occurs at the start of the tick after the rounded-up window.
+    /// Defaults to 120 seconds. All listeners share the longest retirement interval.
     #[serde(default)]
     pub cookie_lifetime: CookieLifetime,
 

@@ -5,9 +5,17 @@
 | Priority        | Low (author's proposal)                   |
 | Type of fix     | Research first; maybe no change           |
 | Quantum-related | No                                        |
-| Status          | Not started. No issue                     |
+| Status | Addressed by the [connection ID service](../../../../../packages/udp-connection-id/README.md) |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
+
+## Resolution
+
+The tracker implements the [lifetime and clock decision](../../../../adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md).
+It binds the complete endpoint to an integer tick and rotates both keys under a
+shared operation limit. The historical analysis and file references below describe
+the audited revision. Current code is in the connection ID package and the UDP
+core services.
 
 ## Problem
 

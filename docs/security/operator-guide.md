@@ -35,7 +35,7 @@ To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not ope
 | HTTP tracker traffic          | TLS, only when the listener has a `tls_config` table. Only TLS 1.3 is accepted, unless `min_tls_version = "1.2"` allows TLS 1.2 too                                                                    | [`tls.rs`][code-tls], [`http_tracker.rs`][code-http-tracker], [finding 03][f03]                                                                       |
 | REST API traffic              | TLS, only when `[http_api]` has a `tls_config` table, with the same minimum version                                                                                                 | [`tracker_api.rs`][code-tracker-api]                                                                                                                  |
 | REST API access               | An access token that the operator defines. The time of the comparison does not depend on the content of the token; its length can still be observed                                     | [`auth.rs`][code-auth], [inventory][inventory]                                                                                                        |
-| UDP tracker, spoofed senders  | The connection ID. It is an encrypted value that depends on the client address and the time, valid for 120 seconds by default. The key is random and new on every start. It has no integrity check ([finding 09][f09]) | [`connection_cookie.rs`][code-cookie], [`udp_tracker.rs`][code-udp-tracker], S14                                                    |
+| UDP tracker, spoofed sources | Endpoint-bound 64-bit connection IDs, strict by default, with bounded key rotation | [ID service][code-cookie], [finding 09][f09], S14 |
 | Access to a private tracker   | With `private = true`, an HTTP announce needs a key of 32 letters and digits. A key that the tracker generates is random; a key that the operator supplies is not checked for randomness ([finding 08][f08]) | [`peer_key.rs`][code-peer-key]                                                                                                                        |
 | Secrets in the request logs   | The logs show `***` in place of the key in the path and of the `token` query parameter                                                                | [`request_log.rs`][code-request-log]                                                                                                                  |
 
@@ -151,9 +151,36 @@ anyone on the network path can read it.
 ### 5. Keep UDP Connection ID Validation On
 
 Leave `connection_id_validation = "strict"`, which is the default
-([`udp_tracker_server.rs`][code-udp-server]). The connection ID exists so that a sender with a
-spoofed address cannot use the tracker (S14). It has no integrity check, so it is not a
-guarantee ([finding 09][f09]). The `disabled` value removes the check.
+([`udp_tracker_server.rs`][code-udp-server]). A connect reply carries an opaque 64-bit ID
+bound to the client IP address and UDP source port. A change of endpoint requires a new
+connect. Strict validation refuses invalid IDs on announce and scrape. Disabled validation
+still records failures and permits the action. Both modes drop requests on local overload
+without sending a reply or charging the client an invalid ID.
+
+Set `cookie_lifetime` on each UDP listener. Its existing duration format stays the same.
+The minimum is one second and the largest supported duration is 33,553,406 seconds.
+The fixed quantum is one second. The default of 120 seconds gives more than 120 and at most 121 seconds of validity.
+For a fractional lifetime, round up to seconds and add one second for the upper bound.
+The refusal reads `Invalid or expired connection id: send a new connect request`. Restarting the process invalidates outstanding IDs.
+
+Keep connect, announce and scrape on the same process behind a load balancer.
+Listeners in one process share keys and one monotonic clock. The receiving listener
+applies its own lifetime. Use a consistent policy if traffic moves between sockets.
+
+The tracker rounds the longest lifetime up to seconds and adds one second for key
+retirement. Call that duration G. Each active key rotates after 33,554,432 operations
+or the greater of one hour and G, whichever comes first. The retiring key can still
+verify outstanding IDs through their original window. The process prepares the next
+key in the background.
+
+The longest configured lifetime determines the shared request budget. At the default,
+allow 277,300 operations per second with a burst of 1,024. Issuance and verification
+both count, including failed checks. See [capacity and rotation][code-cookie] for the
+formula. Bound incoming traffic upstream. Budget exhaustion can look like packet loss.
+The tracker uses LRW with Blowfish and HMAC-SHA-256 over the endpoint. Its table lookups can
+leak timing to a local observer. The package also offers MAC constructions for
+applications that require them ([finding 09][f09]).
+
 
 ## Planned Before 4.0.0
 
@@ -192,7 +219,6 @@ That judgement is the audit author's, from reading the code.
 | MySQL without TLS protects the password only with RSA                                                   | [finding 05][f05] |
 | The documentation examples create RSA-2048 certificates                                                 | [finding 06][f06] |
 | The keys of a private tracker are stored as they are                                                    | [finding 08][f08] |
-| The UDP connection ID has no integrity check. Whether this needs a change is not decided                | [finding 09][f09] |
 | Base images and GitHub Actions are referenced by tag, and releases are not signed                       | [finding 10][f10] |
 | The health check API has no TLS option                                                                  | [finding 11][f11] |
 
@@ -252,7 +278,7 @@ and more aggressive timeline (S2). What the project waits for is in the audit's 
 [code-auth]: ../../packages/axum-rest-api-server/src/v1/middlewares/auth.rs
 [code-request-log]: ../../packages/axum-server/src/request_log.rs
 [code-containerfile]: ../../Containerfile
-[code-cookie]: ../../packages/udp-core/src/connection_cookie.rs
+[code-cookie]: ../../packages/udp-connection-id/README.md
 [code-peer-key]: ../../packages/tracker-core/src/authentication/key/peer_key.rs
 [code-peer-ip]: ../../packages/http-protocol/src/v1/services/peer_ip_resolver.rs
 [code-app]: ../../src/app.rs

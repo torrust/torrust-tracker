@@ -77,7 +77,7 @@ dependency injection.
 - `tracker-core`: central peer management: announce/scrape handlers, auth, whitelist, and the
   database abstraction (SQLite, MySQL and PostgreSQL drivers in `src/databases/driver/`).
 - `http-core`: HTTP-specific validation and response formatting.
-- `udp-core`: UDP connection cookies, crypto, banning logic.
+- `udp-core`: UDP connection ID service integration and banning logic.
 - `swarm-coordination-registry`: registry of torrents and their peer swarms.
 
 ### Protocols (`*-protocol`)
