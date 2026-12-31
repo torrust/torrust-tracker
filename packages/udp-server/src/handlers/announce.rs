@@ -6,10 +6,10 @@ use torrust_info_hash::InfoHash;
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_configuration::v3_0_0::core::Core;
 use torrust_tracker_primitives::{AnnounceData, AnnounceIntervalInSecs};
-use torrust_tracker_udp_core::connection_cookie::ConnectionCookieError;
+use torrust_tracker_udp_core::UDP_TRACKER_LOG_TARGET;
+use torrust_tracker_udp_core::connection_cookie::{Admission, ConnectionCookieError};
 use torrust_tracker_udp_core::event::ConnectionContext;
-use torrust_tracker_udp_core::services::announce::AnnounceService;
-use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
+use torrust_tracker_udp_core::services::announce::{AnnounceService, UdpAnnounceError};
 use torrust_tracker_udp_protocol::{
     AnnounceInterval, AnnounceRequest, AnnounceResponse, AnnounceResponseFixedData, Ipv4AddrBytes, Ipv6AddrBytes, NumberOfPeers,
     Port, Response, ResponsePeer,
@@ -42,33 +42,17 @@ pub async fn handle_announce(
 
     tracing::trace!("handle announce");
 
-    // Strict validation belongs to the core service. In observation mode
-    // check the ID here for the error event and skip the second check.
-    let strict = cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict;
-    let observed = if strict {
-        None
-    } else {
-        announce_service.authenticate(client_socket_addr, request).err()
-    };
     let kind = UdpRequestKind::Announce {
         announce_request: *request,
     };
-    if let Some(source @ ConnectionCookieError::Unavailable { .. }) = observed {
-        return Err(Box::new((
-            Error::ConnectionIdUnavailable { source },
-            request.transaction_id,
-            kind,
-        )));
-    }
+    let validation = announce_service.authenticate(client_socket_addr, request);
+    let admission = cookie_validation
+        .connection_id_validation
+        .classify(validation)
+        .map_err(|source| Box::new((Error::ConnectionIdUnavailable { source }, request.transaction_id, kind.clone())))?;
 
-    let result = announce_service
-        .handle_announce(client_socket_addr, server_service_binding.clone(), request, strict)
-        .await
-        .map_err(Error::from);
-    if let Err(error @ Error::ConnectionIdUnavailable { .. }) = result {
-        return Err(Box::new((error, request.transaction_id, kind)));
-    }
-
+    // Once admitted, the request counts even if strict validation refuses it
+    // or shutdown cancels the tracker operation.
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
             .send(Event::UdpRequestAccepted {
@@ -83,7 +67,12 @@ pub async fn handle_announce(
             .await;
     }
 
-    if let Some(cookie_error) = observed {
+    if admission == Admission::Refuse {
+        let error = UdpAnnounceError::from(ConnectionCookieError::Invalid);
+        return Err(Box::new((error.into(), request.transaction_id, kind)));
+    }
+    if admission == Admission::Observe {
+        let cookie_error = ConnectionCookieError::Invalid;
         tracing::debug!(
             target: UDP_TRACKER_LOG_TARGET,
             %client_socket_addr,
@@ -96,7 +85,7 @@ pub async fn handle_announce(
                     context: ConnectionContext::new(
                         announce_service.configuration_instance_id(),
                         client_socket_addr,
-                        server_service_binding,
+                        server_service_binding.clone(),
                     )
                     .with_public_url(announce_service.public_url().map(str::to_string)),
                     kind: Some(kind.clone()),
@@ -106,7 +95,10 @@ pub async fn handle_announce(
         }
     }
 
-    let announce_data = result.map_err(|error| Box::new((error, request.transaction_id, kind)))?;
+    let announce_data = announce_service
+        .handle_admitted_announce(client_socket_addr, server_service_binding, request)
+        .await
+        .map_err(|error| Box::new((error.into(), request.transaction_id, kind)))?;
 
     Ok(build_response(client_socket_addr, request, core_config, &announce_data))
 }
@@ -1208,6 +1200,7 @@ pub(crate) mod tests {
                 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
                 use std::sync::Arc;
 
+                use mockall::Sequence;
                 use mockall::predicate::{self, eq};
                 use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
                 use torrust_peer_id::PeerId;
@@ -1261,6 +1254,26 @@ pub(crate) mod tests {
                         .with_ip_address(client_ip_v4)
                         .with_port(client_port)
                         .into();
+                    // The server counts the request before the core publishes the peer update.
+                    let mut order = Sequence::new();
+                    let mut udp_server_stats_event_sender_mock = MockUdpServerStatsEventSender::new();
+                    udp_server_stats_event_sender_mock
+                        .expect_send()
+                        .with(eq(Event::UdpRequestAccepted {
+                            context: ConnectionContext::new(
+                                ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
+                                client_socket_addr,
+                                server_service_binding_clone.clone(),
+                            ),
+                            kind: UdpRequestKind::Announce {
+                                announce_request: request,
+                            },
+                        }))
+                        .times(1)
+                        .in_sequence(&mut order)
+                        .returning(|_| Box::pin(future::ready(Some(Ok(1)))));
+                    let udp_server_stats_event_sender: crate::event::sender::Sender =
+                        Some(Arc::new(udp_server_stats_event_sender_mock));
                     let mut udp_core_stats_event_sender_mock = MockUdpCoreStatsEventSender::new();
                     udp_core_stats_event_sender_mock
                         .expect_send()
@@ -1278,26 +1291,10 @@ pub(crate) mod tests {
                             announce_events_match(event, &expected_event)
                         }))
                         .times(1)
+                        .in_sequence(&mut order)
                         .returning(|_| Box::pin(future::ready(Some(Ok(1)))));
                     let udp_core_stats_event_sender: torrust_tracker_udp_core::event::sender::Sender =
                         Some(Arc::new(udp_core_stats_event_sender_mock));
-                    let mut udp_server_stats_event_sender_mock = MockUdpServerStatsEventSender::new();
-                    udp_server_stats_event_sender_mock
-                        .expect_send()
-                        .with(eq(Event::UdpRequestAccepted {
-                            context: ConnectionContext::new(
-                                ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
-                                client_socket_addr,
-                                server_service_binding_clone.clone(),
-                            ),
-                            kind: UdpRequestKind::Announce {
-                                announce_request: request,
-                            },
-                        }))
-                        .times(1)
-                        .returning(|_| Box::pin(future::ready(Some(Ok(1)))));
-                    let udp_server_stats_event_sender: crate::event::sender::Sender =
-                        Some(Arc::new(udp_server_stats_event_sender_mock));
                     let announce_handler = Arc::new(AnnounceHandler::new_public(
                         &config.core,
                         &whitelist_authorization,

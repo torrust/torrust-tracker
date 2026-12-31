@@ -53,6 +53,8 @@ pub enum Event {
     UdpRequestBanned {
         context: ConnectionContext,
     },
+    /// Published after local admission and before tracker work or a client
+    /// refusal. An accepted request can subsequently be aborted.
     UdpRequestAccepted {
         context: ConnectionContext,
         kind: UdpRequestKind,

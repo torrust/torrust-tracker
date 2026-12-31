@@ -89,9 +89,8 @@ impl AnnounceService {
     /// - The tracker is running in listed mode and the torrent is not in the
     ///   whitelist.
     ///
-    /// With enforcement disabled, callers use [`Self::authenticate`] before calling
-    /// this method with validation off. They record invalid IDs and drop
-    /// requests on local failure.
+    /// The UDP server splits admission from handling to count accepted
+    /// packets before the first asynchronous tracker operation.
     pub async fn handle_announce(
         &self,
         client_socket_addr: SocketAddr,
@@ -103,6 +102,20 @@ impl AnnounceService {
             self.authenticate(client_socket_addr, request)?;
         }
 
+        self.handle_admitted_announce(client_socket_addr, server_service_binding, request).await
+    }
+
+    /// Process a request after the caller has checked its ID and recorded admission.
+    ///
+    /// # Errors
+    ///
+    /// Returns request and tracker errors from [`Self::handle_announce`] after ID validation.
+    pub async fn handle_admitted_announce(
+        &self,
+        client_socket_addr: SocketAddr,
+        server_service_binding: ServiceBinding,
+        request: &AnnounceRequest,
+    ) -> Result<AnnounceData, UdpAnnounceError> {
         let remote_client_ip = client_socket_addr.ip();
 
         // Refuse a malformed `num_want` before the whitelist check, so that a bad value is not answered
@@ -134,8 +147,8 @@ impl AnnounceService {
     /// Checks the request's connection ID for the client address, without
     /// handling the request.
     ///
-    /// Callers that skip validation in [`Self::handle_announce`] use it to
-    /// observe invalid connection IDs.
+    /// The UDP server passes the result to the validation policy before
+    /// publishing acceptance and starting the tracker operation.
     ///
     /// # Errors
     ///

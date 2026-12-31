@@ -4,10 +4,10 @@ use std::sync::Arc;
 
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_primitives::ScrapeData;
-use torrust_tracker_udp_core::connection_cookie::ConnectionCookieError;
+use torrust_tracker_udp_core::UDP_TRACKER_LOG_TARGET;
+use torrust_tracker_udp_core::connection_cookie::{Admission, ConnectionCookieError};
 use torrust_tracker_udp_core::event::ConnectionContext;
-use torrust_tracker_udp_core::services::scrape::ScrapeService;
-use torrust_tracker_udp_core::{self, ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
+use torrust_tracker_udp_core::services::scrape::{ScrapeService, UdpScrapeError};
 use torrust_tracker_udp_protocol::{
     NumberOfDownloads, NumberOfPeers, Response, ScrapeRequest, ScrapeResponse, TorrentScrapeStatistics,
 };
@@ -35,31 +35,15 @@ pub async fn handle_scrape(
 
     tracing::trace!("handle scrape");
 
-    // Strict validation belongs to the core service. In observation mode
-    // check the ID here for the error event and skip the second check.
-    let strict = cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict;
-    let observed = if strict {
-        None
-    } else {
-        scrape_service.authenticate(client_socket_addr, request).err()
-    };
     let kind = UdpRequestKind::Scrape;
-    if let Some(source @ ConnectionCookieError::Unavailable { .. }) = observed {
-        return Err(Box::new((
-            Error::ConnectionIdUnavailable { source },
-            request.transaction_id,
-            kind,
-        )));
-    }
+    let validation = scrape_service.authenticate(client_socket_addr, request);
+    let admission = cookie_validation
+        .connection_id_validation
+        .classify(validation)
+        .map_err(|source| Box::new((Error::ConnectionIdUnavailable { source }, request.transaction_id, kind.clone())))?;
 
-    let result = scrape_service
-        .handle_scrape(client_socket_addr, server_service_binding.clone(), request, strict)
-        .await
-        .map_err(Error::from);
-    if let Err(error @ Error::ConnectionIdUnavailable { .. }) = result {
-        return Err(Box::new((error, request.transaction_id, kind)));
-    }
-
+    // Once admitted, the request counts even if strict validation refuses it
+    // or shutdown cancels the tracker operation.
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
             .send(Event::UdpRequestAccepted {
@@ -74,7 +58,12 @@ pub async fn handle_scrape(
             .await;
     }
 
-    if let Some(cookie_error) = observed {
+    if admission == Admission::Refuse {
+        let error = UdpScrapeError::from(ConnectionCookieError::Invalid);
+        return Err(Box::new((error.into(), request.transaction_id, kind)));
+    }
+    if admission == Admission::Observe {
+        let cookie_error = ConnectionCookieError::Invalid;
         tracing::debug!(
             target: UDP_TRACKER_LOG_TARGET,
             %client_socket_addr,
@@ -87,7 +76,7 @@ pub async fn handle_scrape(
                     context: ConnectionContext::new(
                         scrape_service.configuration_instance_id(),
                         client_socket_addr,
-                        server_service_binding,
+                        server_service_binding.clone(),
                     )
                     .with_public_url(scrape_service.public_url().map(str::to_string)),
                     kind: Some(kind.clone()),
@@ -97,7 +86,10 @@ pub async fn handle_scrape(
         }
     }
 
-    let scrape_data = result.map_err(|error| Box::new((error, request.transaction_id, kind)))?;
+    let scrape_data = scrape_service
+        .handle_admitted_scrape(client_socket_addr, server_service_binding, request)
+        .await
+        .map_err(|error| Box::new((error.into(), request.transaction_id, kind)))?;
 
     Ok(build_response(request, &scrape_data))
 }
@@ -130,18 +122,22 @@ fn build_response(request: &ScrapeRequest, scrape_data: &ScrapeData) -> Response
 mod tests {
 
     mod scrape_request {
+        use std::future::ready;
         use std::net::{IpAddr, Ipv4Addr, SocketAddr};
         use std::sync::Arc;
         use std::time::Duration;
 
+        use mockall::Sequence;
         use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
         use torrust_peer_id::PeerId;
+        use torrust_tracker_core::scrape_handler::ScrapeHandler;
         use torrust_tracker_core::torrent::repository::in_memory::InMemoryTorrentRepository;
         use torrust_tracker_primitives::ScrapeData;
         use torrust_tracker_primitives::peer::fixture::PeerBuilder;
         use torrust_tracker_test_helpers::configuration::{self, SqliteDatabaseGuard};
+        use torrust_tracker_udp_core::ConnectionIdValidationPolicy;
         use torrust_tracker_udp_core::event::ConnectionContext;
-        use torrust_tracker_udp_core::services::scrape::UdpScrapeError;
+        use torrust_tracker_udp_core::services::scrape::{ScrapeService, UdpScrapeError};
         use torrust_tracker_udp_protocol::{
             ConnectionId, InfoHash, NumberOfDownloads, NumberOfPeers, Response, ScrapeRequest, ScrapeResponse,
             TorrentScrapeStatistics, TransactionId,
@@ -152,9 +148,10 @@ mod tests {
         use crate::event::sender::Broadcaster;
         use crate::event::{Event, UdpRequestKind};
         use crate::handlers::tests::{
-            CoreTrackerServices, CoreUdpTrackerServices, connection_id_issued_to,
-            initialize_core_tracker_services_for_listed_tracker, initialize_core_tracker_services_for_public_tracker,
-            initialize_core_tracker_services_with_config, sample_ipv4_remote_addr, sample_strict_cookie_validation,
+            CoreTrackerServices, CoreUdpTrackerServices, MockUdpCoreStatsEventSender, MockUdpServerStatsEventSender,
+            connection_id_issued_to, initialize_core_tracker_services_for_listed_tracker,
+            initialize_core_tracker_services_for_public_tracker, initialize_core_tracker_services_with_config,
+            sample_ipv4_remote_addr, sample_strict_cookie_validation, test_listener,
         };
         use crate::handlers::{CookieValidationContext, handle_scrape};
 
@@ -409,7 +406,7 @@ mod tests {
                 .with_connection_id(ConnectionId(I64::new(0)))
                 .into();
             let cookie_validation = CookieValidationContext {
-                connection_id_validation: torrust_tracker_udp_core::ConnectionIdValidationPolicy::Disabled,
+                connection_id_validation: ConnectionIdValidationPolicy::Disabled,
             };
             let expected_response = Response::from(ScrapeResponse {
                 transaction_id: request.transaction_id,
@@ -733,6 +730,35 @@ mod tests {
                 // Assert
                 assert_eq!(scrape_response(response).torrent_stats, expected_torrent_stats);
             }
+        }
+
+        #[tokio::test]
+        async fn it_should_publish_acceptance_before_the_core_scrape_event() {
+            let mut tracker = Tracker::public().await;
+            let request = ScrapeRequestBuilder::for_client_and_info_hash(tracker.client_socket_addr, InfoHash([0; 20])).into();
+            let mut order = Sequence::new();
+            let mut server = MockUdpServerStatsEventSender::new();
+            server
+                .expect_send()
+                .withf(|event| matches!(event, Event::UdpRequestAccepted { .. }))
+                .times(1)
+                .in_sequence(&mut order)
+                .returning(|_| Box::pin(ready(Some(Ok(1)))));
+            let mut core = MockUdpCoreStatsEventSender::new();
+            core.expect_send()
+                .times(1)
+                .in_sequence(&mut order)
+                .returning(|_| Box::pin(ready(Some(Ok(1)))));
+            tracker.udp_server_stats_event_sender = Some(Arc::new(server));
+            let services = &tracker.core_tracker_services;
+            let handler = ScrapeHandler::new_public(&services.whitelist_authorization, &services.in_memory_torrent_repository);
+            let id = tracker.core_udp_tracker_services.scrape_service.configuration_instance_id();
+            tracker.core_udp_tracker_services.scrape_service =
+                Arc::new(ScrapeService::new(Arc::new(handler), test_listener(), Some(Arc::new(core)), id));
+
+            let result = scrape(&tracker, &request).await;
+
+            assert!(result.is_ok());
         }
 
         #[tokio::test]

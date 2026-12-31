@@ -74,9 +74,8 @@ impl ScrapeService {
     /// It will return an error if cookie validation fails and `validate_cookie`
     /// is `true`, or if the tracker core scrape handler returns an error.
     ///
-    /// With enforcement disabled, callers use [`Self::authenticate`] before calling
-    /// this method with validation off. They record invalid IDs and drop
-    /// requests on local failure.
+    /// The UDP server splits admission from handling to count accepted
+    /// packets before the first asynchronous tracker operation.
     pub async fn handle_scrape(
         &self,
         client_socket_addr: SocketAddr,
@@ -88,6 +87,20 @@ impl ScrapeService {
             self.authenticate(client_socket_addr, request)?;
         }
 
+        self.handle_admitted_scrape(client_socket_addr, server_service_binding, request).await
+    }
+
+    /// Process a request after the caller has checked its ID and recorded admission.
+    ///
+    /// # Errors
+    ///
+    /// Returns request and tracker errors from [`Self::handle_scrape`] after ID validation.
+    pub async fn handle_admitted_scrape(
+        &self,
+        client_socket_addr: SocketAddr,
+        server_service_binding: ServiceBinding,
+        request: &ScrapeRequest,
+    ) -> Result<ScrapeData, UdpScrapeError> {
         let scrape_data = self
             .scrape_handler
             .handle_scrape(&Self::convert_from_wire_info_hashes(&request.info_hashes))
@@ -101,8 +114,8 @@ impl ScrapeService {
     /// Checks the request's connection ID for the client address, without
     /// handling the request.
     ///
-    /// Callers that skip validation in [`Self::handle_scrape`] use it to
-    /// observe invalid connection IDs.
+    /// The UDP server passes the result to the validation policy before
+    /// publishing acceptance and starting the tracker operation.
     ///
     /// # Errors
     ///

@@ -10,6 +10,8 @@ use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 pub use torrust_tracker_udp_connection_id::{BURST, Config, ConfigError, ConnectionIds, Error as ServiceError, Listener};
 use torrust_tracker_udp_protocol::ConnectionId;
 
+use crate::ConnectionIdValidationPolicy;
+
 /// Fixed tracker tick duration shared by every UDP listener.
 pub const QUANTUM: Duration = Duration::from_secs(1);
 
@@ -26,6 +28,34 @@ pub enum ConnectionCookieError {
         #[from]
         source: ServiceError,
     },
+}
+
+/// Outcome of checking a client ID before dispatching an action.
+/// These three outcomes require distinct handling at the protocol boundary.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Admission {
+    /// The ID is valid.
+    Valid,
+    /// Refuse the request and ask the client to reconnect.
+    Refuse,
+    /// Record the invalid ID and continue with the action.
+    Observe,
+}
+
+impl ConnectionIdValidationPolicy {
+    /// Apply enforcement to one completed authentication check.
+    ///
+    /// # Errors
+    ///
+    /// A local service failure prevents admission under either policy.
+    pub fn classify(self, validation: Result<(), ConnectionCookieError>) -> Result<Admission, ConnectionCookieError> {
+        match (self, validation) {
+            (_, Ok(())) => Ok(Admission::Valid),
+            (Self::Strict, Err(ConnectionCookieError::Invalid)) => Ok(Admission::Refuse),
+            (Self::Disabled, Err(ConnectionCookieError::Invalid)) => Ok(Admission::Observe),
+            (_, Err(error)) => Err(error),
+        }
+    }
 }
 
 /// Configure the shared tracker budget and report its capacity at startup.

@@ -256,17 +256,19 @@ pub(crate) mod tests {
     use torrust_tracker_events::sender::SendError;
     use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
     use torrust_tracker_test_helpers::configuration;
+    use torrust_tracker_udp_core::connection_cookie::{self, BURST};
     use torrust_tracker_udp_core::event::bus::EventBus;
     use torrust_tracker_udp_core::event::sender::Broadcaster;
     use torrust_tracker_udp_core::services::announce::AnnounceService;
     use torrust_tracker_udp_core::services::scrape::ScrapeService;
-    use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, connection_cookie, event as core_event};
+    use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, event as core_event};
     use torrust_tracker_udp_protocol::{
         ConnectRequest, ConnectionId, ErrorResponse, InfoHash, Request, Response, ScrapeRequest, TransactionId,
     };
     use zerocopy::byteorder::network_endian::{I32, I64};
 
     use crate::event::UdpRequestKind;
+    use crate::handlers::announce::tests::announce_request::AnnounceRequestBuilder;
     use crate::handlers::{handle_packet, handle_request};
     use crate::testing::environment::EnvContainer;
     use crate::{RawRequest, event as server_event};
@@ -646,18 +648,31 @@ pub(crate) mod tests {
         }
     }
 
+    #[derive(Clone, Copy)]
+    enum BudgetAction {
+        Connect,
+        Announce,
+        Scrape,
+    }
+
     #[tokio::test]
     async fn it_should_drop_an_over_budget_connect_without_sending_a_client_error() {
-        assert_local_drop(None).await;
+        assert_local_drop(BudgetAction::Connect, ConnectionIdValidationPolicy::Strict).await;
     }
 
     #[tokio::test]
     async fn it_should_drop_an_over_budget_scrape_under_both_validation_policies() {
-        assert_local_drop(Some(ConnectionIdValidationPolicy::Strict)).await;
-        assert_local_drop(Some(ConnectionIdValidationPolicy::Disabled)).await;
+        assert_local_drop(BudgetAction::Scrape, ConnectionIdValidationPolicy::Strict).await;
+        assert_local_drop(BudgetAction::Scrape, ConnectionIdValidationPolicy::Disabled).await;
     }
 
-    async fn assert_local_drop(scrape_policy: Option<ConnectionIdValidationPolicy>) {
+    #[tokio::test]
+    async fn it_should_drop_an_over_budget_announce_under_both_validation_policies() {
+        assert_local_drop(BudgetAction::Announce, ConnectionIdValidationPolicy::Strict).await;
+        assert_local_drop(BudgetAction::Announce, ConnectionIdValidationPolicy::Disabled).await;
+    }
+
+    async fn assert_local_drop(action: BudgetAction, policy: ConnectionIdValidationPolicy) {
         let mut environment = environment_with_lifetime(configuration::ephemeral(), CookieLifetime::MAX.into()).await;
         let (sent, mut events) = mpsc::unbounded_channel();
         let mut observer = MockUdpServerStatsEventSender::new();
@@ -670,27 +685,29 @@ pub(crate) mod tests {
             .stats_event_sender = Some(Arc::new(observer));
         let binding = ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("valid binding");
         let transaction_id = TransactionId(I32::new(42));
-        let request = if scrape_policy.is_some() {
-            let connection_id = environment
-                .udp_tracker_core_container
-                .connect_service
-                .handle_connect(sample_ipv4_remote_addr(), binding.clone())
-                .await
-                .expect("issue a valid ID");
-            Request::Scrape(ScrapeRequest {
+        let connection_id = environment
+            .udp_tracker_core_container
+            .connect_service
+            .handle_connect(sample_ipv4_remote_addr(), binding.clone())
+            .await
+            .expect("issue a valid ID");
+        let request = match action {
+            BudgetAction::Connect => Request::Connect(ConnectRequest { transaction_id }),
+            BudgetAction::Announce => {
+                Request::Announce(AnnounceRequestBuilder::default().with_connection_id(connection_id).into())
+            }
+            BudgetAction::Scrape => Request::Scrape(ScrapeRequest {
                 connection_id,
                 transaction_id,
                 info_hashes: vec![InfoHash([0; 20])],
-            })
-        } else {
-            Request::Connect(ConnectRequest { transaction_id })
+            }),
         };
         let mut payload = Vec::new();
         request.write_bytes(&mut payload).expect("serialize request");
 
         // One hundred operations per second at this ceiling. Drain the initial burst
         // through the real packet path and stop at the first local drop.
-        for _ in 0..2_048 {
+        for accepted in 0..2_048_u64 {
             let response = handle_packet(
                 RawRequest {
                     payload: payload.clone(),
@@ -699,20 +716,25 @@ pub(crate) mod tests {
                 environment.udp_tracker_core_container.clone(),
                 environment.udp_tracker_server_container.clone(),
                 binding.clone(),
-                scrape_policy.unwrap_or_default(),
+                policy,
             )
             .await;
 
             let event = events.try_recv().expect("one admission event per packet");
             let Some((packet, _)) = response else {
+                // Setup consumed one token to obtain a valid ID. A second
+                // validation in the handler would exhaust the budget too soon.
+                assert!(accepted + 1 >= BURST);
                 assert!(matches!(event, server_event::Event::UdpRequestDiscarded { .. }));
                 assert!(events.try_recv().is_err(), "a local drop must not also report a client error");
                 return;
             };
             assert!(matches!(event, server_event::Event::UdpRequestAccepted { .. }));
             assert!(matches!(
-                (scrape_policy, packet),
-                (Some(_), Response::Scrape(_)) | (None, Response::Connect(_))
+                (action, packet),
+                (BudgetAction::Connect, Response::Connect(_))
+                    | (BudgetAction::Announce, Response::AnnounceIpv4(_))
+                    | (BudgetAction::Scrape, Response::Scrape(_))
             ));
         }
         panic!("the shared burst should have been exhausted");
