@@ -46,8 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-`greptile-apps[bot]` submitted no review. It has one conversation comment, which it edits for each new head, and that comment has
-no finding.
+`greptile-apps[bot]` has one conversation comment, which it edits for each new head. Its first submitted review is 6572666268 (F9).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -59,6 +58,8 @@ no finding.
 | F6 | review-finding:pr-3458-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F7 | review-finding:pr-3458-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F8 | review-finding:pr-3458-f8 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3458-f9 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3458-f10 | coderabbitai[bot] | Minor | testing | RE_RAISE_OF:F9 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -166,6 +167,32 @@ no finding.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#issuecomment-8250328731>
 
+### F9 - A global Git hook breaks the empty commit test
+
+- PR number: 3458
+- Source review ID: 6572666268
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5107943383>
+- Concern: The test added for F8 makes a commit without disabling hooks. If the global Git configuration of a developer sets `core.hooksPath` and its pre-commit hook rejects the commit, Git does not print the text that the test looks for. Greptile marks the finding as P1; the severity here is inferred, because only this test is affected, and only on a machine with such a hook.
+- Solution: The commit has `-c core.hooksPath=/dev/null`, like the other fixture commits.
+- Current-tree verification: With a global Git configuration whose `core.hooksPath` has a pre-commit hook that rejects every commit, the test failed before the change. After it, `cargo test -p clippy-allow-reasons --test cli` passes with that configuration and without it.
+- Resolution reference: `test(dev-tools): [#2972] keep global git hooks out of the empty commit test`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5107990613>
+
+### F10 - The empty commit test does not disable hooks
+
+- PR number: 3458
+- Source review ID: 6572677317
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5107952703>
+- Concern: The same concern as F9, about the same line.
+- Solution: The change of F9.
+- Current-tree verification: With a global Git configuration whose `core.hooksPath` has a pre-commit hook that rejects every commit, the test failed before the change. After it, `cargo test -p clippy-allow-reasons --test cli` passes with that configuration and without it.
+- Resolution reference: `test(dev-tools): [#2972] keep global git hooks out of the empty commit test`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3458#discussion_r5107990930>
+
 ## Processing Log
 
 - 2026-12-30 19:02 UTC - Read review 6565023205 of `coderabbitai[bot]`: one inline finding (F1).
@@ -174,6 +201,8 @@ no finding.
 - 2026-12-30 19:12 UTC - After pushing the fix, replied to F2 and resolved its thread. No thread of the pull request is open.
 - 2026-12-31 09:31 UTC - Read review 6572575181 of `da2ce7`, an approval with two inline findings (F3, F4) and four findings in its body (F5 to F8). None blocks. The maintainer asked for the fixes in the session.
 - 2026-12-31 09:38 UTC - After pushing the fixes, replied to F3 and F4 and resolved their threads, and answered F5 to F8 in one conversation comment. No thread of the pull request is open.
+- 2026-12-31 09:43 UTC - Read review 6572666268 of `greptile-apps[bot]` and review 6572677317 of `coderabbitai[bot]`: one inline finding each (F9, F10), about the same line. The F8 change of round 3 introduced the problem.
+- 2026-12-31 09:47 UTC - After pushing the fix, replied to F9 and F10 and resolved their threads. No thread of the pull request is open.
 
 ## Completion Rules
 
