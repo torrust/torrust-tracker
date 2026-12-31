@@ -121,12 +121,30 @@ specification.
 | D1  | Standalone issue or sub-issue                    | Standalone. It is a configuration design change, not an abuse case, and its former parent EPIC #1978 is closed. EPIC #2411 names it as a dependency of its sub-issue for case A10.                                                              | A sub-issue of EPIC #2411.                                                                                                                                      |
 | D2  | The section `[udp_tracker_server]`               | Removed, with the struct `UdpTrackerServer`, because it has no key left.                                                                                                                                                                      | Keep an empty section for a later server-wide setting.                                                                                                          |
 | D3  | A file that still has the global key             | Rejected by the standard unknown-field check. With D2 the error names the section `udp_tracker_server`. The migration guide says where the key goes. The v3 schema is not in any release, so only users of `develop` have this key.            | A custom error that names the key and its new place: more code for a schema nobody has in a release. Accept the old key for one release: against D4 of #3295. |
-| D4  | Environment override of the option               | The override of this option alone is lost, and recorded as a known cost in the ADR and the migration guide. An environment variable cannot set a key of one list item. It can still replace the whole list (`TORRUST_TRACKER_CONFIG_OVERRIDE_UDP_TRACKERS` with an inline list of tables), which then replaces every key of every UDP listener. An operator who needs `disabled` sets it in the TOML, which can come from `TORRUST_TRACKER_CONFIG_TOML`.       | A global default with a per-listener override: two places for one setting. Indexed overrides for list items: a separate, larger issue.                         |
+| D4  | Environment override of the option               | Lost, and recorded as a known cost in the ADR and the migration guide. An environment variable cannot set a key of a list item. An operator who needs `disabled` sets it in the TOML, which can come from `TORRUST_TRACKER_CONFIG_TOML`.       | A global default with a per-listener override: two places for one setting. Indexed overrides for list items: a separate, larger issue.                         |
 | D5  | Scope of the ADR                                 | The rule, and a table with a verdict for each setting that is global today. The ADR moves none of the other settings; each move is its own issue.                                                                                             | The rule only.                                                                                                                                                  |
-| D6  | Place of the ADR, and the shared-services ADR    | A root ADR in `docs/adrs/`. The shared-services ADR gets `Status: Partly superseded by`, which names the parts that the new ADR replaces: the part "Consequences for per-listener configuration", and the first "Negative" consequence, which repeats the same rule (per-listener policies that interact with shared services must be global).                                                                                  | A package ADR in `packages/configuration/`: the rule also binds `src/` and the server packages.                                                                 |
+| D6  | Place of the ADR, and the shared-services ADR    | A root ADR in `docs/adrs/`. The shared-services ADR gets `Status: Partly superseded by`, which names its part "Consequences for per-listener configuration".                                                                                  | A package ADR in `packages/configuration/`: the rule also binds `src/` and the server packages.                                                                 |
 | D7  | Default value, issue type and place of the enum  | The default stays `strict`. The issue type is `Task`. The enum `ConnectionIdValidationPolicy` moves to `udp_tracker.rs` with the field.                                                                                                       | None.                                                                                                                                                           |
 
 It is a breaking configuration change. The maintainer wants it before the 4.0.0 release.
+
+#### Additions after the answers
+
+The table has the answers as the maintainer gave them on 2026-12-30. The points below were added
+on 2026-12-31 by the author of this specification, from the review 6572511147 of PR #3453 by
+`da2ce7`. They are not answers of the maintainer, and he has not confirmed them in a session.
+
+- **To D4, a fact.** Only the override of the option alone is lost. An environment variable can
+  still replace the whole list (`TORRUST_TRACKER_CONFIG_OVERRIDE_UDP_TRACKERS` with an inline list
+  of tables), which then replaces every key of every UDP listener. The decision is the same: the
+  option loses its own override, and that is a known cost.
+- **To D6, a consequence.** The status line names two replaced parts, not one: the part
+  "Consequences for per-listener configuration", and the first "Negative" consequence of the
+  shared-services ADR, which repeats the same rule (per-listener policies that interact with
+  shared services must be global). A partly superseded ADR has to name what is replaced.
+- **To D5, two proposals.** The verdict `Global` for the two drain budgets, and the relation of
+  the new rule to the placement rule of the architecture document, both in
+  [The rule for the ADR](#the-rule-for-the-adr).
 
 ### Order with other work
 
