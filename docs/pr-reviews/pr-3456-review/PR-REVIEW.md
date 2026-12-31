@@ -46,6 +46,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
+The line numbers in the `Current-tree verification` fields are historical: each one is the line when
+the finding was answered, and later commits move the text. To find a fix now, search for its text or
+read the commit that the `Resolution reference` names.
+
 | Finding ID | Review finding reference   | Reviewer           | Severity         | Category      | Relationship | Disposition | Thread state |
 | ---------- | -------------------------- | ------------------ | ---------------- | ------------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3456-f1 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
