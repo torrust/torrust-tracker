@@ -67,6 +67,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F17 | review-finding:pr-3456-f17 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F18 | review-finding:pr-3456-f18 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F19 | review-finding:pr-3456-f19 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F20 | review-finding:pr-3456-f20 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3456-f21 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -317,6 +319,32 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8250621961>
 
+### F20 - G5 also selects EPIC specifications, which have no section
+
+- PR number: 3456
+- Source review ID: 6572783018
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108037892>
+- Concern: G5 rejects any archived specification without a "Release notes" section, and subissue 4 adds that section only to the issue template, so an EPIC that follows its template would fail. The reviewer marked it `P2`; the severity here is inferred from that mark.
+- Solution: G5 now names issue specifications only, and the text below the table says that G4 and G5 do not read EPIC specifications, because their subissues carry the notes.
+- Current-tree verification: I read the changed text at line 215, line 221 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] limit the release-note archive check to issue specifications
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108133462>
+
+### F21 - The changelog example promises every change with a release note
+
+- PR number: 3456
+- Source review ID: 6572783018
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108037901>
+- Concern: The changelog row filters by type and still says that every change with a release note is listed. A raise of the MSRV in a dependency update titled `chore:` needs a note and is not listed. The reviewer marked it `P2`; the severity here is inferred from that mark.
+- Solution: The example now says that a change with a release note is listed only when its type is listed or it is breaking, and the note on D1 names the raise of the MSRV.
+- Current-tree verification: I read the changed text at line 86, line 163 of `docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md`.
+- Resolution reference: docs(issues): [#3455] align the changelog example with the filter by type
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3456#discussion_r5108134015>
+
 ## Processing Log
 
 - 2026-12-30 18:07 UTC - Review 6564362331 by `greptile-apps[bot]` on the commit `docs(issues): add issue specification for #3455`: one inline finding (F1). Its conversation comment <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8230037760> repeats F1 and holds no other request.
@@ -329,6 +357,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-31 09:52 UTC - Posted the first of the ten replies on the threads of F2 to F11, after the fixes were pushed. The `ACK` comments of `da2ce7` and `josecelano` name the head before that push, so they are stale.
 - 2026-12-31 09:52 UTC - Answered F12 to F19 in one conversation comment, <https://github.com/torrust/torrust-tracker/pull/3456#issuecomment-8250621961>.
 - 2026-12-31 09:53 UTC - Recorded F2 to F19. The ten threads were resolved as the pull request author after the replies, and a GraphQL read after that shows no unresolved thread.
+- 2026-12-31 09:54 UTC - Review 6572783018 by `greptile-apps[bot]` on the commit `docs(issues): [#3455] log the changes made after the review of da2ce7`: two inline findings (F20 and F21), both about text that the fixes of F2, F5 and F8 introduced.
+- 2026-12-31 10:03 UTC - Committed the second of the two fixes, for F21.
+- 2026-12-31 10:06 UTC - Replied to F20 and F21 on their threads, after the fixes were pushed, and resolved both threads as the pull request author.
 
 ## Completion Rules
 
