@@ -78,6 +78,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F22 | review-finding:pr-3454-f22 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F23 | review-finding:pr-3454-f23 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F24 | review-finding:pr-3454-f24 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F25 | review-finding:pr-3454-f25 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | SUPERSEDED |
 
 ## Finding Details
 
@@ -393,6 +394,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>
 
+### F25 - The audit does not record the second da2ce7 review
+
+- PR number: 3454
+- Source review ID: 6573352547
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3454#discussion_r5108508062>
+- Concern: The specification records changes made after the second review by `da2ce7`, but this audit stops at F17 and does not identify that review. The reviewer asks for a tracking row and a detail entry for each of its findings.
+- Solution: No change in answer to this finding. The review read the head that held the fixes of that review. This record is pushed after the fixes, because it cites the replies, and the commit that adds F18 to F24 was pushed after the reviewed head. The reviewer marked its comment as addressed by that commit.
+- Current-tree verification: The findings table and the detail entries of this record have F18 to F24, all with source review `6573198938`.
+- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3454#discussion_r5108515574>
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3454#discussion_r5108515574>
+
 ## Processing Log
 
 - 2026-12-30 18:04 UTC - Started audit. Reviews on the pull request so far: `6564260164` by `claude[bot]`, a notice that automated review is disabled for a pull request from a fork, with no finding and no row; `6564286314` by `greptile-apps[bot]`, with one inline finding (F1). CodeRabbit shows a review in progress.
@@ -405,6 +419,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-31 10:08 UTC - F17 fixed in one commit and pushed; replied on its thread at 10:08 and resolved it. A GraphQL read of the review threads after that showed ten threads, all resolved.
 - 2026-12-31 10:41 UTC - Review `6573198938` by `da2ce7`, state `APPROVED`, at the head that holds this record with F17: one inline finding (F18) and six in the review body with no thread (F19 to F24). `da2ce7` commented an `ACK` of that head at 10:41.
 - 2026-12-31 10:54 UTC - F18 to F24 fixed in seven commits, made between 10:44 and 10:49, with an eighth for the progress log of the specification, and pushed, which makes that `ACK` stale. Replied on the thread of F18 at 10:53, posted one conversation comment for F19 to F24 (<https://github.com/torrust/torrust-tracker/pull/3454#issuecomment-8251945320>), and resolved the thread. A GraphQL read of the review threads after that showed eleven threads, all resolved.
+- 2026-12-31 10:58 UTC - Review `6573352547` by `coderabbitai[bot]`, submitted at 10:57 at the head that held the fixes of F18 to F24 and not yet their rows in this record: one inline finding (F25), which asks for those rows. They were committed at 10:54 and pushed after the reviewed head. Replied on the thread at 10:58; the reviewer had already resolved it.
 
 ## Completion Rules
 
