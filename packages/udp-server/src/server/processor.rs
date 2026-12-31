@@ -14,7 +14,6 @@ use tracing::{Level, instrument};
 use super::bound_socket::BoundSocket;
 use crate::container::UdpTrackerServerContainer;
 use crate::event::{self, Event, UdpRequestKind};
-use crate::handlers::CookieTimeValues;
 use crate::{RawRequest, handlers};
 
 /// Why a request processor could not deliver its response.
@@ -34,7 +33,6 @@ pub struct Processor {
     socket: Arc<BoundSocket>,
     udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
     udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
-    cookie_lifetime: f64,
     server_service_binding: ServiceBinding,
     connection_id_validation: ConnectionIdValidationPolicy,
 }
@@ -44,7 +42,6 @@ impl Processor {
         socket: Arc<BoundSocket>,
         udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
         udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
-        cookie_lifetime: f64,
         connection_id_validation: ConnectionIdValidationPolicy,
     ) -> Self {
         // BoundSocket guarantees a non-zero port by construction, so
@@ -55,7 +52,6 @@ impl Processor {
             socket,
             udp_tracker_core_container,
             udp_tracker_server_container,
-            cookie_lifetime,
             server_service_binding,
             connection_id_validation,
         }
@@ -104,15 +100,17 @@ impl Processor {
 
         let start_time = Instant::now();
 
-        let (response, opt_req_kind) = handlers::handle_packet(
+        let Some((response, opt_req_kind)) = handlers::handle_packet(
             request,
             self.udp_tracker_core_container.clone(),
             self.udp_tracker_server_container.clone(),
             self.server_service_binding.clone(),
-            CookieTimeValues::new(self.cookie_lifetime),
             self.connection_id_validation,
         )
-        .await;
+        .await
+        else {
+            return Ok(());
+        };
 
         let elapsed_time = start_time.elapsed();
 
@@ -293,7 +291,6 @@ mod tests {
             socket,
             container.udp_tracker_core_container.clone(),
             container.udp_tracker_server_container.clone(),
-            udp_tracker_config.cookie_lifetime.as_secs_f64(),
             ConnectionIdValidationPolicy::Strict,
         );
 

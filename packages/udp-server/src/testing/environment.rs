@@ -125,7 +125,6 @@ impl Environment<Stopped> {
         let server_token = CancellationToken::new();
         let listeners_token = CancellationToken::new();
         let bind_to = self.state.server.state.spawner.bind_to;
-        let cookie_lifetime = self.container.udp_tracker_core_container.udp_tracker_config.cookie_lifetime;
 
         // Subscribe before the server can publish, but spawn the listeners only after a successful start,
         // so a failed start leaves no detached task behind.
@@ -141,7 +140,6 @@ impl Environment<Stopped> {
                 self.container.udp_tracker_server_container.clone(),
                 self.registar.give_form(),
                 RuntimeServiceMetadata::new(ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0)),
-                cookie_lifetime,
                 self.connection_id_validation,
                 Shutdown::default().udp_request_drain(),
                 server_token.clone(),

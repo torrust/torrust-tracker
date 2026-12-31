@@ -1,6 +1,5 @@
 //! UDP tracker error handling.
 use std::net::SocketAddr;
-use std::ops::Range;
 
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_primitives::ConfigurationInstanceId;
@@ -16,10 +15,6 @@ use zerocopy::byteorder::network_endian::I32;
 use crate::error::Error;
 use crate::event::{Event, UdpRequestKind};
 
-#[allow(
-    clippy::too_many_arguments,
-    reason = "error dispatch boundary keeps request, server, event, and response inputs explicit"
-)]
 #[instrument(fields(transaction_id), skip(opt_udp_server_stats_event_sender), ret(level = Level::TRACE))]
 pub async fn handle_error(
     req_kind: Option<UdpRequestKind>,
@@ -29,7 +24,6 @@ pub async fn handle_error(
     public_url: Option<String>,
     request_id: Uuid,
     opt_udp_server_stats_event_sender: &crate::event::sender::Sender,
-    cookie_valid_range: Range<f64>,
     error: &Error,
     opt_transaction_id: Option<TransactionId>,
 ) -> Response {
@@ -192,25 +186,22 @@ mod tests {
         }
     }
 
-    fn expired_cookie() -> ConnectionCookieError {
-        ConnectionCookieError::ValueExpired {
-            expired_value: 1.0,
-            min_value: 2.0,
-        }
+    fn invalid_cookie() -> ConnectionCookieError {
+        ConnectionCookieError::Invalid
     }
 
-    fn announce_failure_with_expired_cookie() -> Error {
+    fn announce_failure_with_invalid_cookie() -> Error {
         Error::AnnounceFailed {
             source: UdpAnnounceError::ConnectionCookieError {
-                source: expired_cookie(),
+                source: invalid_cookie(),
             },
         }
     }
 
-    fn scrape_failure_with_expired_cookie() -> Error {
+    fn scrape_failure_with_invalid_cookie() -> Error {
         Error::ScrapeFailed {
             source: UdpScrapeError::ConnectionCookieError {
-                source: expired_cookie(),
+                source: invalid_cookie(),
             },
         }
     }
@@ -232,7 +223,6 @@ mod tests {
             public_url,
             Uuid::nil(),
             sender,
-            0.0..1.0,
             error,
             transaction_id,
         )
@@ -263,7 +253,7 @@ mod tests {
     async fn it_should_answer_with_the_client_message_and_the_request_transaction_id() {
         // Arrange
         let transaction_id = TransactionId(I32::new(42));
-        let error = scrape_failure_with_expired_cookie();
+        let error = scrape_failure_with_invalid_cookie();
         let expected_response = Response::from(ErrorResponse {
             transaction_id,
             message: "Invalid or expired connection id: send a new connect request".into(),
@@ -279,7 +269,7 @@ mod tests {
     #[tokio::test]
     async fn it_should_answer_with_a_zero_transaction_id_when_the_request_has_no_transaction_id() {
         // Arrange
-        let error = scrape_failure_with_expired_cookie();
+        let error = scrape_failure_with_invalid_cookie();
         let expected_response = Response::from(ErrorResponse {
             transaction_id: TransactionId(I32::new(0)),
             message: "Invalid or expired connection id: send a new connect request".into(),
@@ -314,8 +304,8 @@ mod tests {
     #[test]
     fn it_should_classify_announce_and_scrape_cookie_failures_as_connection_cookie_errors() {
         // Arrange
-        let announce_failure = announce_failure_with_expired_cookie();
-        let scrape_failure = scrape_failure_with_expired_cookie();
+        let announce_failure = announce_failure_with_invalid_cookie();
+        let scrape_failure = scrape_failure_with_invalid_cookie();
 
         // Act
         let announce_is_cookie_error = is_connection_cookie_error(&announce_failure);

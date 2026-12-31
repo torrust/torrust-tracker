@@ -8,7 +8,6 @@
 //! It also sends an [`Event`]
 //! because events are specific for the UDP tracker.
 use std::net::SocketAddr;
-use std::ops::Range;
 use std::sync::Arc;
 
 use torrust_info_hash::InfoHash;
@@ -18,8 +17,7 @@ use torrust_tracker_core::scrape_handler::ScrapeHandler;
 use torrust_tracker_primitives::{ConfigurationInstanceId, ScrapeData};
 use torrust_tracker_udp_protocol::ScrapeRequest;
 
-use crate::connection_cookie::{ConnectionCookieError, check, gen_remote_fingerprint};
-use crate::crypto::cookie_cipher::CookieCipher;
+use crate::connection_cookie::{self, ConnectionCookieError, Listener};
 use crate::event::{ConnectionContext, Event};
 
 /// The `ScrapeService` is responsible for handling the `scrape` requests.
@@ -29,7 +27,7 @@ use crate::event::{ConnectionContext, Event};
 /// - The number of UDP `scrape` requests handled by the UDP tracker.
 pub struct ScrapeService {
     scrape_handler: Arc<ScrapeHandler>,
-    cookie_cipher: Arc<CookieCipher>,
+    connection_ids: Listener,
     opt_udp_stats_event_sender: crate::event::sender::Sender,
     configuration_instance_id: ConfigurationInstanceId,
     public_url: Option<String>,
@@ -41,18 +39,17 @@ impl ScrapeService {
         self.configuration_instance_id
     }
 
-    /// Creates the service. `cookie_cipher` must be the composition root's
-    /// shared key, the one the connect service issues connection IDs with.
+    /// Uses the listener shared with the other UDP actions.
     #[must_use]
     pub fn new(
         scrape_handler: Arc<ScrapeHandler>,
-        cookie_cipher: Arc<CookieCipher>,
+        connection_ids: Listener,
         opt_udp_stats_event_sender: crate::event::sender::Sender,
         configuration_instance_id: ConfigurationInstanceId,
     ) -> Self {
         Self {
             scrape_handler,
-            cookie_cipher,
+            connection_ids,
             opt_udp_stats_event_sender,
             configuration_instance_id,
             public_url: None,
@@ -85,11 +82,10 @@ impl ScrapeService {
         client_socket_addr: SocketAddr,
         server_service_binding: ServiceBinding,
         request: &ScrapeRequest,
-        cookie_valid_range: Range<f64>,
         validate_cookie: bool,
     ) -> Result<ScrapeData, UdpScrapeError> {
         if validate_cookie {
-            self.authenticate(client_socket_addr, request, cookie_valid_range)?;
+            self.authenticate(client_socket_addr, request)?;
         }
 
         let scrape_data = self
@@ -111,19 +107,9 @@ impl ScrapeService {
     /// # Errors
     ///
     /// It returns an error if the connection ID was not issued to this client
-    /// address within `cookie_valid_range`.
-    pub fn authenticate(
-        &self,
-        remote_addr: SocketAddr,
-        request: &ScrapeRequest,
-        cookie_valid_range: Range<f64>,
-    ) -> Result<f64, ConnectionCookieError> {
-        check(
-            &self.cookie_cipher,
-            &request.connection_id,
-            gen_remote_fingerprint(&remote_addr),
-            cookie_valid_range,
-        )
+    /// address within the listener lifetime.
+    pub fn authenticate(&self, remote_addr: SocketAddr, request: &ScrapeRequest) -> Result<(), ConnectionCookieError> {
+        connection_cookie::verify(&self.connection_ids, remote_addr, request.connection_id)
     }
 
     fn convert_from_wire_info_hashes(wire_info_hashes: &[torrust_tracker_udp_protocol::common::InfoHash]) -> Vec<InfoHash> {
@@ -185,7 +171,6 @@ impl From<WhitelistError> for UdpScrapeError {
 mod tests {
     use std::future;
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-    use std::ops::Range;
     use std::sync::Arc;
 
     use mockall::predicate::eq;
@@ -207,16 +192,13 @@ mod tests {
     use torrust_tracker_udp_protocol::{ConnectionId, ScrapeRequest, TransactionId};
 
     use super::{ScrapeService, UdpScrapeError};
-    use crate::connection_cookie::{ConnectionCookieError, gen_remote_fingerprint, make};
-    use crate::crypto::cookie_cipher::CookieCipher;
+    use crate::connection_cookie::{self, ConnectionCookieError};
     use crate::event::{ConnectionContext, Event};
     use crate::services::tests::MockUdpCoreStatsEventSender;
 
     const INSTANCE_ID: ConfigurationInstanceId = ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0);
     const VALIDATE_COOKIE: bool = true;
     const SKIP_COOKIE_VALIDATION: bool = false;
-    const COOKIE_VALID_FROM: f64 = 1_000_000_000.0;
-    const COOKIE_VALID_UNTIL: f64 = 1_000_000_120.0;
     const INFO_HASH: [u8; 20] = [0x11; 20];
     const PUBLIC_URL: &str = "udp://tracker.example.test:6969/announce";
 
@@ -260,7 +242,7 @@ mod tests {
 
             let service = ScrapeService::new(
                 Arc::new(scrape_handler),
-                Arc::new(fixed_test_cipher()),
+                connection_cookie::standalone(std::time::Duration::from_secs(120)),
                 event_sender,
                 INSTANCE_ID,
             );
@@ -281,25 +263,8 @@ mod tests {
         .unwrap()
     }
 
-    fn cookie_valid_range() -> Range<f64> {
-        COOKIE_VALID_FROM..COOKIE_VALID_UNTIL
-    }
-
-    fn fixed_test_cipher() -> CookieCipher {
-        CookieCipher::fixed_for_testing()
-    }
-
-    fn valid_connection_id_for(client: SocketAddr) -> ConnectionId {
-        make(
-            &fixed_test_cipher(),
-            gen_remote_fingerprint(&client),
-            COOKIE_VALID_FROM + 60.0,
-        )
-        .unwrap()
-    }
-
-    fn expired_connection_id_for(client: SocketAddr) -> ConnectionId {
-        make(&fixed_test_cipher(), gen_remote_fingerprint(&client), COOKIE_VALID_FROM - 1.0).unwrap()
+    fn valid_connection_id_for(service: &ScrapeService, client: SocketAddr) -> ConnectionId {
+        connection_cookie::issue(&service.connection_ids, client).expect("issue test ID")
     }
 
     fn scrape_request(connection_id: ConnectionId) -> ScrapeRequest {
@@ -311,10 +276,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn it_should_reject_an_expired_connection_id_when_cookie_validation_is_enabled() {
+    async fn it_should_reject_an_invalid_connection_id_when_cookie_validation_is_enabled() {
         // Arrange
         let fixture = ScrapeServiceFixture::public_tracker();
-        let request = scrape_request(expired_connection_id_for(client_socket_addr()));
+        let request = scrape_request(ConnectionId::new(0));
 
         // Act
         let result = fixture
@@ -323,7 +288,6 @@ mod tests {
                 client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 VALIDATE_COOKIE,
             )
             .await;
@@ -332,16 +296,16 @@ mod tests {
         assert!(matches!(
             result,
             Err(UdpScrapeError::ConnectionCookieError {
-                source: ConnectionCookieError::ValueExpired { .. }
+                source: ConnectionCookieError::Invalid
             })
         ));
     }
 
     #[tokio::test]
-    async fn it_should_accept_an_expired_connection_id_when_cookie_validation_is_skipped() {
+    async fn it_should_accept_an_invalid_connection_id_when_cookie_validation_is_skipped() {
         // Arrange
         let fixture = ScrapeServiceFixture::public_tracker();
-        let request = scrape_request(expired_connection_id_for(client_socket_addr()));
+        let request = scrape_request(ConnectionId::new(0));
 
         // Act
         let result = fixture
@@ -350,7 +314,6 @@ mod tests {
                 client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 SKIP_COOKIE_VALIDATION,
             )
             .await;
@@ -364,7 +327,7 @@ mod tests {
         // Arrange
         let store_that_fails_the_test_if_read = MockTorrentMetricsStore::new();
         let fixture = ScrapeServiceFixture::tracker_with_persisted_downloads_from(store_that_fails_the_test_if_read);
-        let request = scrape_request(expired_connection_id_for(client_socket_addr()));
+        let request = scrape_request(ConnectionId::new(0));
 
         // Act
         let result = fixture
@@ -373,7 +336,6 @@ mod tests {
                 client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 VALIDATE_COOKIE,
             )
             .await;
@@ -390,7 +352,7 @@ mod tests {
             .torrents
             .handle_announcement(&InfoHash::from(INFO_HASH), &PeerBuilder::seeder().build(), None)
             .await;
-        let request = scrape_request(valid_connection_id_for(client_socket_addr()));
+        let request = scrape_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
 
         // Act
         let scrape_data = fixture
@@ -399,7 +361,6 @@ mod tests {
                 client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 VALIDATE_COOKIE,
             )
             .await
@@ -427,7 +388,7 @@ mod tests {
             })))
         });
         let fixture = ScrapeServiceFixture::tracker_with_persisted_downloads_from(failing_store);
-        let request = scrape_request(valid_connection_id_for(client_socket_addr()));
+        let request = scrape_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
 
         // Act
         let result = fixture
@@ -436,7 +397,6 @@ mod tests {
                 client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 VALIDATE_COOKIE,
             )
             .await;
@@ -466,7 +426,7 @@ mod tests {
         let service = ScrapeServiceFixture::public_tracker_publishing_events_to(event_sender)
             .service
             .with_public_url(Some(PUBLIC_URL.to_string()));
-        let request = scrape_request(valid_connection_id_for(client_socket_addr()));
+        let request = scrape_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
 
         // Act
         let result = service
@@ -474,10 +434,10 @@ mod tests {
                 client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 VALIDATE_COOKIE,
             )
-            .await;
+            .await
+            .expect("issue ID");
 
         // Assert: the mock verifies the single expected event when it is dropped.
         assert!(result.is_ok());
@@ -489,7 +449,7 @@ mod tests {
         let mut event_sender = MockUdpCoreStatsEventSender::new();
         event_sender.expect_send().returning(|_| Box::pin(future::ready(Some(Ok(1)))));
         let service = ScrapeServiceFixture::public_tracker_publishing_events_to(event_sender).service;
-        let request = scrape_request(valid_connection_id_for(client_socket_addr()));
+        let request = scrape_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
         let capture = capture_logs_in_scope();
 
         // Act
@@ -498,7 +458,6 @@ mod tests {
                 client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 VALIDATE_COOKIE,
             )
             .await

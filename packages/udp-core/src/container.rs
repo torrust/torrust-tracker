@@ -8,7 +8,7 @@ use torrust_tracker_events::bus::SenderStatus;
 use torrust_tracker_primitives::ConfigurationInstanceId;
 use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
 
-use crate::crypto::cookie_cipher::CookieCipher;
+use crate::connection_cookie::{Listener, standalone};
 use crate::event::bus::EventBus;
 use crate::event::sender::Broadcaster;
 use crate::services::announce::AnnounceService;
@@ -38,7 +38,7 @@ impl UdpTrackerCoreContainer {
     /// # Panics
     ///
     /// Panics if the persistence-required tracker-core container cannot be
-    /// composed from the configured database.
+    /// composed from the configured database or ID service startup fails.
     #[must_use]
     pub async fn initialize(
         core_config: &Arc<Core>,
@@ -68,6 +68,9 @@ impl UdpTrackerCoreContainer {
         )
     }
 
+    /// # Panics
+    ///
+    /// Panics if standalone connection IDs cannot start with this lifetime.
     #[must_use]
     pub fn initialize_from_tracker_core(
         tracker_core_container: &Arc<TrackerCoreContainer>,
@@ -81,6 +84,7 @@ impl UdpTrackerCoreContainer {
         Self::initialize_from_services(
             tracker_core_container,
             &udp_tracker_core_services,
+            standalone(udp_tracker_config.cookie_lifetime.into()),
             udp_tracker_config,
             configuration_instance_id,
         )
@@ -90,6 +94,7 @@ impl UdpTrackerCoreContainer {
     pub fn initialize_from_services(
         tracker_core_container: &Arc<TrackerCoreContainer>,
         udp_tracker_core_services: &Arc<UdpTrackerCoreServices>,
+        connection_ids: Listener,
         udp_tracker_config: &Arc<UdpTracker>,
         configuration_instance_id: ConfigurationInstanceId,
     ) -> Arc<Self> {
@@ -106,7 +111,7 @@ impl UdpTrackerCoreContainer {
             ban_service: udp_tracker_core_services.ban_service.clone(),
             connect_service: Arc::new(
                 ConnectService::new(
-                    udp_tracker_core_services.cookie_cipher.clone(),
+                    connection_ids.clone(),
                     udp_tracker_core_services.stats_event_sender.clone(),
                     configuration_instance_id,
                 )
@@ -116,7 +121,7 @@ impl UdpTrackerCoreContainer {
                 AnnounceService::new(
                     tracker_core_container.announce_handler.clone(),
                     tracker_core_container.whitelist_authorization.clone(),
-                    udp_tracker_core_services.cookie_cipher.clone(),
+                    connection_ids.clone(),
                     udp_tracker_core_services.stats_event_sender.clone(),
                     configuration_instance_id,
                     udp_tracker_config.network.external_ip.map(Into::into),
@@ -126,7 +131,7 @@ impl UdpTrackerCoreContainer {
             scrape_service: Arc::new(
                 ScrapeService::new(
                     tracker_core_container.scrape_handler.clone(),
-                    udp_tracker_core_services.cookie_cipher.clone(),
+                    connection_ids,
                     udp_tracker_core_services.stats_event_sender.clone(),
                     configuration_instance_id,
                 )
@@ -139,18 +144,8 @@ impl UdpTrackerCoreContainer {
 /// The UDP tracker core services shared by every UDP tracker instance built
 /// from them.
 ///
-/// The connection-cookie key stays inside this crate: code that holds these
-/// services, such as the application container, cannot read it.
-///
-/// ```rust,compile_fail,E0616
-/// use torrust_tracker_udp_core::container::UdpTrackerCoreServices;
-///
-/// fn key_of(services: &UdpTrackerCoreServices) {
-///     let _key = services.cookie_cipher.clone();
-/// }
-/// ```
-///
-/// The other services are public:
+/// Each listener receives a handle to the process-wide connection ID service.
+/// Shared statistics and the ban service are public:
 ///
 /// ```rust
 /// use torrust_tracker_udp_core::container::UdpTrackerCoreServices;
@@ -160,10 +155,6 @@ impl UdpTrackerCoreContainer {
 /// }
 /// ```
 pub struct UdpTrackerCoreServices {
-    /// The connection-cookie key. It is created here, once per set of
-    /// services, so every connect, announce, and scrape service built from
-    /// these services issues and accepts the same connection IDs.
-    pub(crate) cookie_cipher: Arc<CookieCipher>,
     pub event_bus: Arc<event::bus::EventBus>,
     pub stats_event_sender: crate::event::sender::Sender,
     pub stats_repository: Arc<statistics::repository::Repository>,
@@ -189,7 +180,6 @@ impl UdpTrackerCoreServices {
         let udp_core_stats_event_sender = event_bus.sender();
         let ban_service = Arc::new(RwLock::new(BanService::new(max_connection_id_errors_per_ip)));
         Arc::new(Self {
-            cookie_cipher: Arc::new(CookieCipher::random()),
             event_bus,
             stats_event_sender: udp_core_stats_event_sender,
             stats_repository: udp_core_stats_repository,
@@ -200,12 +190,10 @@ impl UdpTrackerCoreServices {
 
 #[cfg(test)]
 mod tests {
-    //! A connection ID is only accepted by a service that holds the key it was
-    //! issued with, so every service built by one container must share one key.
+    //! All actions share process state while each listener selects its own acceptance window.
 
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::num::NonZeroU16;
-    use std::ops::Range;
     use std::sync::Arc;
 
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
@@ -220,11 +208,9 @@ mod tests {
 
     use super::{UdpTrackerCoreContainer, UdpTrackerCoreServices};
 
-    const ISSUE_TIME: f64 = 1_000_000_000_f64;
     const MAX_CONNECTION_ID_ERRORS_PER_IP: u32 = 10;
     const INSTANCE_ID: ConfigurationInstanceId = ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0);
 
-    /// A container built the way a standalone UDP tracker builds it: public
     /// tracker, no database.
     async fn standalone_udp_tracker_core_container() -> Arc<UdpTrackerCoreContainer> {
         udp_tracker_core_container_with(UdpTracker::default(), MAX_CONNECTION_ID_ERRORS_PER_IP, INSTANCE_ID).await
@@ -260,10 +246,6 @@ mod tests {
         .expect("a UDP service binding on a non-zero port")
     }
 
-    fn valid_range() -> Range<f64> {
-        (ISSUE_TIME - 120.0)..(ISSUE_TIME + 120.0)
-    }
-
     fn announce_request_with(connection_id: ConnectionId) -> AnnounceRequest {
         AnnounceRequest {
             connection_id,
@@ -296,19 +278,20 @@ mod tests {
         let container = standalone_udp_tracker_core_container().await;
         let connection_id = container
             .connect_service
-            .handle_connect(client_socket_addr(), server_service_binding(), ISSUE_TIME)
-            .await;
+            .handle_connect(client_socket_addr(), server_service_binding())
+            .await
+            .expect("issue connection ID");
 
         // Act
         let result =
             container
                 .announce_service
-                .authenticate(client_socket_addr(), &announce_request_with(connection_id), valid_range());
+                .authenticate(client_socket_addr(), &announce_request_with(connection_id));
 
         // Assert
         assert_eq!(
             result,
-            Ok(ISSUE_TIME),
+            Ok(()),
             "the announce service rejected a connection ID issued by the same container's connect service"
         );
     }
@@ -319,19 +302,20 @@ mod tests {
         let container = standalone_udp_tracker_core_container().await;
         let connection_id = container
             .connect_service
-            .handle_connect(client_socket_addr(), server_service_binding(), ISSUE_TIME)
-            .await;
+            .handle_connect(client_socket_addr(), server_service_binding())
+            .await
+            .expect("issue connection ID");
 
         // Act
         let result =
             container
                 .scrape_service
-                .authenticate(client_socket_addr(), &scrape_request_with(connection_id), valid_range());
+                .authenticate(client_socket_addr(), &scrape_request_with(connection_id));
 
         // Assert
         assert_eq!(
             result,
-            Ok(ISSUE_TIME),
+            Ok(()),
             "the scrape service rejected a connection ID issued by the same container's connect service"
         );
     }
@@ -408,8 +392,9 @@ mod tests {
         let container = udp_tracker_core_container_with(udp_tracker_config, MAX_CONNECTION_ID_ERRORS_PER_IP, INSTANCE_ID).await;
         let connection_id = container
             .connect_service
-            .handle_connect(loopback_client_socket_addr(), server_service_binding(), ISSUE_TIME)
-            .await;
+            .handle_connect(loopback_client_socket_addr(), server_service_binding())
+            .await
+            .expect("issue connection ID");
         let request = announce_request_with(connection_id);
 
         // Act
@@ -419,7 +404,6 @@ mod tests {
                 loopback_client_socket_addr(),
                 server_service_binding(),
                 &request,
-                valid_range(),
                 true,
             )
             .await
@@ -446,33 +430,43 @@ mod tests {
         let tracker_core_container = standalone_udp_tracker_core_container().await.tracker_core_container.clone();
         let services = UdpTrackerCoreServices::initialize_from(&tracker_core_container, MAX_CONNECTION_ID_ERRORS_PER_IP);
         let udp_tracker_config = Arc::new(UdpTracker::default());
+        let second_config = Arc::new(UdpTracker {
+            cookie_lifetime: std::time::Duration::from_secs(30).try_into().expect("valid shorter lifetime"),
+            ..UdpTracker::default()
+        });
+        let ceiling = udp_tracker_config.cookie_lifetime.into();
+        let policy = crate::connection_cookie::Config::new(std::time::Duration::from_secs(1), ceiling).expect("valid policy");
+        let ids = crate::connection_cookie::ConnectionIds::new(policy).expect("start ID service");
         let first = UdpTrackerCoreContainer::initialize_from_services(
             &tracker_core_container,
             &services,
+            ids.listener(ceiling).expect("default window"),
             &udp_tracker_config,
             ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
         );
         let second = UdpTrackerCoreContainer::initialize_from_services(
             &tracker_core_container,
             &services,
-            &udp_tracker_config,
+            ids.listener(second_config.cookie_lifetime.into()).expect("shorter window"),
+            &second_config,
             ConfigurationInstanceId::new(ServiceRole::UdpTracker, 1),
         );
         let connection_id = first
             .connect_service
-            .handle_connect(client_socket_addr(), server_service_binding(), ISSUE_TIME)
-            .await;
+            .handle_connect(client_socket_addr(), server_service_binding())
+            .await
+            .expect("issue connection ID");
 
         // Act
         let result =
             second
                 .announce_service
-                .authenticate(client_socket_addr(), &announce_request_with(connection_id), valid_range());
+                .authenticate(client_socket_addr(), &announce_request_with(connection_id));
 
         // Assert
         assert_eq!(
             result,
-            Ok(ISSUE_TIME),
+            Ok(()),
             "a container rejected a connection ID issued by another container built from the same services"
         );
     }

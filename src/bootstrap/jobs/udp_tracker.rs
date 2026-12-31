@@ -60,7 +60,6 @@ pub async fn start_job(
     request_drain_deadline: Duration,
 ) -> Result<impl Future<Output = ComponentResult> + Send + 'static, Error> {
     let bind_to = udp_tracker_core_container.udp_tracker_config.bind_address;
-    let cookie_lifetime = udp_tracker_core_container.udp_tracker_config.cookie_lifetime;
 
     tracing::info!(
         bind_address = %bind_to,
@@ -74,7 +73,6 @@ pub async fn start_job(
             udp_tracker_server_container,
             form,
             metadata,
-            cookie_lifetime,
             connection_id_validation,
             request_drain_deadline,
             cancellation_token,

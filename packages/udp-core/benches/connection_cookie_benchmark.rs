@@ -5,40 +5,28 @@
 
 use std::hint::black_box;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-use std::ops::Range;
 use std::time::Duration;
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use torrust_tracker_udp_core::connection_cookie::{check, gen_remote_fingerprint, make};
-use torrust_tracker_udp_core::crypto::cookie_cipher::CookieCipher;
-
-const ISSUE_AT: f64 = 1_000_000_000_f64;
-
-fn client_fingerprint() -> u64 {
-    gen_remote_fingerprint(&SocketAddr::new(IpAddr::V4(Ipv4Addr::new(198, 51, 100, 7)), 6881))
-}
-
-fn valid_range() -> Range<f64> {
-    (ISSUE_AT - 120.0)..(ISSUE_AT + 120.0)
-}
+use torrust_tracker_udp_core::connection_cookie;
 
 fn bench_connection_cookie(c: &mut Criterion) {
-    let cipher = CookieCipher::random();
-    let fingerprint = client_fingerprint();
-    let cookie = make(&cipher, fingerprint, ISSUE_AT).expect("the issue time should be a normal value");
+    let endpoint = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 6881);
+    let listener = connection_cookie::standalone(Duration::from_secs(3));
 
     let mut group = c.benchmark_group("udp_tracker/connection_cookie");
     group.warm_up_time(Duration::from_millis(500));
     group.measurement_time(Duration::from_secs(2));
-
-    group.bench_function("make", |b| {
-        b.iter(|| make(&cipher, black_box(fingerprint), black_box(ISSUE_AT)));
+    group.bench_function("issue", |b| {
+        b.iter(|| connection_cookie::issue(&listener, black_box(endpoint)).expect("issue within budget"));
     });
-
-    group.bench_function("check", |b| {
-        b.iter(|| check(&cipher, black_box(&cookie), black_box(fingerprint), valid_range()));
+    group.bench_function("verify", |b| {
+        b.iter_batched(
+            || connection_cookie::issue(&listener, endpoint).expect("issue benchmark ID"),
+            |id| connection_cookie::verify(&listener, black_box(endpoint), black_box(id)).expect("verify within budget"),
+            criterion::BatchSize::SmallInput,
+        );
     });
-
     group.finish();
 }
 

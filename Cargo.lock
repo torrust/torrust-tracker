@@ -5583,14 +5583,11 @@ dependencies = [
 name = "torrust-tracker-udp-core"
 version = "0.1.0"
 dependencies = [
- "blowfish",
- "cipher",
  "criterion",
  "futures",
  "mockall",
  "quickcheck",
  "quickcheck_macros",
- "rand 0.10.5",
  "rstest",
  "serde",
  "thiserror 2.0.27",
@@ -5606,10 +5603,9 @@ dependencies = [
  "torrust-tracker-primitives",
  "torrust-tracker-swarm-coordination-registry",
  "torrust-tracker-test-helpers",
+ "torrust-tracker-udp-connection-id",
  "torrust-tracker-udp-protocol",
  "tracing",
- "zerocopy",
- "zeroize",
 ]
 
 [[package]]

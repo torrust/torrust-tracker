@@ -3,7 +3,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use torrust_clock::clock::Time as _;
 use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
 use torrust_peer_id::PeerId;
 use torrust_tracker_core::scrape_handler::ScrapeHandler;
@@ -15,8 +14,7 @@ use torrust_tracker_primitives::peer::fixture::PeerBuilder;
 use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
 use torrust_tracker_test_helpers::configuration;
 use torrust_tracker_udp_core::ConnectionIdValidationPolicy;
-use torrust_tracker_udp_core::connection_cookie::{gen_remote_fingerprint, make};
-use torrust_tracker_udp_core::crypto::cookie_cipher::CookieCipher;
+use torrust_tracker_udp_core::connection_cookie;
 use torrust_tracker_udp_core::event::bus::EventBus;
 use torrust_tracker_udp_core::event::sender::Broadcaster;
 use torrust_tracker_udp_core::services::scrape::ScrapeService;
@@ -25,7 +23,6 @@ use torrust_tracker_udp_server::handlers::CookieValidationContext;
 use torrust_tracker_udp_server::handlers::scrape::handle_scrape;
 
 const SCRAPE_TORRENT_COUNT: u8 = 74;
-const BENCHMARK_COOKIE_VALIDITY_SECS: f64 = 24.0 * 60.0 * 60.0;
 
 struct ScrapeBenchmarkContext {
     scrape_service: Arc<ScrapeService>,
@@ -66,10 +63,9 @@ impl ScrapeBenchmarkContext {
                 .await;
         }
 
-        let cookie_cipher = Arc::new(CookieCipher::random());
-        let issue_time = torrust_clock::clock::Working::now().as_secs_f64();
+        let listener = connection_cookie::standalone(Duration::from_secs(120));
         let request = ScrapeRequest {
-            connection_id: make(&cookie_cipher, gen_remote_fingerprint(&client_socket_addr), issue_time).unwrap(),
+            connection_id: connection_cookie::issue(&listener, client_socket_addr).expect("issue benchmark ID"),
             transaction_id: TransactionId::new(0i32),
             info_hashes: request_info_hashes,
         };
@@ -77,7 +73,7 @@ impl ScrapeBenchmarkContext {
         Self {
             scrape_service: Arc::new(ScrapeService::new(
                 scrape_handler,
-                cookie_cipher,
+                listener,
                 event_bus.sender(),
                 ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
             )),
@@ -85,7 +81,6 @@ impl ScrapeBenchmarkContext {
             server_service_binding,
             request,
             cookie_validation: CookieValidationContext {
-                valid_range: (issue_time - BENCHMARK_COOKIE_VALIDITY_SECS)..(issue_time + BENCHMARK_COOKIE_VALIDITY_SECS),
                 connection_id_validation: ConnectionIdValidationPolicy::Strict,
             },
         }

@@ -11,6 +11,10 @@ use tracing::{Level, instrument};
 use crate::event::{Event, UdpRequestKind};
 
 /// It handles the `Connect` request.
+///
+/// # Errors
+///
+/// Signals a local drop when issuance cannot proceed.
 #[instrument(fields(transaction_id), skip(connect_service, opt_udp_server_stats_event_sender), ret(level = Level::TRACE))]
 pub async fn handle_connect(
     client_socket_addr: SocketAddr,
@@ -18,10 +22,14 @@ pub async fn handle_connect(
     request: &ConnectRequest,
     connect_service: &Arc<ConnectService>,
     opt_udp_server_stats_event_sender: &crate::event::sender::Sender,
-    cookie_issue_time: f64,
-) -> Response {
+) -> Result<Response, super::HandlerError> {
     tracing::Span::current().record("transaction_id", request.transaction_id.0.to_string());
     tracing::trace!("handle connect");
+
+    let connection_id = connect_service
+        .handle_connect(client_socket_addr, server_service_binding.clone())
+        .await
+        .map_err(|_| Box::new((crate::error::Error::ConnectionIdUnavailable, request.transaction_id, UdpRequestKind::Connect)))?;
 
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
@@ -29,7 +37,7 @@ pub async fn handle_connect(
                 context: ConnectionContext::new(
                     connect_service.configuration_instance_id(),
                     client_socket_addr,
-                    server_service_binding.clone(),
+                    server_service_binding,
                 )
                 .with_public_url(connect_service.public_url().map(str::to_string)),
                 kind: UdpRequestKind::Connect,
@@ -37,11 +45,7 @@ pub async fn handle_connect(
             .await;
     }
 
-    let connection_id = connect_service
-        .handle_connect(client_socket_addr, server_service_binding, cookie_issue_time)
-        .await;
-
-    build_response(*request, connection_id)
+    Ok(build_response(*request, connection_id))
 }
 
 fn build_response(request: ConnectRequest, connection_id: ConnectionId) -> Response {
@@ -71,13 +75,13 @@ mod tests {
         use torrust_tracker_udp_core::event::bus::EventBus;
         use torrust_tracker_udp_core::event::sender::Broadcaster;
         use torrust_tracker_udp_core::services::connect::ConnectService;
-        use torrust_tracker_udp_protocol::{ConnectRequest, ConnectResponse, Response, TransactionId};
+        use torrust_tracker_udp_protocol::{ConnectRequest, Response, TransactionId};
 
         use crate::event::{Event, UdpRequestKind};
         use crate::handlers::handle_connect;
         use crate::handlers::tests::{
-            MockUdpCoreStatsEventSender, MockUdpServerStatsEventSender, connection_id_issued_to, sample_ipv4_remote_addr,
-            sample_ipv4_socket_address, sample_ipv6_remote_addr, sample_issue_time, test_cookie_cipher,
+            MockUdpCoreStatsEventSender, MockUdpServerStatsEventSender, sample_ipv4_remote_addr,
+            sample_ipv4_socket_address, sample_ipv6_remote_addr, test_listener,
         };
 
         const UDP_TRACKER_TEST_CONFIGURATION_INSTANCE_ID: ConfigurationInstanceId =
@@ -112,7 +116,7 @@ mod tests {
             };
 
             let connect_service = Arc::new(ConnectService::new(
-                test_cookie_cipher(),
+                test_listener(),
                 udp_core_stats_event_sender,
                 UDP_TRACKER_TEST_CONFIGURATION_INSTANCE_ID,
             ));
@@ -124,18 +128,21 @@ mod tests {
                 &request,
                 &connect_service,
                 &udp_server_stats_event_sender,
-                sample_issue_time(),
             )
-            .await;
+            .await
+            .expect("issue connection ID");
 
             // Assert
-            assert_eq!(
+            assert!(matches!(
                 response,
-                Response::Connect(ConnectResponse {
-                    connection_id: connection_id_issued_to(&sample_ipv4_remote_addr()),
-                    transaction_id: request.transaction_id
-                })
-            );
+                Response::Connect(packet)
+                    if packet.transaction_id == request.transaction_id
+                        && torrust_tracker_udp_core::connection_cookie::verify(
+                            &test_listener(),
+                            client_socket_addr,
+                            packet.connection_id,
+                        ).is_ok()
+            ));
         }
 
         #[tokio::test]
@@ -162,7 +169,7 @@ mod tests {
             };
 
             let connect_service = Arc::new(ConnectService::new(
-                test_cookie_cipher(),
+                test_listener(),
                 udp_core_stats_event_sender,
                 UDP_TRACKER_TEST_CONFIGURATION_INSTANCE_ID,
             ));
@@ -174,18 +181,21 @@ mod tests {
                 &request,
                 &connect_service,
                 &udp_server_stats_event_sender,
-                sample_issue_time(),
             )
-            .await;
+            .await
+            .expect("issue connection ID");
 
             // Assert
-            assert_eq!(
+            assert!(matches!(
                 response,
-                Response::Connect(ConnectResponse {
-                    connection_id: connection_id_issued_to(&sample_ipv6_remote_addr()),
-                    transaction_id: request.transaction_id
-                })
-            );
+                Response::Connect(packet)
+                    if packet.transaction_id == request.transaction_id
+                        && torrust_tracker_udp_core::connection_cookie::verify(
+                            &test_listener(),
+                            client_socket_addr,
+                            packet.connection_id,
+                        ).is_ok()
+            ));
         }
 
         #[tokio::test]
@@ -226,7 +236,7 @@ mod tests {
             let udp_server_stats_event_sender: crate::event::sender::Sender = Some(Arc::new(udp_server_stats_event_sender_mock));
 
             let connect_service = Arc::new(ConnectService::new(
-                test_cookie_cipher(),
+                test_listener(),
                 udp_core_stats_event_sender,
                 UDP_TRACKER_TEST_CONFIGURATION_INSTANCE_ID,
             ));
@@ -238,9 +248,9 @@ mod tests {
                 &sample_connect_request(),
                 &connect_service,
                 &udp_server_stats_event_sender,
-                sample_issue_time(),
             )
-            .await;
+            .await
+            .expect("issue connection ID");
 
             // Assert
         }
@@ -283,7 +293,7 @@ mod tests {
             let udp_server_stats_event_sender: crate::event::sender::Sender = Some(Arc::new(udp_server_stats_event_sender_mock));
 
             let connect_service = Arc::new(ConnectService::new(
-                test_cookie_cipher(),
+                test_listener(),
                 udp_core_stats_event_sender,
                 UDP_TRACKER_TEST_CONFIGURATION_INSTANCE_ID,
             ));
@@ -295,9 +305,9 @@ mod tests {
                 &sample_connect_request(),
                 &connect_service,
                 &udp_server_stats_event_sender,
-                sample_issue_time(),
             )
-            .await;
+            .await
+            .expect("issue connection ID");
 
             // Assert
         }

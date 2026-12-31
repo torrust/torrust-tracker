@@ -19,11 +19,9 @@ workspace = true
 [dependencies]
 torrust-info-hash = "=0.3.0"
 torrust-tracker-core = { version = "0.1.0", path = "../tracker-core" }
+torrust-tracker-udp-connection-id = { version = "0.1.0", path = "../udp-connection-id" }
 torrust-tracker-udp-protocol = { version = "0.1.0", path = "../udp-protocol" }
-blowfish = { version = "0", features = [ "zeroize" ] }
-cipher = "0.5"
 futures = "0"
-rand = "0.10"
 serde = "1.0.219"
 thiserror = "2"
 tokio = { version = "1", features = [ "macros", "net", "rt-multi-thread", "signal", "sync", "time" ] }
@@ -36,8 +34,6 @@ torrust-net-primitives = "0.1.0"
 torrust-tracker-primitives = { version = "3.0.0", path = "../primitives" }
 torrust-tracker-swarm-coordination-registry = { version = "0.1.0", path = "../swarm-coordination-registry" }
 tracing = "0"
-zerocopy = "0.8"
-zeroize = { version = "1.9.1", default-features = false }
 
 [dev-dependencies]
 criterion = { version = "0.8.2", features = [ "async_tokio" ] }

@@ -78,17 +78,12 @@ impl Server<Stopped> {
         ),
         err
     )]
-    #[allow(
-        clippy::too_many_arguments,
-        reason = "mirrors the legacy start inputs plus the injected cancellation token"
-    )]
     pub async fn start_with_cancellation(
         self,
         udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
         udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
         form: ServiceRegistrationForm<RuntimeServiceMetadata>,
         metadata: RuntimeServiceMetadata,
-        cookie_lifetime: Duration,
         connection_id_validation: ConnectionIdValidationPolicy,
         request_drain_deadline: Duration,
         cancellation_token: CancellationToken,
@@ -107,7 +102,6 @@ impl Server<Stopped> {
             udp_tracker_core_container,
             udp_tracker_server_container,
             bound_socket,
-            cookie_lifetime,
             connection_id_validation,
             cancellation_token.clone(),
             request_drain_deadline,

@@ -68,8 +68,11 @@ pub async fn handle_announce(
             ConnectionIdValidationPolicy::Strict => true,
             ConnectionIdValidationPolicy::Disabled => {
                 if let Err(cookie_error) =
-                    announce_service.authenticate(client_socket_addr, request, cookie_validation.valid_range.clone())
+                    announce_service.authenticate(client_socket_addr, request)
                 {
+                    if matches!(cookie_error, torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable) {
+                        return Err(Box::new((crate::error::Error::ConnectionIdUnavailable, request.transaction_id, UdpRequestKind::Announce { announce_request: *request })));
+                    }
                     tracing::debug!(
                         target: UDP_TRACKER_LOG_TARGET,
                         %client_socket_addr,
@@ -102,7 +105,6 @@ pub async fn handle_announce(
                 client_socket_addr,
                 server_service_binding,
                 request,
-                cookie_validation.valid_range,
                 validate_cookie,
             )
             .await
@@ -780,7 +782,7 @@ pub(crate) mod tests {
                 use crate::handlers::handle_announce;
                 use crate::handlers::tests::{
                     TrackerConfigurationBuilder, connection_id_issued_to, initialize_core_tracker_services_with_config,
-                    sample_strict_cookie_validation, test_cookie_cipher,
+                    sample_strict_cookie_validation, test_listener,
                 };
 
                 #[tokio::test]
@@ -862,7 +864,7 @@ pub(crate) mod tests {
                         Arc::new(torrust_tracker_udp_core::services::announce::AnnounceService::new(
                             core_tracker_services.announce_handler.clone(),
                             core_tracker_services.whitelist_authorization.clone(),
-                            test_cookie_cipher(),
+                            test_listener(),
                             None,
                             torrust_tracker_primitives::ConfigurationInstanceId::new(
                                 torrust_tracker_primitives::ServiceRole::UdpTracker,
@@ -933,7 +935,7 @@ pub(crate) mod tests {
                 MockUdpServerStatsEventSender, connection_id_issued_to,
                 initialize_core_tracker_services_for_default_tracker_configuration,
                 initialize_core_tracker_services_for_public_tracker, sample_ipv6_remote_addr, sample_strict_cookie_validation,
-                test_cookie_cipher,
+                test_listener,
             };
 
             #[tokio::test]
@@ -1128,7 +1130,7 @@ pub(crate) mod tests {
                 let announce_service = Arc::new(AnnounceService::new(
                     announce_handler.clone(),
                     whitelist_authorization.clone(),
-                    test_cookie_cipher(),
+                    test_listener(),
                     udp_core_stats_event_sender.clone(),
                     udp_tracker_test_configuration_instance_id,
                     None,
@@ -1235,7 +1237,7 @@ pub(crate) mod tests {
                 use crate::handlers::handle_announce;
                 use crate::handlers::tests::{
                     MockUdpCoreStatsEventSender, MockUdpServerStatsEventSender, TrackerConfigurationBuilder,
-                    connection_id_issued_to, sample_strict_cookie_validation, test_cookie_cipher,
+                    connection_id_issued_to, sample_strict_cookie_validation, test_listener,
                 };
                 use crate::tests::{announce_events_match, sample_peer};
 
@@ -1317,7 +1319,7 @@ pub(crate) mod tests {
                     let announce_service = Arc::new(AnnounceService::new(
                         announce_handler.clone(),
                         whitelist_authorization.clone(),
-                        test_cookie_cipher(),
+                        test_listener(),
                         udp_core_stats_event_sender.clone(),
                         udp_tracker_test_configuration_instance_id,
                         config.udp_trackers.as_ref().expect("UDP tracker configuration")[0]

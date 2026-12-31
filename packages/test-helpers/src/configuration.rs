@@ -1,7 +1,6 @@
 //! Tracker configuration factories for testing.
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 use tempfile::TempDir;
 use torrust_tracker_configuration::v3_0_0::Configuration;
@@ -58,7 +57,7 @@ pub fn ephemeral() -> Configuration {
     let udp_port = 0u16;
     config.udp_trackers = Some(vec![UdpTracker {
         bind_address: SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), udp_port),
-        cookie_lifetime: Duration::from_secs(120),
+        cookie_lifetime: UdpTracker::default().cookie_lifetime,
         tracker_usage_statistics: true,
         network: Network::default(),
         ..UdpTracker::default()

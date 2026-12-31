@@ -35,7 +35,6 @@
 use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
-use std::time::Duration;
 
 #[cfg(unix)]
 use tokio::signal::unix::{SignalKind, signal};
@@ -75,7 +74,7 @@ async fn main() {
 
     let udp_tracker = Arc::new(UdpTracker {
         bind_address: SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
-        cookie_lifetime: Duration::from_secs(120),
+        cookie_lifetime: UdpTracker::default().cookie_lifetime,
         tracker_usage_statistics: false,
         public_url: None,
         network: Network::default(),
@@ -105,7 +104,6 @@ async fn main() {
     let listeners_token = CancellationToken::new();
 
     let bind_to = udp_tracker_core_container.udp_tracker_config.bind_address;
-    let cookie_lifetime = udp_tracker_core_container.udp_tracker_config.cookie_lifetime;
     let registar = Registar::default();
     // Like the application, the listeners filter metrics by the configuration of each instance.
     let metrics_policy: BTreeMap<_, _> = [(instance_id, udp_tracker.tracker_usage_statistics)].into();
@@ -117,7 +115,6 @@ async fn main() {
             udp_tracker_server_container.clone(),
             registar.give_form(),
             service_metadata,
-            cookie_lifetime,
             ConnectionIdValidationPolicy::Strict,
             Shutdown::default().udp_request_drain(),
             server_token.clone(),

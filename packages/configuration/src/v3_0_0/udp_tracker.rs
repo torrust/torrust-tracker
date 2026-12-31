@@ -10,6 +10,49 @@ use serde::{Deserialize, Serialize};
 use crate::v3_0_0::network::Network;
 use crate::v3_0_0::public_url::UdpUrl;
 
+/// Minimum connection ID lifetime for one UDP socket.
+///
+/// The one-second tracker quantum needs a full tick. Reserving 1,024 burst
+/// operations plus one operation per second leaves at most 2^25 - 1,025
+/// seconds for grace, including the final tick.
+#[derive(Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Debug, Clone, Copy)]
+#[serde(try_from = "Duration", into = "Duration")]
+pub struct CookieLifetime(Duration);
+
+impl CookieLifetime {
+    /// Wrap a lifetime that fits the one-second clock and the retirement budget.
+    ///
+    /// # Errors
+    ///
+    /// Returns a correction for lifetimes outside the supported interval.
+    pub fn new(inner: Duration) -> Result<Self, String> {
+        Self::try_from(inner).map_err(str::to_owned)
+    }
+}
+
+impl TryFrom<Duration> for CookieLifetime {
+    type Error = &'static str;
+
+    fn try_from(value: Duration) -> Result<Self, Self::Error> {
+        if !(Duration::from_secs(1)..=Duration::from_secs(33_553_406)).contains(&value) {
+            return Err("set cookie_lifetime between 1 and 33553406 seconds for UDP key retirement");
+        }
+        Ok(Self(value))
+    }
+}
+
+impl From<CookieLifetime> for Duration {
+    fn from(value: CookieLifetime) -> Self {
+        value.0
+    }
+}
+
+impl Default for CookieLifetime {
+    fn default() -> Self {
+        Self(Duration::from_secs(120))
+    }
+}
+
 #[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct UdpTracker {
@@ -20,10 +63,10 @@ pub struct UdpTracker {
     #[serde(default = "UdpTracker::default_bind_address")]
     pub bind_address: SocketAddr,
 
-    /// The lifetime of the server-generated connection cookie, that is passed
-    /// the client as the `ConnectionId`.
-    #[serde(default = "UdpTracker::default_cookie_lifetime")]
-    pub cookie_lifetime: Duration,
+    /// Guaranteed minimum lifetime for endpoint-bound UDP IDs. With a one-second
+    /// quantum, expiry occurs at the start of the tick after the rounded-up window.
+    #[serde(default)]
+    pub cookie_lifetime: CookieLifetime,
 
     /// Whether the tracker should collect statistics about tracker usage.
     #[serde(default = "UdpTracker::default_tracker_usage_statistics")]
@@ -43,7 +86,7 @@ impl Default for UdpTracker {
     fn default() -> Self {
         Self {
             bind_address: Self::default_bind_address(),
-            cookie_lifetime: Self::default_cookie_lifetime(),
+            cookie_lifetime: CookieLifetime::default(),
             tracker_usage_statistics: Self::default_tracker_usage_statistics(),
             public_url: Self::default_public_url(),
             network: Self::default_network(),
@@ -54,10 +97,6 @@ impl Default for UdpTracker {
 impl UdpTracker {
     const fn default_bind_address() -> SocketAddr {
         SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 6969)
-    }
-
-    const fn default_cookie_lifetime() -> Duration {
-        Duration::from_secs(120)
     }
 
     const fn default_tracker_usage_statistics() -> bool {
@@ -127,5 +166,27 @@ mod tests {
 
         // Assert
         assert!(result.is_err(), "malformed URL should be rejected for UDP tracker public_url");
+    }
+
+    #[test]
+    fn it_should_enforce_the_connection_id_lifetime_at_both_limits() {
+        for (seconds, nanos, valid) in [(0, 999_999_999, false), (1, 0, true), (120, 1, true), (33_553_406, 0, true), (33_553_406, 1, false)] {
+            let input = format!("cookie_lifetime = {{ secs = {seconds}, nanos = {nanos} }}");
+
+            let result = toml::from_str::<UdpTracker>(&input);
+
+            assert_eq!(result.is_ok(), valid, "{input}");
+        }
+    }
+
+    #[test]
+    fn it_should_preserve_fractional_seconds_in_a_configuration_round_trip() {
+        let input = "cookie_lifetime = { secs = 2, nanos = 1 }";
+        let tracker = toml::from_str::<UdpTracker>(input).expect("valid fractional lifetime");
+
+        let output = toml::to_string(&tracker).expect("serialize UDP configuration");
+        let decoded = toml::from_str::<UdpTracker>(&output).expect("read UDP configuration");
+
+        assert_eq!(std::time::Duration::from(decoded.cookie_lifetime), std::time::Duration::new(2, 1));
     }
 }

@@ -1,6 +1,5 @@
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::num::NonZeroU16;
-use std::ops::Range;
 use std::sync::Arc;
 
 use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
@@ -11,8 +10,7 @@ use torrust_tracker_core::whitelist::authorization::WhitelistAuthorization;
 use torrust_tracker_core::whitelist::repository::in_memory::InMemoryWhitelist;
 use torrust_tracker_events::bus::SenderStatus;
 use torrust_tracker_primitives::{AnnounceData, ConfigurationInstanceId, PeerId, ServiceRole};
-use torrust_tracker_udp_core::connection_cookie::{gen_remote_fingerprint, make};
-use torrust_tracker_udp_core::crypto::cookie_cipher::CookieCipher;
+use torrust_tracker_udp_core::connection_cookie;
 use torrust_tracker_udp_core::event::bus::EventBus;
 use torrust_tracker_udp_core::event::sender::Broadcaster;
 use torrust_tracker_udp_core::services::announce::AnnounceService;
@@ -21,7 +19,7 @@ use torrust_tracker_udp_protocol::{
     TransactionId,
 };
 
-use crate::helpers::utils::{sample_ipv4_remote_addr, sample_issue_time};
+use crate::helpers::utils::sample_ipv4_remote_addr;
 
 /// An announce service and request built once, outside the measured loop.
 ///
@@ -39,13 +37,12 @@ pub struct AnnounceBenchmarkContext {
     announce_request: AnnounceRequest,
     client_socket_addr: SocketAddr,
     server_service_binding: ServiceBinding,
-    cookie_valid_range: Range<f64>,
 }
 
 impl AnnounceBenchmarkContext {
     /// # Panics
     ///
-    /// Panics if the connection cookie cannot be made for the fixed issue time,
+    /// Panics if the connection ID service cannot start or issue,
     /// or if the fixed server address is not a valid UDP service binding.
     #[must_use]
     pub fn new() -> Self {
@@ -53,21 +50,16 @@ impl AnnounceBenchmarkContext {
         let whitelist_authorization = Arc::new(WhitelistAuthorization::new(&core, &Arc::new(InMemoryWhitelist::default())));
         let torrents = Arc::new(InMemoryTorrentRepository::default());
         let announce_handler = AnnounceHandler::new_public(&core, &whitelist_authorization, &torrents);
-        let cookie_cipher = CookieCipher::random();
+        let listener = connection_cookie::standalone(std::time::Duration::from_secs(120));
         let event_bus = Arc::new(EventBus::new(SenderStatus::Disabled, Broadcaster::default()));
 
         let client_socket_addr = sample_ipv4_remote_addr();
-        let connection_id = make(
-            &cookie_cipher,
-            gen_remote_fingerprint(&client_socket_addr),
-            sample_issue_time(),
-        )
-        .expect("the fixed issue time should make a connection cookie");
+        let connection_id = connection_cookie::issue(&listener, client_socket_addr).expect("issue benchmark ID");
 
         let announce_service = AnnounceService::new(
             Arc::new(announce_handler),
             whitelist_authorization,
-            Arc::new(cookie_cipher),
+            listener,
             event_bus.sender(),
             ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
             None,
@@ -94,7 +86,6 @@ impl AnnounceBenchmarkContext {
             },
             client_socket_addr,
             server_service_binding: ServiceBinding::new(Protocol::UDP, server_socket_addr).unwrap(),
-            cookie_valid_range: (sample_issue_time() - 60.0)..(sample_issue_time() + 60.0),
         }
     }
 
@@ -108,7 +99,6 @@ impl AnnounceBenchmarkContext {
                 self.client_socket_addr,
                 self.server_service_binding.clone(),
                 &self.announce_request,
-                self.cookie_valid_range.clone(),
                 true,
             )
             .await

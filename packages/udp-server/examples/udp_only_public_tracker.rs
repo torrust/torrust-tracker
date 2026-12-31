@@ -57,7 +57,6 @@
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
-use std::time::Duration;
 
 #[cfg(unix)]
 use tokio::signal::unix::{SignalKind, signal};
@@ -84,7 +83,7 @@ async fn main() {
 
     let udp_tracker = UdpTracker {
         bind_address: SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
-        cookie_lifetime: Duration::from_secs(120),
+        cookie_lifetime: UdpTracker::default().cookie_lifetime,
         tracker_usage_statistics: false,
         public_url: None,
         network: Network::default(),

@@ -54,8 +54,11 @@ pub async fn handle_scrape(
             ConnectionIdValidationPolicy::Strict => true,
             ConnectionIdValidationPolicy::Disabled => {
                 if let Err(cookie_error) =
-                    scrape_service.authenticate(client_socket_addr, request, cookie_validation.valid_range.clone())
+                    scrape_service.authenticate(client_socket_addr, request)
                 {
+                    if matches!(cookie_error, torrust_tracker_udp_core::connection_cookie::ConnectionCookieError::Unavailable) {
+                        return Err(Box::new((crate::error::Error::ConnectionIdUnavailable, request.transaction_id, UdpRequestKind::Scrape)));
+                    }
                     tracing::debug!(
                         target: UDP_TRACKER_LOG_TARGET,
                         %client_socket_addr,
@@ -86,7 +89,6 @@ pub async fn handle_scrape(
                 client_socket_addr,
                 server_service_binding,
                 request,
-                cookie_validation.valid_range,
                 validate_cookie,
             )
             .await
@@ -403,7 +405,6 @@ mod tests {
                 .with_connection_id(ConnectionId(I64::new(0)))
                 .into();
             let cookie_validation = CookieValidationContext {
-                valid_range: crate::handlers::tests::sample_cookie_valid_range(),
                 connection_id_validation: torrust_tracker_udp_core::ConnectionIdValidationPolicy::Disabled,
             };
             let expected_response = Response::from(ScrapeResponse {

@@ -151,7 +151,7 @@ impl SharedSwarm {
         let result = self
             .udp
             .announce_service
-            .handle_announce(client, server_binding, &request, 0.0..1.0, false)
+            .handle_announce(client, server_binding, &request, false)
             .await;
 
         match result {

@@ -9,6 +9,7 @@ use torrust_tracker_http_core::container::{HttpTrackerCoreContainer, HttpTracker
 use torrust_tracker_primitives::{ConfigurationInstanceId, Readiness};
 use torrust_tracker_rest_api_runtime_adapter::v1::container::TrackerHttpApiCoreContainer;
 use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
+use torrust_tracker_udp_core::connection_cookie::{Config as IdConfig, ConnectionIds};
 use torrust_tracker_udp_core::container::{UdpTrackerCoreContainer, UdpTrackerCoreServices};
 use torrust_tracker_udp_core::{self};
 use torrust_tracker_udp_server::container::UdpTrackerServerContainer;
@@ -17,6 +18,12 @@ use tracing::instrument;
 #[derive(thiserror::Error, Debug)]
 #[non_exhaustive]
 pub enum Error {
+    #[error("cannot configure UDP connection IDs, check the listener lifetimes: {source}")]
+    ConnectionIdPolicy { source: torrust_tracker_udp_core::connection_cookie::ConfigError },
+
+    #[error("cannot start UDP connection IDs, check system resources: {source}")]
+    ConnectionIds { source: torrust_tracker_udp_core::connection_cookie::StartupError },
+
     #[error("Could not compose the tracker application. Review the configured persistence settings: {source}")]
     TrackerCoreComposition { source: torrust_tracker_core::container::Error },
 
@@ -113,7 +120,7 @@ impl AppContainer {
         let udp_tracker_server_container = UdpTrackerServerContainer::initialize(&core_config);
 
         let udp_tracker_instance_containers =
-            Self::initialize_udp_tracker_instance_containers(configuration, &tracker_core_container, &udp_tracker_core_services);
+            Self::initialize_udp_tracker_instance_containers(configuration, &tracker_core_container, &udp_tracker_core_services)?;
 
         Ok(Self {
             // Configuration
@@ -217,22 +224,28 @@ impl AppContainer {
         containers
     }
 
-    #[must_use]
     fn initialize_udp_tracker_instance_containers(
         configuration: &Configuration,
         tracker_core_container: &Arc<TrackerCoreContainer>,
         udp_tracker_core_services: &Arc<UdpTrackerCoreServices>,
-    ) -> Vec<(ConfigurationInstanceId, Arc<UdpTrackerCoreContainer>)> {
+    ) -> Result<Vec<(ConfigurationInstanceId, Arc<UdpTrackerCoreContainer>)>, Error> {
         use torrust_tracker_primitives::ServiceRole;
 
         let mut containers = Vec::new();
 
         if let Some(udp_trackers) = &configuration.udp_trackers {
+            let Some(ceiling) = udp_trackers.iter().map(|tracker| tracker.cookie_lifetime).max() else {
+                return Ok(containers);
+            };
+            let policy = IdConfig::new(std::time::Duration::from_secs(1), ceiling.into())
+                .map_err(|source| Error::ConnectionIdPolicy { source })?;
+            let ids = ConnectionIds::new(policy).map_err(|source| Error::ConnectionIds { source })?;
             for (index, udp_tracker_config) in udp_trackers.iter().enumerate() {
                 let id = ConfigurationInstanceId::new(ServiceRole::UdpTracker, index);
                 let container = UdpTrackerCoreContainer::initialize_from_services(
                     tracker_core_container,
                     udp_tracker_core_services,
+                    ids.listener(udp_tracker_config.cookie_lifetime.into()).map_err(|source| Error::ConnectionIdPolicy { source })?,
                     &Arc::new(udp_tracker_config.clone()),
                     id,
                 );
@@ -240,7 +253,7 @@ impl AppContainer {
             }
         }
 
-        containers
+        Ok(containers)
     }
 }
 

@@ -95,7 +95,6 @@ mod tests {
             bind_to: SocketAddr,
             udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
             udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
-            cookie_lifetime: Duration,
         }
 
         impl StoppedUdpServerOnFreeAddress {
@@ -126,7 +125,6 @@ mod tests {
                     bind_to,
                     udp_tracker_core_container,
                     udp_tracker_server_container: UdpTrackerServerContainer::initialize(&core_config),
-                    cookie_lifetime: udp_tracker_config.cookie_lifetime,
                 }
             }
 
@@ -141,7 +139,6 @@ mod tests {
                         self.udp_tracker_server_container,
                         registar.give_form(),
                         udp_tracker_metadata(),
-                        self.cookie_lifetime,
                         ConnectionIdValidationPolicy::Strict,
                         Shutdown::default().udp_request_drain(),
                         cancellation_token,

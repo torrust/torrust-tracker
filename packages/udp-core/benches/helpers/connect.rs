@@ -4,18 +4,17 @@ use std::sync::Arc;
 use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
 use torrust_tracker_events::bus::SenderStatus;
 use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
-use torrust_tracker_udp_core::crypto::cookie_cipher::CookieCipher;
+use torrust_tracker_udp_core::connection_cookie;
 use torrust_tracker_udp_core::event::bus::EventBus;
 use torrust_tracker_udp_core::event::sender::Broadcaster;
 use torrust_tracker_udp_core::services::connect::ConnectService;
 use torrust_tracker_udp_protocol::ConnectionId;
 
-use crate::helpers::utils::{sample_ipv4_remote_addr, sample_issue_time};
+use crate::helpers::utils::sample_ipv4_remote_addr;
 
 /// A connect service built once, outside the measured loop.
 ///
-/// Events are disabled, so a connect measures the client fingerprint and the
-/// connection-cookie encryption.
+/// With events disabled this measures endpoint-bound ID issuance.
 pub struct ConnectBenchmarkContext {
     connect_service: ConnectService,
     client_socket_addr: SocketAddr,
@@ -33,7 +32,7 @@ impl ConnectBenchmarkContext {
 
         Self {
             connect_service: ConnectService::new(
-                Arc::new(CookieCipher::random()),
+                connection_cookie::standalone(std::time::Duration::from_secs(1)),
                 event_bus.sender(),
                 ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
             ),
@@ -42,13 +41,16 @@ impl ConnectBenchmarkContext {
         }
     }
 
+    /// # Panics
+    ///
+    /// Panics if the benchmark exceeds the ID budget or the service is unavailable.
     pub async fn connect_once(&self) -> ConnectionId {
         self.connect_service
             .handle_connect(
                 self.client_socket_addr,
                 self.server_service_binding.clone(),
-                sample_issue_time(),
             )
             .await
+            .expect("issue benchmark ID")
     }
 }
