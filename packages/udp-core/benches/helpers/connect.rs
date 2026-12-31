@@ -2,6 +2,7 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 
 use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
+use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 use torrust_tracker_events::bus::SenderStatus;
 use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
 use torrust_tracker_udp_core::connection_cookie;
@@ -32,7 +33,7 @@ impl ConnectBenchmarkContext {
 
         Self {
             connect_service: ConnectService::new(
-                connection_cookie::standalone(std::time::Duration::from_secs(1)),
+                connection_cookie::standalone(CookieLifetime::default().into()),
                 event_bus.sender(),
                 ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
             ),
@@ -43,7 +44,7 @@ impl ConnectBenchmarkContext {
 
     /// # Panics
     ///
-    /// Panics if the benchmark exceeds the ID budget or the service is unavailable.
+    /// Panics if the ID service is unavailable.
     pub async fn connect_once(&self) -> ConnectionId {
         self.connect_service
             .handle_connect(self.client_socket_addr, self.server_service_binding.clone())

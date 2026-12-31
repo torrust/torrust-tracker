@@ -50,7 +50,7 @@ pub struct CookieValidationContext {
 /// - Parsing the incoming packet.
 /// - Delegating the request to the correct handler depending on the request type.
 ///
-/// Returns no packet on local ID admission failure. Protocol errors retain their transaction ID.
+/// Drops the packet on a local ID clock failure. Protocol errors retain their transaction ID.
 #[instrument(fields(request_id), skip(udp_request, udp_tracker_core_container, udp_tracker_server_container), ret(level = Level::TRACE))]
 pub(crate) async fn handle_packet(
     udp_request: RawRequest,
@@ -86,7 +86,7 @@ pub(crate) async fn handle_packet(
                         %request_id,
                         client_socket_addr = %udp_request.from,
                         error = %source,
-                        "Discarding UDP request at connection ID admission"
+                        "Discarding UDP request after a local connection ID service failure"
                     );
                     if let Some(sender) = udp_tracker_server_container.stats_event_sender.as_deref() {
                         sender
@@ -256,7 +256,7 @@ pub(crate) mod tests {
     use torrust_tracker_events::sender::SendError;
     use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
     use torrust_tracker_test_helpers::configuration;
-    use torrust_tracker_udp_core::connection_cookie::{self, BURST};
+    use torrust_tracker_udp_core::connection_cookie;
     use torrust_tracker_udp_core::event::bus::EventBus;
     use torrust_tracker_udp_core::event::sender::Broadcaster;
     use torrust_tracker_udp_core::services::announce::AnnounceService;
@@ -443,7 +443,7 @@ pub(crate) mod tests {
 
     /// # Panics
     ///
-    /// Panics if the fixture exhausts its request budget.
+    /// Panics if the fixture cannot issue an ID.
     pub fn connection_id_issued_to(client: &SocketAddr) -> ConnectionId {
         connection_cookie::issue(&test_listener(), *client).expect("issue test ID")
     }
@@ -573,7 +573,7 @@ pub(crate) mod tests {
             ConnectionIdValidationPolicy::Strict,
         )
         .await
-        .expect("response within budget");
+        .expect("response from the ID service");
 
         // Assert
         assert!(matches!(
@@ -615,7 +615,7 @@ pub(crate) mod tests {
             ConnectionIdValidationPolicy::Disabled,
         )
         .await
-        .expect("response within budget");
+        .expect("response from the ID service");
 
         // Assert
         match response {
@@ -649,30 +649,30 @@ pub(crate) mod tests {
     }
 
     #[derive(Clone, Copy)]
-    enum BudgetAction {
+    enum PacketAction {
         Connect,
         Announce,
         Scrape,
     }
 
     #[tokio::test]
-    async fn it_should_drop_an_over_budget_connect_without_sending_a_client_error() {
-        assert_local_drop(BudgetAction::Connect, ConnectionIdValidationPolicy::Strict).await;
+    async fn it_should_answer_a_sustained_connect_burst() {
+        assert_sustained_replies(PacketAction::Connect, ConnectionIdValidationPolicy::Strict).await;
     }
 
     #[tokio::test]
-    async fn it_should_drop_an_over_budget_scrape_under_both_validation_policies() {
-        assert_local_drop(BudgetAction::Scrape, ConnectionIdValidationPolicy::Strict).await;
-        assert_local_drop(BudgetAction::Scrape, ConnectionIdValidationPolicy::Disabled).await;
+    async fn it_should_sustain_scrape_under_both_validation_policies() {
+        assert_sustained_replies(PacketAction::Scrape, ConnectionIdValidationPolicy::Strict).await;
+        assert_sustained_replies(PacketAction::Scrape, ConnectionIdValidationPolicy::Disabled).await;
     }
 
     #[tokio::test]
-    async fn it_should_drop_an_over_budget_announce_under_both_validation_policies() {
-        assert_local_drop(BudgetAction::Announce, ConnectionIdValidationPolicy::Strict).await;
-        assert_local_drop(BudgetAction::Announce, ConnectionIdValidationPolicy::Disabled).await;
+    async fn it_should_sustain_announce_under_both_validation_policies() {
+        assert_sustained_replies(PacketAction::Announce, ConnectionIdValidationPolicy::Strict).await;
+        assert_sustained_replies(PacketAction::Announce, ConnectionIdValidationPolicy::Disabled).await;
     }
 
-    async fn assert_local_drop(action: BudgetAction, policy: ConnectionIdValidationPolicy) {
+    async fn assert_sustained_replies(action: PacketAction, policy: ConnectionIdValidationPolicy) {
         let mut environment = environment_with_lifetime(configuration::ephemeral(), CookieLifetime::MAX.into()).await;
         let (sent, mut events) = mpsc::unbounded_channel();
         let mut observer = MockUdpServerStatsEventSender::new();
@@ -692,11 +692,11 @@ pub(crate) mod tests {
             .await
             .expect("issue a valid ID");
         let request = match action {
-            BudgetAction::Connect => Request::Connect(ConnectRequest { transaction_id }),
-            BudgetAction::Announce => {
+            PacketAction::Connect => Request::Connect(ConnectRequest { transaction_id }),
+            PacketAction::Announce => {
                 Request::Announce(AnnounceRequestBuilder::default().with_connection_id(connection_id).into())
             }
-            BudgetAction::Scrape => Request::Scrape(ScrapeRequest {
+            PacketAction::Scrape => Request::Scrape(ScrapeRequest {
                 connection_id,
                 transaction_id,
                 info_hashes: vec![InfoHash([0; 20])],
@@ -705,9 +705,8 @@ pub(crate) mod tests {
         let mut payload = Vec::new();
         request.write_bytes(&mut payload).expect("serialize request");
 
-        // One hundred operations per second at this ceiling. Drain the initial burst
-        // through the real packet path and stop at the first local drop.
-        for accepted in 0..2_048_u64 {
+        // Exercise all 16 tick bits under a sustained stream of requests.
+        for _ in 0..2_048 {
             let response = handle_packet(
                 RawRequest {
                     payload: payload.clone(),
@@ -721,22 +720,15 @@ pub(crate) mod tests {
             .await;
 
             let event = events.try_recv().expect("one admission event per packet");
-            let Some((packet, _)) = response else {
-                // Setup consumed one token to obtain a valid ID. A second
-                // validation in the handler would exhaust the budget too soon.
-                assert!(accepted + 1 >= BURST);
-                assert!(matches!(event, server_event::Event::UdpRequestDiscarded { .. }));
-                assert!(events.try_recv().is_err(), "a local drop must not also report a client error");
-                return;
-            };
+            let (packet, _) = response.expect("TMAC has no listener-dependent rate limit");
             assert!(matches!(event, server_event::Event::UdpRequestAccepted { .. }));
             assert!(matches!(
                 (action, packet),
-                (BudgetAction::Connect, Response::Connect(_))
-                    | (BudgetAction::Announce, Response::AnnounceIpv4(_))
-                    | (BudgetAction::Scrape, Response::Scrape(_))
+                (PacketAction::Connect, Response::Connect(_))
+                    | (PacketAction::Announce, Response::AnnounceIpv4(_))
+                    | (PacketAction::Scrape, Response::Scrape(_))
             ));
         }
-        panic!("the shared burst should have been exhausted");
+        assert!(events.try_recv().is_err(), "one acceptance event per packet");
     }
 }

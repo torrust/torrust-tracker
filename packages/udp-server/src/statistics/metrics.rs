@@ -184,7 +184,7 @@ impl Metrics {
         self.counter_total(&metric_name!(UDP_TRACKER_SERVER_REQUESTS_ABORTED_TOTAL), &LabelSet::empty())
     }
 
-    /// Requests discarded at admission for a zero source port or a local ID service refusal.
+    /// Requests discarded at admission for a zero source port or a local ID clock failure.
     #[must_use]
     pub fn udp_requests_discarded_total(&self) -> u64 {
         self.counter_total(&metric_name!(UDP_TRACKER_SERVER_REQUESTS_DISCARDED_TOTAL), &LabelSet::empty())

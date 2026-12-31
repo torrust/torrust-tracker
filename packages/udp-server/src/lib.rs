@@ -67,11 +67,10 @@
 //! IPv6 endpoints. A change of source port, tracker restart or expiry calls
 //! for another connect. Reuse within the acceptance window is intentional.
 //!
-//! The tracker uses an endpoint-bound permutation of a monotonic one-second tick.
-//! Listeners share rotation state and each applies its own minimum lifetime.
-//! A verification at the rotation boundary can use either key for that tick.
-//! See [the ID service](torrust_tracker_udp_core::connection_cookie) for the
-//! wire conversion. Admission failure drops the packet without a reply.
+//! The explicit-tick MAC uses a shared one-second clock. The high field carries
+//! the low bits of the issue tick. A truncated HMAC-SHA-256 authenticates the
+//! endpoint and full tick. The longest configured lifetime fixes the layout
+//! at startup. Each listener applies its own window. See the [ID service](torrust_tracker_udp_core::connection_cookie).
 //!
 //! #### Connect Request
 //!

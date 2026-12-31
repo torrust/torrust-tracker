@@ -22,7 +22,7 @@ pub struct ConnectionCookie(pub ConnectionId);
 #[derive(Error, Debug, Clone)]
 #[non_exhaustive]
 pub enum Error {
-    /// Discard locally when admission or operation of the ID service fails.
+    /// Discard locally if the ID service cannot read its clock.
     #[error("connection ID service unavailable, drop the request: {source}")]
     ConnectionIdUnavailable { source: ConnectionCookieError },
 
@@ -333,7 +333,7 @@ mod tests {
         use torrust_tracker_core::databases::error::Error as DatabaseError;
         use torrust_tracker_core::error::{AnnounceError, ScrapeError, WhitelistError};
         use torrust_tracker_primitives::Driver;
-        use torrust_tracker_udp_core::connection_cookie::ConnectionCookieError;
+        use torrust_tracker_udp_core::connection_cookie::{ConnectionCookieError, ServiceError};
         use torrust_tracker_udp_core::peer_builder::{ByteCountField, FromRequestError};
         use torrust_tracker_udp_core::services::announce::UdpAnnounceError;
         use torrust_tracker_udp_core::services::scrape::UdpScrapeError;
@@ -364,20 +364,18 @@ mod tests {
         }
 
         #[test]
-        fn it_should_distinguish_internal_admission_failures_from_client_refusals() {
-            use torrust_tracker_udp_core::connection_cookie::ServiceError;
-
-            let cookie = ConnectionCookieError::from(ServiceError::RateLimited);
+        fn it_should_distinguish_clock_failures_from_client_refusals() {
+            let cookie = ConnectionCookieError::from(ServiceError::Clock);
             let announce = Error::from(UdpAnnounceError::ConnectionCookieError { source: cookie });
             let scrape = Error::from(UdpScrapeError::ConnectionCookieError {
-                source: ServiceError::Unavailable.into(),
+                source: ServiceError::Clock.into(),
             });
 
             assert!(matches!(
                 announce,
                 Error::ConnectionIdUnavailable {
                     source: ConnectionCookieError::Unavailable {
-                        source: ServiceError::RateLimited
+                        source: ServiceError::Clock
                     },
                 }
             ));
@@ -385,7 +383,7 @@ mod tests {
                 scrape,
                 Error::ConnectionIdUnavailable {
                     source: ConnectionCookieError::Unavailable {
-                        source: ServiceError::Unavailable
+                        source: ServiceError::Clock
                     },
                 }
             ));

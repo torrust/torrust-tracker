@@ -64,31 +64,34 @@ pub async fn handle_scrape(
             .await;
     }
 
-    if admission == Admission::Refuse {
-        let error = UdpScrapeError::from(ConnectionCookieError::Invalid);
-        return Err(Box::new((error.into(), request.transaction_id, kind)));
-    }
-    if admission == Admission::Observe {
-        let cookie_error = ConnectionCookieError::Invalid;
-        tracing::debug!(
-            target: UDP_TRACKER_LOG_TARGET,
-            %client_socket_addr,
-            error = %cookie_error,
-            "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
-        );
-        if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
-            sender
-                .send(Event::UdpError {
-                    context: ConnectionContext::new(
-                        scrape_service.configuration_instance_id(),
-                        client_socket_addr,
-                        server_service_binding.clone(),
-                    )
-                    .with_public_url(scrape_service.public_url().map(str::to_string)),
-                    kind: Some(kind.clone()),
-                    error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
-                })
-                .await;
+    match admission {
+        Admission::Valid => {}
+        Admission::Refuse => {
+            let error = UdpScrapeError::from(ConnectionCookieError::Invalid);
+            return Err(Box::new((error.into(), request.transaction_id, kind)));
+        }
+        Admission::Observe => {
+            let cookie_error = ConnectionCookieError::Invalid;
+            tracing::debug!(
+                target: UDP_TRACKER_LOG_TARGET,
+                %client_socket_addr,
+                error = %cookie_error,
+                "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
+            );
+            if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
+                sender
+                    .send(Event::UdpError {
+                        context: ConnectionContext::new(
+                            scrape_service.configuration_instance_id(),
+                            client_socket_addr,
+                            server_service_binding.clone(),
+                        )
+                        .with_public_url(scrape_service.public_url().map(str::to_string)),
+                        kind: Some(kind.clone()),
+                        error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
+                    })
+                    .await;
+            }
         }
     }
 

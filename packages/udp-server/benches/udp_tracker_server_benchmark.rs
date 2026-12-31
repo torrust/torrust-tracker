@@ -5,6 +5,7 @@ use std::time::Duration;
 use criterion::{Criterion, criterion_group, criterion_main};
 use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
 use torrust_peer_id::PeerId;
+use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 use torrust_tracker_core::scrape_handler::ScrapeHandler;
 use torrust_tracker_core::torrent::repository::in_memory::InMemoryTorrentRepository;
 use torrust_tracker_core::whitelist::authorization::WhitelistAuthorization;
@@ -62,7 +63,7 @@ impl ScrapeBenchmarkContext {
                 .await;
         }
 
-        let listener = connection_cookie::standalone(Duration::from_secs(5));
+        let listener = connection_cookie::standalone(CookieLifetime::default().into());
         let request = ScrapeRequest {
             connection_id: connection_cookie::issue(&listener, client_socket_addr).expect("issue benchmark ID"),
             transaction_id: TransactionId::new(0i32),

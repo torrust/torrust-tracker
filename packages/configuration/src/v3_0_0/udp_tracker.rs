@@ -13,8 +13,8 @@ use crate::v3_0_0::public_url::UdpUrl;
 
 /// Minimum connection ID lifetime for one UDP socket.
 ///
-/// With the fixed one-second quantum, reserve the burst and 100 requests per
-/// second for retirement. The final tick is part of the grace interval.
+/// The tracker reserves at most 16 of 64 bits for the low tick, leaving
+/// at least 48 authentication bits even on the shortest listener.
 #[derive(Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Debug, Clone, Copy)]
 #[serde(try_from = "Duration", into = "Duration")]
 pub struct CookieLifetime(Duration);
@@ -26,10 +26,10 @@ impl Display for CookieLifetime {
 }
 
 impl CookieLifetime {
-    /// Largest supported lifetime with the shared tracker rate floor.
-    pub const MAX: Self = Self(Duration::from_secs(335_533));
+    /// At a one-second quantum, 16 bits represent ages zero through 65,535.
+    pub const MAX: Self = Self(Duration::from_secs(65_535));
 
-    /// Wrap a lifetime that fits the one-second clock and the retirement budget.
+    /// Wrap a lifetime that preserves the minimum TMAC tag length.
     ///
     /// # Errors
     ///
@@ -45,7 +45,7 @@ impl TryFrom<Duration> for CookieLifetime {
     fn try_from(value: Duration) -> Result<Self, Self::Error> {
         if !(Duration::from_secs(1)..=Self::MAX.0).contains(&value) {
             return Err(
-                "set cookie_lifetime between 1 and 335533 seconds to sustain at least 100 shared UDP operations per second",
+                "set cookie_lifetime between 1 and 65535 seconds to leave at least 48 UDP authentication bits",
             );
         }
         Ok(Self(value))
@@ -74,12 +74,10 @@ pub struct UdpTracker {
     #[serde(default = "UdpTracker::default_bind_address")]
     pub bind_address: SocketAddr,
 
-    /// Guaranteed minimum lifetime for endpoint-bound UDP IDs. With a one-second
-    /// quantum, expiry occurs at the start of the tick after the rounded-up window.
-    /// Defaults to 120 seconds. All listeners share the longest retirement interval.
-    /// The longest lifetime sets the process-wide rate. Divide 33,553,407 by
-    /// the ceiling in whole seconds plus one, rounding the result down.
-    /// The default allows 277,300 operations/s and one hour allows 9,317.
+    /// Endpoint-bound UDP ID lifetime, from one to 65,535 seconds. Round up
+    /// to whole seconds. The longest listener fixes the public tick width
+    /// at startup. Every listener uses the remaining bits for authentication.
+    /// The default of 120 seconds alone reserves seven bits and leaves 57.
     #[serde(default = "UdpTracker::default_cookie_lifetime")]
     pub cookie_lifetime: CookieLifetime,
 
@@ -195,8 +193,8 @@ mod tests {
             (0, 999_999_999, false),
             (1, 0, true),
             (120, 1, true),
-            (335_533, 0, true),
-            (335_533, 1, false),
+            (65_535, 0, true),
+            (65_535, 1, false),
         ] {
             let input = format!("cookie_lifetime = {{ secs = {seconds}, nanos = {nanos} }}");
 

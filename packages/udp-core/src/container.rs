@@ -200,7 +200,7 @@ mod tests {
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
     use torrust_tracker_configuration::v3_0_0::core::Core;
     use torrust_tracker_configuration::v3_0_0::public_url::UdpUrl;
-    use torrust_tracker_configuration::v3_0_0::udp_tracker::{CookieLifetime, UdpTracker};
+    use torrust_tracker_configuration::v3_0_0::udp_tracker::UdpTracker;
     use torrust_tracker_primitives::{ConfigurationInstanceId, PeerId, ServiceRole};
     use torrust_tracker_udp_protocol::{
         AnnounceActionPlaceholder, AnnounceEvent, AnnounceRequest, ConnectionId, InfoHash, NumberOfBytes, NumberOfPeers, PeerKey,
@@ -208,7 +208,7 @@ mod tests {
     };
 
     use super::{UdpTrackerCoreContainer, UdpTrackerCoreServices};
-    use crate::connection_cookie::{Config, ConnectionIds, QUANTUM};
+    use crate::connection_cookie::ConnectionIds;
 
     const MAX_CONNECTION_ID_ERRORS_PER_IP: u32 = 10;
     const INSTANCE_ID: ConfigurationInstanceId = ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0);
@@ -426,9 +426,8 @@ mod tests {
             cookie_lifetime: Duration::from_secs(30).try_into().expect("valid shorter lifetime"),
             ..UdpTracker::default()
         });
-        let ceiling = udp_tracker_config.cookie_lifetime.into();
-        let policy = Config::new(QUANTUM, ceiling).expect("valid policy");
-        let ids = ConnectionIds::new(policy).expect("start ID service");
+        let ceiling = udp_tracker_config.cookie_lifetime;
+        let ids = ConnectionIds::new(ceiling).expect("start ID service");
         let first = UdpTrackerCoreContainer::initialize_from_services(
             &tracker_core_container,
             &services,
@@ -439,7 +438,7 @@ mod tests {
         let second = UdpTrackerCoreContainer::initialize_from_services(
             &tracker_core_container,
             &services,
-            ids.listener(second_config.cookie_lifetime.into()).expect("shorter window"),
+            ids.listener(second_config.cookie_lifetime).expect("shorter window"),
             &second_config,
             ConfigurationInstanceId::new(ServiceRole::UdpTracker, 1),
         );
@@ -458,25 +457,6 @@ mod tests {
         assert!(
             result.is_ok(),
             "a container rejected a connection ID issued by another container built from the same services"
-        );
-    }
-
-    #[test]
-    fn it_should_start_at_the_configuration_ceiling_and_reject_one_more_second() {
-        let ceiling = Duration::from(CookieLifetime::MAX);
-        let config = Config::new(QUANTUM, ceiling).expect("supported maximum");
-
-        let service = ConnectionIds::new(config).expect("start ID service");
-
-        assert_eq!(config.operations_per_second(), 100);
-        assert!(service.listener(ceiling).is_ok());
-        let next = ceiling + Duration::from_secs(1);
-        assert!(CookieLifetime::new(next).is_err());
-        assert!(
-            Config::new(QUANTUM, next)
-                .expect("representable window")
-                .operations_per_second()
-                < 100
         );
     }
 }

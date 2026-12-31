@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
 use torrust_tracker_configuration::v3_0_0::core::Core;
+use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
 use torrust_tracker_core::announce_handler::AnnounceHandler;
 use torrust_tracker_core::torrent::repository::in_memory::InMemoryTorrentRepository;
 use torrust_tracker_core::whitelist::authorization::WhitelistAuthorization;
@@ -50,7 +51,7 @@ impl AnnounceBenchmarkContext {
         let whitelist_authorization = Arc::new(WhitelistAuthorization::new(&core, &Arc::new(InMemoryWhitelist::default())));
         let torrents = Arc::new(InMemoryTorrentRepository::default());
         let announce_handler = AnnounceHandler::new_public(&core, &whitelist_authorization, &torrents);
-        let listener = connection_cookie::standalone(std::time::Duration::from_secs(5));
+        let listener = connection_cookie::standalone(CookieLifetime::default().into());
         let event_bus = Arc::new(EventBus::new(SenderStatus::Disabled, Broadcaster::default()));
 
         let client_socket_addr = sample_ipv4_remote_addr();

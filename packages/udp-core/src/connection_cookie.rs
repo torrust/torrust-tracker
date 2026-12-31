@@ -1,5 +1,6 @@
 //! Opaque connection IDs bind the canonical client endpoint to a monotonic tick.
-//! The shared service handles expiry, admission and rotation internally.
+//! Section 8.4 TMAC puts the low tick bits above a truncated HMAC-SHA-256 tag.
+//! Every tracker listener shares the startup layout, one key and one-second ticks.
 //! See the construction in `docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md`.
 
 use std::net::SocketAddr;
@@ -7,13 +8,14 @@ use std::time::Duration;
 
 use thiserror::Error;
 use torrust_tracker_configuration::v3_0_0::udp_tracker::CookieLifetime;
-pub use torrust_tracker_udp_connection_id::{BURST, Config, ConfigError, ConnectionIds, Error as ServiceError, Listener};
+use torrust_tracker_udp_connection_id::{Config, ConnectionIds as SharedIds, Construction};
+pub use torrust_tracker_udp_connection_id::{ConfigError, Error as ServiceError, Listener};
 use torrust_tracker_udp_protocol::ConnectionId;
 
 use crate::ConnectionIdValidationPolicy;
 
 /// Fixed tracker tick duration shared by every UDP listener.
-pub const QUANTUM: Duration = Duration::from_secs(1);
+const QUANTUM: Duration = Duration::from_secs(1);
 
 /// The variants select different recovery actions. Invalid IDs count against
 /// the client. A local failure drops the packet without charging the client.
@@ -22,8 +24,8 @@ pub enum ConnectionCookieError {
     /// The client needs to connect again.
     #[error("invalid or expired connection ID")]
     Invalid,
-    /// The service could not admit or complete the operation.
-    #[error("drop the packet because the connection ID service refused it: {source}")]
+    /// The service could not complete the operation.
+    #[error("drop the packet because the connection ID service failed: {source}")]
     Unavailable {
         #[from]
         source: ServiceError,
@@ -58,33 +60,41 @@ impl ConnectionIdValidationPolicy {
     }
 }
 
-/// Build the shared connection ID policy and log its capacity at startup.
-///
-/// # Errors
-///
-/// Returns a policy error if either the listener ceiling or the tracker
-/// default cannot be represented by the fixed clock.
-pub fn connection_id_policy(ceiling: CookieLifetime) -> Result<Config, ConfigError> {
-    let lifetime = Duration::from(ceiling);
-    let policy = Config::new(QUANTUM, lifetime)?;
-    let operations_per_second = policy.operations_per_second();
-    let cookie_lifetime_in_secs = lifetime.as_secs_f64();
-    if reduces_capacity(&policy)? {
-        tracing::warn!(
-            cookie_lifetime_in_secs,
-            %operations_per_second,
-            burst = BURST,
-            "Longest UDP lifetime reduces capacity across all listeners. Shorten it to raise the shared limit"
-        );
-    } else {
-        tracing::info!(cookie_lifetime_in_secs, %operations_per_second, burst = BURST, "Starting UDP connection IDs");
-    }
-    Ok(policy)
-}
+/// Process owner for the tracker's explicit-tick HMAC construction.
+/// Listener handles retain the same key and layout across lifetime changes.
+#[derive(Clone, Debug)]
+pub struct ConnectionIds(SharedIds);
 
-fn reduces_capacity(policy: &Config) -> Result<bool, ConfigError> {
-    let baseline = Config::new(QUANTUM, CookieLifetime::default().into())?;
-    Ok(policy.operations_per_second() < baseline.operations_per_second())
+impl ConnectionIds {
+    /// Fix the tick width from the longest configured lifetime and report
+    /// the resulting tag strength at startup.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on an unrepresentable window or key generation failure.
+    pub fn new(ceiling: CookieLifetime) -> Result<Self, ServiceError> {
+        let lifetime = Duration::from(ceiling);
+        let policy = Config::new(QUANTUM, lifetime)?;
+        let service = SharedIds::with_construction(policy, Construction::Tmac)?;
+        let tick_bits = policy.tick_bits();
+        tracing::info!(
+            cookie_lifetime_in_secs = lifetime.as_secs_f64(),
+            quantum_in_secs = QUANTUM.as_secs(),
+            tick_bits,
+            tag_bits = u64::BITS - tick_bits,
+            "Started UDP connection IDs with explicit ticks and HMAC-SHA-256"
+        );
+        Ok(Self(service))
+    }
+
+    /// Bind one socket or change its window without repacking outstanding IDs.
+    ///
+    /// # Errors
+    ///
+    /// Restart with a larger ceiling if the new window needs more tick bits.
+    pub fn listener(&self, lifetime: CookieLifetime) -> Result<Listener, ConfigError> {
+        self.0.listener(lifetime.into())
+    }
 }
 
 /// Build a standalone service for a single listener.
@@ -94,10 +104,10 @@ fn reduces_capacity(policy: &Config) -> Result<bool, ConfigError> {
 /// Panics if standalone settings are invalid or the service cannot start.
 #[must_use]
 pub fn standalone(lifetime: Duration) -> Listener {
-    let config = Config::new(QUANTUM, lifetime).expect("valid standalone UDP lifetime");
-    ConnectionIds::new(config)
+    let ceiling = CookieLifetime::new(lifetime).expect("valid standalone UDP lifetime");
+    ConnectionIds::new(ceiling)
         .expect("start UDP connection IDs")
-        .listener(lifetime)
+        .listener(ceiling)
         .expect("listener within its configured ceiling")
 }
 
@@ -105,7 +115,7 @@ pub fn standalone(lifetime: Duration) -> Listener {
 ///
 /// # Errors
 ///
-/// Returns an operational error if admission or key selection fails.
+/// Returns a local service error if the clock cannot supply a tick.
 pub fn issue(listener: &Listener, address: SocketAddr) -> Result<ConnectionId, ConnectionCookieError> {
     listener
         .issue(address)
@@ -128,21 +138,39 @@ pub fn verify(listener: &Listener, address: SocketAddr, id: ConnectionId) -> Res
 
 #[cfg(test)]
 mod tests {
+    use std::net::{Ipv4Addr, SocketAddr};
     use std::time::Duration;
 
-    use super::{Config, CookieLifetime, QUANTUM, reduces_capacity};
+    use super::{ConfigError, ConnectionIds, CookieLifetime, issue, verify};
 
     #[test]
-    fn it_should_warn_only_when_the_shared_rate_falls_below_the_default() {
-        let default = Duration::from(CookieLifetime::default());
-        let next = default + Duration::from_nanos(1);
+    fn it_should_share_the_startup_layout_and_bind_the_observed_endpoint() {
+        let lifetime = CookieLifetime::default();
+        let service = ConnectionIds::new(lifetime).expect("tracker service");
+        let short = service.listener(lifetime).expect("default window");
+        let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));
+        let other = SocketAddr::from((Ipv4Addr::LOCALHOST, 6882));
 
-        for (lifetime, reduced) in [(QUANTUM, false), (default, false), (next, true)] {
-            let policy = Config::new(QUANTUM, lifetime).expect("valid tracker policy");
+        let id = issue(&short, address).expect("issue");
+        let raw = id.0.get().cast_unsigned();
+        let edge = CookieLifetime::new(Duration::from_secs(127)).expect("seven bits");
+        let longer = service.listener(edge).expect("still seven bits");
+        let next = CookieLifetime::new(Duration::new(127, 1)).expect("valid after restart");
 
-            let warning = reduces_capacity(&policy).expect("valid default");
+        assert_eq!(raw >> 57, 0, "seven explicit tick bits at startup");
+        assert!(verify(&longer, address, id).is_ok());
+        assert!(verify(&longer, other, id).is_err());
+        assert_eq!(service.listener(next).unwrap_err(), ConfigError::AboveCeiling);
+    }
 
-            assert_eq!(warning, reduced, "{lifetime:?}");
-        }
+    #[test]
+    fn it_should_start_at_the_tag_floor_and_reject_one_more_nanosecond() {
+        let lifetime = CookieLifetime::MAX;
+
+        let service = ConnectionIds::new(lifetime).expect("maximum listener");
+
+        assert!(service.listener(lifetime).is_ok());
+        assert_eq!(Duration::from(lifetime), Duration::from_secs(65_535));
+        assert!(CookieLifetime::new(Duration::from(lifetime) + Duration::from_nanos(1)).is_err());
     }
 }
