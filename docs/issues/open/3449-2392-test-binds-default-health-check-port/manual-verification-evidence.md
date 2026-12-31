@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
-last-updated-utc: "2026-12-30 17:47"
+last-updated-utc: "2026-12-31 09:40"
 ---
 
 # Manual Verification Evidence
@@ -47,14 +47,19 @@ below.
 
 1. V1a, port held by another process (started 13:51:31). A Python listener held
    `127.0.0.1:1313`; `ss -ltnp 'sport = :1313'` showed it; then the test ran. The listener was
-   then killed, `ss` showed no listener, and the test ran again as a control:
+   then killed and waited for, `ss` showed no listener, and the test ran again as a control. The
+   commands, without the redirection of the test output to a log file:
 
    ```bash
-   python3 -c 'import socket,time; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0); s.bind(("127.0.0.1",1313)); s.listen(); time.sleep(120)' &
+   python3 -c 'import socket,time; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0); s.bind(("127.0.0.1",1313)); s.listen(); time.sleep(120)' & HOLDER=$!
+   sleep 1; ss -ltnp 'sport = :1313'
    cargo test --test protocol-announce-port-parity   # port held
-   kill $HOLDER
+   kill $HOLDER; wait $HOLDER 2>/dev/null; sleep 1; ss -ltn 'sport = :1313'
    cargo test --test protocol-announce-port-parity   # port free
    ```
+
+   Until 2026-12-31 this block left out `HOLDER=$!`, the two `ss` checks and the `wait`, which
+   the run had; as printed then, `kill $HOLDER` would not have stopped the listener.
 
 2. V1b, two runs at the same time (13:52:21 to 13:52:26). The built binary was started twice in
    the background, both were waited for, and this was repeated 100 times. The loop counted the
