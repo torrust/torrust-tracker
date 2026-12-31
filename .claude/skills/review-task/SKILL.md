@@ -34,11 +34,15 @@ an issue/task is complete and ready to be pushed.
    retrospective. When a touched legacy single-file specification needs one,
    require migration to the documented folder layout first. `ISSUE.md` and
    `EPIC.md` are allowed primary-file exceptions in that layout.
-8. Confirm that every mandatory manual scenario of the task under review was executed against the
-   finished artifact and is recorded in `manual-verification-evidence.md` (see the checklist). A
-   scenario that belongs to a later task is not required yet: list it as `PENDING` with that reason,
-   as the result rule in the Output section says. A `BLOCKED` reproduction or final recheck of a bug is
-   not a gap when the acceptance that
+8. Independently compare each scope with the final diff. Require real scenarios and recorded
+   execution for every runtime change. Reject stale or unsupported decisions, including any
+   approval invalidated by later runtime changes. Record your conclusion in each applicability
+   record and identify missing evidence in the review. List scenarios belonging to later
+   tasks as `PENDING` with that reason (see the result rule in the Output section). Do not require
+   an applicability record from a specification that predates the rule and has not been re-planned
+   since (see
+   [Manual Verification Applicability](../create-issue/SKILL.md#manual-verification-applicability)).
+   A `BLOCKED` reproduction or final recheck of a bug is not a gap when the acceptance that
    [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations) requires is recorded. Without that
    record, or with one that lacks a part, such as the quoted question and answer of an acceptance given
    outside GitHub, the task does not pass: name what is missing and classify the scenario as `PENDING`.
@@ -62,7 +66,11 @@ an issue/task is complete and ready to be pushed.
 - [ ] Required tests/lint checks pass.
 - [ ] Docs updates are present when behavior changed.
 - [ ] New terms are added to `project-words.txt` when needed.
-- [ ] Every mandatory manual scenario of the task under review was executed against the finished
+- [ ] Every runtime change in this task has scenario coverage, including in mixed work.
+- [ ] For each other scope, unless the specification predates the applicability record and has not
+      been re-planned since, I verified the rationale, attributable maintainer approval and linked
+      substitute results and recorded whether the final diff supports non-applicability.
+- [ ] Every applicable manual scenario of the task under review was executed against the finished
       artifact and is recorded in `manual-verification-evidence.md` with the actual commands or
       interactions, the observed output, the relevant logs and the conclusions. A scenario that
       belongs to a later task is listed as `PENDING` with that reason. Output of automated tests or

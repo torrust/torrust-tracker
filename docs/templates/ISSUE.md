@@ -140,7 +140,8 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] Spec-only PR merged into `develop` before implementation, or the progress log records the exception of `create-issue` that applies
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md` (for a bug, each reproduction and recheck row is `DONE`, or `BLOCKED` with a recorded accepted limitation)
+- [ ] Applicable manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md` (for a bug, each reproduction and recheck row is `DONE`, or `BLOCKED` with a recorded accepted limitation)
+- [ ] (Only when a non-applicability record exists) Each record approved by the maintainer and confirmed by the independent reviewer
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -179,7 +180,7 @@ A reviewer ticks a criterion once it is verified, for example the task reviewer 
 - [ ] AC2: {Behavior/outcome that must be true}
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md` (for a bug, each reproduction and recheck row is `DONE`, or `BLOCKED` with a recorded accepted limitation)
+- [ ] MV: Every scope has passing scenario evidence (for a bug, each reproduction and recheck row is `DONE`, or `BLOCKED` with a recorded accepted limitation) or approved, independently reviewed non-applicability
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [ ] Documentation is updated when behavior/workflow changes
 
@@ -193,7 +194,24 @@ Define verification before implementation starts and execute it before closing t
 - Relevant tests for changed components
 - Pre-push checks (when applicable)
 
+### Manual Verification Applicability
+
+Assess each scope separately. For every scope with no runtime-observable change, copy and fill
+in this record. Leave outstanding results, approval and review pending until supplied.
+
+- Exact scope: {files or work covered}
+- Reason: {why runtime-observable behavior is unchanged}
+- Substitute evidence: {named checks or reviews and links to results}
+- Maintainer approval: {name and reference to the explicit decision: a link, or a progress-log entry with its date and where it was given}
+- Independent task review: {reviewer and conclusion against the final diff}
+
+The full rule, including what does not justify exclusion and what invalidates an approval, is in the
+"Manual Verification Applicability" section of `.claude/skills/create-issue/SKILL.md`.
+
 ### Manual Verification Scenarios
+
+Omit placeholder rows if proposals cover the entire issue. For mixed work, keep rows with steps
+and expected results for every runtime change alongside the separate records above.
 
 Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
@@ -204,7 +222,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 Notes:
 
-- Manual verification is mandatory even when automated tests pass. It is a
+- Every runtime change requires manual verification even when automated tests pass. It is a
   real human-oriented use of the feature or reproduction of the bug fix, not a
   simulated result and not merely running automated tests.
 - Every recorded validation command result must identify the toolchain or
@@ -215,6 +233,7 @@ Notes:
   `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these
   scenarios. Record actual prerequisites, actions, commands, program output,
   relevant tracker logs, and outcomes there.
+- If execution is impossible, mark the scenario `BLOCKED` until it can run.
 - For a bug, keep at least one row for the initial reproduction and one for the final recheck, also when a step
   cannot be run. Their statuses, and the acceptance that a `BLOCKED` one needs, are in the
   "Accepted Limitations" section of `.claude/skills/fix-bug/SKILL.md`.
@@ -239,10 +258,17 @@ automatic tests when practical, then remove the disposable script.
 
 ### Acceptance Verification
 
-| AC ID | Status (`TODO`/`DONE`) | Evidence           |
-| ----- | ---------------------- | ------------------ |
-| AC1   | TODO                   | {test/log/PR link} |
-| AC2   | TODO                   | {test/log/PR link} |
+Record the manual verification (MV) outcome by scope in the evidence cell. Include both
+outcomes for mixed work. Keep MV `TODO` while any scenario is blocked, failed or outstanding,
+or any substitute results, explicit approval or independent confirmation are missing.
+An infeasible bug reproduction or recheck still follows
+`.claude/skills/fix-bug/SKILL.md`.
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                       |
+| ----- | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| AC1   | TODO                   | {test/log/PR link}                                                                             |
+| AC2   | TODO                   | {test/log/PR link}                                                                             |
+| MV    | TODO                   | {scope}: `Executed` {scenario evidence} or `Approved non-applicability` {reviewed record link} |
 
 ## Risks and Trade-offs
 

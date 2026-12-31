@@ -163,9 +163,12 @@ Run these before you stage, so a commit never lands under a stale or wrong issue
    `docs/issues/`, check that the progress log, the task table and the evidence show the current
    state, and that only criteria a reviewer verified are ticked (the author of the work never ticks
    a criterion itself). When the specification is out of date, update it first. For a completion
-   commit, check that the manual verification the specification requires is backed by the
-   issue-local `manual-verification-evidence.md`, not only by test output or a disposable script
-   (see the [verification types](../../../docs/testing.md#verification-types)). A `BLOCKED` reproduction or
+   commit, check that each scope of each issue or subissue has the execution evidence or the
+   approved, reviewed record that
+   [Manual Verification Applicability](../create-issue/SKILL.md#manual-verification-applicability)
+   requires. Pending, blocked or stale records prevent completion, and test output or a disposable
+   script is not execution evidence (see the
+   [verification types](../../../docs/testing.md#verification-types)). A `BLOCKED` reproduction or
    final recheck of a bug stops the completion commit unless its acceptance is recorded (see
    [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations)).
 2. **The branch's issue number has an open specification.** When the branch name starts with an
