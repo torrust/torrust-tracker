@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 10:38"
+last-updated-utc: "2026-12-31 10:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -314,8 +314,10 @@ maintainer schedules it.
   The first rows are those of issue #3295 (`v4.0.0`) and of the rate-limiting design of EPIC #2411
   (`after v4.0.0`, no specification yet). `docs/templates/EPIC.md` and `docs/templates/ISSUE.md`
   say that the roadmap decides the release and that the `Subissues` table keeps order and status.
-  A step of `docs/release-process/tracker.md` moves the roadmap to the next release: the rows of the
-  released version leave the table, and the rows after it are decided again.
+  A step of `docs/release-process/tracker.md` moves the roadmap to the next release: the rows of
+  finished work leave the table. Work that is still open keeps a row, for example an EPIC with
+  subissues left for a later release: its row becomes `undecided` until the maintainer decides it, so
+  G3 still passes. The rows after the released version are decided again.
   `docs/security/operator-guide.md` links to the roadmap for the release scope that it states today
   in "Planned Before 4.0.0" and "Known Gaps"; its advice to operators stays there.
 - **Skills:** `create-issue` (add or check the row; link to the roadmap), `review-pr` (the row of a
