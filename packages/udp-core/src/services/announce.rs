@@ -240,6 +240,7 @@ mod tests {
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::num::NonZeroU16;
     use std::sync::Arc;
+    use std::time::Duration;
 
     use mockall::predicate::eq;
     use rstest::rstest;
@@ -338,7 +339,7 @@ mod tests {
             let service = AnnounceService::new(
                 Arc::new(announce_handler),
                 whitelist_authorization,
-                connection_cookie::standalone(std::time::Duration::from_secs(120)),
+                connection_cookie::standalone(Duration::from_secs(120)),
                 event_sender,
                 INSTANCE_ID,
                 tracker_external_ip,

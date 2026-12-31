@@ -58,13 +58,13 @@ impl ConnectionIdValidationPolicy {
     }
 }
 
-/// Configure the shared tracker budget and report its capacity at startup.
+/// Build the shared connection ID policy and log its capacity at startup.
 ///
 /// # Errors
 ///
 /// Returns a policy error if either the listener ceiling or the tracker
 /// default cannot be represented by the fixed clock.
-pub fn tracker_policy(ceiling: CookieLifetime) -> Result<Config, ConfigError> {
+pub fn connection_id_policy(ceiling: CookieLifetime) -> Result<Config, ConfigError> {
     let lifetime = Duration::from(ceiling);
     let policy = Config::new(QUANTUM, lifetime)?;
     let operations_per_second = policy.operations_per_second();

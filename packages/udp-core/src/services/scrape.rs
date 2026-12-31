@@ -185,6 +185,7 @@ mod tests {
     use std::future;
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::sync::Arc;
+    use std::time::Duration;
 
     use mockall::predicate::eq;
     use torrust_info_hash::InfoHash;
@@ -255,7 +256,7 @@ mod tests {
 
             let service = ScrapeService::new(
                 Arc::new(scrape_handler),
-                connection_cookie::standalone(std::time::Duration::from_secs(120)),
+                connection_cookie::standalone(Duration::from_secs(120)),
                 event_sender,
                 INSTANCE_ID,
             );

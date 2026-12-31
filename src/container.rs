@@ -9,7 +9,7 @@ use torrust_tracker_http_core::container::{HttpTrackerCoreContainer, HttpTracker
 use torrust_tracker_primitives::{ConfigurationInstanceId, Readiness, ServiceRole};
 use torrust_tracker_rest_api_runtime_adapter::v1::container::TrackerHttpApiCoreContainer;
 use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
-use torrust_tracker_udp_core::connection_cookie::{ConfigError, ConnectionIds, ServiceError, tracker_policy};
+use torrust_tracker_udp_core::connection_cookie::{ConfigError, ConnectionIds, ServiceError, connection_id_policy};
 use torrust_tracker_udp_core::container::{UdpTrackerCoreContainer, UdpTrackerCoreServices};
 use torrust_tracker_udp_server::container::UdpTrackerServerContainer;
 use tracing::instrument;
@@ -232,7 +232,7 @@ impl AppContainer {
             let Some(ceiling) = udp_trackers.iter().map(|tracker| tracker.cookie_lifetime).max() else {
                 return Ok(containers);
             };
-            let policy = tracker_policy(ceiling).map_err(|source| Error::ConnectionIdPolicy { source })?;
+            let policy = connection_id_policy(ceiling).map_err(|source| Error::ConnectionIdPolicy { source })?;
             let ids = ConnectionIds::new(policy).map_err(|source| Error::ConnectionIds { source })?;
             for (index, udp_tracker_config) in udp_trackers.iter().enumerate() {
                 let id = ConfigurationInstanceId::new(ServiceRole::UdpTracker, index);

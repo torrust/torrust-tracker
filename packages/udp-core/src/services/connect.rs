@@ -87,6 +87,7 @@ mod tests {
     use std::future;
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::sync::Arc;
+    use std::time::Duration;
 
     use mockall::predicate::eq;
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
@@ -105,7 +106,7 @@ mod tests {
     }
 
     fn test_listener() -> super::Listener {
-        connection_cookie::standalone(std::time::Duration::from_secs(120))
+        connection_cookie::standalone(Duration::from_secs(120))
     }
 
     fn server_service_binding() -> ServiceBinding {
