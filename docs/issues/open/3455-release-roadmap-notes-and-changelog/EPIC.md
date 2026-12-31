@@ -6,7 +6,7 @@ epic: null
 github-issue: 3455
 spec-path: docs/issues/open/3455-release-roadmap-notes-and-changelog/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-31 10:51"
+last-updated-utc: "2026-12-31 10:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -499,6 +499,7 @@ the date of the decision when that is another day. No time is later than the com
 - 2026-12-30 17:58 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft on 2026-12-30 in the drafting session. Created issue #3455 as the contributor account; GitHub stored no `EPIC` label, because that account has no push access, so a maintainer has to add it. Moved the specification to `docs/issues/open/` on the branch `3455-release-roadmap-notes-and-changelog-spec` for a spec-only pull request. No subissue is created yet.
 - 2026-12-31 09:47 UTC - Claude Code (Claude Opus 5.6) - Changed the specification after the review 6572498099 of da2ce7 on pull request #3456, at the maintainer's request in the drafting session on 2026-12-31. The changes refine the text of D2 (a fragment can take the number of a pull request), D5 (what an `undecided` row holds) and D7 (the backfill also reads the descriptions of the pull requests, the operator guide and the README of the console client). They also add the kinds addition, fix and security fix, state the limits of G3, and tie G4 and G5 to what a change adds. The wording is the agent's: the maintainer has not confirmed each refinement one by one.
 - 2026-12-31 10:38 UTC - Claude Code (Claude Opus 5.6) - Three commits after the entry of 2026-12-31 09:47 UTC changed the specification and had no entry: AC3 names the `structured-runtime-logging` skill, G5 reads issue specifications only, and the changelog example follows the filter by type (the last two after the review 6572783018 of greptile-apps[bot]). The review 6573148832 of da2ce7 then led to these changes: the "Release notes" section has three forms, the archive step says who writes a missing section, `update-dependencies` writes the fragment of a raise of the MSRV, subissue 1 adds the order of subissue 8 to the specification of #2583, and "Decisions" lists what changed on 2026-12-31 and waits for the maintainer. That list completes the entry of 09:47 UTC, which named neither D6 nor the placement rule.
+- 2026-12-31 10:52 UTC - Claude Code (Claude Opus 5.6) - After the review 6573275301 of coderabbitai[bot], the step that moves the roadmap keeps a row for work that is still open, and the EPIC has its own manual verification scenarios (M1 to M4).
 
 ## Acceptance Criteria
 
@@ -527,6 +528,19 @@ the date of the decision when that is another day. No time is later than the com
 | AC8   | TODO                   | -        |
 | AC9   | TODO                   | -        |
 | AC10  | TODO                   | -        |
+
+### Manual Verification Scenarios
+
+They check the EPIC as a whole, after subissue 7 and before the close-out. Each subissue has its own
+scenarios. The commands that ran, their output and the result go in
+`manual-verification-evidence.md`, next to this file.
+
+| ID  | Scenario                              | Steps                                                                                                                                                                                                 | Expected result                                                                                                                        | Status | Evidence |
+| --- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------- |
+| M1  | New work cannot miss the roadmap      | On a scratch branch, add a draft specification without a roadmap row, stage it and run `./contrib/dev-tools/git/hooks/pre-commit.sh`. Add the row and run it again.                                      | The first run fails and names the specification. The second passes.                                                                     | TODO   | -        |
+| M2  | A visible change cannot lose its note | On a scratch branch, move an open issue specification whose section says "needed, not written yet" to `docs/issues/closed/`, stage it and run the same hook. Add the fragment, name it and run it again. | The first run fails and names the missing fragment. The second passes.                                                                 | TODO   | -        |
+| M3  | The documents of a release            | On a scratch branch, follow the steps of `docs/release-process/tracker.md` that assemble the notes, generate `CHANGELOG.md` and move the roadmap, for v4.0.0, without a tag or a push.                    | Every fragment is in the notes, the changelog lists only the types of D1 and the breaking changes, and G1 to G6 pass on the result.     | TODO   | -        |
+| M4  | A reader finds what to do             | Pick three visible changes of the backfill, one of each audience. Starting from the assembled notes, follow the links to the owning guide.                                                             | Each note says what changed and what to do, and its link reaches the detail.                                                           | TODO   | -        |
 
 ## Risks and Trade-offs
 
