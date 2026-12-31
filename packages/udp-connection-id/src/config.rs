@@ -1,7 +1,8 @@
 //! Clock and lifetime parameters shared by UDP listeners.
 //!
-//! All listeners in one process share a monotonic clock and a lifetime ceiling.
-//! A listener may shorten its own verification window within that ceiling.
+//! All listeners in one process share a monotonic clock. The configured
+//! maximum reserves tick bits for TMAC and limits listener lifetimes for
+//! the other constructions.
 
 use std::time::Duration;
 
@@ -93,13 +94,13 @@ impl Config {
         self.quantum
     }
 
-    /// The longest time an issued ID can remain live under this policy.
+    /// LRW retirement interval for the startup window, including the final tick.
     #[must_use]
     pub const fn grace(&self) -> Duration {
         self.grace
     }
 
-    /// Largest accepted tick age across listeners.
+    /// Largest configured tick age at startup, before using spare TMAC field values.
     #[must_use]
     pub const fn maximum_window(&self) -> u64 {
         self.maximum_window

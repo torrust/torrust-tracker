@@ -380,7 +380,12 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use super::{Config, ConfigError, ConnectionIds, Construction, Error, Listener};
+    use super::{Config, ConfigError, ConnectionIds, Construction, Error};
+
+    fn set_elapsed(service: &mut ConnectionIds, elapsed: Duration) {
+        let clock = Arc::get_mut(&mut service.inner).expect("sole owner");
+        clock.elapsed = Some(elapsed);
+    }
 
     #[test]
     fn it_should_apply_the_inclusive_tmac_interval_through_the_listener_api() {
@@ -392,23 +397,19 @@ mod tests {
         let other = SocketAddr::from((Ipv4Addr::LOCALHOST, 6882));
         drop(service);
 
-        let at = |listener: &mut Listener, tick: u32| {
-            let service = Arc::get_mut(&mut listener.service.inner).expect("sole listener");
-            service.elapsed = Some(tick * q);
-        };
         for issued in [0_u32, 1, 127, 128] {
-            at(&mut listener, issued);
+            set_elapsed(&mut listener.service, issued * q);
             let id = listener.issue(address).expect("issue");
 
             assert_eq!(id >> 57, u64::from(issued % 128));
             if issued == 127 {
-                at(&mut listener, 0);
+                set_elapsed(&mut listener.service, Duration::ZERO);
                 assert!(!listener.verify(address, id).expect("no tick before startup"));
-                at(&mut listener, issued);
+                set_elapsed(&mut listener.service, issued * q);
             }
             assert!(!listener.verify(other, id).expect("other port"));
             for age in [0, 1, 119, 120, 121] {
-                at(&mut listener, issued + age);
+                set_elapsed(&mut listener.service, (issued + age) * q);
                 assert_eq!(listener.verify(address, id).expect("verify"), age <= 120);
             }
         }
@@ -418,16 +419,22 @@ mod tests {
     fn it_should_allow_live_growth_exactly_to_the_reserved_tick_limit() {
         let q = Duration::from_secs(1);
         let policy = Config::new(q, 120 * q).expect("tracker policy");
-        let service = ConnectionIds::with_construction(policy, Construction::Tmac).expect("TMAC");
+        let mut service = ConnectionIds::with_construction(policy, Construction::Tmac).expect("TMAC");
+        set_elapsed(&mut service, Duration::ZERO);
         let first = service.listener(q).expect("short listener");
         let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));
-
         let id = first.issue(address).expect("issue at startup");
-        let edge = service.listener(127 * q).expect("seven bits");
-        let beyond = service.listener(127 * q + Duration::from_nanos(1));
 
-        assert!(edge.verify(address, id).expect("shared layout"));
+        let mut edge = service.listener(127 * q).expect("seven bits");
+        let beyond = service.listener(127 * q + Duration::from_nanos(1));
+        drop(first);
+        drop(service);
+
         assert_eq!(beyond.unwrap_err(), ConfigError::AboveCeiling);
+        set_elapsed(&mut edge.service, 127 * q);
+        assert!(edge.verify(address, id).expect("last age"));
+        set_elapsed(&mut edge.service, 128 * q);
+        assert!(!edge.verify(address, id).expect("first expired age after wrap"));
     }
 
     #[test]

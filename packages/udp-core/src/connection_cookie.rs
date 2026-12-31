@@ -141,7 +141,7 @@ mod tests {
     use std::net::{Ipv4Addr, SocketAddr};
     use std::time::Duration;
 
-    use super::{ConfigError, ConnectionIds, CookieLifetime, issue, verify};
+    use super::{ConfigError, ConnectionCookieError, ConnectionIds, CookieLifetime, issue, verify};
 
     #[test]
     fn it_should_share_the_startup_layout_and_bind_the_observed_endpoint() {
@@ -149,7 +149,8 @@ mod tests {
         let service = ConnectionIds::new(lifetime).expect("tracker service");
         let short = service.listener(lifetime).expect("default window");
         let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 6881));
-        let other = SocketAddr::from((Ipv4Addr::LOCALHOST, 6882));
+        let other_port = SocketAddr::from((Ipv4Addr::LOCALHOST, 6882));
+        let other_host = SocketAddr::from((Ipv4Addr::new(192, 0, 2, 1), 6881));
 
         let id = issue(&short, address).expect("issue");
         let raw = id.0.get().cast_unsigned();
@@ -159,7 +160,9 @@ mod tests {
 
         assert_eq!(raw >> 57, 0, "seven explicit tick bits at startup");
         assert!(verify(&longer, address, id).is_ok());
-        assert!(verify(&longer, other, id).is_err());
+        for wrong_endpoint in [other_host, other_port] {
+            assert!(matches!(verify(&longer, wrong_endpoint, id), Err(ConnectionCookieError::Invalid)));
+        }
         assert_eq!(service.listener(next).unwrap_err(), ConfigError::AboveCeiling);
     }
 
