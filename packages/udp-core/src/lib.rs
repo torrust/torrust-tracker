@@ -1,5 +1,6 @@
 //! UDP action services use the listener handle injected by the composition root.
-//! All listeners in the process share a monotonic clock, one HMAC key and a fixed explicit tick width.
+//! All listeners in the process share one configured clock resolution (default one second),
+//! one HMAC key and a fixed explicit tick width.
 //! See `docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md`.
 
 pub mod connection_cookie;

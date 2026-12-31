@@ -157,33 +157,39 @@ connect. Strict validation refuses invalid IDs on announce and scrape. Disabled 
 still records failures and permits the action. A local ID service failure drops
 the packet before acceptance in either mode, without charging the client an invalid ID.
 
-Set [`cookie_lifetime`][code-udp-tracker] between 1 and 65,535 seconds on each UDP
-listener. Keep the existing duration format. The clock advances once per second.
-Round fractional seconds up. At the default 120 seconds a client gets more than
-120 and at most 121 seconds of validity. After a refusal, send a new connect
-request from the socket that will use the ID.
+Set [`cookie_lifetime`][code-udp-tracker] on each UDP listener. All listeners
+share `connection_id_quantum_in_ms` in `[udp_tracker_server]`. This positive
+whole number of milliseconds defaults to 1000. Change it with a restart
+to start a fresh clock and key. Outstanding IDs become invalid.
+
+Round each lifetime L up to a whole number of ticks W = ceil(L / q), where q
+is the quantum. Clients get more than W × q and at most (W + 1) × q of validity.
+With the defaults, validity exceeds 120 seconds and ends within 121 seconds.
+With 250 ms ticks and the same lifetime it ends within 120.25 seconds.
+After a refusal, send a new connect request from the socket that will use the ID.
 
 #### How the longest lifetime affects every listener
 
 The tracker uses the explicit-tick MAC in Section 8.4 ([finding 09][f09]).
-At startup it rounds the longest lifetime up to whole seconds and reserves
+At startup it rounds the longest lifetime up to whole ticks and reserves
 enough bits for every age from zero through that value. Check the startup
-fields `tick_bits` and `tag_bits`. The high field exposes the low bits of the
-one-second issue tick. Anyone who sees IDs can follow time modulo that field.
+fields `connection_id_quantum_in_ms`, `tick_bits` and `tag_bits`. The high field exposes the low bits of the
+issue tick. Anyone who sees IDs can follow time modulo that field.
 Clients should echo all eight bytes unchanged.
 
-| Longest lifetime in seconds | Tick bits | Tag bits |
-| --- | ---: | ---: |
-| 1 | 1 | 63 |
-| 60 | 6 | 58 |
-| 120 to 127 | 7 | 57 |
-| 128 | 8 | 56 |
-| 600 | 10 | 54 |
-| 3,600 | 12 | 52 |
-| 65,535 | 16 | 48 |
+| Longest lifetime | Quantum | Tick bits | Tag bits |
+| --- | ---: | ---: | ---: |
+| 120 s | 1 ms | 17 | 47 (rejected) |
+| 120 s | 2 ms | 16 | 48 |
+| 120 s | 250 ms | 9 | 55 |
+| 120 s | 1 s | 7 | 57 |
+| 120 s | 2 s | 6 | 58 |
+| 600 s | 1 s | 10 | 54 |
+| 65,535 s | 1 s | 16 | 48 |
+| 131,070 s | 2 s | 16 | 48 |
 
 The listener API can change its window with the same key up to the largest
-age that fits. For example, 120 seconds allows growth to 127. At 128 seconds
+age that fits. With the default clock, 120 seconds allows growth to 127. At 128 seconds
 the process needs a new layout and key. Increasing a window can readmit an
 expired ID. A shorter listener enforces its own age limit but shares the
 same tag length. Route a client to the same process behind a load balancer.
@@ -198,13 +204,17 @@ the visible field repeats every 128 seconds. The MAC covers the full tick.
 
 Assume HMAC-SHA-256 acts as a pseudorandom function (PRF). For a tag of t
 bits and N fresh guesses the forgery bound is `N / 2^t` plus the PRF
-advantage. The default gives 57 bits. Longer lifetimes cost tag bits.
+advantage. The default gives 57 bits. Longer lifetimes and finer clocks can cost tag bits.
 With at least 48 bits a billion guesses have less than one chance in
 280,000 in the ideal model. A captured ID can be replayed from its endpoint
 during its window. Keep UDP debug logs private because they contain packets.
 
-A lifetime above 65,535 seconds fails configuration because it needs a
-seventeenth tick bit. Check existing settings before upgrading.
+Before upgrading, check that each lifetime covers at least one quantum and
+at most 65,535 ticks. For a lifetime below the default second, reduce the
+shared quantum or raise the lifetime. If the longest window needs more than
+16 bits, increase the quantum or shorten that window. For example, with
+120 seconds the smallest usable quantum is 2 ms. A change affects every
+listener, including listeners with validation disabled.
 
 The process generates one random 256-bit key at startup. There is no block
 cipher budget, refill worker or lifetime-dependent request cap. Bound traffic

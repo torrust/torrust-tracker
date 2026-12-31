@@ -6,10 +6,10 @@ lifetime. It needs no per-client storage.
 
 ## Where it fits
 
-The tracker selects `Construction::Tmac` explicitly at startup. Its one-second
-clock and 256-bit key span every UDP listener. At the 120-second default the
-tracker sends seven public tick bits and 57 authentication bits. The longest
-configured window determines the split. See the [design decision](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md).
+The tracker selects `Construction::Tmac` explicitly at startup. Its clock and
+256-bit key span every UDP listener. At the defaults of one second per tick
+and a 120-second lifetime, the tracker sends seven public tick bits and 57
+authentication bits. The longest configured window determines the split. See the [design decision](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md).
 
 ## Main API
 
@@ -53,10 +53,12 @@ or LRW operation budget.
 The clock counts elapsed time since service startup. A listener with minimum
 lifetime L and quantum q accepts ages from zero through W = ceil(L / q).
 A tick starts on its lower boundary and expires at the start of tick W + 1
-after issue. A tracker policy of 120 seconds and one-second ticks
-gives more than 120 and at most 121 seconds of validity. The library accepts
-other positive quanta up to the shortest lifetime. Making the tracker quantum
-configurable remains open.
+after issue. The tracker defaults to 120 seconds and one-second ticks,
+giving more than 120 and at most 121 seconds of validity. Set
+`udp_tracker_server.connection_id_quantum_in_ms` in whole milliseconds
+(default 1000, minimum 1). The tracker requires q ≤ L ≤ 65,535 × q for
+each listener to keep at least 48 tag bits. The package accepts other
+positive quanta up to the shortest lifetime. Restart the tracker to change q.
 
 At fixed q a new listener handle can narrow or widen verification immediately.
 An increase can readmit previously expired IDs. TMAC lets a listener grow

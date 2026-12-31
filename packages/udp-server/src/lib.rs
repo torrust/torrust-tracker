@@ -67,10 +67,11 @@
 //! IPv6 endpoints. A change of source port, tracker restart or expiry calls
 //! for another connect. Reuse within the acceptance window is intentional.
 //!
-//! The explicit-tick MAC uses a shared one-second clock. The high field carries
-//! the low bits of the issue tick. A truncated HMAC-SHA-256 authenticates the
-//! endpoint and full tick. The longest configured lifetime fixes the layout
-//! at startup. Each listener applies its own window. See the [ID service](torrust_tracker_udp_core::connection_cookie).
+//! The explicit-tick MAC uses a shared clock (one second per tick by default).
+//! The high field carries the low bits of the issue tick. A truncated HMAC-SHA-256
+//! authenticates the endpoint and full tick. The shared quantum and the longest
+//! configured lifetime fix the layout at startup. Each listener applies its own
+//! window. See the [ID service](torrust_tracker_udp_core::connection_cookie).
 //!
 //! #### Connect Request
 //!
