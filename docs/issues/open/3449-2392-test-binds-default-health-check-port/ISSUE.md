@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-31 10:19"
+last-updated-utc: "2026-12-31 10:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -154,10 +154,10 @@ the test's own text. The guard covers both shapes.
 
 The approved recommendations did not include a separate test of the guard. CodeRabbit and da2ce7
 both noted in the review of PR #3452 that nothing maintained would fail if the guard were removed.
-The author then recommended tests of the guard to the maintainer, who answered on 2026-12-31, in a
-Claude Code session, "There is a new review from Cameron on PR 3452, fix the findings". This
-specification takes that answer as the decision to add them; the maintainer confirms it by merging
-the specification.
+The author recommended tests of the guard to the maintainer in a Claude Code session. The
+maintainer's next message there, on 2026-12-31, was "There is a new review from Cameron on PR 3452,
+fix the findings". It does not mention the tests. The author reads it as covering them, because
+that review suggests them too; the maintainer has not confirmed this reading in words.
 
 ## Design and Ownership Review
 
@@ -284,6 +284,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   workspace run, the count of V1b (runs, not pairs) and the V1a commands. Design changes: the guard
   checks the loaded configuration in `start_tracker_with_config`, and it gets maintained tests, at
   the maintainer's instruction of 2026-12-31 to fix the findings (Architectural Decisions).
+- 2026-12-31 10:20 UTC - Claude Code (Claude Opus 5.6) - Second review of PR #3452 by da2ce7. Correction of
+  the entry before this one: the maintainer's instruction did not mention the tests of the guard;
+  that it covers them is the author's reading (Architectural Decisions).
 
 ## Acceptance Criteria
 
