@@ -9,7 +9,7 @@ github-issue: 3449
 spec-path: docs/issues/open/3449-2392-test-binds-default-health-check-port/ISSUE.md
 branch: "3449-test-binds-default-health-check-port-spec"
 related-pr: 3452
-last-updated-utc: "2026-12-30 17:53"
+last-updated-utc: "2026-12-31 09:34"
 semantic-links:
   skill-links:
     - create-issue
@@ -95,8 +95,8 @@ find the defect: the test was added after it.
   `bind_address = "127.0.0.1:0"`, as the other integration tests have.
 - Add a guard to `TrackerApplicationFixture::start` (`tests/common/workspace.rs`): before it
   starts the tracker, it reads the configuration text and panics, with a message that says what to
-  add, when the health-check address is missing or its port is not `0`. The 14 test binaries that
-  use the fixture already pass it.
+  add, when the health-check address is missing or its port is not `0`. Of the 13 test binaries
+  that use the fixture, 12 already pass it; the other one is the test this issue repairs.
 - Add to `tests/AGENTS.md` that the health-check API always starts, that its default address is
   `127.0.0.1:1313`, and that every test configuration sets it to port `0`.
 
@@ -180,7 +180,7 @@ A unit test cannot show the defect: it is a collision between processes, and the
 default that a configuration text leaves out. The maintained guard is the check in
 `TrackerApplicationFixture::start`. It is deterministic: every run of a fixture-based test binary
 whose configuration leaves the health-check address on its default fails, whether or not port
-`1313` is in use. The 14 binaries that use the fixture are its tests; no separate test of the
+`1313` is in use. The 13 binaries that use the fixture are its tests; no separate test of the
 guard is added.
 
 The guard is proven by:
@@ -197,7 +197,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Reproduce on the `develop` the work starts from | V1a and V1b repeated and recorded. Depends on nothing. |
-| T2 | TODO | Add the guard to the fixture and prove it red | The guard's message in a single run of `protocol-announce-port-parity` with port `1313` free, recorded; the other 13 fixture-based binaries pass. Depends on T1. |
+| T2 | TODO | Add the guard to the fixture and prove it red | The guard's message in a single run of `protocol-announce-port-parity` with port `1313` free, recorded; the other 12 fixture-based binaries pass. Depends on T1. |
 | T3 | TODO | Fix the test's configuration | `cargo test --test protocol-announce-port-parity` passes; the two mutation checks recorded; design review recorded. Depends on T2. |
 | T4 | TODO | Document the rule in `tests/AGENTS.md` | The Test Infrastructure Requirements name the health-check default and the port-`0` rule. Depends on T3. |
 | T5 | TODO | Recheck | V2 recorded; `linter all` passes. Depends on T3. |
@@ -255,7 +255,7 @@ unticked.
   same time, have no failure.
 - [ ] AC3: `TrackerApplicationFixture::start` panics, with a message that names the
   `[health_check_api]` section and port `0`, when the configuration has no health-check address
-  or one whose port is not `0`; the 14 fixture-based test binaries pass.
+  or one whose port is not `0`; the 13 fixture-based test binaries pass.
 - [ ] AC4: `cargo test --workspace --all-features` passes with TCP ports `1313`, `1212` and `7070`
   and UDP port `6969` held on `0.0.0.0`.
 - [ ] AC5: `tests/AGENTS.md` says that the health-check API always starts, names its default
