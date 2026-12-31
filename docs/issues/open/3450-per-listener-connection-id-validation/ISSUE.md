@@ -224,12 +224,18 @@ rules, so the ADR says how they relate:
   the section so that it says the same as the ADR.
 - What the section protects stays: a setting that governs shared data, authorization, security
   state or a service built once for the process is global.
-- Rule 2 decides for a setting that touches something shared. The settings of a shared service
-  or of shared state are global; whether one listener uses the service, or applies a check to its
-  own requests, is a listener setting. So `core.listed`, `core.private` and the limits of a shared
-  service stay global, also when a listener is what applies them: with the shared ban service, its
-  limit and its reset interval were settings of the service, and only the choice of one listener
-  to validate was a listener setting.
+- Rule 1 decides first. A setting that must have one value for the whole tracker is global, also
+  when a listener is what applies it. Private mode and listed mode are the case: the HTTP listeners
+  read `core.private` to decide whether a request needs a key, but the mode must have one meaning
+  for the whole tracker, or one open listener would end it for the whole swarm. The section says
+  so today ("must have one meaning"), and `src/app.rs` starts no UDP listener in private mode.
+- Rule 2 then decides whether a listener uses a shared service. The settings of the service are
+  global, and the use is a listener setting: with the shared ban service, its limit and its reset
+  interval were settings of the service, and only the choice of one listener to validate was a
+  listener setting.
+- `connection_id_validation` needs no single value under rule 1. What a `disabled` listener admits
+  changes the data of the swarm (item 4 of the rule above), not the check of the other listeners
+  or the mode of the tracker.
 - A listener setting can therefore change what reaches shared data. The precedent is
   `use_ip_from_query_string` of an HTTP tracker (`packages/configuration/src/v3_0_0/http_tracker.rs`):
   a listener setting whose documentation says that enabling it "allows clients to spoof peer
