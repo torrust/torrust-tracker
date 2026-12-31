@@ -143,6 +143,25 @@ One question decides where a piece of information goes:
 The maintainer answered these questions on 2026-12-30, in the session that drafted this EPIC. He
 accepted the recommended answer of each one.
 
+**Changed on 2026-12-31, not confirmed yet.** The reviews of pull request #3456 led to changes that
+the maintainer has not confirmed one by one. The author of the ADR (subissue 1) asks him before
+copying them, unless this paragraph says that he confirmed them:
+
+- D2: a fragment takes the number of its pull request when the change has no issue.
+- D5: what an `undecided` row holds, and the three forms of the "Release notes" section.
+- D6, through [Guardrails](#guardrails): G3 reads only specifications, so it does not see an open
+  issue without one; G4 reads every issue specification that a change adds; G5 also asks for the
+  section itself and for a fragment that is written; G4 and G5 leave EPICs out; and the review steps
+  of `review-pr` for a subissue, `structured-runtime-logging`, `update-dependencies`,
+  `cleanup-completed-issues` and `release-new-version` are new or say more.
+- D7: the backfill also reads the descriptions of the pull requests, the README of the console
+  client, the operator guide and the list of the raises of the MSRV.
+- The [placement rule](#the-placement-rule): a changed error text needs a release note, and a
+  visible change of the console client goes in its README.
+- The order: subissue 8 is approved before #2583 publishes its first crate.
+
+The other decisions, D1, D3, D4 and D8 to D10, decide the same as on 2026-12-30.
+
 | ID  | Question                                                 | Decision                                                                                                                                                                                                                                   | Rejected, and why                                                                                                                                                                         |
 | --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Is the changelog generated or written by hand?           | Generated when the release is cut, with one entry per merged pull request, filtered by commit type, and committed as `CHANGELOG.md` in the release commit. It is not edited between releases. The subissue chooses the tool.               | A hand-written file with an "Unreleased" section: every pull request would edit the same file, and parallel work would conflict. The list GitHub generates: it is not in the repository and is not filtered. |
@@ -477,6 +496,7 @@ the date of the decision when that is another day. No time is later than the com
 - 2026-12-30 16:56 UTC - Claude Code (Claude Fable 5.2) - Drafted this EPIC after read-only research on `develop` at `7b94e011a`. The maintainer decided on 2026-12-30, in the session of issue #3295, to open it, and answered the ten design questions in the drafting session the same day by accepting the recommended answer of each (D1 to D10). The coordinator session of EPIC #2003 gave the input recorded in "Input From the Coordinator of EPIC #2003". No GitHub issue exists yet.
 - 2026-12-30 17:58 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft on 2026-12-30 in the drafting session. Created issue #3455 as the contributor account; GitHub stored no `EPIC` label, because that account has no push access, so a maintainer has to add it. Moved the specification to `docs/issues/open/` on the branch `3455-release-roadmap-notes-and-changelog-spec` for a spec-only pull request. No subissue is created yet.
 - 2026-12-31 09:47 UTC - Claude Code (Claude Opus 5.6) - Changed the specification after the review 6572498099 of da2ce7 on pull request #3456, at the maintainer's request in the drafting session on 2026-12-31. The changes refine the text of D2 (a fragment can take the number of a pull request), D5 (what an `undecided` row holds) and D7 (the backfill also reads the descriptions of the pull requests, the operator guide and the README of the console client). They also add the kinds addition, fix and security fix, state the limits of G3, and tie G4 and G5 to what a change adds. The wording is the agent's: the maintainer has not confirmed each refinement one by one.
+- 2026-12-31 10:38 UTC - Claude Code (Claude Opus 5.6) - Three commits after the entry of 2026-12-31 09:47 UTC changed the specification and had no entry: AC3 names the `structured-runtime-logging` skill, G5 reads issue specifications only, and the changelog example follows the filter by type (the last two after the review 6572783018 of greptile-apps[bot]). The review 6573148832 of da2ce7 then led to these changes: the "Release notes" section has three forms, the archive step says who writes a missing section, `update-dependencies` writes the fragment of a raise of the MSRV, subissue 1 adds the order of subissue 8 to the specification of #2583, and "Decisions" lists what changed on 2026-12-31 and waits for the maintainer. That list completes the entry of 09:47 UTC, which named neither D6 nor the placement rule.
 
 ## Acceptance Criteria
 
