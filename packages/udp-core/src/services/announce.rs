@@ -89,9 +89,9 @@ impl AnnounceService {
     /// - The tracker is running in listed mode and the torrent is not in the
     ///   whitelist.
     ///
-    /// When `validate_cookie` is `false` the connection ID is not validated.
-    /// The caller is responsible for any metric or event emission related to
-    /// the skipped validation.
+    /// With enforcement disabled, callers use [`Self::authenticate`] before calling
+    /// this method with validation off. They record invalid IDs and drop
+    /// requests on local failure.
     pub async fn handle_announce(
         &self,
         client_socket_addr: SocketAddr,

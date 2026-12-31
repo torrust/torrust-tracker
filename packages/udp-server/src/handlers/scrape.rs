@@ -6,7 +6,7 @@ use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_primitives::ScrapeData;
 use torrust_tracker_udp_core::connection_cookie::ConnectionCookieError;
 use torrust_tracker_udp_core::event::ConnectionContext;
-use torrust_tracker_udp_core::services::scrape::{ScrapeService, UdpScrapeError};
+use torrust_tracker_udp_core::services::scrape::ScrapeService;
 use torrust_tracker_udp_core::{self, ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
 use torrust_tracker_udp_protocol::{
     NumberOfDownloads, NumberOfPeers, Response, ScrapeRequest, ScrapeResponse, TorrentScrapeStatistics,
@@ -35,15 +35,25 @@ pub async fn handle_scrape(
 
     tracing::trace!("handle scrape");
 
-    // Authenticate once, before counting an admitted request. Disabled
-    // enforcement still observes invalid IDs and still obeys local limits.
-    let validation = scrape_service.authenticate(client_socket_addr, request);
-    if let Err(source @ ConnectionCookieError::Unavailable { .. }) = validation {
-        return Err(Box::new((
-            Error::ConnectionIdUnavailable { source },
-            request.transaction_id,
-            UdpRequestKind::Scrape,
-        )));
+    // Strict validation belongs to the core service. In observation mode
+    // check the ID here for the error event and skip the second check.
+    let strict = cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict;
+    let observed = if strict {
+        None
+    } else {
+        scrape_service.authenticate(client_socket_addr, request).err()
+    };
+    let kind = UdpRequestKind::Scrape;
+    if let Some(source @ ConnectionCookieError::Unavailable { .. }) = observed {
+        return Err(Box::new((Error::ConnectionIdUnavailable { source }, request.transaction_id, kind)));
+    }
+
+    let result = scrape_service
+        .handle_scrape(client_socket_addr, server_service_binding.clone(), request, strict)
+        .await
+        .map_err(Error::from);
+    if let Err(error @ Error::ConnectionIdUnavailable { .. }) = result {
+        return Err(Box::new((error, request.transaction_id, kind)));
     }
 
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
@@ -55,16 +65,12 @@ pub async fn handle_scrape(
                     server_service_binding.clone(),
                 )
                 .with_public_url(scrape_service.public_url().map(str::to_string)),
-                kind: UdpRequestKind::Scrape,
+                kind: kind.clone(),
             })
             .await;
     }
 
-    if let Err(cookie_error) = validation {
-        if cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict {
-            let error = UdpScrapeError::from(cookie_error);
-            return Err(Box::new((error.into(), request.transaction_id, UdpRequestKind::Scrape)));
-        }
+    if let Some(cookie_error) = observed {
         tracing::debug!(
             target: UDP_TRACKER_LOG_TARGET,
             %client_socket_addr,
@@ -77,20 +83,17 @@ pub async fn handle_scrape(
                     context: ConnectionContext::new(
                         scrape_service.configuration_instance_id(),
                         client_socket_addr,
-                        server_service_binding.clone(),
+                        server_service_binding,
                     )
                     .with_public_url(scrape_service.public_url().map(str::to_string)),
-                    kind: Some(UdpRequestKind::Scrape),
+                    kind: Some(kind.clone()),
                     error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
                 })
                 .await;
         }
     }
 
-    let scrape_data = scrape_service
-        .handle_scrape(client_socket_addr, server_service_binding, request, false)
-        .await
-        .map_err(|e| Box::new((e.into(), request.transaction_id, UdpRequestKind::Scrape)))?;
+    let scrape_data = result.map_err(|error| Box::new((error, request.transaction_id, kind)))?;
 
     Ok(build_response(request, &scrape_data))
 }

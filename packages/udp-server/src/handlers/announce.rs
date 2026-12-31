@@ -8,7 +8,7 @@ use torrust_tracker_configuration::v3_0_0::core::Core;
 use torrust_tracker_primitives::{AnnounceData, AnnounceIntervalInSecs};
 use torrust_tracker_udp_core::connection_cookie::ConnectionCookieError;
 use torrust_tracker_udp_core::event::ConnectionContext;
-use torrust_tracker_udp_core::services::announce::{AnnounceService, UdpAnnounceError};
+use torrust_tracker_udp_core::services::announce::AnnounceService;
 use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
 use torrust_tracker_udp_protocol::{
     AnnounceInterval, AnnounceRequest, AnnounceResponse, AnnounceResponseFixedData, Ipv4AddrBytes, Ipv6AddrBytes, NumberOfPeers,
@@ -42,17 +42,27 @@ pub async fn handle_announce(
 
     tracing::trace!("handle announce");
 
-    // Authenticate once, before counting an admitted request. Disabled
-    // enforcement still observes invalid IDs and still obeys local limits.
-    let validation = announce_service.authenticate(client_socket_addr, request);
-    if let Err(source @ ConnectionCookieError::Unavailable { .. }) = validation {
-        return Err(Box::new((
-            Error::ConnectionIdUnavailable { source },
-            request.transaction_id,
-            UdpRequestKind::Announce {
-                announce_request: *request,
-            },
-        )));
+    // Strict validation belongs to the core service. In observation mode
+    // check the ID here for the error event and skip the second check.
+    let strict = cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict;
+    let observed = if strict {
+        None
+    } else {
+        announce_service.authenticate(client_socket_addr, request).err()
+    };
+    let kind = UdpRequestKind::Announce {
+        announce_request: *request,
+    };
+    if let Some(source @ ConnectionCookieError::Unavailable { .. }) = observed {
+        return Err(Box::new((Error::ConnectionIdUnavailable { source }, request.transaction_id, kind)));
+    }
+
+    let result = announce_service
+        .handle_announce(client_socket_addr, server_service_binding.clone(), request, strict)
+        .await
+        .map_err(Error::from);
+    if let Err(error @ Error::ConnectionIdUnavailable { .. }) = result {
+        return Err(Box::new((error, request.transaction_id, kind)));
     }
 
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
@@ -64,24 +74,12 @@ pub async fn handle_announce(
                     server_service_binding.clone(),
                 )
                 .with_public_url(announce_service.public_url().map(str::to_string)),
-                kind: UdpRequestKind::Announce {
-                    announce_request: *request,
-                },
+                kind: kind.clone(),
             })
             .await;
     }
 
-    if let Err(cookie_error) = validation {
-        if cookie_validation.connection_id_validation == ConnectionIdValidationPolicy::Strict {
-            let error = UdpAnnounceError::from(cookie_error);
-            return Err(Box::new((
-                error.into(),
-                request.transaction_id,
-                UdpRequestKind::Announce {
-                    announce_request: *request,
-                },
-            )));
-        }
+    if let Some(cookie_error) = observed {
         tracing::debug!(
             target: UDP_TRACKER_LOG_TARGET,
             %client_socket_addr,
@@ -94,30 +92,17 @@ pub async fn handle_announce(
                     context: ConnectionContext::new(
                         announce_service.configuration_instance_id(),
                         client_socket_addr,
-                        server_service_binding.clone(),
+                        server_service_binding,
                     )
                     .with_public_url(announce_service.public_url().map(str::to_string)),
-                    kind: Some(UdpRequestKind::Announce {
-                        announce_request: *request,
-                    }),
+                    kind: Some(kind.clone()),
                     error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
                 })
                 .await;
         }
     }
 
-    let announce_data = announce_service
-        .handle_announce(client_socket_addr, server_service_binding, request, false)
-        .await
-        .map_err(|e| {
-            Box::new((
-                e.into(),
-                request.transaction_id,
-                UdpRequestKind::Announce {
-                    announce_request: *request,
-                },
-            ))
-        })?;
+    let announce_data = result.map_err(|error| Box::new((error, request.transaction_id, kind)))?;
 
     Ok(build_response(client_socket_addr, request, core_config, &announce_data))
 }

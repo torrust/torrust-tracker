@@ -74,9 +74,9 @@ impl ScrapeService {
     /// It will return an error if cookie validation fails and `validate_cookie`
     /// is `true`, or if the tracker core scrape handler returns an error.
     ///
-    /// When `validate_cookie` is `false` the connection ID is not validated.
-    /// The caller is responsible for any metric or event emission related to
-    /// the skipped validation.
+    /// With enforcement disabled, callers use [`Self::authenticate`] before calling
+    /// this method with validation off. They record invalid IDs and drop
+    /// requests on local failure.
     pub async fn handle_scrape(
         &self,
         client_socket_addr: SocketAddr,

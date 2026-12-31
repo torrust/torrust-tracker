@@ -234,6 +234,7 @@ pub(crate) mod tests {
     use std::future::ready;
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
     use std::sync::{Arc, LazyLock};
+    use std::time::Duration;
 
     use futures::future::BoxFuture;
     use mockall::mock;
@@ -255,11 +256,12 @@ pub(crate) mod tests {
     use torrust_tracker_events::sender::SendError;
     use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
     use torrust_tracker_test_helpers::configuration;
+    use torrust_tracker_udp_core::ConnectionIdValidationPolicy;
     use torrust_tracker_udp_core::event::bus::EventBus;
     use torrust_tracker_udp_core::event::sender::Broadcaster;
     use torrust_tracker_udp_core::services::announce::AnnounceService;
     use torrust_tracker_udp_core::services::scrape::ScrapeService;
-    use torrust_tracker_udp_core::{self, connection_cookie, event as core_event};
+    use torrust_tracker_udp_core::{connection_cookie, event as core_event};
     use torrust_tracker_udp_protocol::{
         ConnectRequest, ConnectionId, ErrorResponse, InfoHash, Request, Response, ScrapeRequest, TransactionId,
     };
@@ -433,7 +435,7 @@ pub(crate) mod tests {
     /// Random service shared only by the handler test fixtures.
     pub fn test_listener() -> connection_cookie::Listener {
         static LISTENER: LazyLock<connection_cookie::Listener> =
-            LazyLock::new(|| connection_cookie::standalone(std::time::Duration::from_secs(120)));
+            LazyLock::new(|| connection_cookie::standalone(Duration::from_secs(120)));
 
         LISTENER.clone()
     }
@@ -447,7 +449,7 @@ pub(crate) mod tests {
 
     pub fn sample_strict_cookie_validation() -> super::CookieValidationContext {
         super::CookieValidationContext {
-            connection_id_validation: torrust_tracker_udp_core::ConnectionIdValidationPolicy::Strict,
+            connection_id_validation: ConnectionIdValidationPolicy::Strict,
         }
     }
 
@@ -495,10 +497,10 @@ pub(crate) mod tests {
 
     async fn initialize_udp_handler_environment() -> EnvContainer {
         let configuration = configuration::ephemeral();
-        environment_with_lifetime(configuration, std::time::Duration::from_secs(120)).await
+        environment_with_lifetime(configuration, Duration::from_secs(120)).await
     }
 
-    async fn environment_with_lifetime(mut configuration: Configuration, lifetime: std::time::Duration) -> EnvContainer {
+    async fn environment_with_lifetime(mut configuration: Configuration, lifetime: Duration) -> EnvContainer {
         configuration.udp_trackers.as_mut().expect("UDP tracker configuration")[0].cookie_lifetime =
             lifetime.try_into().expect("valid UDP lifetime");
         let core_config = Arc::new(configuration.core.clone());
@@ -540,7 +542,7 @@ pub(crate) mod tests {
             ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("UDP service binding should be valid"),
             environment.udp_tracker_core_container,
             environment.udp_tracker_server_container,
-            torrust_tracker_udp_core::ConnectionIdValidationPolicy::Strict,
+            ConnectionIdValidationPolicy::Strict,
         )
         .await;
 
@@ -567,7 +569,7 @@ pub(crate) mod tests {
             environment.udp_tracker_core_container,
             environment.udp_tracker_server_container,
             ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("UDP service binding should be valid"),
-            torrust_tracker_udp_core::ConnectionIdValidationPolicy::Strict,
+            ConnectionIdValidationPolicy::Strict,
         )
         .await
         .expect("response within budget");
@@ -609,7 +611,7 @@ pub(crate) mod tests {
             environment.udp_tracker_server_container,
             ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("UDP service binding should be valid"),
             // Disabled validation still observes a refusal without blocking the scrape.
-            torrust_tracker_udp_core::ConnectionIdValidationPolicy::Disabled,
+            ConnectionIdValidationPolicy::Disabled,
         )
         .await
         .expect("response within budget");
@@ -647,6 +649,16 @@ pub(crate) mod tests {
 
     #[tokio::test]
     async fn it_should_drop_an_over_budget_connect_without_sending_a_client_error() {
+        assert_local_drop(None).await;
+    }
+
+    #[tokio::test]
+    async fn it_should_drop_an_over_budget_scrape_under_both_validation_policies() {
+        assert_local_drop(Some(ConnectionIdValidationPolicy::Strict)).await;
+        assert_local_drop(Some(ConnectionIdValidationPolicy::Disabled)).await;
+    }
+
+    async fn assert_local_drop(scrape_policy: Option<ConnectionIdValidationPolicy>) {
         let mut environment = environment_with_lifetime(configuration::ephemeral(), CookieLifetime::MAX.into()).await;
         let (sent, mut events) = mpsc::unbounded_channel();
         let mut observer = MockUdpServerStatsEventSender::new();
@@ -658,11 +670,24 @@ pub(crate) mod tests {
             .expect("test owns the server container")
             .stats_event_sender = Some(Arc::new(observer));
         let binding = ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("valid binding");
-        let request = Request::Connect(ConnectRequest {
-            transaction_id: TransactionId(I32::new(42)),
-        });
+        let transaction_id = TransactionId(I32::new(42));
+        let request = if scrape_policy.is_some() {
+            let connection_id = environment
+                .udp_tracker_core_container
+                .connect_service
+                .handle_connect(sample_ipv4_remote_addr(), binding.clone())
+                .await
+                .expect("issue a valid ID");
+            Request::Scrape(ScrapeRequest {
+                connection_id,
+                transaction_id,
+                info_hashes: vec![InfoHash([0; 20])],
+            })
+        } else {
+            Request::Connect(ConnectRequest { transaction_id })
+        };
         let mut payload = Vec::new();
-        request.write_bytes(&mut payload).expect("serialize connect");
+        request.write_bytes(&mut payload).expect("serialize request");
 
         // One hundred operations per second at this ceiling. Drain the initial burst
         // through the real packet path and stop at the first local drop.
@@ -675,7 +700,7 @@ pub(crate) mod tests {
                 environment.udp_tracker_core_container.clone(),
                 environment.udp_tracker_server_container.clone(),
                 binding.clone(),
-                torrust_tracker_udp_core::ConnectionIdValidationPolicy::Strict,
+                scrape_policy.unwrap_or_default(),
             )
             .await;
 
@@ -686,7 +711,10 @@ pub(crate) mod tests {
                 return;
             };
             assert!(matches!(event, server_event::Event::UdpRequestAccepted { .. }));
-            assert!(matches!(packet, Response::Connect(_)));
+            assert!(matches!(
+                (scrape_policy, packet),
+                (Some(_), Response::Scrape(_)) | (None, Response::Connect(_))
+            ));
         }
         panic!("the shared burst should have been exhausted");
     }
