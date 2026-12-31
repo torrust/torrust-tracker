@@ -245,7 +245,9 @@ mod tests {
         let id = first.issue(endpoint).expect("issue within budget");
         drop(first);
         drop(service);
-        let verified = thread::spawn(move || second.verify(endpoint, id)).join().expect("verification thread");
+        let verified = thread::spawn(move || second.verify(endpoint, id))
+            .join()
+            .expect("verification thread");
 
         assert!(verified.expect("verify within budget"));
         assert!(owner.upgrade().is_none());

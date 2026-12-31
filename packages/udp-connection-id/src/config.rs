@@ -39,7 +39,10 @@ impl Config {
     pub fn new(quantum: Duration, maximum_lifetime: Duration) -> Result<Self, ConfigError> {
         let maximum_window = window(maximum_lifetime, quantum)?;
         let ticks = maximum_window.checked_add(1).ok_or(ConfigError::WindowOverflow)?;
-        let nanos = quantum.as_nanos().checked_mul(u128::from(ticks)).ok_or(ConfigError::WindowOverflow)?;
+        let nanos = quantum
+            .as_nanos()
+            .checked_mul(u128::from(ticks))
+            .ok_or(ConfigError::WindowOverflow)?;
         let seconds = u64::try_from(nanos / NANOS_PER_SECOND).map_err(|_| ConfigError::WindowOverflow)?;
         let fraction = u32::try_from(nanos % NANOS_PER_SECOND).map_err(|_| ConfigError::WindowOverflow)?;
         let grace = Duration::new(seconds, fraction);
@@ -116,7 +119,13 @@ mod tests {
 
         assert_eq!(Config::new(Duration::ZERO, second).unwrap_err(), ConfigError::InvalidQuantum);
         assert_eq!(Config::new(second, Duration::ZERO).unwrap_err(), ConfigError::InvalidQuantum);
-        assert_eq!(Config::new(Duration::from_nanos(1), Duration::MAX).unwrap_err(), ConfigError::WindowOverflow);
-        assert_eq!(Config::new(second, Duration::from_secs(1 << 25)).unwrap_err(), ConfigError::InsufficientBudget);
+        assert_eq!(
+            Config::new(Duration::from_nanos(1), Duration::MAX).unwrap_err(),
+            ConfigError::WindowOverflow
+        );
+        assert_eq!(
+            Config::new(second, Duration::from_secs(1 << 25)).unwrap_err(),
+            ConfigError::InsufficientBudget
+        );
     }
 }
