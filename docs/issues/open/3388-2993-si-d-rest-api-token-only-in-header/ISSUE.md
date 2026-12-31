@@ -9,7 +9,7 @@ github-issue: 3388
 spec-path: docs/issues/open/3388-2993-si-d-rest-api-token-only-in-header/ISSUE.md
 branch: "3388-si-d-rest-api-token-only-in-header"
 related-pr: 3445
-last-updated-utc: "2026-12-30 18:16"
+last-updated-utc: "2026-12-31 09:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -298,23 +298,24 @@ For the tests of T2 and T4, use the `write-unit-test` skill: the smallest behavi
 - 2026-12-30 14:50 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Opened the implementation pull request 3445, with the release-note line of D4 in its description (AC8).
 - 2026-12-30 14:55 UTC - Claude Code (Claude Sonnet 5.6), SI-D session - Wrote the briefs of T11 (the Index, the Deployer and the Demo) and gave them to the maintainer; nothing was opened in those repositories. The Deployer generates the query form from its Prometheus template and the Demo sends it, so the pull request description and the Background section say so.
 - 2026-12-30 18:16 UTC - Claude Code (Claude Fable 5.2), SI-D session - Rebased the branch on `develop` twice on 2026-12-30, each time for a conflict in `docs/security/operator-guide.md`: first with the database TLS mode change, then with the TLS 1.3 change. After the second, no change of the release plan is left unmerged on this branch, so the section "Planned Before 4.0.0" of the guide became "Changes Decided for 4.0.0" and lists the four merged changes; no other page linked to the old heading. The pre-push and pre-commit checks passed after each rebase. Between the rebases, the review of `coderabbitai[bot]` was processed (three findings, record in `docs/pr-reviews/pr-3445-review/PR-REVIEW.md`).
+- 2026-12-31 09:42 UTC - Claude Code (Claude Fable 5.2), SI-D session - Unticked the fourteen acceptance criteria (review-finding:pr-3445-f6). The author of the work had ticked them in the commit "docs(issues): [#3388] record the implementation and its verification"; the issue template and the `implement-task` and `commit-changes` skills leave the ticks to a reviewer. The author's own results stay in the Acceptance Verification table, and the checkpoint "Reviewer validated acceptance criteria and updated checkboxes" stays open.
 
 ## Acceptance Criteria
 
-- [x] AC1: A request whose only credential is `?token=<a configured token>` is refused by the REST API server, the handler does not run, and the reply is the one decided in D1.
-- [x] AC2: The reply of AC1 is the same for a configured token, a wrong token and an empty value: the server does not compare the value of the parameter.
-- [x] AC3: A request with a configured token in `Authorization: Bearer` is served, with or without a `token` query parameter (D2).
-- [x] AC4: The replies for no credentials, a wrong header token and a malformed header are unchanged.
-- [x] AC5: The request log still shows `token=***` for a request that carries the parameter, refused or served.
-- [x] AC6: No line outside `docs/issues/` and `docs/pr-reviews/` teaches the query form or says the server accepts it. Every remaining `token=` is one of these, and the inventory in the evidence file says which: text that says the server refuses the query form (the documentation sentence of D4, the rustdoc and the skills), a test of the refusal or of the parameter being ignored (D2), a test of the log masking or of the client's URL stripping, or a line that is not about the admin token.
-- [x] AC7: The decision is recorded in the two ADRs and in EPIC #144 (D3), and the EPIC specification has the SI-D row and the new Outcome line.
-- [x] AC8: The description of the implementation pull request holds the release-note line of D4.
-- [x] AC9: The README recipe creates a token of 32 random bytes (D5).
-- [x] `linter all` exits with code `0`
-- [x] Relevant tests pass
-- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [x] Documentation is updated when behavior/workflow changes
+- [ ] AC1: A request whose only credential is `?token=<a configured token>` is refused by the REST API server, the handler does not run, and the reply is the one decided in D1.
+- [ ] AC2: The reply of AC1 is the same for a configured token, a wrong token and an empty value: the server does not compare the value of the parameter.
+- [ ] AC3: A request with a configured token in `Authorization: Bearer` is served, with or without a `token` query parameter (D2).
+- [ ] AC4: The replies for no credentials, a wrong header token and a malformed header are unchanged.
+- [ ] AC5: The request log still shows `token=***` for a request that carries the parameter, refused or served.
+- [ ] AC6: No line outside `docs/issues/` and `docs/pr-reviews/` teaches the query form or says the server accepts it. Every remaining `token=` is one of these, and the inventory in the evidence file says which: text that says the server refuses the query form (the documentation sentence of D4, the rustdoc and the skills), a test of the refusal or of the parameter being ignored (D2), a test of the log masking or of the client's URL stripping, or a line that is not about the admin token.
+- [ ] AC7: The decision is recorded in the two ADRs and in EPIC #144 (D3), and the EPIC specification has the SI-D row and the new Outcome line.
+- [ ] AC8: The description of the implementation pull request holds the release-note line of D4.
+- [ ] AC9: The README recipe creates a token of 32 random bytes (D5).
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
