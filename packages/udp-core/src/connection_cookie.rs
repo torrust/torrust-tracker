@@ -1,4 +1,5 @@
 //! Opaque connection IDs bind the canonical client endpoint to a monotonic tick.
+//!
 //! Section 8.4 TMAC puts the low tick bits above a truncated HMAC-SHA-256 tag.
 //! Every tracker listener shares the startup layout, one key and one configured clock.
 //! See the construction in `docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md`.
@@ -15,8 +16,10 @@ use torrust_tracker_udp_protocol::ConnectionId;
 
 use crate::ConnectionIdValidationPolicy;
 
-/// The variants select different recovery actions. Invalid IDs count against
-/// the client. A local failure drops the packet without charging the client.
+/// The variants select different recovery actions.
+///
+/// Invalid IDs count against the client. A local failure drops the packet
+/// without charging the client.
 #[derive(Debug, Clone, Error)]
 pub enum ConnectionCookieError {
     /// The client needs to connect again.

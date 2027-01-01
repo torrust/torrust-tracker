@@ -62,12 +62,15 @@
 //!
 //! ### Connect
 //!
-//! A successful connect returns an opaque 64-bit ID. Echo it on announce and scrape from
-//! the same source IP address and UDP port. The tracker canonicalizes IPv4-mapped
+//! A successful connect returns an opaque 64-bit ID.
+//!
+//! Echo the ID on announce and scrape from the same source IP address
+//! and UDP port. The tracker canonicalizes IPv4-mapped
 //! IPv6 endpoints. A change of source port, tracker restart or expiry calls
 //! for another connect. Reuse within the acceptance window is intentional.
 //!
 //! The explicit-tick MAC uses a shared clock (one second per tick by default).
+//!
 //! The high field carries the low bits of the issue tick. A truncated HMAC-SHA-256
 //! authenticates the endpoint and full tick. The shared quantum and the longest
 //! configured lifetime fix the layout at startup. Each listener applies its own

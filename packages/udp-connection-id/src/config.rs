@@ -32,6 +32,7 @@ pub enum ConfigError {
     #[error("reduce the connection ID lifetime or increase the quantum to fit the clock range")]
     WindowOverflow,
     /// The ID layout leaves fewer authentication bits than requested.
+    ///
     /// The tracker forwards this message during configuration validation and
     /// service creation. Use its option names so both paths give the same remedy.
     #[error(
@@ -91,14 +92,16 @@ impl Config {
         Ok(age)
     }
 
-    /// This build's minimum tag length in bits for the tracker. Edit this
-    /// constant and rebuild to change it. TMAC reserves the tick width needed
+    /// This build's minimum tag length in bits for the tracker.
+    ///
+    /// Edit this constant and rebuild to change it. TMAC reserves the tick width needed
     /// by the longest window and refuses startup if fewer tag bits remain.
     /// TMAC provides at most 63 tag bits and BMAC provides 64, so a higher
     /// minimum rules out every layout for that construction.
     pub const DEFAULT_MINIMUM_TAG_BITS: u32 = 48;
 
     /// Require at least this many authentication bits at service creation.
+    ///
     /// The tracker uses the build default. Other callers can override it per service.
     /// TMAC provides at most 63 tag bits and BMAC provides 64, so a higher
     /// minimum rules out every layout for that construction.
@@ -143,6 +146,7 @@ impl Config {
     }
 
     /// Bits reserved for the explicit tick if TMAC is selected.
+    ///
     /// Section 8.4 defines b = ceil(log2(W + 1)), the bit width of the largest window W.
     /// TMAC validation keeps b between 1 and 63 so both wire fields have at least one bit.
     #[must_use]

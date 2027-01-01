@@ -1,8 +1,9 @@
 //! Standalone domain library for stateless UDP connection IDs.
 //!
-//! Create one [`ConnectionIds`] per process and give each UDP listener a
-//! [`Listener`]. Pass the source endpoint observed by the socket to both
-//! operations. Encode the returned integer in network byte order.
+//! Create one [`ConnectionIds`] per process and give each UDP socket a [`Listener`].
+//!
+//! Use the observed source endpoint for both operations. Encode the returned
+//! integer in network byte order.
 //!
 //! ```
 //! use std::net::SocketAddr;
@@ -23,6 +24,7 @@
 //! ```
 //!
 //! The tracker selects [`Construction::Tmac`] as specified in Section 8.4 of the UDP connection ID ADR.
+//!
 //! The last handle releases the keys and joins the LRW worker when present.
 //! The service and listeners expose no key material.
 //!
@@ -130,6 +132,7 @@ impl ConnectionIds {
     }
 
     /// Select a construction for all listeners. The ceiling fixes the explicit tick width.
+    ///
     /// MAC services keep one process key until the last handle drops.
     /// Bound traffic upstream, especially when scanning large bucket windows.
     ///
@@ -389,11 +392,22 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use super::{Config, ConfigError, ConnectionIds, Construction, Error};
+    use super::{Config, ConfigError, ConnectionIds, Construction, Error, maintenance_delay};
 
     fn set_elapsed(service: &mut ConnectionIds, elapsed: Duration) {
         let clock = Arc::get_mut(&mut service.inner).expect("sole owner");
         clock.elapsed = Some(elapsed);
+    }
+
+    #[test]
+    fn it_should_propagate_a_fatal_rotation_error_even_during_a_refill_backoff() {
+        let mut blocked = false;
+        let retry_at = Some(Duration::from_secs(1));
+
+        let result = maintenance_delay(Err(Error::Clock), true, &mut blocked, Duration::ZERO, retry_at);
+
+        assert!(matches!(result, Err(Error::Clock)));
+        assert!(!blocked);
     }
 
     #[test]

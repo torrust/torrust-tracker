@@ -70,6 +70,7 @@ pub struct UdpTracker {
     pub bind_address: SocketAddr,
 
     /// Endpoint-bound UDP ID lifetime, covering at least one shared tick.
+    ///
     /// Round up to whole ticks. The longest listener fixes the public tick width
     /// at startup. Every listener uses the remaining bits for authentication.
     /// The default of 120 seconds at the default quantum reserves seven bits and leaves 57.

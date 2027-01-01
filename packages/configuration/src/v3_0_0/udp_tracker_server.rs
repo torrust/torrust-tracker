@@ -12,6 +12,7 @@ use crate::v3_0_0::udp_tracker::CookieLifetime;
 use crate::validator::SemanticValidationError;
 
 /// Resolution of the shared UDP connection ID clock in whole milliseconds.
+///
 /// Restart to change it. Milliseconds allow expiry control below one second without
 /// the extra public tick bits that finer resolutions would cost.
 #[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
@@ -77,6 +78,7 @@ pub enum ConnectionIdValidationPolicy {
     #[default]
     Strict,
     /// Allow invalid IDs on announce and scrape. Rate limits remain in force.
+    ///
     /// The connect action continues to issue valid connection IDs.
     /// Cookie-error metrics are still emitted and the ban counter still
     /// counts invalid IDs for observability, but IP-ban enforcement is
@@ -108,11 +110,10 @@ pub struct UdpTrackerServer {
     /// UDP instances. A per-instance policy would allow one listener's traffic
     /// to pollute the shared ban counter that another listener enforces against.
     ///
-    /// The default strict policy enforces endpoint and lifetime checks.
-    /// `disabled` observes failures and lets clients that reuse
-    /// expired or arbitrary connection IDs can still connect. Cookie-error
-    /// metrics are still emitted and the ban counter still counts invalid
-    /// IDs for observability, but IP-ban enforcement is skipped.
+    /// The default strict policy checks the endpoint and lifetime.
+    /// Disabled validation allows clients to reuse expired or arbitrary IDs.
+    /// The tracker still records invalid IDs in metrics and the ban counter,
+    /// but skips IP-ban enforcement.
     ///
     /// **Security**: only use `disabled` on deployments where all listeners are
     /// isolated through external network controls. Always prefer `strict` in

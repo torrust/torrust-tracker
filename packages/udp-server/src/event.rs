@@ -53,9 +53,10 @@ pub enum Event {
     UdpRequestBanned {
         context: ConnectionContext,
     },
-    /// Connect counts after ID issuance. Announce and scrape count after
-    /// the ID service completes its check, before a client refusal or tracker
-    /// work. An accepted request can subsequently be aborted.
+    /// Connect counts after ID issuance.
+    ///
+    /// Announce and scrape count after the ID check, before a client refusal
+    /// or tracker work. An accepted request can subsequently be aborted.
     UdpRequestAccepted {
         context: ConnectionContext,
         kind: UdpRequestKind,
