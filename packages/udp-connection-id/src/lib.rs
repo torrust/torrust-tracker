@@ -295,6 +295,38 @@ impl Drop for Rotating {
     }
 }
 
+// Return None when the worker should generate the standby key immediately.
+fn maintenance_delay(
+    wait: Result<Duration, Error>,
+    needs_key: bool,
+    blocked: &mut bool,
+    now: Duration,
+    retry_at: Option<Duration>,
+) -> Result<Option<Duration>, Error> {
+    // A missing standby may block rotation. Keep the existing budgets
+    // and retry even when the rotation deadline has already passed.
+    let deadline = match wait {
+        Ok(delay) => delay,
+        Err(Error::AwaitingKey) => {
+            if !*blocked {
+                tracing::error!("UDP ID rotation blocked. Dropping all UDP requests. Check system randomness");
+                *blocked = true;
+            }
+            Duration::MAX
+        }
+        Err(error) => return Err(error),
+    };
+    if !needs_key {
+        return Ok(Some(deadline));
+    }
+    if let Some(retry) = retry_at
+        && now < retry
+    {
+        return Ok(Some(deadline.min(retry.saturating_sub(now))));
+    }
+    Ok(None)
+}
+
 // The worker owns only the state, so it cannot keep its own join handle alive.
 // Unpark tokens survive a notification between unlocking and parking.
 fn maintain(
@@ -316,27 +348,8 @@ fn maintain(
         let needs_key = state.rotation.needs_key();
         drop(state);
 
-        // A missing standby may block rotation. Keep the existing budgets
-        // and retry even when the rotation deadline has already passed.
-        let deadline = match wait {
-            Ok(delay) => delay,
-            Err(Error::AwaitingKey) => {
-                if !blocked {
-                    tracing::error!("UDP ID rotation blocked. Dropping all UDP requests. Check system randomness");
-                    blocked = true;
-                }
-                Duration::MAX
-            }
-            Err(error) => return Err(error),
-        };
-        if !needs_key {
-            park(deadline);
-            continue;
-        }
-        if let Some(retry) = retry_at
-            && now < retry
-        {
-            park(deadline.min(retry.saturating_sub(now)));
+        if let Some(delay) = maintenance_delay(wait, needs_key, &mut blocked, now, retry_at)? {
+            park(delay);
             continue;
         }
 
