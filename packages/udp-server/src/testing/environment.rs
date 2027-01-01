@@ -22,7 +22,7 @@ use torrust_tracker_udp_core::container::UdpTrackerCoreContainer;
 use crate::container::UdpTrackerServerContainer;
 use crate::server::Server;
 use crate::server::spawner::Spawner;
-use crate::server::states::{self, CancellationRunning};
+use crate::server::states::{self, CancellationRunning, ServerShutdown};
 
 const DEFAULT_SERVER_START_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -134,8 +134,10 @@ impl Environment<Stopped> {
                 self.registar.give_form(),
                 RuntimeServiceMetadata::new(ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0)),
                 self.connection_id_validation,
-                Shutdown::default().udp_request_drain(),
-                server_token.clone(),
+                ServerShutdown {
+                    cancellation_token: server_token.clone(),
+                    request_drain_deadline: Shutdown::default().udp_request_drain(),
+                },
             )
             .await
             .expect("Failed to start the UDP tracker server");

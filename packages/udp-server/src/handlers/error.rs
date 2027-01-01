@@ -2,7 +2,6 @@
 use std::net::SocketAddr;
 
 use torrust_net_primitives::service_binding::ServiceBinding;
-use torrust_tracker_primitives::ConfigurationInstanceId;
 use torrust_tracker_udp_core::UDP_TRACKER_LOG_TARGET;
 use torrust_tracker_udp_core::event::ConnectionContext;
 use torrust_tracker_udp_core::services::announce::UdpAnnounceError;
@@ -15,13 +14,20 @@ use zerocopy::byteorder::network_endian::I32;
 use crate::error::Error;
 use crate::event::{Event, UdpRequestKind};
 
-#[instrument(fields(transaction_id), skip(opt_udp_server_stats_event_sender), ret(level = Level::TRACE))]
+#[instrument(
+    fields(
+        transaction_id,
+        client_socket_addr = ?context.client_socket_addr(),
+        server_service_binding = ?context.server_service_binding(),
+        configuration_instance_id = ?context.configuration_instance_id(),
+        public_url = ?context.public_url(),
+    ),
+    skip(context, opt_udp_server_stats_event_sender),
+    ret(level = Level::TRACE)
+)]
 pub async fn handle_error(
     req_kind: Option<UdpRequestKind>,
-    client_socket_addr: SocketAddr,
-    server_service_binding: ServiceBinding,
-    configuration_instance_id: ConfigurationInstanceId,
-    public_url: Option<String>,
+    context: ConnectionContext,
     request_id: Uuid,
     opt_udp_server_stats_event_sender: &crate::event::sender::Sender,
     error: &Error,
@@ -31,22 +37,13 @@ pub async fn handle_error(
 
     log_error(
         error,
-        client_socket_addr,
-        &server_service_binding,
+        context.client_socket_addr(),
+        context.server_service_binding(),
         opt_transaction_id,
         request_id,
     );
 
-    trigger_udp_error_event(
-        error,
-        client_socket_addr,
-        server_service_binding,
-        configuration_instance_id,
-        public_url,
-        opt_udp_server_stats_event_sender,
-        req_kind,
-    )
-    .await;
+    trigger_udp_error_event(error, context, opt_udp_server_stats_event_sender, req_kind).await;
 
     Response::from(ErrorResponse {
         transaction_id: opt_transaction_id.unwrap_or(TransactionId(I32::new(0))),
@@ -129,18 +126,14 @@ const fn is_connection_cookie_error(error: &Error) -> bool {
 
 async fn trigger_udp_error_event(
     error: &Error,
-    client_socket_addr: SocketAddr,
-    server_service_binding: ServiceBinding,
-    configuration_instance_id: ConfigurationInstanceId,
-    public_url: Option<String>,
+    context: ConnectionContext,
     opt_udp_server_stats_event_sender: &crate::event::sender::Sender,
     req_kind: Option<UdpRequestKind>,
 ) {
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
             .send(Event::UdpError {
-                context: ConnectionContext::new(configuration_instance_id, client_socket_addr, server_service_binding)
-                    .with_public_url(public_url),
+                context,
                 kind: req_kind,
                 error: error.clone().into(),
             })
@@ -215,12 +208,12 @@ mod tests {
         error: &Error,
         transaction_id: Option<TransactionId>,
     ) -> Response {
+        let instance = sample_configuration_instance_id();
+        let context = ConnectionContext::new(instance, sample_client(), sample_listener()).with_public_url(public_url);
+
         handle_error(
             request_kind,
-            sample_client(),
-            sample_listener(),
-            sample_configuration_instance_id(),
-            public_url,
+            context,
             Uuid::nil(),
             sender,
             error,

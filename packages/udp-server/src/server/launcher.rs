@@ -1069,7 +1069,7 @@ mod tests {
         use crate::server::Server;
         use crate::server::request_buffer::ACTIVE_REQUESTS_CAPACITY;
         use crate::server::spawner::Spawner;
-        use crate::server::states::CancellationRunning;
+        use crate::server::states::{CancellationRunning, ServerShutdown};
 
         /// Shorter than the time a held processor waits, so the drain must abort it.
         const SHORT_DRAIN_DEADLINE: Duration = Duration::from_millis(100);
@@ -1149,8 +1149,10 @@ mod tests {
                         Registar::default().give_form(),
                         RuntimeServiceMetadata::new(ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0)),
                         ConnectionIdValidationPolicy::Strict,
-                        request_drain_deadline,
-                        cancellation_token.clone(),
+                        ServerShutdown {
+                            cancellation_token: cancellation_token.clone(),
+                            request_drain_deadline,
+                        },
                     )
                     .await
                     .expect("the token-aware UDP server should start");

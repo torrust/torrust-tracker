@@ -76,7 +76,7 @@ mod tests {
         use super::initialize_static;
         use crate::container::UdpTrackerServerContainer;
         use crate::server::spawner::Spawner;
-        use crate::server::states::CancellationRunning;
+        use crate::server::states::{CancellationRunning, ServerShutdown};
         use crate::server::{Server, UdpError};
 
         const TEST_COMPLETION_TIMEOUT: Duration = Duration::from_secs(5);
@@ -140,8 +140,10 @@ mod tests {
                         registar.give_form(),
                         udp_tracker_metadata(),
                         ConnectionIdValidationPolicy::Strict,
-                        Shutdown::default().udp_request_drain(),
-                        cancellation_token,
+                        ServerShutdown {
+                            cancellation_token,
+                            request_drain_deadline: Shutdown::default().udp_request_drain(),
+                        },
                     )
                     .await
             }

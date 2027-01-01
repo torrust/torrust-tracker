@@ -55,6 +55,7 @@ use torrust_tracker_udp_core::container::UdpTrackerCoreContainer;
 use torrust_tracker_udp_server::container::UdpTrackerServerContainer;
 use torrust_tracker_udp_server::server::Server;
 use torrust_tracker_udp_server::server::spawner::Spawner;
+use torrust_tracker_udp_server::server::states::ServerShutdown;
 
 #[tokio::main]
 async fn main() {
@@ -111,8 +112,10 @@ async fn main() {
             registar.give_form(),
             service_metadata,
             ConnectionIdValidationPolicy::Strict,
-            Shutdown::default().udp_request_drain(),
-            server_token.clone(),
+            ServerShutdown {
+                cancellation_token: server_token.clone(),
+                request_drain_deadline: Shutdown::default().udp_request_drain(),
+            },
         )
         .await
         .expect("Failed to start the UDP tracker server");

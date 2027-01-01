@@ -39,6 +39,14 @@ pub struct Stopped {
     pub spawner: Spawner,
 }
 
+/// Cancellation and request draining for one UDP receive loop.
+pub struct ServerShutdown {
+    /// Signals the receive loop to stop accepting datagrams.
+    pub cancellation_token: CancellationToken,
+    /// Time allowed for active requests to finish after cancellation.
+    pub request_drain_deadline: Duration,
+}
+
 /// A token-aware UDP runtime: the receive-loop task, owned by the caller.
 ///
 /// The task returns `Ok(())` after cancellation and an error when the receive
@@ -62,17 +70,18 @@ impl Server<Stopped> {
     ///
     /// This path does not subscribe to operating-system signals and
     /// has no launcher task. It registers the service and, if registration
-    /// fails, cancels `cancellation_token`, stops the receive loop, and
-    /// releases the socket before returning. Otherwise the caller owns the
-    /// returned receive-loop task. After `cancellation_token` is cancelled the
-    /// receive loop gives accepted requests at most `request_drain_deadline` to finish.
+    /// fails, cancels the token, stops the receive loop and releases the socket
+    /// before returning. Otherwise the caller owns the returned receive-loop task.
+    /// After cancellation the loop gives accepted requests up to the configured
+    /// drain deadline to finish.
     ///
     /// # Errors
     ///
     /// Returns bind or service-registration errors.
     #[instrument(
-        skip(self, udp_tracker_core_container, udp_tracker_server_container, form, metadata, cancellation_token),
+        skip(self, udp_tracker_core_container, udp_tracker_server_container, form, metadata, shutdown),
         fields(
+            request_drain_deadline = ?shutdown.request_drain_deadline,
             service_role = metadata.service_role().as_str(),
             instance_index = metadata.configuration_instance_id().instance_index(),
         ),
@@ -85,9 +94,12 @@ impl Server<Stopped> {
         form: ServiceRegistrationForm<RuntimeServiceMetadata>,
         metadata: RuntimeServiceMetadata,
         connection_id_validation: ConnectionIdValidationPolicy,
-        request_drain_deadline: Duration,
-        cancellation_token: CancellationToken,
+        shutdown: ServerShutdown,
     ) -> Result<CancellationRunning, UdpError> {
+        let ServerShutdown {
+            cancellation_token,
+            request_drain_deadline,
+        } = shutdown;
         let bound_socket = BoundSocket::bind(
             self.state.spawner.bind_to,
             udp_tracker_core_container.udp_tracker_config.network.ipv6_v6only,

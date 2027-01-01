@@ -38,7 +38,7 @@ pub(crate) fn saturating_wire_i32(value: u32) -> I32 {
 }
 
 /// Connection ID enforcement policy for announce and scrape.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CookieValidationContext {
     pub connection_id_validation: ConnectionIdValidationPolicy,
 }
@@ -102,14 +102,7 @@ pub(crate) async fn handle_packet(
 
             let response = handle_error(
                 None,
-                udp_request.from,
-                server_service_binding,
-                udp_tracker_core_container.configuration_instance_id,
-                udp_tracker_core_container
-                    .udp_tracker_config
-                    .public_url
-                    .as_ref()
-                    .map(ToString::to_string),
+                error_context(&udp_tracker_core_container, udp_request.from, server_service_binding),
                 request_id,
                 &udp_tracker_server_container.stats_event_sender,
                 &e,
@@ -125,6 +118,11 @@ pub(crate) async fn handle_packet(
     tracing::trace!(?latency, "responded");
 
     Some((response, opt_req_kind))
+}
+
+fn error_context(core: &UdpTrackerCoreContainer, client: SocketAddr, binding: ServiceBinding) -> ConnectionContext {
+    let public_url = core.udp_tracker_config.public_url.as_ref().map(ToString::to_string);
+    ConnectionContext::new(core.configuration_instance_id, client, binding).with_public_url(public_url)
 }
 
 async fn handle_request_error(
@@ -161,14 +159,7 @@ async fn handle_request_error(
     }
     let response = handle_error(
         Some(req_kind.clone()),
-        client_socket_addr,
-        server_service_binding,
-        udp_tracker_core_container.configuration_instance_id,
-        udp_tracker_core_container
-            .udp_tracker_config
-            .public_url
-            .as_ref()
-            .map(ToString::to_string),
+        error_context(udp_tracker_core_container, client_socket_addr, server_service_binding),
         request_id,
         &udp_tracker_server_container.stats_event_sender,
         &error,

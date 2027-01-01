@@ -17,6 +17,7 @@ use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TAR
 use torrust_tracker_udp_server::container::UdpTrackerServerContainer;
 use torrust_tracker_udp_server::server::Server;
 use torrust_tracker_udp_server::server::spawner::Spawner;
+use torrust_tracker_udp_server::server::states::ServerShutdown;
 use tracing::instrument;
 
 use crate::bootstrap::jobs::manager::{ComponentCompletion, ComponentError, ComponentResult, OwnedTask};
@@ -74,8 +75,10 @@ pub async fn start_job(
             form,
             metadata,
             connection_id_validation,
-            request_drain_deadline,
-            cancellation_token,
+            ServerShutdown {
+                cancellation_token,
+                request_drain_deadline,
+            },
         )
         .await
         .map_err(|source| Error::Listener { source })?;

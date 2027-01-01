@@ -80,6 +80,12 @@ impl ConnectionContext {
         self.client_socket_addr
     }
 
+    /// Listener identity used when logging a request failure.
+    #[must_use]
+    pub const fn server_service_binding(&self) -> &ServiceBinding {
+        &self.server_service_binding
+    }
+
     #[must_use]
     pub fn server_socket_addr(&self) -> SocketAddr {
         self.server_service_binding.bind_address()
