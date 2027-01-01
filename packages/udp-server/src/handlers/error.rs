@@ -211,15 +211,7 @@ mod tests {
         let instance = sample_configuration_instance_id();
         let context = ConnectionContext::new(instance, sample_client(), sample_listener()).with_public_url(public_url);
 
-        handle_error(
-            request_kind,
-            context,
-            Uuid::nil(),
-            sender,
-            error,
-            transaction_id,
-        )
-        .await
+        handle_error(request_kind, context, Uuid::nil(), sender, error, transaction_id).await
     }
 
     /// Calls `handle_error` for its error-response behavior without an event sender.
