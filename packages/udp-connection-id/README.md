@@ -61,7 +61,9 @@ Restart the tracker to change q.
 
 The tracker uses `Config::new` for both consistency checks and service startup.
 `Config::DEFAULT_MINIMUM_TAG_BITS` sets the build minimum to 48 bits. To change
-it, edit the constant in `src/config.rs` and rebuild. The longest window fixes
+it, edit the constant in `src/config.rs` and rebuild. When changing it, update
+the 48-bit examples in the operator guide and the edge tests in the UDP ID,
+configuration and UDP core packages. The longest window fixes
 the actual tick width b. TMAC starts only if 64 − b meets the minimum. With
 this build, up to 16 tick bits fit, covering 65,535 ticks.
 

@@ -141,7 +141,9 @@ mod tests {
     use std::net::{Ipv4Addr, SocketAddr};
     use std::time::Duration;
 
-    use super::{ConfigError, ConnectionCookieError, ConnectionIds, CookieLifetime, ServiceError, UdpTrackerServer, issue, verify};
+    use super::{
+        ConfigError, ConnectionCookieError, ConnectionIds, CookieLifetime, ServiceError, UdpTrackerServer, issue, verify,
+    };
 
     #[test]
     fn it_should_share_the_startup_layout_and_bind_the_observed_endpoint() {

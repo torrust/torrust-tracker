@@ -94,11 +94,15 @@ impl Config {
     /// This build's minimum tag length in bits for the tracker. Edit this
     /// constant and rebuild to change it. TMAC reserves the tick width needed
     /// by the longest window and refuses startup if fewer tag bits remain.
+    /// TMAC provides at most 63 tag bits and BMAC provides 64, so a higher
+    /// minimum rules out every layout for that construction.
     pub const DEFAULT_MINIMUM_TAG_BITS: u32 = 48;
 
     /// Require at least this many authentication bits at service creation.
     /// The tracker uses the build default. Other callers can override it per service.
-    /// BMAC always authenticates with 64 bits. LRW has no tag and ignores this setting.
+    /// TMAC provides at most 63 tag bits and BMAC provides 64, so a higher
+    /// minimum rules out every layout for that construction.
+    /// LRW has no tag and ignores this setting.
     #[must_use]
     pub const fn with_minimum_tag_bits(mut self, minimum: u32) -> Self {
         self.minimum_tag_bits = minimum;
