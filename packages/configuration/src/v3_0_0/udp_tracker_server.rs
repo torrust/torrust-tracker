@@ -1,10 +1,59 @@
 // adr: docs/adrs/20260723184019_separate_configuration_value_invariants_from_consistency_validation.md
 // issue: #1453
 //! UDP tracker server-wide configuration for schema v3.
+use std::time::Duration;
+
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use thiserror::Error;
+use torrust_tracker_udp_connection_id::{Config, Construction};
 
 use crate::v3_0_0::types::AtLeastU64;
+use crate::v3_0_0::udp_tracker::CookieLifetime;
+use crate::validator::SemanticValidationError;
+
+/// Resolution of the shared UDP connection ID clock in whole milliseconds.
+///
+/// Restart to change it. Milliseconds allow expiry control below one second without
+/// the extra public tick bits that finer resolutions would cost.
+#[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
+#[serde(try_from = "u64", into = "u64")]
+pub struct ConnectionIdQuantumInMs(AtLeastU64<1>);
+
+impl Default for ConnectionIdQuantumInMs {
+    fn default() -> Self {
+        Self::try_from(1_000).expect("one second is a positive number of milliseconds")
+    }
+}
+
+impl TryFrom<u64> for ConnectionIdQuantumInMs {
+    type Error = &'static str;
+
+    fn try_from(value: u64) -> Result<Self, Self::Error> {
+        AtLeastU64::new(value)
+            .map(Self)
+            .map_err(|_| "set udp_tracker_server.connection_id_quantum_in_ms to at least 1")
+    }
+}
+
+impl From<ConnectionIdQuantumInMs> for u64 {
+    fn from(value: ConnectionIdQuantumInMs) -> Self {
+        value.get()
+    }
+}
+
+impl ConnectionIdQuantumInMs {
+    /// Shared clock resolution in milliseconds.
+    #[must_use]
+    pub const fn get(self) -> u64 {
+        self.0.get()
+    }
+
+    /// Convert the configured tick to the clock's duration type.
+    #[must_use]
+    pub const fn duration(self) -> Duration {
+        Duration::from_millis(self.get())
+    }
+}
 
 /// Controls whether the UDP tracker validates the connection ID supplied by
 /// clients in announce and scrape requests.
@@ -16,8 +65,7 @@ use crate::v3_0_0::types::AtLeastU64;
 ///
 /// # Security
 ///
-/// Setting this to `Disabled` removes the narrow timestamp window that makes
-/// arbitrary connection IDs unlikely to be accepted. Operators **must** isolate
+/// Disabled enforcement admits requests with arbitrary IDs. Operators **must** isolate
 /// disabled-validation listeners through external network controls and are
 /// encouraged to use `Strict` wherever possible. Cookie-error metrics continue
 /// to be emitted in disabled mode so operators can quantify non-compliant
@@ -25,12 +73,12 @@ use crate::v3_0_0::types::AtLeastU64;
 #[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Default)]
 #[serde(rename_all = "kebab-case")]
 pub enum ConnectionIdValidationPolicy {
-    /// Preserve all existing connection ID validation: reject non-normal,
-    /// expired, future-dated, and wrong-fingerprint values. This is the
-    /// secure default.
+    /// Refuse invalid IDs, including those outside the listener window or
+    /// bound to another endpoint. This is the secure default.
     #[default]
     Strict,
-    /// Skip connection ID validation for announce and scrape requests.
+    /// Allow invalid IDs on announce and scrape. Rate limits remain in force.
+    ///
     /// The connect action continues to issue valid connection IDs.
     /// Cookie-error metrics are still emitted and the ban counter still
     /// counts invalid IDs for observability, but IP-ban enforcement is
@@ -62,11 +110,10 @@ pub struct UdpTrackerServer {
     /// UDP instances. A per-instance policy would allow one listener's traffic
     /// to pollute the shared ban counter that another listener enforces against.
     ///
-    /// `strict` (default) preserves all existing validation.
-    /// `disabled` skips validation so non-compliant clients that reuse
-    /// expired or arbitrary connection IDs can still connect. Cookie-error
-    /// metrics are still emitted and the ban counter still counts invalid
-    /// IDs for observability, but IP-ban enforcement is skipped.
+    /// The default strict policy checks the endpoint and lifetime.
+    /// Disabled validation allows clients to reuse expired or arbitrary IDs.
+    /// The tracker still records invalid IDs in metrics and the ban counter,
+    /// but skips IP-ban enforcement.
     ///
     /// **Security**: only use `disabled` on deployments where all listeners are
     /// isolated through external network controls. Always prefer `strict` in
@@ -75,11 +122,17 @@ pub struct UdpTrackerServer {
     /// See ADR-20260727180000 for the rationale behind shared services.
     #[serde(default)]
     pub connection_id_validation: ConnectionIdValidationPolicy,
+
+    /// Shared clock quantum in positive whole milliseconds (default 1000).
+    /// Every UDP listener uses one process key and the same tick width.
+    #[serde(default)]
+    pub connection_id_quantum_in_ms: ConnectionIdQuantumInMs,
 }
 
 impl Default for UdpTrackerServer {
     fn default() -> Self {
         Self {
+            connection_id_quantum_in_ms: ConnectionIdQuantumInMs::default(),
             ip_bans_reset_interval_in_secs: default_ip_bans_reset_interval_in_secs(),
             max_connection_id_errors_per_ip: default_max_connection_id_errors_per_ip(),
             connection_id_validation: ConnectionIdValidationPolicy::default(),
@@ -88,6 +141,33 @@ impl Default for UdpTrackerServer {
 }
 
 impl UdpTrackerServer {
+    /// Check the shortest listener before sizing the shared layout from the longest.
+    ///
+    /// # Errors
+    ///
+    /// Reports an uncovered quantum, arithmetic overflow or an insufficient tag.
+    pub(super) fn validate_lifetimes(
+        &self,
+        lifetimes: impl Iterator<Item = CookieLifetime>,
+    ) -> Result<(), SemanticValidationError> {
+        let quantum = self.connection_id_quantum_in_ms.duration();
+        let mut longest = Duration::ZERO;
+        for lifetime in lifetimes {
+            let duration = Duration::from(lifetime);
+            if duration < quantum {
+                return Err(SemanticValidationError::LifetimeBelowQuantum {
+                    lifetime: duration,
+                    quantum,
+                });
+            }
+            longest = longest.max(duration);
+        }
+        if !longest.is_zero() {
+            Config::new(quantum, longest)?.validate(Construction::Tmac)?;
+        }
+        Ok(())
+    }
+
     /// The minimum supported IP-ban reset interval, in seconds.
     pub const MINIMUM_IP_BANS_RESET_INTERVAL_IN_SECS: u64 = 60 * 60;
 
@@ -163,6 +243,21 @@ const fn default_max_connection_id_errors_per_ip() -> u32 {
 #[cfg(test)]
 mod tests {
     use crate::v3_0_0::udp_tracker_server::{ConnectionIdValidationPolicy, IpBansResetIntervalInSecs, UdpTrackerServer};
+
+    #[test]
+    fn it_should_default_the_clock_to_one_second_and_enforce_its_minimum() {
+        let omitted: UdpTrackerServer = toml::from_str("").expect("missing quantum");
+        assert_eq!(omitted.connection_id_quantum_in_ms.get(), 1_000);
+
+        for value in ["-1", "0", "0.5"] {
+            let input = format!("connection_id_quantum_in_ms = {value}");
+
+            assert!(toml::from_str::<UdpTrackerServer>(&input).is_err());
+        }
+
+        let minimum: UdpTrackerServer = toml::from_str("connection_id_quantum_in_ms = 1").expect("minimum");
+        assert_eq!(minimum.connection_id_quantum_in_ms.get(), 1);
+    }
 
     #[test]
     fn it_should_default_to_a_24_hour_reset_interval() {

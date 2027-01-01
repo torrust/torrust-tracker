@@ -176,7 +176,6 @@ impl Launcher {
         udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
         udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
         bound_socket: BoundSocket,
-        cookie_lifetime: Duration,
         connection_id_validation: ConnectionIdValidationPolicy,
         cancellation_token: CancellationToken,
         request_drain_deadline: Duration,
@@ -197,7 +196,6 @@ impl Launcher {
                 receiver,
                 udp_tracker_core_container,
                 udp_tracker_server_container,
-                cookie_lifetime,
                 connection_id_validation,
                 cancellation_token,
                 request_drain_deadline,
@@ -232,7 +230,6 @@ impl Launcher {
         mut receiver: Receiver,
         udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
         udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
-        cookie_lifetime: Duration,
         connection_id_validation: ConnectionIdValidationPolicy,
         cancellation_token: CancellationToken,
         request_drain_deadline: Duration,
@@ -247,8 +244,6 @@ impl Launcher {
             ServiceBinding::new(Protocol::UDP, server_socket_addr).expect("Bound socket to service binding should not fail");
 
         let local_addr = server_service_binding.clone().to_string();
-
-        let cookie_lifetime = cookie_lifetime.as_secs_f64();
 
         // Created once: a per-iteration future would register a new notifier waiter for every datagram.
         let cancelled = cancellation_token.cancelled();
@@ -311,7 +306,6 @@ impl Launcher {
                 receiver.socket.clone(),
                 udp_tracker_core_container.clone(),
                 udp_tracker_server_container.clone(),
-                cookie_lifetime,
                 connection_id_validation,
             );
 
@@ -571,7 +565,6 @@ mod tests {
     struct UdpLauncherTestContext {
         udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
         udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
-        cookie_lifetime: Duration,
         max_connection_id_errors_per_ip: u32,
     }
 
@@ -603,7 +596,6 @@ mod tests {
             Self {
                 udp_tracker_core_container,
                 udp_tracker_server_container,
-                cookie_lifetime: udp_tracker_config.cookie_lifetime,
                 max_connection_id_errors_per_ip: configuration.udp_tracker_server.max_connection_id_errors_per_ip,
             }
         }
@@ -1077,7 +1069,7 @@ mod tests {
         use crate::server::Server;
         use crate::server::request_buffer::ACTIVE_REQUESTS_CAPACITY;
         use crate::server::spawner::Spawner;
-        use crate::server::states::CancellationRunning;
+        use crate::server::states::{CancellationRunning, ServerShutdown};
 
         /// Shorter than the time a held processor waits, so the drain must abort it.
         const SHORT_DRAIN_DEADLINE: Duration = Duration::from_millis(100);
@@ -1156,10 +1148,11 @@ mod tests {
                         server_container,
                         Registar::default().give_form(),
                         RuntimeServiceMetadata::new(ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0)),
-                        context.cookie_lifetime,
                         ConnectionIdValidationPolicy::Strict,
-                        request_drain_deadline,
-                        cancellation_token.clone(),
+                        ServerShutdown {
+                            cancellation_token: cancellation_token.clone(),
+                            request_drain_deadline,
+                        },
                     )
                     .await
                     .expect("the token-aware UDP server should start");

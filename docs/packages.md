@@ -43,6 +43,7 @@ packages/
 ├── tracker-client
 ├── tracker-core
 ├── udp-protocol
+├── udp-connection-id
 ├── udp-core
 └── udp-server
 ```
@@ -70,7 +71,7 @@ flowchart TB
     Client["rest-api-client<br><em>client</em>"]
     Application["rest-api-application<br><em>ports / use cases</em>"]
     Adapter["rest-api-runtime-adapter<br><em>port impls</em>"]
-    Internals["tracker-core / http-core / udp-core / udp-server<br><em>tracker internals</em>"]
+    Internals["tracker-core / http-core / udp-connection-id / udp-core / udp-server<br><em>tracker internals</em>"]
     Protocol["rest-api-protocol<br><em>wire contract</em>"]
 
     Transport -->|calls| Application
@@ -270,6 +271,7 @@ the `packages/` members by architectural role.
 | **Domain** | |  |  |
 | `swarm-coordination-registry` | `torrust-tracker-swarm-coordination-registry` | Peer swarm registry | Torrent/peer coordination |
 | `configuration` | `torrust-tracker-configuration` | Runtime configuration | Config file parsing, Environment variables |
+| `udp-connection-id` | `torrust-tracker-udp-connection-id` | UDP connection IDs | Bind IDs to endpoints for a minimum lifetime |
 | `primitives` | `torrust-tracker-primitives` | Domain-specific types | PeerId, Peer, SwarmMetadata |
 | `events` | `torrust-tracker-events` | Async event bus | Inter-package communication |
 | **Utilities** | |  |  |

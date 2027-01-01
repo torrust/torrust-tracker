@@ -35,7 +35,7 @@ To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not ope
 | HTTP tracker traffic          | TLS, only when the listener has a `tls_config` table. Only TLS 1.3 is accepted, unless `min_tls_version = "1.2"` allows TLS 1.2 too                                                                    | [`tls.rs`][code-tls], [`http_tracker.rs`][code-http-tracker], [finding 03][f03]                                                                       |
 | REST API traffic              | TLS, only when `[http_api]` has a `tls_config` table, with the same minimum version                                                                                                 | [`tracker_api.rs`][code-tracker-api]                                                                                                                  |
 | REST API access               | An access token that the operator defines. The time of the comparison does not depend on the content of the token; its length can still be observed                                     | [`auth.rs`][code-auth], [inventory][inventory]                                                                                                        |
-| UDP tracker, spoofed senders  | The connection ID. It is an encrypted value that depends on the client address and the time, valid for 120 seconds by default. The key is random and new on every start. It has no integrity check ([finding 09][f09]) | [`connection_cookie.rs`][code-cookie], [`udp_tracker.rs`][code-udp-tracker], S14                                                    |
+| UDP tracker, spoofed sources | Endpoint-bound HMAC-SHA-256 and explicit ticks, strict by default | [ID service][code-cookie], [finding 09][f09], S14 |
 | Access to a private tracker   | With `private = true`, an HTTP announce needs a key of 32 letters and digits. A key that the tracker generates is random; a key that the operator supplies is not checked for randomness ([finding 08][f08]) | [`peer_key.rs`][code-peer-key]                                                                                                                        |
 | Secrets in the request logs   | The logs show `***` in place of the key in the path and of the `token` query parameter                                                                | [`request_log.rs`][code-request-log]                                                                                                                  |
 
@@ -151,9 +151,80 @@ anyone on the network path can read it.
 ### 5. Keep UDP Connection ID Validation On
 
 Leave `connection_id_validation = "strict"`, which is the default
-([`udp_tracker_server.rs`][code-udp-server]). The connection ID exists so that a sender with a
-spoofed address cannot use the tracker (S14). It has no integrity check, so it is not a
-guarantee ([finding 09][f09]). The `disabled` value removes the check.
+([`udp_tracker_server.rs`][code-udp-server]). A connect reply carries an opaque 64-bit ID
+bound to the client IP address and UDP source port. A change of endpoint requires a new
+connect. Strict validation refuses invalid IDs on announce and scrape. Disabled validation
+still records failures and permits the action.
+
+Set [`cookie_lifetime`][code-udp-tracker] on each UDP listener. All listeners
+share `connection_id_quantum_in_ms` in `[udp_tracker_server]`. This positive
+whole number of milliseconds defaults to 1000. Change it with a restart
+to start a fresh clock and key. Outstanding IDs become invalid.
+
+Round each lifetime L up to a whole number of ticks W = ceil(L / q), where q
+is the quantum. Clients get more than W × q and at most (W + 1) × q of validity.
+With the defaults, validity exceeds 120 seconds and ends within 121 seconds.
+With 250 ms ticks and the same lifetime it ends within 120.25 seconds.
+After a refusal, send a new connect request from the socket that will use the ID.
+
+#### How the longest lifetime affects every listener
+
+The tracker uses the explicit-tick MAC in Section 8.4 ([finding 09][f09]).
+At startup it rounds the longest lifetime up to whole ticks and reserves
+enough bits for every age from zero through that value. Check the startup
+fields `connection_id_quantum_in_ms`, `tick_bits` and `tag_bits`. The high field exposes the low bits of the
+issue tick. Anyone who sees IDs can follow time modulo that field.
+Clients should echo all eight bytes unchanged.
+
+The tracker uses the package's build minimum of 48 tag bits. This leaves
+up to 16 bits for the tick field, so the longest window can span 65,535 ticks.
+The tracker logs `minimum_tag_bits` alongside the actual tag length at startup.
+The table shows how the longest lifetime and clock resolution determine
+whether the layout fits.
+
+| Longest lifetime | Quantum | Tick bits | Tag bits |
+| --- | ---: | ---: | ---: |
+| 120 s | 1 ms | 17 | 47 (startup refused) |
+| 120 s | 2 ms | 16 | 48 |
+| 120 s | 250 ms | 9 | 55 |
+| 120 s | 1 s | 7 | 57 |
+| 120 s | 2 s | 6 | 58 |
+| 600 s | 1 s | 10 | 54 |
+| 65,535 s | 1 s | 16 | 48 |
+| 131,070 s | 2 s | 16 | 48 |
+
+The tracker reads each lifetime at startup. Restart after editing a lifetime.
+The process sizes the layout again and replaces the key, invalidating outstanding
+IDs. Clients must reconnect. Each listener enforces its own age limit and shares
+the tag length. Route a client to the same process behind a load balancer.
+
+Verification recovers a single candidate age modulo the tick field. The
+tracker rejects ages beyond this listener's window or before startup.
+It always evaluates one HMAC-SHA-256 over the canonical client IP address,
+source port and full tick and uses a constant-time comparison. At the default,
+the visible field repeats every 128 seconds. The MAC covers the full tick.
+
+Assume HMAC-SHA-256 acts as a pseudorandom function (PRF). For a tag of t
+bits and N fresh guesses the forgery bound is `N / 2^t` plus the PRF
+advantage. The default gives 57 bits. Longer lifetimes and finer clocks can cost tag bits.
+With the build minimum of 48 bits a billion guesses have less than one chance in
+280,000 in the ideal model. A captured ID can be replayed from its endpoint
+during its window. Keep UDP debug logs private because they contain packets.
+
+Before upgrading, check that each lifetime covers at least one quantum.
+If a lifetime is below the default second, reduce the shared quantum or
+raise the lifetime. If the longest window leaves too few tag bits, increase
+the quantum or shorten that window. The quantum must still fit the shortest
+listener lifetime. For a 120-second window, 2 ms is the smallest usable
+quantum in this build.
+
+The process generates one random 256-bit key at startup. There is no block
+cipher budget, refill worker or lifetime-dependent request cap. Bound traffic
+upstream to control CPU load and the total number of guesses. To monitor discarded requests,
+enable `tracker_usage_statistics = true` on each listener. Statistics default
+to off. The `udp_tracker_server_requests_discarded_total` counter includes
+requests from source port zero and requests dropped if the connection ID
+service exhausts its clock range. The counter combines both causes.
 
 ## Planned Before 4.0.0
 
@@ -192,7 +263,6 @@ That judgement is the audit author's, from reading the code.
 | MySQL without TLS protects the password only with RSA                                                   | [finding 05][f05] |
 | The documentation examples create RSA-2048 certificates                                                 | [finding 06][f06] |
 | The keys of a private tracker are stored as they are                                                    | [finding 08][f08] |
-| The UDP connection ID has no integrity check. Whether this needs a change is not decided                | [finding 09][f09] |
 | Base images and GitHub Actions are referenced by tag, and releases are not signed                       | [finding 10][f10] |
 | The health check API has no TLS option                                                                  | [finding 11][f11] |
 
@@ -252,7 +322,7 @@ and more aggressive timeline (S2). What the project waits for is in the audit's 
 [code-auth]: ../../packages/axum-rest-api-server/src/v1/middlewares/auth.rs
 [code-request-log]: ../../packages/axum-server/src/request_log.rs
 [code-containerfile]: ../../Containerfile
-[code-cookie]: ../../packages/udp-core/src/connection_cookie.rs
+[code-cookie]: ../../packages/udp-connection-id/README.md
 [code-peer-key]: ../../packages/tracker-core/src/authentication/key/peer_key.rs
 [code-peer-ip]: ../../packages/http-protocol/src/v1/services/peer_ip_resolver.rs
 [code-app]: ../../src/app.rs

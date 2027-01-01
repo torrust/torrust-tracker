@@ -97,7 +97,7 @@ impl SharedSwarm {
             udp: UdpTrackerCoreContainer::initialize_from_tracker_core(
                 &tracker_core_container,
                 &udp_tracker_config,
-                configuration.udp_tracker_server.max_connection_id_errors_per_ip,
+                &configuration.udp_tracker_server,
                 ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
             ),
             http: HttpTrackerCoreContainer::initialize_from_tracker_core(
@@ -151,7 +151,7 @@ impl SharedSwarm {
         let result = self
             .udp
             .announce_service
-            .handle_announce(client, server_binding, &request, 0.0..1.0, false)
+            .handle_announce(client, server_binding, &request, false)
             .await;
 
         match result {

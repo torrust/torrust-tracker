@@ -152,11 +152,10 @@ timeout. BEP 15 tells clients to stop using an ID one minute after receiving it 
 absence of a reply as a reason to retransmit, so a conforming client is not affected while the tracker
 keeps running.
 
-A tracker restart is the exception. The key that encrypts the IDs is random for each process
-(`CookieCipher::random()` in `packages/udp-core/src/container.rs`), so every ID issued before the
-restart is invalid, even within the minute in which BEP 15 lets a client use it. Today the error tells
-that client to connect again; under D2 it waits for its timeout first. It happens once for each
-restart, and only to clients that hold an ID at that moment.
+A tracker restart is the exception. The connection ID service draws a fresh random authentication
+key at startup. Clients holding an ID from before the restart must connect again, even if they
+received it less than a minute ago. Today the error tells them to connect again. Under D2 they
+wait for their timeout first.
 
 D2 also replaces a decision of an accepted ADR. Section 6 of
 `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`

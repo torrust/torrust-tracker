@@ -53,6 +53,10 @@ pub enum Event {
     UdpRequestBanned {
         context: ConnectionContext,
     },
+    /// Connect counts after ID issuance.
+    ///
+    /// Announce and scrape count after the ID check, before a client refusal
+    /// or tracker work. An accepted request can subsequently be aborted.
     UdpRequestAccepted {
         context: ConnectionContext,
         kind: UdpRequestKind,
@@ -149,6 +153,7 @@ impl From<Error> for ErrorKind {
                 unknown => Self::InternalServer(unknown.to_string()),
             },
             Error::Internal { message } => Self::InternalServer(message),
+            Error::ConnectionIdUnavailable { source } => Self::InternalServer(source.to_string()),
             Error::AuthRequired => Self::TrackerAuthentication(Error::AuthRequired.to_string()),
         }
     }
@@ -254,10 +259,7 @@ mod tests {
         // Arrange
         let error = Error::AnnounceFailed {
             source: UdpAnnounceError::ConnectionCookieError {
-                source: ConnectionCookieError::ValueExpired {
-                    expired_value: 1.0,
-                    min_value: 2.0,
-                },
+                source: ConnectionCookieError::Invalid,
             },
         };
 
@@ -267,7 +269,7 @@ mod tests {
         // Assert
         assert_eq!(
             actual,
-            ErrorKind::ConnectionCookie("cookie value is expired: 1, expected > 2".to_string())
+            ErrorKind::ConnectionCookie("invalid or expired connection ID".to_string())
         );
     }
 
@@ -312,10 +314,7 @@ mod tests {
         // Arrange
         let error = Error::ScrapeFailed {
             source: UdpScrapeError::ConnectionCookieError {
-                source: ConnectionCookieError::ValueExpired {
-                    expired_value: 1.0,
-                    min_value: 2.0,
-                },
+                source: ConnectionCookieError::Invalid,
             },
         };
 
@@ -325,7 +324,7 @@ mod tests {
         // Assert
         assert_eq!(
             actual,
-            ErrorKind::ConnectionCookie("cookie value is expired: 1, expected > 2".to_string())
+            ErrorKind::ConnectionCookie("invalid or expired connection ID".to_string())
         );
     }
 

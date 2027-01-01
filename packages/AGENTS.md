@@ -33,7 +33,7 @@ depend on packages in the same layer or a lower one.
 │  http-protocol  udp-protocol  rest-api-protocol                │
 ├────────────────────────────────────────────────────────────────┤
 │  Domain / Shared                                               │
-│  configuration  primitives  events                             │
+│  configuration  primitives  events  udp-connection-id          │
 │  (extracted: clock, metrics, net-primitives, server-lib)        │
 ├────────────────────────────────────────────────────────────────┤
 │  Utilities / Test support                                      │
@@ -77,7 +77,7 @@ dependency injection.
 - `tracker-core`: central peer management: announce/scrape handlers, auth, whitelist, and the
   database abstraction (SQLite, MySQL and PostgreSQL drivers in `src/databases/driver/`).
 - `http-core`: HTTP-specific validation and response formatting.
-- `udp-core`: UDP connection cookies, crypto, banning logic.
+- `udp-core`: UDP connection ID service integration and banning logic.
 - `swarm-coordination-registry`: registry of torrents and their peer swarms.
 
 ### Protocols (`*-protocol`)
@@ -91,6 +91,7 @@ contract.
 - `configuration`: config file parsing (`share/default/config/`) and env var loading
   (`TORRUST_TRACKER_CONFIG_TOML`, `TORRUST_TRACKER_CONFIG_TOML_PATH`); versioned under
   `src/v2_0_0/`.
+- `udp-connection-id`: standalone endpoint-bound UDP connection IDs.
 - `primitives`: core domain types such as `PeerId`, `Peer` and `SwarmMetadata`.
 - `events`: async event bus (broadcaster / receiver / shutdown) used across packages.
 

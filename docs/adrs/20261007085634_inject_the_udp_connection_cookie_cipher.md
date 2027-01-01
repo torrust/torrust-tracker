@@ -7,7 +7,7 @@ semantic-links:
     - docs/issues/closed/2458-inject-udp-cookie-cipher/ISSUE.md
     - docs/adrs/20260822094338_adopt_secrecy_for_sensitive_values.md
     - packages/udp-core/src/connection_cookie.rs
-    - packages/udp-core/src/crypto/cookie_cipher.rs
+    - packages/udp-connection-id/src/lrw.rs
     - packages/udp-core/src/container.rs
     - src/bootstrap/app.rs
 ---
@@ -15,6 +15,11 @@ semantic-links:
 <!-- skill-link: create-adr -->
 
 # Inject the UDP Connection-Cookie Cipher Instead of Using Global Statics
+
+- Status: Partly superseded by [Define the UDP Connection ID by a Lifetime and a Clock Quantum](20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md).
+  The construction, the single process-lifetime key, its container field and the
+  issue and check API are superseded. Injected service state, redaction and
+  wiping on drop still apply.
 
 ## Scope
 
@@ -164,7 +169,7 @@ root.
 
 - [`connection_cookie.rs`](../../packages/udp-core/src/connection_cookie.rs): `make`, `check`, and
   the cookie builder.
-- [`crypto/`](../../packages/udp-core/src/crypto/): the key type, which replaces `keys.rs` and
+- `crypto/`: the key type, which replaces `keys.rs` and
   `ephemeral_instance_keys.rs`.
 - [`container.rs`](../../packages/udp-core/src/container.rs): key ownership and wiring.
 - [`services/`](../../packages/udp-core/src/services/): the services that hold the key, and the

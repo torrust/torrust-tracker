@@ -2,14 +2,12 @@
 //!
 //! The service is responsible for handling the `connect` requests.
 use std::net::SocketAddr;
-use std::sync::Arc;
 
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_primitives::ConfigurationInstanceId;
 use torrust_tracker_udp_protocol::ConnectionId;
 
-use crate::connection_cookie::{gen_remote_fingerprint, make};
-use crate::crypto::cookie_cipher::CookieCipher;
+use crate::connection_cookie::{self, ConnectionCookieError, Listener};
 use crate::event::{ConnectionContext, Event};
 
 /// The `ConnectService` is responsible for handling the `connect` requests.
@@ -17,7 +15,7 @@ use crate::event::{ConnectionContext, Event};
 /// It is responsible for generating the connection cookie and sending the
 /// appropriate statistics events.
 pub struct ConnectService {
-    cookie_cipher: Arc<CookieCipher>,
+    connection_ids: Listener,
     pub opt_udp_core_stats_event_sender: crate::event::sender::Sender,
     configuration_instance_id: ConfigurationInstanceId,
     public_url: Option<String>,
@@ -29,17 +27,15 @@ impl ConnectService {
         self.configuration_instance_id
     }
 
-    /// Creates the service. `cookie_cipher` must be the composition root's
-    /// shared key, so the services that validate connection IDs accept the
-    /// ones this service issues.
+    /// Uses the listener shared with the other UDP actions.
     #[must_use]
     pub fn new(
-        cookie_cipher: Arc<CookieCipher>,
+        connection_ids: Listener,
         opt_udp_core_stats_event_sender: crate::event::sender::Sender,
         configuration_instance_id: ConfigurationInstanceId,
     ) -> Self {
         Self {
-            cookie_cipher,
+            connection_ids,
             opt_udp_core_stats_event_sender,
             configuration_instance_id,
             public_url: None,
@@ -59,21 +55,15 @@ impl ConnectService {
 
     /// Handles a `connect` request.
     ///
-    /// # Panics
+    /// # Errors
     ///
-    /// It will panic if there was an error making the connection cookie.
+    /// Returns an operational error if issuance fails.
     pub async fn handle_connect(
         &self,
         client_socket_addr: SocketAddr,
         server_service_binding: ServiceBinding,
-        cookie_issue_time: f64,
-    ) -> ConnectionId {
-        let connection_id = make(
-            &self.cookie_cipher,
-            gen_remote_fingerprint(&client_socket_addr),
-            cookie_issue_time,
-        )
-        .expect("it should be a normal value");
+    ) -> Result<ConnectionId, ConnectionCookieError> {
+        let connection_id = connection_cookie::issue(&self.connection_ids, client_socket_addr)?;
 
         if let Some(udp_stats_event_sender) = self.opt_udp_core_stats_event_sender.as_deref() {
             udp_stats_event_sender
@@ -88,7 +78,7 @@ impl ConnectService {
                 .await;
         }
 
-        connection_id
+        Ok(connection_id)
     }
 }
 
@@ -97,14 +87,14 @@ mod tests {
     use std::future;
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::sync::Arc;
+    use std::time::Duration;
 
     use mockall::predicate::eq;
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
     use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
 
     use super::ConnectService;
-    use crate::connection_cookie::{check, gen_remote_fingerprint};
-    use crate::crypto::cookie_cipher::CookieCipher;
+    use crate::connection_cookie;
     use crate::event::{ConnectionContext, Event};
     use crate::services::tests::MockUdpCoreStatsEventSender;
 
@@ -115,12 +105,8 @@ mod tests {
         SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8080)
     }
 
-    fn sample_issue_time() -> f64 {
-        1_000_000_000_f64
-    }
-
-    fn fixed_test_cipher() -> Arc<CookieCipher> {
-        Arc::new(CookieCipher::fixed_for_testing())
+    fn test_listener() -> super::Listener {
+        connection_cookie::standalone(Duration::from_secs(120))
     }
 
     fn server_service_binding() -> ServiceBinding {
@@ -132,27 +118,24 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn it_should_issue_a_connection_id_that_validates_for_the_client_at_the_issue_time() {
+    async fn it_should_issue_a_connection_id_that_validates_for_the_client_at_its_endpoint() {
         // Arrange
-        let cookie_cipher = fixed_test_cipher();
-        let connect_service = ConnectService::new(cookie_cipher.clone(), None, INSTANCE_ID);
-        let issue_time = sample_issue_time();
+        let connection_ids = test_listener();
+        let connect_service = ConnectService::new(connection_ids.clone(), None, INSTANCE_ID);
 
         // Act
         let connection_id = connect_service
-            .handle_connect(sample_ipv4_remote_addr(), server_service_binding(), issue_time)
-            .await;
+            .handle_connect(sample_ipv4_remote_addr(), server_service_binding())
+            .await
+            .expect("issue ID");
 
-        // Assert
-        assert_eq!(
-            check(
-                &cookie_cipher,
-                &connection_id,
-                gen_remote_fingerprint(&sample_ipv4_remote_addr()),
-                issue_time..issue_time
-            ),
-            Ok(issue_time)
-        );
+        let mut changed_port = sample_ipv4_remote_addr();
+        changed_port.set_port(changed_port.port() + 1);
+        assert!(connection_cookie::verify(&connection_ids, sample_ipv4_remote_addr(), connection_id).is_ok());
+        assert!(matches!(
+            connection_cookie::verify(&connection_ids, changed_port, connection_id),
+            Err(connection_cookie::ConnectionCookieError::Invalid)
+        ));
     }
 
     #[tokio::test]
@@ -168,26 +151,15 @@ mod tests {
             .with(eq(expected_event))
             .times(1)
             .returning(|_| Box::pin(future::ready(Some(Ok(1)))));
-        let connect_service = ConnectService::new(fixed_test_cipher(), Some(Arc::new(event_sender)), INSTANCE_ID)
+        let connect_service = ConnectService::new(test_listener(), Some(Arc::new(event_sender)), INSTANCE_ID)
             .with_public_url(Some(PUBLIC_URL.to_string()));
 
         // Act
         connect_service
-            .handle_connect(sample_ipv4_remote_addr(), server_service_binding(), sample_issue_time())
-            .await;
+            .handle_connect(sample_ipv4_remote_addr(), server_service_binding())
+            .await
+            .expect("issue ID");
 
         // Assert: the mock verifies the single expected event when it is dropped.
-    }
-
-    #[tokio::test]
-    #[should_panic(expected = "it should be a normal value")]
-    async fn it_should_panic_when_the_issue_time_is_not_a_normal_value() {
-        // Arrange
-        let connect_service = ConnectService::new(fixed_test_cipher(), None, INSTANCE_ID);
-
-        // Act
-        connect_service
-            .handle_connect(sample_ipv4_remote_addr(), server_service_binding(), 0.0)
-            .await;
     }
 }

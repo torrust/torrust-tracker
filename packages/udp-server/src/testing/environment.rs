@@ -22,7 +22,7 @@ use torrust_tracker_udp_core::container::UdpTrackerCoreContainer;
 use crate::container::UdpTrackerServerContainer;
 use crate::server::Server;
 use crate::server::spawner::Spawner;
-use crate::server::states::{self, CancellationRunning};
+use crate::server::states::{self, CancellationRunning, ServerShutdown};
 
 const DEFAULT_SERVER_START_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -77,14 +77,7 @@ impl Environment<Stopped> {
     ) -> Self {
         initialize_static();
 
-        let container = Arc::new(
-            EnvContainer::initialize(
-                core_config,
-                udp_tracker_config,
-                udp_tracker_server_config.max_connection_id_errors_per_ip,
-            )
-            .await,
-        );
+        let container = Arc::new(EnvContainer::initialize(core_config, udp_tracker_config, udp_tracker_server_config).await);
 
         let bind_to = container.udp_tracker_core_container.udp_tracker_config.bind_address;
 
@@ -125,7 +118,6 @@ impl Environment<Stopped> {
         let server_token = CancellationToken::new();
         let listeners_token = CancellationToken::new();
         let bind_to = self.state.server.state.spawner.bind_to;
-        let cookie_lifetime = self.container.udp_tracker_core_container.udp_tracker_config.cookie_lifetime;
 
         // Subscribe before the server can publish, but spawn the listeners only after a successful start,
         // so a failed start leaves no detached task behind.
@@ -141,10 +133,11 @@ impl Environment<Stopped> {
                 self.container.udp_tracker_server_container.clone(),
                 self.registar.give_form(),
                 RuntimeServiceMetadata::new(ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0)),
-                cookie_lifetime,
                 self.connection_id_validation,
-                Shutdown::default().udp_request_drain(),
-                server_token.clone(),
+                ServerShutdown {
+                    cancellation_token: server_token.clone(),
+                    request_drain_deadline: Shutdown::default().udp_request_drain(),
+                },
             )
             .await
             .expect("Failed to start the UDP tracker server");
@@ -284,7 +277,7 @@ impl EnvContainer {
     pub async fn initialize(
         core_config: &Arc<Core>,
         udp_tracker_config: &Arc<UdpTracker>,
-        max_connection_id_errors_per_ip: u32,
+        udp_tracker_server_config: &UdpTrackerServer,
     ) -> Self {
         let swarm_coordination_registry_container = Arc::new(SwarmCoordinationRegistryContainer::initialize(
             core_config.tracker_usage_statistics.into(),
@@ -303,7 +296,7 @@ impl EnvContainer {
         let udp_tracker_core_container = UdpTrackerCoreContainer::initialize_from_tracker_core(
             &tracker_core_container,
             udp_tracker_config,
-            max_connection_id_errors_per_ip,
+            udp_tracker_server_config,
             torrust_tracker_primitives::ConfigurationInstanceId::new(torrust_tracker_primitives::ServiceRole::UdpTracker, 0),
         );
 

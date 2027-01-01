@@ -4,14 +4,16 @@ use std::sync::Arc;
 
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_primitives::ScrapeData;
+use torrust_tracker_udp_core::UDP_TRACKER_LOG_TARGET;
+use torrust_tracker_udp_core::connection_cookie::{Admission, ConnectionCookieError};
 use torrust_tracker_udp_core::event::ConnectionContext;
-use torrust_tracker_udp_core::services::scrape::ScrapeService;
-use torrust_tracker_udp_core::{self, ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
+use torrust_tracker_udp_core::services::scrape::{ScrapeService, UdpScrapeError};
 use torrust_tracker_udp_protocol::{
     NumberOfDownloads, NumberOfPeers, Response, ScrapeRequest, ScrapeResponse, TorrentScrapeStatistics,
 };
 use tracing::{Level, instrument};
 
+use crate::error::Error;
 use crate::event::{ErrorKind, Event, UdpRequestKind};
 use crate::handlers::{CookieValidationContext, HandlerError, saturating_wire_i32};
 
@@ -19,8 +21,8 @@ use crate::handlers::{CookieValidationContext, HandlerError, saturating_wire_i32
 ///
 /// # Errors
 ///
-/// This function does not ever return an error.
-#[instrument(fields(transaction_id, connection_id), skip(scrape_service, opt_udp_server_stats_event_sender),  ret(level = Level::TRACE))]
+/// Returns a local drop on service failure or a protocol error on refusal.
+#[instrument(fields(transaction_id), skip(request, scrape_service, opt_udp_server_stats_event_sender),  ret(level = Level::TRACE))]
 pub async fn handle_scrape(
     scrape_service: &Arc<ScrapeService>,
     client_socket_addr: SocketAddr,
@@ -29,12 +31,25 @@ pub async fn handle_scrape(
     opt_udp_server_stats_event_sender: &crate::event::sender::Sender,
     cookie_validation: CookieValidationContext,
 ) -> Result<Response, HandlerError> {
-    tracing::Span::current()
-        .record("transaction_id", request.transaction_id.0.to_string())
-        .record("connection_id", request.connection_id.0.to_string());
+    tracing::Span::current().record("transaction_id", request.transaction_id.0.to_string());
 
     tracing::trace!("handle scrape");
 
+    let kind = UdpRequestKind::Scrape;
+    let validation = scrape_service.authenticate(client_socket_addr, request);
+    let admission = cookie_validation
+        .connection_id_validation
+        .classify(validation)
+        .map_err(|source| {
+            Box::new((
+                Error::ConnectionIdUnavailable { source },
+                request.transaction_id,
+                kind.clone(),
+            ))
+        })?;
+
+    // Once admitted, the request counts even if strict validation refuses it
+    // or shutdown cancels the tracker operation.
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
             .send(Event::UdpRequestAccepted {
@@ -44,54 +59,46 @@ pub async fn handle_scrape(
                     server_service_binding.clone(),
                 )
                 .with_public_url(scrape_service.public_url().map(str::to_string)),
-                kind: UdpRequestKind::Scrape,
+                kind: kind.clone(),
             })
             .await;
     }
 
-    let scrape_data = {
-        let validate_cookie = match cookie_validation.connection_id_validation {
-            ConnectionIdValidationPolicy::Strict => true,
-            ConnectionIdValidationPolicy::Disabled => {
-                if let Err(cookie_error) =
-                    scrape_service.authenticate(client_socket_addr, request, cookie_validation.valid_range.clone())
-                {
-                    tracing::debug!(
-                        target: UDP_TRACKER_LOG_TARGET,
-                        %client_socket_addr,
-                        error = %cookie_error,
-                        "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
-                    );
-                    if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
-                        sender
-                            .send(Event::UdpError {
-                                context: ConnectionContext::new(
-                                    scrape_service.configuration_instance_id(),
-                                    client_socket_addr,
-                                    server_service_binding.clone(),
-                                )
-                                .with_public_url(scrape_service.public_url().map(str::to_string)),
-                                kind: Some(UdpRequestKind::Scrape),
-                                error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
-                            })
-                            .await;
-                    }
-                }
-                false
+    match admission {
+        Admission::Valid => {}
+        Admission::Refuse => {
+            let error = UdpScrapeError::from(ConnectionCookieError::Invalid);
+            return Err(Box::new((error.into(), request.transaction_id, kind)));
+        }
+        Admission::Observe => {
+            let cookie_error = ConnectionCookieError::Invalid;
+            tracing::debug!(
+                target: UDP_TRACKER_LOG_TARGET,
+                %client_socket_addr,
+                error = %cookie_error,
+                "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
+            );
+            if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
+                sender
+                    .send(Event::UdpError {
+                        context: ConnectionContext::new(
+                            scrape_service.configuration_instance_id(),
+                            client_socket_addr,
+                            server_service_binding.clone(),
+                        )
+                        .with_public_url(scrape_service.public_url().map(str::to_string)),
+                        kind: Some(kind.clone()),
+                        error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
+                    })
+                    .await;
             }
-        };
+        }
+    }
 
-        scrape_service
-            .handle_scrape(
-                client_socket_addr,
-                server_service_binding,
-                request,
-                cookie_validation.valid_range,
-                validate_cookie,
-            )
-            .await
-            .map_err(|e| Box::new((e.into(), request.transaction_id, UdpRequestKind::Scrape)))?
-    };
+    let scrape_data = scrape_service
+        .handle_admitted_scrape(client_socket_addr, server_service_binding, request)
+        .await
+        .map_err(|error| Box::new((error.into(), request.transaction_id, kind)))?;
 
     Ok(build_response(request, &scrape_data))
 }
@@ -124,18 +131,22 @@ fn build_response(request: &ScrapeRequest, scrape_data: &ScrapeData) -> Response
 mod tests {
 
     mod scrape_request {
+        use std::future::ready;
         use std::net::{IpAddr, Ipv4Addr, SocketAddr};
         use std::sync::Arc;
         use std::time::Duration;
 
+        use mockall::Sequence;
         use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
         use torrust_peer_id::PeerId;
+        use torrust_tracker_core::scrape_handler::ScrapeHandler;
         use torrust_tracker_core::torrent::repository::in_memory::InMemoryTorrentRepository;
         use torrust_tracker_primitives::ScrapeData;
         use torrust_tracker_primitives::peer::fixture::PeerBuilder;
         use torrust_tracker_test_helpers::configuration::{self, SqliteDatabaseGuard};
+        use torrust_tracker_udp_core::ConnectionIdValidationPolicy;
         use torrust_tracker_udp_core::event::ConnectionContext;
-        use torrust_tracker_udp_core::services::scrape::UdpScrapeError;
+        use torrust_tracker_udp_core::services::scrape::{ScrapeService, UdpScrapeError};
         use torrust_tracker_udp_protocol::{
             ConnectionId, InfoHash, NumberOfDownloads, NumberOfPeers, Response, ScrapeRequest, ScrapeResponse,
             TorrentScrapeStatistics, TransactionId,
@@ -146,9 +157,10 @@ mod tests {
         use crate::event::sender::Broadcaster;
         use crate::event::{Event, UdpRequestKind};
         use crate::handlers::tests::{
-            CoreTrackerServices, CoreUdpTrackerServices, connection_id_issued_to,
-            initialize_core_tracker_services_for_listed_tracker, initialize_core_tracker_services_for_public_tracker,
-            initialize_core_tracker_services_with_config, sample_ipv4_remote_addr, sample_strict_cookie_validation,
+            CoreTrackerServices, CoreUdpTrackerServices, MockUdpCoreStatsEventSender, MockUdpServerStatsEventSender,
+            connection_id_issued_to, initialize_core_tracker_services_for_listed_tracker,
+            initialize_core_tracker_services_for_public_tracker, initialize_core_tracker_services_with_config,
+            sample_ipv4_remote_addr, sample_strict_cookie_validation, test_listener,
         };
         use crate::handlers::{CookieValidationContext, handle_scrape};
 
@@ -403,8 +415,7 @@ mod tests {
                 .with_connection_id(ConnectionId(I64::new(0)))
                 .into();
             let cookie_validation = CookieValidationContext {
-                valid_range: crate::handlers::tests::sample_cookie_valid_range(),
-                connection_id_validation: torrust_tracker_udp_core::ConnectionIdValidationPolicy::Disabled,
+                connection_id_validation: ConnectionIdValidationPolicy::Disabled,
             };
             let expected_response = Response::from(ScrapeResponse {
                 transaction_id: request.transaction_id,
@@ -728,6 +739,39 @@ mod tests {
                 // Assert
                 assert_eq!(scrape_response(response).torrent_stats, expected_torrent_stats);
             }
+        }
+
+        #[tokio::test]
+        async fn it_should_publish_acceptance_before_the_core_scrape_event() {
+            let mut tracker = Tracker::public().await;
+            let request = ScrapeRequestBuilder::for_client_and_info_hash(tracker.client_socket_addr, InfoHash([0; 20])).into();
+            let mut order = Sequence::new();
+            let mut server = MockUdpServerStatsEventSender::new();
+            server
+                .expect_send()
+                .withf(|event| matches!(event, Event::UdpRequestAccepted { .. }))
+                .times(1)
+                .in_sequence(&mut order)
+                .returning(|_| Box::pin(ready(Some(Ok(1)))));
+            let mut core = MockUdpCoreStatsEventSender::new();
+            core.expect_send()
+                .times(1)
+                .in_sequence(&mut order)
+                .returning(|_| Box::pin(ready(Some(Ok(1)))));
+            tracker.udp_server_stats_event_sender = Some(Arc::new(server));
+            let services = &tracker.core_tracker_services;
+            let handler = ScrapeHandler::new_public(&services.whitelist_authorization, &services.in_memory_torrent_repository);
+            let id = tracker.core_udp_tracker_services.scrape_service.configuration_instance_id();
+            tracker.core_udp_tracker_services.scrape_service = Arc::new(ScrapeService::new(
+                Arc::new(handler),
+                test_listener(),
+                Some(Arc::new(core)),
+                id,
+            ));
+
+            let result = scrape(&tracker, &request).await;
+
+            assert!(result.is_ok());
         }
 
         #[tokio::test]

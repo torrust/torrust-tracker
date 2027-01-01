@@ -1,10 +1,10 @@
 # Torrust Tracker UDP Core
 
-`torrust-tracker-udp-core` contains the UDP-specific tracker logic of the Torrust Tracker: connection cookies, connect, announce and scrape services and statistics, independent of the socket layer. You usually do not need it directly: use the [Torrust Tracker](https://github.com/torrust/torrust-tracker). To build your own UDP tracker, add a delivery layer on top.
+`torrust-tracker-udp-core` contains the UDP-specific tracker logic of the Torrust Tracker: endpoint-bound connection IDs, connect, announce and scrape services and statistics, independent of the socket layer. You usually do not need it directly: use the [Torrust Tracker](https://github.com/torrust/torrust-tracker). To build your own UDP tracker, add a delivery layer on top.
 
 ## Where it fits
 
-Core package (`*-core`) between `torrust-tracker-core` and the UDP server. Workspace dependencies: `torrust-tracker-configuration`, `torrust-tracker-core`, `torrust-tracker-events`, `torrust-tracker-primitives`, `torrust-tracker-swarm-coordination-registry`, `torrust-tracker-udp-protocol`. Used by: `torrust-tracker`, `torrust-tracker-axum-rest-api-server`, `torrust-tracker-rest-api-runtime-adapter`, `torrust-tracker-udp-server`. See the [package catalog](https://github.com/torrust/torrust-tracker/blob/develop/docs/packages.md#package-catalog) for the full picture.
+Core package (`*-core`) between `torrust-tracker-core` and the UDP server. Workspace dependencies: `torrust-tracker-configuration`, `torrust-tracker-core`, `torrust-tracker-events`, `torrust-tracker-primitives`, `torrust-tracker-swarm-coordination-registry`, `torrust-tracker-udp-connection-id`, `torrust-tracker-udp-protocol`. Used by: `torrust-tracker`, `torrust-tracker-axum-rest-api-server`, `torrust-tracker-rest-api-runtime-adapter`, `torrust-tracker-udp-server`. See the [package catalog](https://github.com/torrust/torrust-tracker/blob/develop/docs/packages.md#package-catalog) for the full picture.
 
 ## Main API
 

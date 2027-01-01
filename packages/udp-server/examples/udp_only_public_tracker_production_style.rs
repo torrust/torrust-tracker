@@ -35,7 +35,6 @@
 use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
-use std::time::Duration;
 
 #[cfg(unix)]
 use tokio::signal::unix::{SignalKind, signal};
@@ -56,6 +55,7 @@ use torrust_tracker_udp_core::container::UdpTrackerCoreContainer;
 use torrust_tracker_udp_server::container::UdpTrackerServerContainer;
 use torrust_tracker_udp_server::server::Server;
 use torrust_tracker_udp_server::server::spawner::Spawner;
+use torrust_tracker_udp_server::server::states::ServerShutdown;
 
 #[tokio::main]
 async fn main() {
@@ -75,7 +75,7 @@ async fn main() {
 
     let udp_tracker = Arc::new(UdpTracker {
         bind_address: SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
-        cookie_lifetime: Duration::from_secs(120),
+        cookie_lifetime: UdpTracker::default().cookie_lifetime,
         tracker_usage_statistics: false,
         public_url: None,
         network: Network::default(),
@@ -87,13 +87,8 @@ async fn main() {
 
     torrust_clock::initialize_static();
 
-    let (udp_tracker_core_container, udp_tracker_server_container) = compose_containers(
-        &core,
-        &udp_tracker,
-        udp_tracker_server.max_connection_id_errors_per_ip,
-        instance_id,
-    )
-    .await;
+    let (udp_tracker_core_container, udp_tracker_server_container) =
+        compose_containers(&core, &udp_tracker, &udp_tracker_server, instance_id).await;
 
     // Subscribe before the server can publish.
     let udp_core_events = udp_tracker_core_container.event_bus.receiver();
@@ -105,7 +100,6 @@ async fn main() {
     let listeners_token = CancellationToken::new();
 
     let bind_to = udp_tracker_core_container.udp_tracker_config.bind_address;
-    let cookie_lifetime = udp_tracker_core_container.udp_tracker_config.cookie_lifetime;
     let registar = Registar::default();
     // Like the application, the listeners filter metrics by the configuration of each instance.
     let metrics_policy: BTreeMap<_, _> = [(instance_id, udp_tracker.tracker_usage_statistics)].into();
@@ -117,10 +111,11 @@ async fn main() {
             udp_tracker_server_container.clone(),
             registar.give_form(),
             service_metadata,
-            cookie_lifetime,
             ConnectionIdValidationPolicy::Strict,
-            Shutdown::default().udp_request_drain(),
-            server_token.clone(),
+            ServerShutdown {
+                cancellation_token: server_token.clone(),
+                request_drain_deadline: Shutdown::default().udp_request_drain(),
+            },
         )
         .await
         .expect("Failed to start the UDP tracker server");
@@ -181,7 +176,7 @@ async fn main() {
 async fn compose_containers(
     core: &Arc<Core>,
     udp_tracker: &Arc<UdpTracker>,
-    max_connection_id_errors_per_ip: u32,
+    server: &UdpTrackerServer,
     instance_id: ConfigurationInstanceId,
 ) -> (Arc<UdpTrackerCoreContainer>, Arc<UdpTrackerServerContainer>) {
     let swarm_coordination_registry_container = Arc::new(SwarmCoordinationRegistryContainer::initialize(
@@ -194,12 +189,8 @@ async fn compose_containers(
             .expect("the tracker core container requires persistence"),
     );
 
-    let udp_tracker_core_container = UdpTrackerCoreContainer::initialize_from_tracker_core(
-        &tracker_core_container,
-        udp_tracker,
-        max_connection_id_errors_per_ip,
-        instance_id,
-    );
+    let udp_tracker_core_container =
+        UdpTrackerCoreContainer::initialize_from_tracker_core(&tracker_core_container, udp_tracker, server, instance_id);
 
     let udp_tracker_server_container = UdpTrackerServerContainer::initialize(core);
 

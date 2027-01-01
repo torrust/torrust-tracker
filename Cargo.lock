@@ -1308,6 +1308,7 @@ dependencies = [
  "const-oid 0.10.3",
  "crypto-common 0.2.2",
  "ctutils",
+ "zeroize",
 ]
 
 [[package]]
@@ -5304,6 +5305,7 @@ dependencies = [
  "thiserror 2.0.27",
  "toml",
  "torrust-tracker-primitives",
+ "torrust-tracker-udp-connection-id",
  "tracing",
  "url",
 ]
@@ -5565,17 +5567,29 @@ dependencies = [
 ]
 
 [[package]]
-name = "torrust-tracker-udp-core"
+name = "torrust-tracker-udp-connection-id"
 version = "0.1.0"
 dependencies = [
  "blowfish",
  "cipher",
+ "getrandom 0.4.4",
+ "hmac 0.13.0",
+ "sha2 0.11.3",
+ "subtle",
+ "thiserror 2.0.27",
+ "tracing",
+ "zeroize",
+]
+
+[[package]]
+name = "torrust-tracker-udp-core"
+version = "0.1.0"
+dependencies = [
  "criterion",
  "futures",
  "mockall",
  "quickcheck",
  "quickcheck_macros",
- "rand 0.10.5",
  "rstest",
  "serde",
  "thiserror 2.0.27",
@@ -5591,10 +5605,9 @@ dependencies = [
  "torrust-tracker-primitives",
  "torrust-tracker-swarm-coordination-registry",
  "torrust-tracker-test-helpers",
+ "torrust-tracker-udp-connection-id",
  "torrust-tracker-udp-protocol",
  "tracing",
- "zerocopy",
- "zeroize",
 ]
 
 [[package]]
@@ -5621,7 +5634,6 @@ dependencies = [
  "mockall",
  "rand 0.10.5",
  "ringbuf",
- "rstest",
  "serde",
  "socket2",
  "sqlx",

@@ -4,7 +4,7 @@
 
 ## Where it fits
 
-Domain package used by almost every other tracker package. Workspace dependencies: `torrust-tracker-primitives`. Used by: `torrust-tracker`, `torrust-tracker-axum-health-check-api-server`, `torrust-tracker-axum-http-server`, `torrust-tracker-axum-rest-api-server`, `torrust-tracker-axum-server`, `torrust-tracker-core` and 5 more. See the [package catalog](https://github.com/torrust/torrust-tracker/blob/develop/docs/packages.md#package-catalog) for the full picture.
+Domain package used by almost every other tracker package. Workspace dependencies: `torrust-tracker-primitives`, `torrust-tracker-udp-connection-id`. Used by: `torrust-tracker`, `torrust-tracker-axum-health-check-api-server`, `torrust-tracker-axum-http-server`, `torrust-tracker-axum-rest-api-server`, `torrust-tracker-axum-server`, `torrust-tracker-core` and 5 more. See the [package catalog](https://github.com/torrust/torrust-tracker/blob/develop/docs/packages.md#package-catalog) for the full picture.
 
 ## Main API
 

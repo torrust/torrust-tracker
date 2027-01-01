@@ -312,6 +312,7 @@
 //! ip_bans_reset_interval_in_secs = 86400
 //! max_connection_id_errors_per_ip = 10
 //! connection_id_validation = "strict"
+//! connection_id_quantum_in_ms = 1000
 //!
 //! [http_api]
 //! bind_address = "127.0.0.1:1212"
@@ -602,6 +603,8 @@ impl Configuration {
 impl Validator for Configuration {
     fn validate(&self) -> Result<(), SemanticValidationError> {
         self.core.validate()?;
+        self.udp_tracker_server
+            .validate_lifetimes(self.udp_trackers.iter().flatten().map(|tracker| tracker.cookie_lifetime))?;
         self.application.validate()
     }
 }
@@ -612,6 +615,7 @@ mod tests {
     use std::convert::TryFrom;
     use std::fs;
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+    use std::time::Duration;
 
     use secrecy::SecretString;
 
@@ -666,6 +670,7 @@ mod tests {
                                 ip_bans_reset_interval_in_secs = 86400
                                 max_connection_id_errors_per_ip = 10
                                 connection_id_validation = "strict"
+                                connection_id_quantum_in_ms = 1000
 
                                 [health_check_api]
                                 bind_address = "127.0.0.1:1313"
@@ -713,6 +718,7 @@ mod tests {
                                 schema_version = "3.0.0"
 
                                 [udp_tracker_server]
+                                connection_id_quantum_in_ms = 1000
                                 connection_id_validation = "strict"
                                 ip_bans_reset_interval_in_secs = 86400
                                 max_connection_id_errors_per_ip = 10
@@ -1138,6 +1144,46 @@ mod tests {
 
         // Assert
         assert_eq!(configuration.application, Application::default());
+    }
+
+    #[test]
+    fn it_should_check_the_shared_quantum_against_every_listener() {
+        let set_listeners = |lifetime: Duration| {
+            let tracker = UdpTracker {
+                cookie_lifetime: lifetime.try_into().expect("positive lifetime"),
+                ..UdpTracker::default()
+            };
+            Some(vec![UdpTracker::default(), tracker])
+        };
+        let mut configuration = Configuration {
+            udp_trackers: set_listeners(Duration::from_millis(500)),
+            ..Configuration::default()
+        };
+
+        let result = configuration.validate();
+
+        assert!(matches!(result, Err(SemanticValidationError::LifetimeBelowQuantum { .. })));
+
+        configuration.udp_tracker_server.connection_id_quantum_in_ms = 500_u64.try_into().expect("half second");
+        assert!(configuration.validate().is_ok());
+
+        configuration.udp_trackers = set_listeners(Duration::from_millis(32_767_500));
+        assert!(configuration.validate().is_ok());
+        configuration.udp_trackers = set_listeners(Duration::new(32_767, 500_000_001));
+        let error = configuration.validate().expect_err("seventeen tick bits").to_string();
+        for part in [
+            "17 tick bits",
+            "47 tag bits",
+            "minimum of 48 bits",
+            "Shorten the longest cookie_lifetime",
+            "increase connection_id_quantum_in_ms",
+        ] {
+            assert!(error.contains(part), "{error}");
+        }
+
+        configuration.udp_tracker_server.connection_id_quantum_in_ms = 1_u64.try_into().expect("minimum");
+        configuration.udp_trackers = set_listeners(Duration::from_secs(1));
+        assert!(configuration.validate().is_err());
     }
 
     #[test]

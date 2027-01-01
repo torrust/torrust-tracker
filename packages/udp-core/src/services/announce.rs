@@ -8,7 +8,6 @@
 //! It also sends an [`Event`]
 //! because events are specific for the HTTP tracker.
 use std::net::{IpAddr, SocketAddr};
-use std::ops::Range;
 use std::sync::Arc;
 
 use torrust_info_hash::InfoHash;
@@ -20,8 +19,7 @@ use torrust_tracker_primitives::peer::PeerAnnouncement;
 use torrust_tracker_primitives::{AnnounceData, ConfigurationInstanceId};
 use torrust_tracker_udp_protocol::AnnounceRequest;
 
-use crate::connection_cookie::{ConnectionCookieError, check, gen_remote_fingerprint};
-use crate::crypto::cookie_cipher::CookieCipher;
+use crate::connection_cookie::{self, ConnectionCookieError, Listener};
 use crate::event::{ConnectionContext, Event};
 use crate::peer_builder::{self, FromRequestError};
 
@@ -33,7 +31,7 @@ use crate::peer_builder::{self, FromRequestError};
 pub struct AnnounceService {
     announce_handler: Arc<AnnounceHandler>,
     whitelist_authorization: Arc<whitelist::authorization::WhitelistAuthorization>,
-    cookie_cipher: Arc<CookieCipher>,
+    connection_ids: Listener,
     opt_udp_core_stats_event_sender: crate::event::sender::Sender,
     configuration_instance_id: ConfigurationInstanceId,
     tracker_external_ip: Option<IpAddr>,
@@ -46,13 +44,12 @@ impl AnnounceService {
         self.configuration_instance_id
     }
 
-    /// Creates the service. `cookie_cipher` must be the composition root's
-    /// shared key, the one the connect service issues connection IDs with.
+    /// Uses the listener shared with the other UDP actions.
     #[must_use]
     pub fn new(
         announce_handler: Arc<AnnounceHandler>,
         whitelist_authorization: Arc<whitelist::authorization::WhitelistAuthorization>,
-        cookie_cipher: Arc<CookieCipher>,
+        connection_ids: Listener,
         opt_udp_core_stats_event_sender: crate::event::sender::Sender,
         configuration_instance_id: ConfigurationInstanceId,
         tracker_external_ip: Option<IpAddr>,
@@ -60,7 +57,7 @@ impl AnnounceService {
         Self {
             announce_handler,
             whitelist_authorization,
-            cookie_cipher,
+            connection_ids,
             opt_udp_core_stats_event_sender,
             configuration_instance_id,
             tracker_external_ip,
@@ -92,21 +89,34 @@ impl AnnounceService {
     /// - The tracker is running in listed mode and the torrent is not in the
     ///   whitelist.
     ///
-    /// When `validate_cookie` is `false` the connection ID is not validated.
-    /// The caller is responsible for any metric or event emission related to
-    /// the skipped validation.
+    /// The UDP server splits admission from handling to count accepted
+    /// packets before the first asynchronous tracker operation.
     pub async fn handle_announce(
         &self,
         client_socket_addr: SocketAddr,
         server_service_binding: ServiceBinding,
         request: &AnnounceRequest,
-        cookie_valid_range: Range<f64>,
         validate_cookie: bool,
     ) -> Result<AnnounceData, UdpAnnounceError> {
         if validate_cookie {
-            self.authenticate(client_socket_addr, request, cookie_valid_range)?;
+            self.authenticate(client_socket_addr, request)?;
         }
 
+        self.handle_admitted_announce(client_socket_addr, server_service_binding, request)
+            .await
+    }
+
+    /// Process a request after the caller has checked its ID and recorded admission.
+    ///
+    /// # Errors
+    ///
+    /// Returns request and tracker errors from [`Self::handle_announce`] after ID validation.
+    pub async fn handle_admitted_announce(
+        &self,
+        client_socket_addr: SocketAddr,
+        server_service_binding: ServiceBinding,
+        request: &AnnounceRequest,
+    ) -> Result<AnnounceData, UdpAnnounceError> {
         let remote_client_ip = client_socket_addr.ip();
 
         // Refuse a malformed `num_want` before the whitelist check, so that a bad value is not answered
@@ -138,25 +148,15 @@ impl AnnounceService {
     /// Checks the request's connection ID for the client address, without
     /// handling the request.
     ///
-    /// Callers that skip validation in [`Self::handle_announce`] use it to
-    /// observe invalid connection IDs.
+    /// The UDP server passes the result to the validation policy before
+    /// publishing acceptance and starting the tracker operation.
     ///
     /// # Errors
     ///
     /// It returns an error if the connection ID was not issued to this client
-    /// address within `cookie_valid_range`.
-    pub fn authenticate(
-        &self,
-        remote_addr: SocketAddr,
-        request: &AnnounceRequest,
-        cookie_valid_range: Range<f64>,
-    ) -> Result<f64, ConnectionCookieError> {
-        check(
-            &self.cookie_cipher,
-            &request.connection_id,
-            gen_remote_fingerprint(&remote_addr),
-            cookie_valid_range,
-        )
+    /// address within the listener lifetime.
+    pub fn authenticate(&self, remote_addr: SocketAddr, request: &AnnounceRequest) -> Result<(), ConnectionCookieError> {
+        connection_cookie::verify(&self.connection_ids, remote_addr, request.connection_id)
     }
 
     async fn authorize(&self, info_hash: &InfoHash) -> Result<(), WhitelistError> {
@@ -240,8 +240,8 @@ mod tests {
     use std::future;
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::num::NonZeroU16;
-    use std::ops::Range;
     use std::sync::Arc;
+    use std::time::Duration;
 
     use mockall::predicate::eq;
     use rstest::rstest;
@@ -268,8 +268,7 @@ mod tests {
 
     use super::{AnnounceService, UdpAnnounceError};
     use crate::CurrentClock;
-    use crate::connection_cookie::{ConnectionCookieError, gen_remote_fingerprint, make};
-    use crate::crypto::cookie_cipher::CookieCipher;
+    use crate::connection_cookie::{self, ConnectionCookieError};
     use crate::event::{ConnectionContext, Event};
     use crate::peer_builder::{ByteCountField, FromRequestError};
     use crate::services::tests::MockUdpCoreStatsEventSender;
@@ -277,8 +276,6 @@ mod tests {
     const INSTANCE_ID: ConfigurationInstanceId = ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0);
     const VALIDATE_COOKIE: bool = true;
     const SKIP_COOKIE_VALIDATION: bool = false;
-    const COOKIE_VALID_FROM: f64 = 1_000_000_000.0;
-    const COOKIE_VALID_UNTIL: f64 = 1_000_000_120.0;
     const INFO_HASH: [u8; 20] = [0x11; 20];
     const PEER_ID: [u8; 20] = [0x2d; 20];
     const PEER_PORT: u16 = 6881;
@@ -343,7 +340,7 @@ mod tests {
             let service = AnnounceService::new(
                 Arc::new(announce_handler),
                 whitelist_authorization,
-                Arc::new(fixed_test_cipher()),
+                connection_cookie::standalone(Duration::from_secs(120)),
                 event_sender,
                 INSTANCE_ID,
                 tracker_external_ip,
@@ -378,25 +375,8 @@ mod tests {
         .unwrap()
     }
 
-    fn cookie_valid_range() -> Range<f64> {
-        COOKIE_VALID_FROM..COOKIE_VALID_UNTIL
-    }
-
-    fn fixed_test_cipher() -> CookieCipher {
-        CookieCipher::fixed_for_testing()
-    }
-
-    fn valid_connection_id_for(client: SocketAddr) -> ConnectionId {
-        make(
-            &fixed_test_cipher(),
-            gen_remote_fingerprint(&client),
-            COOKIE_VALID_FROM + 60.0,
-        )
-        .unwrap()
-    }
-
-    fn expired_connection_id_for(client: SocketAddr) -> ConnectionId {
-        make(&fixed_test_cipher(), gen_remote_fingerprint(&client), COOKIE_VALID_FROM - 1.0).unwrap()
+    fn valid_connection_id_for(service: &AnnounceService, client: SocketAddr) -> ConnectionId {
+        connection_cookie::issue(&service.connection_ids, client).expect("issue test ID")
     }
 
     fn announce_request(connection_id: ConnectionId) -> AnnounceRequest {
@@ -418,37 +398,31 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn it_should_reject_an_expired_connection_id_when_cookie_validation_is_enabled() {
+    async fn it_should_reject_an_invalid_connection_id_when_cookie_validation_is_enabled() {
         // Arrange
         let fixture = AnnounceServiceFixture::public_tracker();
-        let request = announce_request(expired_connection_id_for(client_socket_addr()));
+        let request = announce_request(ConnectionId::new(0));
 
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
         assert!(matches!(
             result,
             Err(UdpAnnounceError::ConnectionCookieError {
-                source: ConnectionCookieError::ValueExpired { .. }
+                source: ConnectionCookieError::Invalid
             })
         ));
     }
 
     #[tokio::test]
-    async fn it_should_accept_an_expired_connection_id_when_cookie_validation_is_skipped() {
+    async fn it_should_accept_an_invalid_connection_id_when_cookie_validation_is_skipped() {
         // Arrange
         let fixture = AnnounceServiceFixture::public_tracker();
-        let request = announce_request(expired_connection_id_for(client_socket_addr()));
+        let request = announce_request(ConnectionId::new(0));
 
         // Act
         let result = fixture
@@ -457,7 +431,6 @@ mod tests {
                 client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 SKIP_COOKIE_VALIDATION,
             )
             .await;
@@ -470,18 +443,12 @@ mod tests {
     async fn it_should_reject_an_announce_for_a_torrent_that_is_not_whitelisted_on_a_listed_tracker() {
         // Arrange
         let fixture = AnnounceServiceFixture::listed_tracker_without_whitelisted_torrents();
-        let request = announce_request(valid_connection_id_for(client_socket_addr()));
+        let request = announce_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
 
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -504,18 +471,12 @@ mod tests {
             })))
         });
         let fixture = AnnounceServiceFixture::tracker_with_persisted_downloads_from(failing_store);
-        let request = announce_request(valid_connection_id_for(client_socket_addr()));
+        let request = announce_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
 
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -531,18 +492,12 @@ mod tests {
     async fn it_should_validate_the_connection_id_before_revealing_whether_the_torrent_is_whitelisted() {
         // Arrange
         let fixture = AnnounceServiceFixture::listed_tracker_without_whitelisted_torrents();
-        let request = announce_request(expired_connection_id_for(client_socket_addr()));
+        let request = announce_request(ConnectionId::new(0));
 
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -553,19 +508,13 @@ mod tests {
     async fn it_should_validate_the_connection_id_before_the_number_of_bytes() {
         // Arrange
         let fixture = AnnounceServiceFixture::public_tracker();
-        let mut request = announce_request(expired_connection_id_for(client_socket_addr()));
+        let mut request = announce_request(ConnectionId::new(0));
         request.bytes_left = torrust_tracker_udp_protocol::NumberOfBytes((-1i64).into());
 
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -576,19 +525,13 @@ mod tests {
     async fn it_should_reject_a_negative_number_of_bytes_before_revealing_whether_the_torrent_is_whitelisted() {
         // Arrange
         let fixture = AnnounceServiceFixture::listed_tracker_without_whitelisted_torrents();
-        let mut request = announce_request(valid_connection_id_for(client_socket_addr()));
+        let mut request = announce_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
         request.bytes_left = torrust_tracker_udp_protocol::NumberOfBytes((-1i64).into());
 
         // Act
         let result = fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert
@@ -607,18 +550,12 @@ mod tests {
     async fn announce_other_peers(fixture: &AnnounceServiceFixture, count: u8) {
         for n in 0..count {
             let client = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(203, 0, 113, 100 + n)), 51_000);
-            let mut request = announce_request(valid_connection_id_for(client));
+            let mut request = announce_request(valid_connection_id_for(&fixture.service, client));
             request.peer_id = PeerId([n; 20]);
 
             fixture
                 .service
-                .handle_announce(
-                    client,
-                    server_service_binding(),
-                    &request,
-                    cookie_valid_range(),
-                    VALIDATE_COOKIE,
-                )
+                .handle_announce(client, server_service_binding(), &request, VALIDATE_COOKIE)
                 .await
                 .unwrap();
         }
@@ -626,18 +563,12 @@ mod tests {
 
     /// Announces the requesting peer, asking for `num_want` peers on the wire.
     async fn announce_asking_for(fixture: &AnnounceServiceFixture, num_want: i32) -> Result<AnnounceData, UdpAnnounceError> {
-        let mut request = announce_request(valid_connection_id_for(client_socket_addr()));
+        let mut request = announce_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
         request.peers_wanted = NumberOfPeers::new(num_want);
 
         fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
     }
 
@@ -739,19 +670,13 @@ mod tests {
     async fn it_should_announce_the_peer_with_the_client_socket_ip_instead_of_the_ip_in_the_request() {
         // Arrange
         let fixture = AnnounceServiceFixture::public_tracker();
-        let mut request = announce_request(valid_connection_id_for(client_socket_addr()));
+        let mut request = announce_request(valid_connection_id_for(&fixture.service, client_socket_addr()));
         request.ip_address = Ipv4Addr::new(198, 51, 100, 77).into();
 
         // Act
         fixture
             .service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
             .unwrap();
 
@@ -767,7 +692,7 @@ mod tests {
         // Arrange
         let external_ip = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 1));
         let fixture = AnnounceServiceFixture::public_tracker_with_external_ip(external_ip);
-        let request = announce_request(valid_connection_id_for(loopback_client_socket_addr()));
+        let request = announce_request(valid_connection_id_for(&fixture.service, loopback_client_socket_addr()));
 
         // Act
         fixture
@@ -776,7 +701,6 @@ mod tests {
                 loopback_client_socket_addr(),
                 server_service_binding(),
                 &request,
-                cookie_valid_range(),
                 VALIDATE_COOKIE,
             )
             .await
@@ -815,17 +739,11 @@ mod tests {
         let service = AnnounceServiceFixture::public_tracker_publishing_events_to(event_sender)
             .service
             .with_public_url(Some(PUBLIC_URL.to_string()));
-        let request = announce_request(valid_connection_id_for(client_socket_addr()));
+        let request = announce_request(valid_connection_id_for(&service, client_socket_addr()));
 
         // Act
         let result = service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await;
 
         // Assert: the mock verifies the single expected event when it is dropped.
@@ -838,18 +756,12 @@ mod tests {
         let mut event_sender = MockUdpCoreStatsEventSender::new();
         event_sender.expect_send().returning(|_| Box::pin(future::ready(Some(Ok(1)))));
         let service = AnnounceServiceFixture::public_tracker_publishing_events_to(event_sender).service;
-        let request = announce_request(valid_connection_id_for(client_socket_addr()));
+        let request = announce_request(valid_connection_id_for(&service, client_socket_addr()));
         let capture = capture_logs_in_scope();
 
         // Act
         service
-            .handle_announce(
-                client_socket_addr(),
-                server_service_binding(),
-                &request,
-                cookie_valid_range(),
-                VALIDATE_COOKIE,
-            )
+            .handle_announce(client_socket_addr(), server_service_binding(), &request, VALIDATE_COOKIE)
             .await
             .unwrap();
 

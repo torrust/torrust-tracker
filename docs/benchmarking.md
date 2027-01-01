@@ -31,7 +31,7 @@ is the agent workflow for this guide.
 
 | Level                         | Tool and location                                                                                                                                                                    | Measures                                                                                                 | Does not measure              | Run it with                                                                                                 |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Function microbenchmark       | Criterion, `packages/udp-core/benches/connection_cookie_benchmark.rs`                                                                                                                | One `connection_cookie::make` or `check` call                                                            | Request handling, I/O         | `cargo bench -p torrust-tracker-udp-core --bench connection_cookie_benchmark`                               |
+| Function microbenchmark       | Criterion, `packages/udp-core/benches/connection_cookie_benchmark.rs`                                                                                                                | One explicit-tick ID issue or verification                                                              | Request handling, I/O         | `cargo bench -p torrust-tracker-udp-core --bench connection_cookie_benchmark`                               |
 | Service microbenchmark        | Criterion, `packages/udp-core/benches/udp_tracker_core_benchmark.rs`                                                                                                                 | One awaited `ConnectService::handle_connect`, and one awaited `AnnounceService::handle_announce` (a repeat announce), events disabled | Socket I/O, events            | `cargo bench -p torrust-tracker-udp-core --bench udp_tracker_core_benchmark`                                |
 | Service microbenchmark        | Criterion, `packages/udp-core/benches/ban_service_benchmark.rs` ([guide](../packages/udp-core/docs/benchmarking/banning.md))                                                         | `BanService` counter operations                                                                          | Socket I/O, lock contention   | `cargo bench -p torrust-tracker-udp-core --bench ban_service_benchmark`                                     |
 | Handler microbenchmark        | Criterion, `packages/udp-server/benches/udp_tracker_server_benchmark.rs`                                                                                                             | One `handle_scrape` of 74 torrents                                                                       | Socket I/O, the receive loop  | `cargo bench -p torrust-tracker-udp-server`                                                                 |
@@ -115,9 +115,14 @@ issue #2342, and issue #2314.
 
 ## Checking That a Benchmark Measures Something
 
-A benchmark can pass while measuring nothing. Before trusting one, compare its result with a cost
-you know: for example, one Blowfish block encryption takes tens of nanoseconds, so a connect
-benchmark reporting 3.5 ns cannot be encrypting.
+A benchmark can pass without running the operation it names. Compare the result
+with a known cost. A UDP connect issues a TMAC ID with one HMAC-SHA-256
+over the endpoint and full tick. Verification recovers one candidate and
+does one HMAC and a constant-time comparison. If a benchmark runs faster than
+one MAC, check that it exercises the operation. The ID microbenchmark uses
+the default 120 seconds and one-second quantum, so it measures the seven-bit
+tick and 57-bit tag. Criterion prepares each verification ID outside the
+timed loop. Compare results with the same endpoint family and lifetime.
 
 The common cause is an `async fn` passed to Criterion's `b.iter`: the closure returns a future that
 is never polled, so only the creation of the future is timed. Build the service once, outside the
@@ -290,16 +295,13 @@ Responses in: 33762.72/second
 
 ### Troubleshooting
 
-#### Cookie errors during load test
+#### Connection ID failures during a load test
 
-```text
-{"timestamp":"…","level":"WARN","kind":"log","target":"UDP TRACKER","message":"response error","error":"tracker announce error: Connection cookie error: cookie value is expired: ...", …}
-```
-
-This is **normal**. It is a `WARN` record, so the benchmarking `trace_filter = "error"` hides it; it only appears with `warn` or a more verbose filter. The load test sends a burst of requests at the start, and some
-arrive before the tracker's cookie system expects them. These errors account for
-a tiny fraction of requests (typically `< 0.001%` of error responses) and do not
-affect the overall throughput measurement.
+Check that the generator uses one source socket throughout the exchange. Reconnect
+after expiry. Keep traffic on the issuing process. Check the [listener
+windows](security/operator-guide.md#5-keep-udp-connection-id-validation-on)
+and separate missing replies from invalid ID refusals. The longest lifetime
+sets the tag width. Verification still costs one MAC per request.
 
 #### Result variance
 

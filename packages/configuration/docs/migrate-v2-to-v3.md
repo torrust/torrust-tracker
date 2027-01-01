@@ -25,6 +25,8 @@ configuration before loading it with the active runtime.
 | No logging style option      | `[logging] trace_style`                                          | #889     | DONE   |
 | `threshold`                  | `trace_filter`                                                   | #889     | DONE   |
 | No connection ID policy      | `[udp_tracker_server] connection_id_validation`                  | #1136    | DONE   |
+| `cookie_lifetime` | `[[udp_trackers]] cookie_lifetime` | Step 6 | DONE |
+| No shared clock resolution | `[udp_tracker_server] connection_id_quantum_in_ms` (default 1000) | Step 6 | DONE |
 | Hardcoded IP bans interval   | `[udp_tracker_server] ip_bans_reset_interval_in_secs`            | #1453    | Active |
 | Per-listener UDP error limit | `[udp_tracker_server] max_connection_id_errors_per_ip`           | #2083    | Active |
 | Flat `[core.database]`       | Database enum with per-driver config                             | #1490    | DONE   |
@@ -228,10 +230,73 @@ v2 behaviour).
 # v3 — explicit policy (optional)
 [udp_tracker_server]
 connection_id_validation = "strict"
+connection_id_quantum_in_ms = 1000
 ```
 
 Supported values: `"strict"`, `"disabled"`. Use `"disabled"` only for
 isolated compatibility listeners that accept non-compliant clients.
+
+### UDP connection ID lifetime and tag length
+
+Set `cookie_lifetime` in each `[[udp_trackers]]` entry, for example
+`cookie_lifetime = { secs = 120, nanos = 0 }`. Set `connection_id_quantum_in_ms`
+once in `[udp_tracker_server]`. All UDP sockets share the same clock and key.
+The default is 1000 milliseconds. Use a positive whole number of milliseconds.
+Millisecond precision supports expiry control below one second without spending
+extra tick bits on finer timing. TOML accepts integers up to 9,223,372,036,854,775,807. The shortest listener
+usually sets a much smaller upper bound.
+
+**Before upgrading**, check every lifetime L against the shared quantum q.
+An existing lifetime below one second fails with the default. Lower the quantum
+to cover the shortest listener or increase that lifetime. For a 500 ms listener
+and another at 120 seconds, set `connection_id_quantum_in_ms = 500` and
+check the longest listener again. Restart after changing the quantum.
+Outstanding IDs expire when the process replaces the key.
+
+Round each lifetime up to ticks, W = ceil(L / q). Each L must cover at least q.
+An ID is valid from its issue tick through
+age W inclusive. Its validity lasts more than W × q and at most (W + 1) × q.
+Choose a smaller quantum to reduce the variation in expiry time.
+
+At startup the largest W across all sockets determines b, the number of bits
+needed to represent W. The tracker sends b low tick bits in the high field of
+the ID. These bits are visible. The remaining 64 − b bits authenticate the
+full tick, IP address and UDP port with HMAC-SHA-256. Every socket uses the
+same layout, including sockets with shorter windows.
+
+The tracker uses the build minimum of 48 tag bits. The shared clock can
+therefore use up to 16 tick bits, covering 65,535 ticks. Startup checks the
+longest window against this limit. The table shows where the build accepts
+or refuses a layout.
+
+| Longest lifetime | Quantum | Ticks | Tick bits | Tag bits |
+| --- | ---: | ---: | ---: | ---: |
+| 120 s | 1 ms | 120,000 | 17 | 47 (startup refused) |
+| 120 s | 2 ms | 60,000 | 16 | 48 |
+| 120 s | 10 ms | 12,000 | 14 | 50 |
+| 120 s | 250 ms | 480 | 9 | 55 |
+| 120 s | 500 ms | 240 | 8 | 56 |
+| 120 s (default) | 1 s | 120 | 7 | 57 |
+| 120 s | 2 s | 60 | 6 | 58 |
+| 600 s | 1 s | 600 | 10 | 54 |
+| 65,535 s | 1 s | 65,535 | 16 | 48 |
+| 131,070 s | 2 s | 65,535 | 16 | 48 |
+
+For example, 120 seconds at 1 ms needs 17 tick bits and leaves only 47 tag
+bits. Shorten the longest `cookie_lifetime` or increase the shared quantum
+to at least 2 ms for this lifetime. Keep the quantum within the shortest
+listener lifetime.
+
+The tracker reads lifetimes at startup. Restart after changing any lifetime.
+Startup sizes the shared layout again and replaces the key. Clients must
+reconnect because outstanding IDs become invalid. Check `minimum_tag_bits`,
+`connection_id_quantum_in_ms`, `tick_bits` and `tag_bits`
+in the startup log. Verification costs one MAC regardless of lifetime.
+
+Assuming HMAC behaves as a pseudorandom function, each new guess has at most
+one chance in 2 to the power of the tag length in the ideal model. Keeping
+at least 48 bits limits a billion guesses to less than one chance in 280,000.
+Keep upstream traffic limits in place to bound the number of guesses.
 
 ## Step 7: Configure IP bans reset interval
 
@@ -557,6 +622,7 @@ path = "/var/lib/torrust/tracker/database/sqlite3.db"
 
 [udp_tracker_server]
 connection_id_validation = "strict"
+connection_id_quantum_in_ms = 1000
 ip_bans_reset_interval_in_secs = 86400
 max_connection_id_errors_per_ip = 10
 
@@ -610,6 +676,7 @@ Use this checklist to verify your configuration is ready for v3:
 - [ ] `trace_style` added to `[logging]` (optional, defaults to `"json"`)
 - [ ] `public_url` added to trackers and API (optional, recommended for reverse proxies)
 - [ ] `connection_id_validation` reviewed in `[udp_tracker_server]` (optional, defaults to `"strict"`)
+- [ ] Every UDP lifetime covers the shared quantum and the longest window fits the build minimum of 48 tag bits. See Step 6.
 - [ ] `ip_bans_reset_interval_in_secs` reviewed in `[udp_tracker_server]` (optional, defaults to `86400`)
 - [ ] `use_ip_from_query_string` left disabled unless client-supplied peer IPs are trusted
 - [ ] `interval` and `interval_min` in `[core.announce_policy]` are at most `2147483647`

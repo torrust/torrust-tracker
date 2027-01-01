@@ -98,7 +98,7 @@ mod tests {
         "# HELP tcp6_scrapes_handled Total number of TCP (HTTP tracker) scrape requests from IPv6 peers.\n",
         "# TYPE tcp6_scrapes_handled counter\n",
         "tcp6_scrapes_handled 13\n",
-        "# HELP udp_requests_discarded Total number of UDP (UDP tracker) requests discarded before processing (e.g. client source port is 0).\n",
+        "# HELP udp_requests_discarded UDP requests discarded for a zero source port or a connection ID service failure.\n",
         "# TYPE udp_requests_discarded counter\n",
         "udp_requests_discarded 14\n",
         "# HELP udp_requests_aborted Total number of UDP (UDP tracker) requests aborted.\n",

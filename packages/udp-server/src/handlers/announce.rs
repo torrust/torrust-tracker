@@ -6,9 +6,10 @@ use torrust_info_hash::InfoHash;
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_tracker_configuration::v3_0_0::core::Core;
 use torrust_tracker_primitives::{AnnounceData, AnnounceIntervalInSecs};
+use torrust_tracker_udp_core::UDP_TRACKER_LOG_TARGET;
+use torrust_tracker_udp_core::connection_cookie::{Admission, ConnectionCookieError};
 use torrust_tracker_udp_core::event::ConnectionContext;
-use torrust_tracker_udp_core::services::announce::AnnounceService;
-use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
+use torrust_tracker_udp_core::services::announce::{AnnounceService, UdpAnnounceError};
 use torrust_tracker_udp_protocol::{
     AnnounceInterval, AnnounceRequest, AnnounceResponse, AnnounceResponseFixedData, Ipv4AddrBytes, Ipv6AddrBytes, NumberOfPeers,
     Port, Response, ResponsePeer,
@@ -16,6 +17,7 @@ use torrust_tracker_udp_protocol::{
 use tracing::{Level, instrument};
 use zerocopy::byteorder::network_endian::I32;
 
+use crate::error::Error;
 use crate::event::{ErrorKind, Event, UdpRequestKind};
 use crate::handlers::{CookieValidationContext, HandlerError, saturating_wire_i32};
 
@@ -23,8 +25,8 @@ use crate::handlers::{CookieValidationContext, HandlerError, saturating_wire_i32
 ///
 /// # Errors
 ///
-/// If a error happens in the `handle_announce` function, it will just return the  `ServerError`.
-#[instrument(fields(transaction_id, connection_id, info_hash), skip(announce_service, opt_udp_server_stats_event_sender), ret(level = Level::TRACE))]
+/// Returns a local drop on service failure or a protocol error on refusal.
+#[instrument(fields(transaction_id, info_hash), skip(request, announce_service, opt_udp_server_stats_event_sender), ret(level = Level::TRACE))]
 pub async fn handle_announce(
     announce_service: &Arc<AnnounceService>,
     client_socket_addr: SocketAddr,
@@ -36,11 +38,27 @@ pub async fn handle_announce(
 ) -> Result<Response, HandlerError> {
     tracing::Span::current()
         .record("transaction_id", request.transaction_id.0.to_string())
-        .record("connection_id", request.connection_id.0.to_string())
         .record("info_hash", InfoHash::from_bytes(&request.info_hash.0).to_hex_string());
 
     tracing::trace!("handle announce");
 
+    let kind = UdpRequestKind::Announce {
+        announce_request: *request,
+    };
+    let validation = announce_service.authenticate(client_socket_addr, request);
+    let admission = cookie_validation
+        .connection_id_validation
+        .classify(validation)
+        .map_err(|source| {
+            Box::new((
+                Error::ConnectionIdUnavailable { source },
+                request.transaction_id,
+                kind.clone(),
+            ))
+        })?;
+
+    // Once admitted, the request counts even if strict validation refuses it
+    // or shutdown cancels the tracker operation.
     if let Some(udp_server_stats_event_sender) = opt_udp_server_stats_event_sender.as_deref() {
         udp_server_stats_event_sender
             .send(Event::UdpRequestAccepted {
@@ -50,72 +68,46 @@ pub async fn handle_announce(
                     server_service_binding.clone(),
                 )
                 .with_public_url(announce_service.public_url().map(str::to_string)),
-                kind: UdpRequestKind::Announce {
-                    announce_request: *request,
-                },
+                kind: kind.clone(),
             })
             .await;
     }
 
-    let announce_data = {
-        // When validation is disabled, still perform the cookie check so the
-        // banning listener can count invalid IDs for observability. Emit the
-        // same UdpError event (objective fact: a cookie error occurred), but
-        // do not return an error — the request is allowed to proceed.
-        // Ban enforcement is skipped in the main loop when validation is
-        // disabled (see launcher.rs), so the client is never actually blocked.
-        let validate_cookie = match cookie_validation.connection_id_validation {
-            ConnectionIdValidationPolicy::Strict => true,
-            ConnectionIdValidationPolicy::Disabled => {
-                if let Err(cookie_error) =
-                    announce_service.authenticate(client_socket_addr, request, cookie_validation.valid_range.clone())
-                {
-                    tracing::debug!(
-                        target: UDP_TRACKER_LOG_TARGET,
-                        %client_socket_addr,
-                        error = %cookie_error,
-                        "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
-                    );
-                    if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
-                        sender
-                            .send(Event::UdpError {
-                                context: ConnectionContext::new(
-                                    announce_service.configuration_instance_id(),
-                                    client_socket_addr,
-                                    server_service_binding.clone(),
-                                )
-                                .with_public_url(announce_service.public_url().map(str::to_string)),
-                                kind: Some(UdpRequestKind::Announce {
-                                    announce_request: *request,
-                                }),
-                                error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
-                            })
-                            .await;
-                    }
-                }
-                false
+    match admission {
+        Admission::Valid => {}
+        Admission::Refuse => {
+            let error = UdpAnnounceError::from(ConnectionCookieError::Invalid);
+            return Err(Box::new((error.into(), request.transaction_id, kind)));
+        }
+        Admission::Observe => {
+            let cookie_error = ConnectionCookieError::Invalid;
+            tracing::debug!(
+                target: UDP_TRACKER_LOG_TARGET,
+                %client_socket_addr,
+                error = %cookie_error,
+                "connection ID validation disabled: invalid connection ID observed (request allowed, ban not enforced)"
+            );
+            if let Some(sender) = opt_udp_server_stats_event_sender.as_deref() {
+                sender
+                    .send(Event::UdpError {
+                        context: ConnectionContext::new(
+                            announce_service.configuration_instance_id(),
+                            client_socket_addr,
+                            server_service_binding.clone(),
+                        )
+                        .with_public_url(announce_service.public_url().map(str::to_string)),
+                        kind: Some(kind.clone()),
+                        error: ErrorKind::ConnectionCookie(cookie_error.to_string()),
+                    })
+                    .await;
             }
-        };
+        }
+    }
 
-        announce_service
-            .handle_announce(
-                client_socket_addr,
-                server_service_binding,
-                request,
-                cookie_validation.valid_range,
-                validate_cookie,
-            )
-            .await
-            .map_err(|e| {
-                Box::new((
-                    e.into(),
-                    request.transaction_id,
-                    UdpRequestKind::Announce {
-                        announce_request: *request,
-                    },
-                ))
-            })?
-    };
+    let announce_data = announce_service
+        .handle_admitted_announce(client_socket_addr, server_service_binding, request)
+        .await
+        .map_err(|error| Box::new((error.into(), request.transaction_id, kind)))?;
 
     Ok(build_response(client_socket_addr, request, core_config, &announce_data))
 }
@@ -780,7 +772,7 @@ pub(crate) mod tests {
                 use crate::handlers::handle_announce;
                 use crate::handlers::tests::{
                     TrackerConfigurationBuilder, connection_id_issued_to, initialize_core_tracker_services_with_config,
-                    sample_strict_cookie_validation, test_cookie_cipher,
+                    sample_strict_cookie_validation, test_listener,
                 };
 
                 #[tokio::test]
@@ -862,7 +854,7 @@ pub(crate) mod tests {
                         Arc::new(torrust_tracker_udp_core::services::announce::AnnounceService::new(
                             core_tracker_services.announce_handler.clone(),
                             core_tracker_services.whitelist_authorization.clone(),
-                            test_cookie_cipher(),
+                            test_listener(),
                             None,
                             torrust_tracker_primitives::ConfigurationInstanceId::new(
                                 torrust_tracker_primitives::ServiceRole::UdpTracker,
@@ -933,7 +925,7 @@ pub(crate) mod tests {
                 MockUdpServerStatsEventSender, connection_id_issued_to,
                 initialize_core_tracker_services_for_default_tracker_configuration,
                 initialize_core_tracker_services_for_public_tracker, sample_ipv6_remote_addr, sample_strict_cookie_validation,
-                test_cookie_cipher,
+                test_listener,
             };
 
             #[tokio::test]
@@ -1128,7 +1120,7 @@ pub(crate) mod tests {
                 let announce_service = Arc::new(AnnounceService::new(
                     announce_handler.clone(),
                     whitelist_authorization.clone(),
-                    test_cookie_cipher(),
+                    test_listener(),
                     udp_core_stats_event_sender.clone(),
                     udp_tracker_test_configuration_instance_id,
                     None,
@@ -1217,6 +1209,7 @@ pub(crate) mod tests {
                 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
                 use std::sync::Arc;
 
+                use mockall::Sequence;
                 use mockall::predicate::{self, eq};
                 use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
                 use torrust_peer_id::PeerId;
@@ -1235,7 +1228,7 @@ pub(crate) mod tests {
                 use crate::handlers::handle_announce;
                 use crate::handlers::tests::{
                     MockUdpCoreStatsEventSender, MockUdpServerStatsEventSender, TrackerConfigurationBuilder,
-                    connection_id_issued_to, sample_strict_cookie_validation, test_cookie_cipher,
+                    connection_id_issued_to, sample_strict_cookie_validation, test_listener,
                 };
                 use crate::tests::{announce_events_match, sample_peer};
 
@@ -1270,6 +1263,26 @@ pub(crate) mod tests {
                         .with_ip_address(client_ip_v4)
                         .with_port(client_port)
                         .into();
+                    // The server counts the request before the core publishes the peer update.
+                    let mut order = Sequence::new();
+                    let mut udp_server_stats_event_sender_mock = MockUdpServerStatsEventSender::new();
+                    udp_server_stats_event_sender_mock
+                        .expect_send()
+                        .with(eq(Event::UdpRequestAccepted {
+                            context: ConnectionContext::new(
+                                ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
+                                client_socket_addr,
+                                server_service_binding_clone.clone(),
+                            ),
+                            kind: UdpRequestKind::Announce {
+                                announce_request: request,
+                            },
+                        }))
+                        .times(1)
+                        .in_sequence(&mut order)
+                        .returning(|_| Box::pin(future::ready(Some(Ok(1)))));
+                    let udp_server_stats_event_sender: crate::event::sender::Sender =
+                        Some(Arc::new(udp_server_stats_event_sender_mock));
                     let mut udp_core_stats_event_sender_mock = MockUdpCoreStatsEventSender::new();
                     udp_core_stats_event_sender_mock
                         .expect_send()
@@ -1287,26 +1300,10 @@ pub(crate) mod tests {
                             announce_events_match(event, &expected_event)
                         }))
                         .times(1)
+                        .in_sequence(&mut order)
                         .returning(|_| Box::pin(future::ready(Some(Ok(1)))));
                     let udp_core_stats_event_sender: torrust_tracker_udp_core::event::sender::Sender =
                         Some(Arc::new(udp_core_stats_event_sender_mock));
-                    let mut udp_server_stats_event_sender_mock = MockUdpServerStatsEventSender::new();
-                    udp_server_stats_event_sender_mock
-                        .expect_send()
-                        .with(eq(Event::UdpRequestAccepted {
-                            context: ConnectionContext::new(
-                                ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
-                                client_socket_addr,
-                                server_service_binding_clone.clone(),
-                            ),
-                            kind: UdpRequestKind::Announce {
-                                announce_request: request,
-                            },
-                        }))
-                        .times(1)
-                        .returning(|_| Box::pin(future::ready(Some(Ok(1)))));
-                    let udp_server_stats_event_sender: crate::event::sender::Sender =
-                        Some(Arc::new(udp_server_stats_event_sender_mock));
                     let announce_handler = Arc::new(AnnounceHandler::new_public(
                         &config.core,
                         &whitelist_authorization,
@@ -1317,7 +1314,7 @@ pub(crate) mod tests {
                     let announce_service = Arc::new(AnnounceService::new(
                         announce_handler.clone(),
                         whitelist_authorization.clone(),
-                        test_cookie_cipher(),
+                        test_listener(),
                         udp_core_stats_event_sender.clone(),
                         udp_tracker_test_configuration_instance_id,
                         config.udp_trackers.as_ref().expect("UDP tracker configuration")[0]

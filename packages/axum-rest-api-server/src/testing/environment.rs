@@ -252,7 +252,7 @@ impl EnvContainer {
         let udp_tracker_core_container = UdpTrackerCoreContainer::initialize_from_tracker_core(
             &tracker_core_container,
             &udp_tracker_config,
-            udp_tracker_server_config.max_connection_id_errors_per_ip,
+            &udp_tracker_server_config,
             ConfigurationInstanceId::new(ServiceRole::UdpTracker, 0),
         );
 

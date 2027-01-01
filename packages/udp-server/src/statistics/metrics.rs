@@ -184,8 +184,7 @@ impl Metrics {
         self.counter_total(&metric_name!(UDP_TRACKER_SERVER_REQUESTS_ABORTED_TOTAL), &LabelSet::empty())
     }
 
-    /// Total number of UDP (UDP tracker) requests discarded before processing
-    /// (e.g. because the client source port is 0).
+    /// UDP requests discarded for a zero source port or a connection ID service failure.
     #[must_use]
     pub fn udp_requests_discarded_total(&self) -> u64 {
         self.counter_total(&metric_name!(UDP_TRACKER_SERVER_REQUESTS_DISCARDED_TOTAL), &LabelSet::empty())

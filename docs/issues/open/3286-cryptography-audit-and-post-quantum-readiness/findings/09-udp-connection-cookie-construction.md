@@ -5,9 +5,24 @@
 | Priority        | Low (author's proposal)                   |
 | Type of fix     | Research first; maybe no change           |
 | Quantum-related | No                                        |
-| Status          | Not started. No issue                     |
+| Status | Addressed by the [explicit-tick HMAC service](../../../../../packages/udp-connection-id/README.md) |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
+
+## Resolution
+
+The tracker implements the [lifetime and clock decision](../../../../adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md).
+Section 8.4 TMAC authenticates the canonical client IP address, port and full
+tick with HMAC-SHA-256 under a random process key. A 64-bit ID exposes the
+low tick bits and carries a truncated tag. With the default one-second quantum, a 120-second window
+uses seven tick bits and a 57-bit tag. All listeners share the width fixed
+by the longest startup window in ticks, with a build minimum of
+48 tag bits. Assuming HMAC behaves
+as a pseudorandom function, a fresh guess with the correct tick has ideal
+success probability at most `1 / 2^tag_bits`.
+Verification checks one candidate with one MAC. The historical analysis
+and references below describe the audited revision. Current code is in the
+connection ID package and the UDP core services.
 
 ## Problem
 

@@ -5,7 +5,6 @@ pub mod error;
 pub mod scrape;
 
 use std::net::SocketAddr;
-use std::ops::Range;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -13,20 +12,19 @@ use announce::handle_announce;
 use connect::handle_connect;
 use error::handle_error;
 use scrape::handle_scrape;
-use torrust_clock::clock::Time;
 use torrust_net_primitives::service_binding::ServiceBinding;
-use torrust_tracker_udp_core::ConnectionIdValidationPolicy;
 use torrust_tracker_udp_core::container::UdpTrackerCoreContainer;
+use torrust_tracker_udp_core::event::ConnectionContext;
+use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, UDP_TRACKER_LOG_TARGET};
 use torrust_tracker_udp_protocol::{MAX_SCRAPE_INFO_HASHES, Request, Response, TransactionId};
 use tracing::{Level, instrument};
 use uuid::Uuid;
 use zerocopy::byteorder::network_endian::I32;
 
 use super::RawRequest;
-use crate::CurrentClock;
 use crate::container::UdpTrackerServerContainer;
 use crate::error::Error;
-use crate::event::UdpRequestKind;
+use crate::event::{Event, UdpRequestKind};
 
 /// Type alias for the common handler error returned by UDP request handlers.
 pub(crate) type HandlerError = Box<(Error, TransactionId, UdpRequestKind)>;
@@ -39,33 +37,9 @@ pub(crate) fn saturating_wire_i32(value: u32) -> I32 {
     I32::new(i32::try_from(value).unwrap_or(i32::MAX))
 }
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct CookieTimeValues {
-    pub(super) issue_time: f64,
-    pub(super) valid_range: Range<f64>,
-}
-
-impl CookieTimeValues {
-    pub(super) fn new(cookie_lifetime: f64) -> Self {
-        let issue_time = CurrentClock::now().as_secs_f64();
-        let expiry_time = issue_time - cookie_lifetime - 1.0;
-        let tolerance_max_time = issue_time + 1.0;
-
-        Self {
-            issue_time,
-            valid_range: expiry_time..tolerance_max_time,
-        }
-    }
-}
-
-/// Cookie validation parameters passed to announce and scrape handlers.
-///
-/// Groups the time-based validity range with the policy that controls whether
-/// the cookie is enforced. Both parameters travel together through the handler
-/// call chain because they both answer "how should the cookie be validated?".
-#[derive(Debug, Clone, PartialEq)]
+/// Connection ID enforcement policy for announce and scrape.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CookieValidationContext {
-    pub valid_range: Range<f64>,
     pub connection_id_validation: ConnectionIdValidationPolicy,
 }
 
@@ -76,16 +50,15 @@ pub struct CookieValidationContext {
 /// - Parsing the incoming packet.
 /// - Delegating the request to the correct handler depending on the request type.
 ///
-/// It will return an `Error` response if the request is invalid.
-#[instrument(fields(request_id), skip(udp_request, udp_tracker_core_container, udp_tracker_server_container, cookie_time_values), ret(level = Level::TRACE))]
+/// Drops the packet on a local connection ID service failure. Protocol errors retain their transaction ID.
+#[instrument(fields(request_id), skip(udp_request, udp_tracker_core_container, udp_tracker_server_container), ret(level = Level::TRACE))]
 pub(crate) async fn handle_packet(
     udp_request: RawRequest,
     udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
     udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
     server_service_binding: ServiceBinding,
-    cookie_time_values: CookieTimeValues,
     connection_id_validation: ConnectionIdValidationPolicy,
-) -> (Response, Option<UdpRequestKind>) {
+) -> Option<(Response, Option<UdpRequestKind>)> {
     let request_id = Uuid::new_v4();
 
     tracing::Span::current().record("request_id", request_id.to_string());
@@ -100,31 +73,21 @@ pub(crate) async fn handle_packet(
             server_service_binding.clone(),
             udp_tracker_core_container.clone(),
             udp_tracker_server_container.clone(),
-            cookie_time_values.clone(),
             connection_id_validation,
         )
         .await
         {
-            Ok((response, req_kid)) => return (response, Some(req_kid)),
+            Ok((response, req_kid)) => return Some((response, Some(req_kid))),
             Err(boxed_err) => {
-                let (error, transaction_id, req_kind) = *boxed_err;
-                let response = handle_error(
-                    Some(req_kind.clone()),
+                let (response, req_kind) = handle_request_error(
+                    *boxed_err,
                     udp_request.from,
                     server_service_binding,
-                    udp_tracker_core_container.configuration_instance_id,
-                    udp_tracker_core_container
-                        .udp_tracker_config
-                        .public_url
-                        .as_ref()
-                        .map(ToString::to_string),
                     request_id,
-                    &udp_tracker_server_container.stats_event_sender,
-                    cookie_time_values.valid_range.clone(),
-                    &error,
-                    Some(transaction_id),
+                    &udp_tracker_core_container,
+                    &udp_tracker_server_container,
                 )
-                .await;
+                .await?;
 
                 (response, Some(req_kind))
             }
@@ -139,17 +102,9 @@ pub(crate) async fn handle_packet(
 
             let response = handle_error(
                 None,
-                udp_request.from,
-                server_service_binding,
-                udp_tracker_core_container.configuration_instance_id,
-                udp_tracker_core_container
-                    .udp_tracker_config
-                    .public_url
-                    .as_ref()
-                    .map(ToString::to_string),
+                error_context(&udp_tracker_core_container, udp_request.from, server_service_binding),
                 request_id,
                 &udp_tracker_server_container.stats_event_sender,
-                cookie_time_values.valid_range.clone(),
                 &e,
                 opt_transaction_id,
             )
@@ -162,7 +117,56 @@ pub(crate) async fn handle_packet(
     let latency = start_time.elapsed();
     tracing::trace!(?latency, "responded");
 
-    (response, opt_req_kind)
+    Some((response, opt_req_kind))
+}
+
+fn error_context(core: &UdpTrackerCoreContainer, client: SocketAddr, binding: ServiceBinding) -> ConnectionContext {
+    let public_url = core.udp_tracker_config.public_url.as_ref().map(ToString::to_string);
+    ConnectionContext::new(core.configuration_instance_id, client, binding).with_public_url(public_url)
+}
+
+async fn handle_request_error(
+    failure: (Error, TransactionId, UdpRequestKind),
+    client_socket_addr: SocketAddr,
+    server_service_binding: ServiceBinding,
+    request_id: Uuid,
+    udp_tracker_core_container: &UdpTrackerCoreContainer,
+    udp_tracker_server_container: &UdpTrackerServerContainer,
+) -> Option<(Response, UdpRequestKind)> {
+    let (error, transaction_id, req_kind) = failure;
+    // Only clock exhaustion can reach this branch with the tracker's explicit-tick MAC.
+    // Other constructions can also report admission or key rotation failures.
+    if let Error::ConnectionIdUnavailable { source } = &error {
+        tracing::debug!(
+            target: UDP_TRACKER_LOG_TARGET,
+            %request_id,
+            %client_socket_addr,
+            error = %source,
+            "Discarding UDP request after a local connection ID service failure"
+        );
+        if let Some(sender) = udp_tracker_server_container.stats_event_sender.as_deref() {
+            sender
+                .send(Event::UdpRequestDiscarded {
+                    context: ConnectionContext::new(
+                        udp_tracker_core_container.configuration_instance_id,
+                        client_socket_addr,
+                        server_service_binding,
+                    ),
+                })
+                .await;
+        }
+        return None;
+    }
+    let response = handle_error(
+        Some(req_kind.clone()),
+        error_context(udp_tracker_core_container, client_socket_addr, server_service_binding),
+        request_id,
+        &udp_tracker_server_container.stats_event_sender,
+        &error,
+        Some(transaction_id),
+    )
+    .await;
+    Some((response, req_kind))
 }
 
 /// It dispatches the request to the correct handler.
@@ -175,8 +179,7 @@ pub(crate) async fn handle_packet(
     client_socket_addr,
     server_service_binding,
     udp_tracker_core_container,
-    udp_tracker_server_container,
-    cookie_time_values
+    udp_tracker_server_container
 ))]
 pub async fn handle_request(
     request: Request,
@@ -184,7 +187,6 @@ pub async fn handle_request(
     server_service_binding: ServiceBinding,
     udp_tracker_core_container: Arc<UdpTrackerCoreContainer>,
     udp_tracker_server_container: Arc<UdpTrackerServerContainer>,
-    cookie_time_values: CookieTimeValues,
     connection_id_validation: ConnectionIdValidationPolicy,
 ) -> Result<(Response, UdpRequestKind), HandlerError> {
     tracing::trace!("handle request");
@@ -197,9 +199,8 @@ pub async fn handle_request(
                 &connect_request,
                 &udp_tracker_core_container.connect_service,
                 &udp_tracker_server_container.stats_event_sender,
-                cookie_time_values.issue_time,
             )
-            .await,
+            .await?,
             UdpRequestKind::Connect,
         )),
         Request::Announce(announce_request) => {
@@ -211,7 +212,6 @@ pub async fn handle_request(
                 &udp_tracker_core_container.tracker_core_container.core_config,
                 &udp_tracker_server_container.stats_event_sender,
                 CookieValidationContext {
-                    valid_range: cookie_time_values.valid_range,
                     connection_id_validation,
                 },
             )
@@ -229,7 +229,6 @@ pub async fn handle_request(
                 &scrape_request,
                 &udp_tracker_server_container.stats_event_sender,
                 CookieValidationContext {
-                    valid_range: cookie_time_values.valid_range,
                     connection_id_validation,
                 },
             )
@@ -245,12 +244,14 @@ pub async fn handle_request(
 #[cfg(test)]
 pub(crate) mod tests {
 
+    use std::future::ready;
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
-    use std::ops::Range;
     use std::sync::{Arc, LazyLock};
+    use std::time::Duration;
 
     use futures::future::BoxFuture;
     use mockall::mock;
+    use tokio::sync::mpsc;
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
     use torrust_tracker_configuration::v3_0_0::Configuration;
     use torrust_tracker_configuration::v3_0_0::core::Core;
@@ -267,20 +268,21 @@ pub(crate) mod tests {
     use torrust_tracker_events::sender::SendError;
     use torrust_tracker_primitives::{ConfigurationInstanceId, ServiceRole};
     use torrust_tracker_test_helpers::configuration;
-    use torrust_tracker_udp_core::connection_cookie::{gen_remote_fingerprint, make};
-    use torrust_tracker_udp_core::crypto::cookie_cipher::CookieCipher;
     use torrust_tracker_udp_core::event::bus::EventBus;
     use torrust_tracker_udp_core::event::sender::Broadcaster;
     use torrust_tracker_udp_core::services::announce::AnnounceService;
     use torrust_tracker_udp_core::services::scrape::ScrapeService;
-    use torrust_tracker_udp_core::{self, event as core_event};
+    use torrust_tracker_udp_core::{ConnectionIdValidationPolicy, connection_cookie, event as core_event};
     use torrust_tracker_udp_protocol::{
         ConnectRequest, ConnectionId, ErrorResponse, InfoHash, Request, Response, ScrapeRequest, TransactionId,
     };
+    use uuid::Uuid;
     use zerocopy::byteorder::network_endian::{I32, I64};
 
+    use crate::error::Error;
     use crate::event::UdpRequestKind;
-    use crate::handlers::{handle_packet, handle_request};
+    use crate::handlers::announce::tests::announce_request::AnnounceRequestBuilder;
+    use crate::handlers::{handle_packet, handle_request, handle_request_error};
     use crate::testing::environment::EnvContainer;
     use crate::{RawRequest, event as server_event};
 
@@ -393,7 +395,7 @@ pub(crate) mod tests {
         let announce_service = Arc::new(AnnounceService::new(
             announce_handler.clone(),
             whitelist_authorization.clone(),
-            test_cookie_cipher(),
+            test_listener(),
             udp_core_stats_event_sender.clone(),
             configuration_instance_id,
             config.udp_trackers.as_ref().expect("UDP tracker configuration")[0]
@@ -404,7 +406,7 @@ pub(crate) mod tests {
 
         let scrape_service = Arc::new(ScrapeService::new(
             scrape_handler,
-            test_cookie_cipher(),
+            test_listener(),
             udp_core_stats_event_sender.clone(),
             configuration_instance_id,
         ));
@@ -444,36 +446,24 @@ pub(crate) mod tests {
         SocketAddr::new(IpAddr::V6(Ipv6Addr::LOCALHOST), 8080)
     }
 
-    pub fn sample_issue_time() -> f64 {
-        1_000_000_000_f64
+    /// Random service shared only by the handler test fixtures.
+    pub fn test_listener() -> connection_cookie::Listener {
+        static LISTENER: LazyLock<connection_cookie::Listener> =
+            LazyLock::new(|| connection_cookie::standalone(Duration::from_secs(120)));
+
+        LISTENER.clone()
     }
 
-    /// The connection-cookie key shared by the services these tests build and
-    /// by [`connection_id_issued_to`], as one composition root shares it.
-    pub fn test_cookie_cipher() -> Arc<CookieCipher> {
-        static TEST_COOKIE_CIPHER: LazyLock<Arc<CookieCipher>> = LazyLock::new(|| Arc::new(CookieCipher::random()));
-
-        TEST_COOKIE_CIPHER.clone()
-    }
-
-    /// A valid connection ID issued to `client_socket_addr` at [`sample_issue_time`].
-    pub fn connection_id_issued_to(client_socket_addr: &SocketAddr) -> ConnectionId {
-        make(
-            &test_cookie_cipher(),
-            gen_remote_fingerprint(client_socket_addr),
-            sample_issue_time(),
-        )
-        .expect("the sample issue time should be a normal value")
-    }
-
-    pub fn sample_cookie_valid_range() -> Range<f64> {
-        sample_issue_time() - 10.0..sample_issue_time() + 10.0
+    /// # Panics
+    ///
+    /// Panics if the fixture cannot issue an ID.
+    pub fn connection_id_issued_to(client: &SocketAddr) -> ConnectionId {
+        connection_cookie::issue(&test_listener(), *client).expect("issue test ID")
     }
 
     pub fn sample_strict_cookie_validation() -> super::CookieValidationContext {
         super::CookieValidationContext {
-            valid_range: sample_cookie_valid_range(),
-            connection_id_validation: torrust_tracker_udp_core::ConnectionIdValidationPolicy::Strict,
+            connection_id_validation: ConnectionIdValidationPolicy::Strict,
         }
     }
 
@@ -521,14 +511,15 @@ pub(crate) mod tests {
 
     async fn initialize_udp_handler_environment() -> EnvContainer {
         let configuration = configuration::ephemeral();
+        environment_with_lifetime(configuration, Duration::from_secs(120)).await
+    }
+
+    async fn environment_with_lifetime(mut configuration: Configuration, lifetime: Duration) -> EnvContainer {
+        configuration.udp_trackers.as_mut().expect("UDP tracker configuration")[0].cookie_lifetime =
+            lifetime.try_into().expect("valid UDP lifetime");
         let core_config = Arc::new(configuration.core.clone());
         let udp_tracker_config = Arc::new(configuration.udp_trackers.as_ref().expect("UDP tracker configuration")[0].clone());
-        EnvContainer::initialize(
-            &core_config,
-            &udp_tracker_config,
-            configuration.udp_tracker_server.max_connection_id_errors_per_ip,
-        )
-        .await
+        EnvContainer::initialize(&core_config, &udp_tracker_config, &configuration.udp_tracker_server).await
     }
 
     fn scrape_request_without_info_hashes(transaction_id: TransactionId) -> RawRequest {
@@ -546,21 +537,6 @@ pub(crate) mod tests {
         }
     }
 
-    #[test]
-    fn it_should_build_a_cookie_validation_range_around_the_issue_time() {
-        // Arrange
-        let cookie_lifetime = 60.0;
-
-        // Act
-        let cookie_time_values = super::CookieTimeValues::new(cookie_lifetime);
-
-        // Assert
-        assert_eq!(
-            cookie_time_values.valid_range,
-            cookie_time_values.issue_time - cookie_lifetime - 1.0..cookie_time_values.issue_time + 1.0
-        );
-    }
-
     #[tokio::test]
     async fn it_should_dispatch_a_connect_request() {
         // Arrange
@@ -575,11 +551,7 @@ pub(crate) mod tests {
             ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("UDP service binding should be valid"),
             environment.udp_tracker_core_container,
             environment.udp_tracker_server_container,
-            super::CookieTimeValues {
-                issue_time: sample_issue_time(),
-                valid_range: sample_cookie_valid_range(),
-            },
-            torrust_tracker_udp_core::ConnectionIdValidationPolicy::Strict,
+            ConnectionIdValidationPolicy::Strict,
         )
         .await;
 
@@ -606,13 +578,10 @@ pub(crate) mod tests {
             environment.udp_tracker_core_container,
             environment.udp_tracker_server_container,
             ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("UDP service binding should be valid"),
-            super::CookieTimeValues {
-                issue_time: sample_issue_time(),
-                valid_range: sample_cookie_valid_range(),
-            },
-            torrust_tracker_udp_core::ConnectionIdValidationPolicy::Strict,
+            ConnectionIdValidationPolicy::Strict,
         )
-        .await;
+        .await
+        .expect("response from the ID service");
 
         // Assert
         assert!(matches!(
@@ -650,14 +619,11 @@ pub(crate) mod tests {
             environment.udp_tracker_core_container,
             environment.udp_tracker_server_container,
             ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("UDP service binding should be valid"),
-            super::CookieTimeValues {
-                issue_time: sample_issue_time(),
-                valid_range: sample_cookie_valid_range(),
-            },
-            // The sample connection ID has no valid cookie; validation is not under test.
-            torrust_tracker_udp_core::ConnectionIdValidationPolicy::Disabled,
+            // Disabled validation still observes a refusal without blocking the scrape.
+            ConnectionIdValidationPolicy::Disabled,
         )
-        .await;
+        .await
+        .expect("response from the ID service");
 
         // Assert
         match response {
@@ -688,5 +654,126 @@ pub(crate) mod tests {
             assert_eq!(saturating_wire_i32(first_out_of_range).get(), i32::MAX);
             assert_eq!(saturating_wire_i32(u32::MAX).get(), i32::MAX);
         }
+    }
+
+    #[tokio::test]
+    async fn it_should_record_one_discard_without_reply_on_clock_exhaustion() {
+        let mut environment = initialize_udp_handler_environment().await;
+        let (sent, mut events) = mpsc::unbounded_channel();
+        let mut observer = MockUdpServerStatsEventSender::new();
+        observer.expect_send().times(1).returning(move |event| {
+            sent.send(event).expect("receiver still present");
+            Box::pin(ready(Some(Ok(1))))
+        });
+        Arc::get_mut(&mut environment.udp_tracker_server_container)
+            .expect("test owns the server container")
+            .stats_event_sender = Some(Arc::new(observer));
+        let error = Error::ConnectionIdUnavailable {
+            source: connection_cookie::ServiceError::Clock.into(),
+        };
+        let binding = ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("valid binding");
+
+        let response = handle_request_error(
+            (error, TransactionId(I32::new(42)), UdpRequestKind::Connect),
+            sample_ipv4_remote_addr(),
+            binding,
+            Uuid::nil(),
+            &environment.udp_tracker_core_container,
+            &environment.udp_tracker_server_container,
+        )
+        .await;
+
+        assert!(response.is_none());
+        assert!(matches!(
+            events.try_recv(),
+            Ok(server_event::Event::UdpRequestDiscarded { .. })
+        ));
+        assert!(events.try_recv().is_err());
+    }
+
+    #[derive(Clone, Copy)]
+    enum PacketAction {
+        Connect,
+        Announce,
+        Scrape,
+    }
+
+    #[tokio::test]
+    async fn it_should_answer_a_sustained_connect_burst() {
+        assert_sustained_replies(PacketAction::Connect, ConnectionIdValidationPolicy::Strict).await;
+    }
+
+    #[tokio::test]
+    async fn it_should_sustain_scrape_under_both_validation_policies() {
+        assert_sustained_replies(PacketAction::Scrape, ConnectionIdValidationPolicy::Strict).await;
+        assert_sustained_replies(PacketAction::Scrape, ConnectionIdValidationPolicy::Disabled).await;
+    }
+
+    #[tokio::test]
+    async fn it_should_sustain_announce_under_both_validation_policies() {
+        assert_sustained_replies(PacketAction::Announce, ConnectionIdValidationPolicy::Strict).await;
+        assert_sustained_replies(PacketAction::Announce, ConnectionIdValidationPolicy::Disabled).await;
+    }
+
+    async fn assert_sustained_replies(action: PacketAction, policy: ConnectionIdValidationPolicy) {
+        let mut configuration = configuration::ephemeral();
+        configuration.udp_tracker_server.connection_id_quantum_in_ms = 2_000_u64.try_into().expect("two seconds");
+        let mut environment = environment_with_lifetime(configuration, Duration::from_secs(131_070)).await;
+        let (sent, mut events) = mpsc::unbounded_channel();
+        let mut observer = MockUdpServerStatsEventSender::new();
+        observer.expect_send().returning(move |event| {
+            sent.send(event).expect("receiver still present");
+            Box::pin(ready(Some(Ok(1))))
+        });
+        Arc::get_mut(&mut environment.udp_tracker_server_container)
+            .expect("test owns the server container")
+            .stats_event_sender = Some(Arc::new(observer));
+        let binding = ServiceBinding::new(Protocol::UDP, sample_ipv4_socket_address()).expect("valid binding");
+        let transaction_id = TransactionId(I32::new(42));
+        let connection_id = environment
+            .udp_tracker_core_container
+            .connect_service
+            .handle_connect(sample_ipv4_remote_addr(), binding.clone())
+            .await
+            .expect("issue a valid ID");
+        let request = match action {
+            PacketAction::Connect => Request::Connect(ConnectRequest { transaction_id }),
+            PacketAction::Announce => {
+                Request::Announce(AnnounceRequestBuilder::default().with_connection_id(connection_id).into())
+            }
+            PacketAction::Scrape => Request::Scrape(ScrapeRequest {
+                connection_id,
+                transaction_id,
+                info_hashes: vec![InfoHash([0; 20])],
+            }),
+        };
+        let mut payload = Vec::new();
+        request.write_bytes(&mut payload).expect("serialize request");
+
+        // Check 2,048 replies without a request limit using a 16-bit tick field.
+        for _ in 0..2_048 {
+            let response = handle_packet(
+                RawRequest {
+                    payload: payload.clone(),
+                    from: sample_ipv4_remote_addr(),
+                },
+                environment.udp_tracker_core_container.clone(),
+                environment.udp_tracker_server_container.clone(),
+                binding.clone(),
+                policy,
+            )
+            .await;
+
+            let event = events.try_recv().expect("one admission event per packet");
+            let (packet, _) = response.expect("TMAC has no listener-dependent rate limit");
+            assert!(matches!(event, server_event::Event::UdpRequestAccepted { .. }));
+            assert!(matches!(
+                (action, packet),
+                (PacketAction::Connect, Response::Connect(_))
+                    | (PacketAction::Announce, Response::AnnounceIpv4(_))
+                    | (PacketAction::Scrape, Response::Scrape(_))
+            ));
+        }
+        assert!(events.try_recv().is_err(), "one acceptance event per packet");
     }
 }
