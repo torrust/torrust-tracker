@@ -220,9 +220,11 @@ quantum in this build.
 
 The process generates one random 256-bit key at startup. There is no block
 cipher budget, refill worker or lifetime-dependent request cap. Bound traffic
-upstream to control CPU load and the total number of guesses. To count requests from source
-port zero, enable `tracker_usage_statistics = true` on each listener and
-check `udp_tracker_server_requests_discarded_total`. Statistics default to off.
+upstream to control CPU load and the total number of guesses. To monitor discarded requests,
+enable `tracker_usage_statistics = true` on each listener. Statistics default
+to off. The `udp_tracker_server_requests_discarded_total` counter includes
+requests from source port zero and requests dropped if the connection ID
+service exhausts its clock range. The counter combines both causes.
 
 ## Planned Before 4.0.0
 

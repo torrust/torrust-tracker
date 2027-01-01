@@ -117,7 +117,7 @@ stats! {
         tcp6_announces_handled: u64 = Counter, "Total number of TCP (HTTP tracker) announce requests from IPv6 peers.";
         tcp6_scrapes_handled: u64 = Counter, "Total number of TCP (HTTP tracker) scrape requests from IPv6 peers.";
         // UDP
-        udp_requests_discarded: u64 = Counter, "UDP requests discarded because the source port is zero.";
+        udp_requests_discarded: u64 = Counter, "UDP requests discarded for a zero source port or a connection ID service failure.";
         udp_requests_aborted: u64 = Counter, "Total number of UDP (UDP tracker) requests aborted.";
         udp_requests_banned: u64 = Counter, "Total number of UDP (UDP tracker) requests banned.";
         ///
