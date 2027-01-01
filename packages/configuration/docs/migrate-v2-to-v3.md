@@ -27,7 +27,6 @@ configuration before loading it with the active runtime.
 | No connection ID policy      | `[udp_tracker_server] connection_id_validation`                  | #1136    | DONE   |
 | `cookie_lifetime` | `[[udp_trackers]] cookie_lifetime` | Step 6 | DONE |
 | No shared clock resolution | `[udp_tracker_server] connection_id_quantum_in_ms` (default 1000) | Step 6 | DONE |
-| No minimum tag width | `[udp_tracker_server] connection_id_minimum_tag_bits` (default 48) | Step 6 | DONE |
 | Hardcoded IP bans interval   | `[udp_tracker_server] ip_bans_reset_interval_in_secs`            | #1453    | Active |
 | Per-listener UDP error limit | `[udp_tracker_server] max_connection_id_errors_per_ip`           | #2083    | Active |
 | Flat `[core.database]`       | Database enum with per-driver config                             | #1490    | DONE   |
@@ -231,7 +230,6 @@ v2 behaviour).
 # v3 — explicit policy (optional)
 [udp_tracker_server]
 connection_id_validation = "strict"
-connection_id_minimum_tag_bits = 48
 connection_id_quantum_in_ms = 1000
 ```
 
@@ -266,16 +264,14 @@ the ID. These bits are visible. The remaining 64 − b bits authenticate the
 full tick, IP address and UDP port with HMAC-SHA-256. Every socket uses the
 same layout, including sockets with shorter windows.
 
-Set `connection_id_minimum_tag_bits` in `[udp_tracker_server]` to an integer
-from 1 through 63. If omitted, the minimum is 48 bits. At least one
-tick bit is needed even when L equals q. For a requested minimum m, the
-largest permitted W is 2^(64 − m) − 1. The default reserves at least 48 bits
-to authenticate each ID across all listeners. Startup fails if the shared
-layout leaves fewer. The following table uses that default.
+The tracker uses the build minimum of 48 tag bits. The shared clock can
+therefore use up to 16 tick bits, covering 65,535 ticks. Startup checks the
+longest window against this limit. The table shows where the build accepts
+or refuses a layout.
 
 | Longest lifetime | Quantum | Ticks | Tick bits | Tag bits |
 | --- | ---: | ---: | ---: | ---: |
-| 120 s | 1 ms | 120,000 | 17 | 47 (below default) |
+| 120 s | 1 ms | 120,000 | 17 | 47 (startup refused) |
 | 120 s | 2 ms | 60,000 | 16 | 48 |
 | 120 s | 10 ms | 12,000 | 14 | 50 |
 | 120 s | 250 ms | 480 | 9 | 55 |
@@ -286,15 +282,14 @@ layout leaves fewer. The following table uses that default.
 | 65,535 s | 1 s | 65,535 | 16 | 48 |
 | 131,070 s | 2 s | 65,535 | 16 | 48 |
 
-The cut moves with the minimum. At 47 bits, 120 seconds with a 1 ms quantum
-fits in 17 tick bits. At 58 bits, the default 120 seconds with 1 s ticks
-fails because only 57 bits remain. Shorten the longest lifetime, increase the
-quantum within the shortest listener or lower the minimum. Lowering the
-minimum allows shorter tags. Each bit lost doubles the ideal chance per guess.
+For example, 120 seconds at 1 ms needs 17 tick bits and leaves only 47 tag
+bits. Shorten the longest `cookie_lifetime` or increase the shared quantum
+to at least 2 ms for this lifetime. Keep the quantum within the shortest
+listener lifetime.
 
 The tracker reads lifetimes at startup. Restart after changing any lifetime.
 Startup sizes the shared layout again and replaces the key. Clients must
-reconnect because outstanding IDs become invalid. Check `connection_id_minimum_tag_bits`,
+reconnect because outstanding IDs become invalid. Check `minimum_tag_bits`,
 `connection_id_quantum_in_ms`, `tick_bits` and `tag_bits`
 in the startup log. Verification costs one MAC regardless of lifetime.
 
@@ -627,7 +622,6 @@ path = "/var/lib/torrust/tracker/database/sqlite3.db"
 
 [udp_tracker_server]
 connection_id_validation = "strict"
-connection_id_minimum_tag_bits = 48
 connection_id_quantum_in_ms = 1000
 ip_bans_reset_interval_in_secs = 86400
 max_connection_id_errors_per_ip = 10
@@ -682,7 +676,7 @@ Use this checklist to verify your configuration is ready for v3:
 - [ ] `trace_style` added to `[logging]` (optional, defaults to `"json"`)
 - [ ] `public_url` added to trackers and API (optional, recommended for reverse proxies)
 - [ ] `connection_id_validation` reviewed in `[udp_tracker_server]` (optional, defaults to `"strict"`)
-- [ ] Every UDP lifetime covers the quantum and the shared tag meets `connection_id_minimum_tag_bits` (default 48). See Step 6.
+- [ ] Every UDP lifetime covers the shared quantum and the longest window fits the build minimum of 48 tag bits. See Step 6.
 - [ ] `ip_bans_reset_interval_in_secs` reviewed in `[udp_tracker_server]` (optional, defaults to `86400`)
 - [ ] `use_ip_from_query_string` left disabled unless client-supplied peer IPs are trusted
 - [ ] `interval` and `interval_min` in `[core.announce_policy]` are at most `2147483647`

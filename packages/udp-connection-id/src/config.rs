@@ -31,16 +31,13 @@ pub enum ConfigError {
     /// The window or its expiry tick exceeds the clock range.
     #[error("reduce the connection ID lifetime or increase the quantum to fit the clock range")]
     WindowOverflow,
-    /// The explicit tick leaves fewer authentication bits than requested.
+    /// The ID layout leaves fewer authentication bits than requested.
     /// The tracker forwards this message during configuration validation and
     /// service creation. Use its option names so both paths give the same remedy.
     #[error(
-        "cookie_lifetime requires {tick_bits} tick bits, leaving {tag_bits} tag bits below connection_id_minimum_tag_bits ({minimum}). Shorten the longest cookie_lifetime, increase connection_id_quantum_in_ms or lower connection_id_minimum_tag_bits."
+        "cookie_lifetime requires {tick_bits} tick bits, leaving {tag_bits} tag bits below the required minimum of {minimum} bits. Shorten the longest cookie_lifetime or increase connection_id_quantum_in_ms."
     )]
     TagTooShort { tick_bits: u32, tag_bits: u32, minimum: u32 },
-    /// A MAC needs a positive tag length within the wire field.
-    #[error("set the minimum connection ID tag length between 1 and 64 bits")]
-    InvalidMinimumTagBits,
     /// The LRW grace period leaves too little refill credit.
     #[error("reduce the longest listener lifetime to allow at least one operation per second during key retirement")]
     InsufficientBudget,
@@ -94,10 +91,13 @@ impl Config {
         Ok(age)
     }
 
-    /// Default minimum authentication width for MAC constructions.
+    /// This build's minimum tag length in bits for the tracker. Edit this
+    /// constant and rebuild to change it. TMAC reserves the tick width needed
+    /// by the longest window and refuses startup if fewer tag bits remain.
     pub const DEFAULT_MINIMUM_TAG_BITS: u32 = 48;
 
     /// Require at least this many authentication bits at service creation.
+    /// The tracker uses the build default. Other callers can override it per service.
     /// BMAC always authenticates with 64 bits. LRW has no tag and ignores this setting.
     #[must_use]
     pub const fn with_minimum_tag_bits(mut self, minimum: u32) -> Self {
@@ -118,22 +118,22 @@ impl Config {
                 Ok(())
             };
         }
-        if !(1..=u64::BITS).contains(&self.minimum_tag_bits) {
-            return Err(ConfigError::InvalidMinimumTagBits);
+        let tick_bits = if construction == crate::Construction::Tmac {
+            self.tick_bits()
+        } else {
+            0
+        };
+        // Packing shifts by the tick width and by its complement.
+        if tick_bits >= u64::BITS {
+            return Err(ConfigError::WindowOverflow);
         }
-        if construction == crate::Construction::Tmac {
-            let tick_bits = self.tick_bits();
-            if tick_bits >= u64::BITS {
-                return Err(ConfigError::WindowOverflow);
-            }
-            let tag_bits = u64::BITS - tick_bits;
-            if tag_bits < self.minimum_tag_bits {
-                return Err(ConfigError::TagTooShort {
-                    tick_bits,
-                    tag_bits,
-                    minimum: self.minimum_tag_bits,
-                });
-            }
+        let tag_bits = u64::BITS - tick_bits;
+        if tag_bits < self.minimum_tag_bits {
+            return Err(ConfigError::TagTooShort {
+                tick_bits,
+                tag_bits,
+                minimum: self.minimum_tag_bits,
+            });
         }
         Ok(())
     }

@@ -54,34 +54,6 @@ impl ConnectionIdQuantumInMs {
     }
 }
 
-/// Minimum authentication width for explicit-tick UDP connection IDs.
-#[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
-#[serde(try_from = "u32", into = "u32")]
-pub struct ConnectionIdMinimumTagBits(u32);
-
-impl Default for ConnectionIdMinimumTagBits {
-    fn default() -> Self {
-        Self(Config::DEFAULT_MINIMUM_TAG_BITS)
-    }
-}
-
-impl TryFrom<u32> for ConnectionIdMinimumTagBits {
-    type Error = &'static str;
-
-    fn try_from(value: u32) -> Result<Self, Self::Error> {
-        if !(1..u64::BITS).contains(&value) {
-            return Err("set udp_tracker_server.connection_id_minimum_tag_bits between 1 and 63");
-        }
-        Ok(Self(value))
-    }
-}
-
-impl From<ConnectionIdMinimumTagBits> for u32 {
-    fn from(value: ConnectionIdMinimumTagBits) -> Self {
-        value.0
-    }
-}
-
 /// Controls whether the UDP tracker validates the connection ID supplied by
 /// clients in announce and scrape requests.
 ///
@@ -150,11 +122,6 @@ pub struct UdpTrackerServer {
     #[serde(default)]
     pub connection_id_validation: ConnectionIdValidationPolicy,
 
-    /// Minimum tag width across all listeners. Defaults to 48 bits.
-    /// The longest lifetime and clock quantum determine the actual width.
-    #[serde(default)]
-    pub connection_id_minimum_tag_bits: ConnectionIdMinimumTagBits,
-
     /// Shared clock quantum in positive whole milliseconds (default 1000).
     /// Every UDP listener uses one process key and the same tick width.
     #[serde(default)]
@@ -164,7 +131,6 @@ pub struct UdpTrackerServer {
 impl Default for UdpTrackerServer {
     fn default() -> Self {
         Self {
-            connection_id_minimum_tag_bits: ConnectionIdMinimumTagBits::default(),
             connection_id_quantum_in_ms: ConnectionIdQuantumInMs::default(),
             ip_bans_reset_interval_in_secs: default_ip_bans_reset_interval_in_secs(),
             max_connection_id_errors_per_ip: default_max_connection_id_errors_per_ip(),
@@ -196,9 +162,7 @@ impl UdpTrackerServer {
             longest = longest.max(duration);
         }
         if !longest.is_zero() {
-            Config::new(quantum, longest)?
-                .with_minimum_tag_bits(self.connection_id_minimum_tag_bits.into())
-                .validate(Construction::Tmac)?;
+            Config::new(quantum, longest)?.validate(Construction::Tmac)?;
         }
         Ok(())
     }
@@ -278,20 +242,6 @@ const fn default_max_connection_id_errors_per_ip() -> u32 {
 #[cfg(test)]
 mod tests {
     use crate::v3_0_0::udp_tracker_server::{ConnectionIdValidationPolicy, IpBansResetIntervalInSecs, UdpTrackerServer};
-
-    #[test]
-    fn it_should_require_a_representable_positive_tag_minimum() {
-        let omitted: UdpTrackerServer = toml::from_str("").expect("default policy");
-
-        assert_eq!(u32::from(omitted.connection_id_minimum_tag_bits), 48);
-        for bits in [0, 1, 47, 48, 63, 64] {
-            let input = format!("connection_id_minimum_tag_bits = {bits}");
-
-            let decoded = toml::from_str::<UdpTrackerServer>(&input);
-
-            assert_eq!(decoded.is_ok(), (1..=63).contains(&bits));
-        }
-    }
 
     #[test]
     fn it_should_default_the_clock_to_one_second_and_enforce_its_minimum() {

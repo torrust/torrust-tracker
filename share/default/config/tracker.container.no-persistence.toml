@@ -18,7 +18,6 @@ persistent_torrent_completed_stat = false
 ip_bans_reset_interval_in_secs = 86400
 max_connection_id_errors_per_ip = 10
 connection_id_validation = "strict"
-connection_id_minimum_tag_bits = 48
 connection_id_quantum_in_ms = 1000
 
 # How long the tracker takes to stop after SIGTERM or SIGINT. The values are the defaults.

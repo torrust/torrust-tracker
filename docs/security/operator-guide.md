@@ -176,20 +176,15 @@ fields `connection_id_quantum_in_ms`, `tick_bits` and `tag_bits`. The high field
 issue tick. Anyone who sees IDs can follow time modulo that field.
 Clients should echo all eight bytes unchanged.
 
-Set `connection_id_minimum_tag_bits` in `[udp_tracker_server]` to require
-a shared authentication width. The default of 48 limits the window to 65,535
-ticks. Choose 1 through 63 bits. Every ID needs at least one tick bit.
-At minimum m, the longest window may use up to 2^(64 − m) − 1 ticks.
-The tracker logs the configured minimum alongside the actual tag length.
-
-The table uses the default minimum. A minimum of 47 admits the first row.
-A minimum of 58 refuses the default lifetime and quantum. The minimum checks
-the layout determined by the clock and listeners. Changing it alone leaves
-the number of authentication bits in an accepted layout unchanged.
+The tracker uses the package's build minimum of 48 tag bits. This leaves
+up to 16 bits for the tick field, so the longest window can span 65,535 ticks.
+The tracker logs `minimum_tag_bits` alongside the actual tag length at startup.
+The table shows how the longest lifetime and clock resolution determine
+whether the layout fits.
 
 | Longest lifetime | Quantum | Tick bits | Tag bits |
 | --- | ---: | ---: | ---: |
-| 120 s | 1 ms | 17 | 47 (below default) |
+| 120 s | 1 ms | 17 | 47 (startup refused) |
 | 120 s | 2 ms | 16 | 48 |
 | 120 s | 250 ms | 9 | 55 |
 | 120 s | 1 s | 7 | 57 |
@@ -212,17 +207,16 @@ the visible field repeats every 128 seconds. The MAC covers the full tick.
 Assume HMAC-SHA-256 acts as a pseudorandom function (PRF). For a tag of t
 bits and N fresh guesses the forgery bound is `N / 2^t` plus the PRF
 advantage. The default gives 57 bits. Longer lifetimes and finer clocks can cost tag bits.
-With the default minimum of 48 bits a billion guesses have less than one chance in
+With the build minimum of 48 bits a billion guesses have less than one chance in
 280,000 in the ideal model. A captured ID can be replayed from its endpoint
 during its window. Keep UDP debug logs private because they contain packets.
 
 Before upgrading, check that each lifetime covers at least one quantum.
 If a lifetime is below the default second, reduce the shared quantum or
 raise the lifetime. If the longest window leaves too few tag bits, increase
-the quantum or shorten that window. Lower the minimum only if the resulting
-tag length is acceptable. Each bit lost doubles the ideal chance per guess.
-The one-bit minimum is a representation limit. It would leave only two
-possible tags. The setting affects every UDP listener.
+the quantum or shorten that window. The quantum must still fit the shortest
+listener lifetime. For a 120-second window, 2 ms is the smallest usable
+quantum in this build.
 
 The process generates one random 256-bit key at startup. There is no block
 cipher budget, refill worker or lifetime-dependent request cap. Bound traffic

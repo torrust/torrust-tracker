@@ -493,7 +493,7 @@ mod tests {
         ));
         assert!(start(edge.with_minimum_tag_bits(49)).is_err());
         assert!(start(longer.with_minimum_tag_bits(47)).is_ok());
-        assert!(start(edge.with_minimum_tag_bits(0)).is_err());
+        assert!(start(edge.with_minimum_tag_bits(0)).is_ok());
         assert!(ConnectionIds::with_construction(longer.with_minimum_tag_bits(64), Construction::Bmac).is_ok());
         assert!(ConnectionIds::new(edge.with_minimum_tag_bits(64)).is_ok());
     }

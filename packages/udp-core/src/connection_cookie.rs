@@ -69,18 +69,17 @@ impl ConnectionIds {
     ///
     /// # Errors
     ///
-    /// Returns an error for an invalid clock, a tag below the configured minimum or a key generation failure.
+    /// Returns an error for an invalid clock, a tag below the build minimum or a key generation failure.
     pub fn new(ceiling: CookieLifetime, server: &UdpTrackerServer) -> Result<Self, ServiceError> {
         let lifetime = Duration::from(ceiling);
         let quantum = server.connection_id_quantum_in_ms;
-        let minimum = u32::from(server.connection_id_minimum_tag_bits);
-        let policy = Config::new(quantum.duration(), lifetime)?.with_minimum_tag_bits(minimum);
+        let policy = Config::new(quantum.duration(), lifetime)?;
         let service = SharedIds::with_construction(policy, Construction::Tmac)?;
         let tick_bits = policy.tick_bits();
         tracing::info!(
             cookie_lifetime_in_secs = lifetime.as_secs_f64(),
             connection_id_quantum_in_ms = quantum.get(),
-            connection_id_minimum_tag_bits = minimum,
+            minimum_tag_bits = Config::DEFAULT_MINIMUM_TAG_BITS,
             tick_bits,
             tag_bits = u64::BITS - tick_bits,
             "Started UDP connection IDs with explicit ticks and HMAC-SHA-256"
@@ -142,7 +141,7 @@ mod tests {
     use std::net::{Ipv4Addr, SocketAddr};
     use std::time::Duration;
 
-    use super::{ConfigError, ConnectionCookieError, ConnectionIds, CookieLifetime, UdpTrackerServer, issue, verify};
+    use super::{ConfigError, ConnectionCookieError, ConnectionIds, CookieLifetime, ServiceError, UdpTrackerServer, issue, verify};
 
     #[test]
     fn it_should_share_the_startup_layout_and_bind_the_observed_endpoint() {
@@ -170,7 +169,7 @@ mod tests {
 
     #[test]
     fn it_should_start_at_the_tag_floor_and_reject_one_more_nanosecond() {
-        let mut server = UdpTrackerServer {
+        let server = UdpTrackerServer {
             connection_id_quantum_in_ms: 2_000_u64.try_into().expect("two seconds"),
             ..UdpTrackerServer::default()
         };
@@ -182,10 +181,13 @@ mod tests {
 
         assert!(service.listener(lifetime).is_ok());
         assert_eq!(service.listener(longer).unwrap_err(), ConfigError::AboveCeiling);
-        assert!(ConnectionIds::new(longer, &server).is_err());
-
-        server.connection_id_minimum_tag_bits = 47_u32.try_into().expect("lower minimum");
-        assert!(ConnectionIds::new(longer, &server).is_ok());
-        assert_eq!(service.listener(longer).unwrap_err(), ConfigError::AboveCeiling);
+        assert!(matches!(
+            ConnectionIds::new(longer, &server),
+            Err(ServiceError::Policy(ConfigError::TagTooShort {
+                tick_bits: 17,
+                tag_bits: 47,
+                minimum: 48
+            }))
+        ));
     }
 }

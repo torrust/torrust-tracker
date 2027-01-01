@@ -59,17 +59,15 @@ giving more than 120 and at most 121 seconds of validity. Set
 (default 1000, minimum 1). Each listener must cover at least one tick.
 Restart the tracker to change q.
 
-`Config::with_minimum_tag_bits` sets the MAC policy. It defaults to 48.
-`Config::validate` checks the layout without generating a key. The service
-constructor runs that check before startup. BMAC always supplies 64 bits.
-LRW has no separate tag and ignores the minimum.
+The tracker uses `Config::new` for both consistency checks and service startup.
+`Config::DEFAULT_MINIMUM_TAG_BITS` sets the build minimum to 48 bits. To change
+it, edit the constant in `src/config.rs` and rebuild. The longest window fixes
+the actual tick width b. TMAC starts only if 64 − b meets the minimum. With
+this build, up to 16 tick bits fit, covering 65,535 ticks.
 
-The tracker uses `udp_tracker_server.connection_id_minimum_tag_bits` (1–63).
-For minimum m the largest allowed window is 2^(64 − m) − 1 ticks. The default
-admits 65,535 ticks. Lowering m allows wider windows at the cost of fewer
-authentication bits. Raising m can reject a previously valid startup layout.
-The longest window determines the actual width. A lower minimum alone leaves
-the wire layout unchanged.
+`Config::validate` checks the layout before key generation. Other package
+callers can use `Config::with_minimum_tag_bits` to choose a per-service policy.
+BMAC always supplies 64 bits. LRW has no separate tag and ignores the minimum.
 
 | Longest lifetime | Quantum | Tick bits | Tag bits |
 | --- | ---: | ---: | ---: |
@@ -79,9 +77,9 @@ the wire layout unchanged.
 | 120 s | 2 ms | 16 | 48 |
 | 65,535 s | 1 s | 16 | 48 |
 
-At 1 ms, 120 seconds needs 17 tick bits and leaves 47 tag bits. This
-requires a minimum of 47 or less. A minimum of 58 excludes the default
-120-second lifetime at one second per tick.
+At 1 ms, 120 seconds needs 17 tick bits and leaves 47 tag bits. This build
+rejects that layout. Shorten the longest lifetime or increase the quantum
+within the shortest listener lifetime.
 
 At fixed q a new listener handle can narrow or widen verification immediately.
 An increase can readmit previously expired IDs. TMAC lets a listener grow

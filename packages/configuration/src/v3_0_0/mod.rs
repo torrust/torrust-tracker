@@ -312,7 +312,6 @@
 //! ip_bans_reset_interval_in_secs = 86400
 //! max_connection_id_errors_per_ip = 10
 //! connection_id_validation = "strict"
-//! connection_id_minimum_tag_bits = 48
 //! connection_id_quantum_in_ms = 1000
 //!
 //! [http_api]
@@ -671,7 +670,6 @@ mod tests {
                                 ip_bans_reset_interval_in_secs = 86400
                                 max_connection_id_errors_per_ip = 10
                                 connection_id_validation = "strict"
-                                connection_id_minimum_tag_bits = 48
                                 connection_id_quantum_in_ms = 1000
 
                                 [health_check_api]
@@ -720,7 +718,6 @@ mod tests {
                                 schema_version = "3.0.0"
 
                                 [udp_tracker_server]
-                                connection_id_minimum_tag_bits = 48
                                 connection_id_quantum_in_ms = 1000
                                 connection_id_validation = "strict"
                                 ip_bans_reset_interval_in_secs = 86400
@@ -1177,39 +1174,16 @@ mod tests {
         for part in [
             "17 tick bits",
             "47 tag bits",
-            "connection_id_minimum_tag_bits (48)",
-            "Shorten",
+            "minimum of 48 bits",
+            "Shorten the longest cookie_lifetime",
             "increase connection_id_quantum_in_ms",
-            "lower connection_id_minimum_tag_bits",
         ] {
             assert!(error.contains(part), "{error}");
         }
 
-        configuration.udp_tracker_server.connection_id_minimum_tag_bits = 47_u32.try_into().expect("lower minimum");
-        assert!(configuration.validate().is_ok());
-
         configuration.udp_tracker_server.connection_id_quantum_in_ms = 1_u64.try_into().expect("minimum");
         configuration.udp_trackers = set_listeners(Duration::from_secs(1));
-        assert!(configuration.validate().is_ok());
-        configuration.udp_tracker_server.connection_id_minimum_tag_bits = 48_u32.try_into().expect("default");
         assert!(configuration.validate().is_err());
-    }
-
-    #[test]
-    fn it_should_refuse_a_raised_minimum_above_the_default_layout() {
-        let mut configuration = Configuration {
-            udp_trackers: Some(vec![UdpTracker::default()]),
-            ..Configuration::default()
-        };
-        configuration.udp_tracker_server.connection_id_minimum_tag_bits = 57_u32.try_into().expect("exact tag");
-
-        assert!(configuration.validate().is_ok());
-
-        configuration.udp_tracker_server.connection_id_minimum_tag_bits = 58_u32.try_into().expect("higher minimum");
-        let error = configuration.validate().expect_err("only 57 bits").to_string();
-        assert!(error.contains("7 tick bits"));
-        assert!(error.contains("57 tag bits"));
-        assert!(error.contains("connection_id_minimum_tag_bits (58)"));
     }
 
     #[test]
