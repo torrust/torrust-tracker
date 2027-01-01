@@ -27,8 +27,8 @@ semantic-links:
 
 Root ADR. The decision defines protocol behavior: what a UDP connection ID is, and for how long the
 tracker accepts it. It also defines what the shared configuration option `cookie_lifetime`
-guarantees and adds options for the clock quantum and the minimum tag length, and it changes the
-`udp-core` cookie API and the time values that `udp-server` passes to it. The
+guarantees and adds an option for the clock quantum, and it changes the `udp-core` cookie API and
+the time values that `udp-server` passes to it. The
 [placement rule](20260830124000_place_adrs_by_decision_scope.md) asks for a root ADR for each of
 these, although most of the code is in one package.
 
@@ -55,9 +55,9 @@ other one is built on a block cipher. The definition gives the connection ID the
   that a forged one has.
 - **Stated forgery bounds.** The probability that a forged ID, or an ID replayed from another
   address, is accepted follows from the parameters. For the MAC that the tracker uses, Section 8.4
-  of the specification states it without a proof, and a minimum tag length, which an operator can
-  set, gives it an upper limit. For the block-cipher tier, a theorem bounds it. That bound depends
-  on the lifetime, the quantum, the number of requests and the strength of the two primitives.
+  of the specification states it without a proof, and a minimum tag length of 48 bits gives it an
+  upper limit. For the block-cipher tier, a theorem bounds it. That bound depends on the lifetime,
+  the quantum, the number of requests and the strength of the two primitives.
 - **Live reconfiguration.** The lifetime can change while the tracker runs, without a new key. The
   new value applies at once, also to issued IDs whose key the tracker still holds. In the tracker's
   tier, the number of bits that an ID has for the tick limits an increase.
@@ -113,27 +113,46 @@ this ADR changes no code.
    - The quantum and the largest lifetime together fix the number of tick bits of the tracker's
      tier, and so the length of its tag.
    - The moment of expiry varies by at most one quantum.
-6. **The tag has a minimum length, which is an operator setting, and its default is 48 bits.** It is
-   one setting for all listeners that share the key. Let $`m`$ be the minimum in bits. For settings
-   with $`0 < q \le L`$ for every listener, the service that issues and verifies the IDs exists if
-   and only if the tag has at least this length:
+6. **The tag has a minimum length of 48 bits, which is a constant and not a setting.** It applies to
+   all listeners that share the key. Let $`m`$ be this minimum in bits. For settings with
+   $`0 < q \le L`$ for every listener, the service that issues and verifies the IDs exists if and
+   only if the tag has at least this length:
 
    $`\displaystyle \text{the service exists} \iff 64 - b \ge m, \qquad b = \left\lceil \log_2\!\left(W_{\mathrm{key}} + 1\right) \right\rceil, \quad W_{\mathrm{key}} = \left\lceil \frac{L_{\mathrm{key}}}{q} \right\rceil.`$
 
    Because $`64 - m`$ and $`2^{64 - m} - 1`$ are integers, the logarithm and the rounding can be
-   removed step by step. What remains is a condition on the three settings alone:
+   removed step by step. What remains is a condition on the two settings and the constant:
 
    $`\displaystyle 64 - b \ge m \iff \left\lceil \frac{L_{\mathrm{key}}}{q} \right\rceil \le 2^{64 - m} - 1 \iff L_{\mathrm{key}} \le \left(2^{64 - m} - 1\right) q.`$
 
    The meaningful values of $`m`$ are the integers from 1 to 63, which are the lengths that a tag
    can have (Section 8.4). An ID always has at least one tick bit, because
    $`W_{\mathrm{key}} \ge 1`$. So $`m = 63`$ admits only $`q = L`$ for every listener, and
-   $`m = 64`$ would admit no configuration. These rules go with the minimum:
+   $`m = 64`$ would admit no configuration.
 
-   - The largest lifetime, the quantum and the minimum are checked together, when the configuration
-     is read and again when the service is constructed.
+   The package that implements the construction defines the 48 bits as its default, in one named
+   constant, and the tracker takes this default. Another value needs a change of the constant and a
+   new build. The construction does not require this: the minimum could be a runtime value, and the
+   interface of the package may accept one. The tracker does not offer it as configuration, for
+   these reasons:
+
+   - Every deployment of a build has the same lower limit for the tag, so the limit can be
+     documented and tested as a property of the build.
+   - The lifetime and the quantum remain the two settings. They say how long an ID is valid and how
+     exactly it expires, and the length of the tag follows from them. An operator has no third value
+     to weigh against them.
+   - The constant does not exclude a long lifetime. The condition limits only the ratio of the
+     largest lifetime to the quantum, so a longer quantum admits a longer lifetime. The quantum
+     itself can be as long as the smallest lifetime.
+
+   These rules go with the minimum:
+
+   - The largest lifetime, the quantum and the minimum are checked together at startup, when the
+     configuration is read, and again when the service is constructed. Both checks use the same
+     constant.
    - A configuration that does not satisfy the condition is refused at startup. The tracker does not
-     serve it with a shorter tag.
+     serve it with a shorter tag. An operator can then choose a shorter lifetime or a longer
+     quantum.
    - A live increase of a lifetime stays within the tick bits that were fixed at the construction.
      The length of the tag does not change, so it cannot fall below the minimum.
 7. **The block-cipher tier $`\Pi`$ remains specified and available behind the same parameters.** The
@@ -147,9 +166,9 @@ With the defaults, $`L = 120\text{ s}`$ and $`q = 1\text{ s}`$, an ID lives for 
 most 121 seconds. The tick takes $`b = 7`$ bits, so one forged ID is accepted with a probability of
 $`2^{-57}`$ (57.0 bits), and the lifetime can be raised to 127 seconds while the tracker runs.
 Section 8.5 compares the tiers at this lifetime for this quantum and for one of 60 seconds. The tag
-of 57 bits is nine bits longer than the default minimum. With the default quantum, the default
-minimum admits a largest lifetime of $`2^{16} - 1 = 65{,}535`$ seconds (18 hours, 12 minutes and 15
-seconds), computed from the condition in item 6.
+of 57 bits is nine bits longer than the minimum. With the default quantum, the build admits a
+largest lifetime of $`2^{16} - 1 = 65{,}535`$ seconds (18 hours, 12 minutes and 15 seconds),
+computed from the condition in item 6.
 
 The quantum is a trade-off, so the best value depends on the deployment. A finer quantum makes the
 moment of expiry more exact and takes bits from the tag, and a coarser one does the reverse. Section
@@ -207,17 +226,18 @@ This ADR leaves these choices open:
   number of a tick has a meaning only together with the quantum. The record asks for a global
   setting where a setting affects something that listeners share, so the quantum is one setting for
   all UDP listeners. The number of tick bits belongs to the key too: it follows from the quantum and
-  the largest lifetime, and listeners with a shorter lifetime use the same number. The minimum tag
-  length is therefore one setting for all UDP listeners as well. In the block-cipher tier, the
+  the largest lifetime, and listeners with a shorter lifetime use the same number. All UDP listeners
+  therefore have the same tag length, and one minimum applies to it. In the block-cipher tier, the
   operation count of an epoch, the grace period after a rotation and the rate cap belong to the key
   as well. The tracker's tier has none of them.
 - [Separate Configuration Value Invariants from Consistency Validation](20260723184019_separate_configuration_value_invariants_from_consistency_validation.md)
-  says where the quantum and the minimum tag length are checked. That the quantum is greater than
-  zero and that the minimum is from 1 to 63 are rules for one value each, so the types of the two
-  options enforce them. The condition that the quantum is not longer than a lifetime and the
-  condition on the tag length relate several options, so they are consistency checks, and they cover
-  the `cookie_lifetime` of every UDP listener. The service checks the tag length again at its
-  construction, because tests and standalone servers can build it without reading a configuration.
+  says where the quantum is checked. That it is greater than zero is a rule for one value, so the
+  type of the option enforces it. The condition that the quantum is not longer than a lifetime and
+  the condition on the tag length relate two options, the quantum and the `cookie_lifetime` of every
+  UDP listener, so they are consistency checks. The minimum tag length is a constant and not an
+  option, so it needs no value rule in the configuration. The service checks the tag length again at
+  its construction, because tests and standalone servers can build it without reading a
+  configuration.
 
 ### Alternatives Considered
 
@@ -245,6 +265,9 @@ This ADR leaves these choices open:
 - **Accept every tick under both keys after a rotation of the $`\Pi`$ tier.** Not chosen: it doubles
   the accepted set and costs one bit of forgery resistance. Dividing the ticks at the rotation tick
   adds one pair (Section 7.3).
+- **Offer the minimum tag length as an operator setting.** The construction allows it. Not chosen:
+  one value for a build and two settings for an operator are enough (item 6 of the
+  [Agreement](#agreement)).
 - **Use an ID longer than 64 bits.** Not possible: BEP 15 fixes the size.
 
 ### Consequences
@@ -256,9 +279,9 @@ This ADR leaves these choices open:
 - The forgery bound can be recomputed for any parameters, and the cost of a finer quantum is known:
   half the quantum costs at most one bit. An operator can weigh a quantum before a deployment, and
   the default needs no configuration.
-- The tag of the tracker's tier has at least $`m`$ bits, so one forged ID is accepted with a
-  probability of at most $`2^{-m}`$, which is $`2^{-48}`$ with the default. This holds for every
-  configuration that the tracker serves, and a live change of a lifetime does not affect it.
+- The tag of the tracker's tier has at least 48 bits, so one forged ID is accepted with a
+  probability of at most $`2^{-48}`$. This holds for every configuration that the tracker serves, in
+  every deployment of a build, and a live change of a lifetime does not affect it.
 - The lifetime can change while the tracker runs, up to the limit that the tick bits set.
 - One key serves all listeners for the life of the process. The tracker needs no rotation, no count
   of operations and no limit on the request rate that depends on the lifetime.
@@ -282,10 +305,12 @@ This ADR leaves these choices open:
   against 57.1 with the defaults (Section 8.5). A listener with a shorter lifetime can lose more,
   because it uses the same number of tick bits.
 - An operator can weaken the forgery bound with a finer quantum or a longer lifetime, but only down
-  to the minimum tag length. A quantum of one millisecond at a lifetime of 120 seconds would leave
-  47 bits, so it is refused unless the operator also lowers the minimum.
+  to the minimum tag length of 48 bits. A quantum of one millisecond at a lifetime of 120 seconds
+  would leave 47 bits, so it is refused.
 - The tracker does not start when the configuration yields a tag below the minimum. All listeners
   share the length of the tag, so the lifetime of one listener can be the cause.
+- The minimum tag length cannot be changed by configuration. Another value needs a change of the
+  constant and a new build.
 - The low $`b`$ bits of the tick are readable in the ID. They show the time since the start of the
   process, modulo $`2^b`$ ticks. The tag covers the whole tick, so an ID with other tick bits is a
   forged ID.
@@ -300,7 +325,8 @@ This ADR leaves these choices open:
   to connect again.
 - A `cookie_lifetime` shorter than the quantum is not a valid configuration. A lifetime of less than
   one second therefore needs a quantum below the default, and one of more than 65,535 seconds needs
-  a longer quantum or a smaller minimum tag length than the defaults.
+  a quantum above it. Listeners whose largest lifetime is more than 65,535 times their smallest one
+  cannot share a key, because no quantum suits them all.
 - Ticks of a monotonic clock have a meaning only inside one process. Several processes that share
   keys need synchronized ticks and a skew tolerance (Section 8.3).
 - `udp-core` needs a MAC as a new direct dependency.
@@ -336,10 +362,10 @@ These places change when the construction is implemented:
 - [`udp_tracker.rs`](../../packages/configuration/src/v3_0_0/udp_tracker.rs): the documentation of
   `cookie_lifetime`.
 - [`udp_tracker_server.rs`](../../packages/configuration/src/v3_0_0/udp_tracker_server.rs): the
-  options for the quantum and the minimum tag length, with their defaults, in the configuration that
-  every UDP listener shares.
+  option for the quantum, with its default, in the configuration that every UDP listener shares.
 - [`v3_0_0/mod.rs`](../../packages/configuration/src/v3_0_0/mod.rs) in the configuration package:
-  the consistency checks of these two options against the `cookie_lifetime` of every UDP listener.
+  the consistency checks of the quantum against the `cookie_lifetime` of every UDP listener, with
+  the condition on the tag length.
 - [`connection_cookie_benchmark.rs`](../../packages/udp-core/benches/connection_cookie_benchmark.rs):
   the benchmark of issuing and checking.
 
