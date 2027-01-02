@@ -288,6 +288,7 @@ composecheck
 connectionless
 containerignore
 conv
+cpufeatures
 creds
 curr
 cutover

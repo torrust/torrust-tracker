@@ -28,6 +28,7 @@ packages/
 ├── configuration
 ├── e2e-tools
 ├── events
+├── hashing
 ├── http-protocol
 ├── http-core
 ├── hung-component-tracker
@@ -273,6 +274,7 @@ the `packages/` members by architectural role.
 | `primitives` | `torrust-tracker-primitives` | Domain-specific types | PeerId, Peer, SwarmMetadata |
 | `events` | `torrust-tracker-events` | Async event bus | Inter-package communication |
 | **Utilities** | |  |  |
+| `hashing` | `torrust-tracker-hashing` | Project-defined cryptographic hashing | BLAKE3 digests and message authentication |
 | `test-helpers` | `torrust-tracker-test-helpers` | Testing utilities | Test configurations, logging, random data |
 | **Client Tools** | |  |  |
 | `tracker-client` (`packages/`) | `torrust-tracker-client-lib` | Tracker client library | Generic tracker client library |
