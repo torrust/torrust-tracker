@@ -1,3 +1,6 @@
+//! `BitTorrent` v1 fixes SHA-1 for pieces and the info-hash.
+//!
+//! See [the hash decision](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20270102085430_use_blake3_for_project_defined_cryptographic_hashing.md).
 use std::fmt::Write as _;
 
 use anyhow::Context;

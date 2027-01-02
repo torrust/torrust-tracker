@@ -10,6 +10,8 @@ Arvid
 Asio
 Avicora
 Azureus
+BLAKE
+BMAC
 Beránek
 Biriukov
 Bitflu
@@ -157,6 +159,7 @@ Swiftbit
 Sylvain
 Symfony
 TARGETARCH
+TMAC
 TSIG
 Tebibytes
 Tera
@@ -550,6 +553,7 @@ promtool
 proot
 proptest
 proto
+pseudorandom
 psql
 ptsname
 pullrequestreview
@@ -724,6 +728,7 @@ ungetwc
 uninit
 unistd
 unittests
+unkeyed
 unlockpt
 unmutated
 unparked
