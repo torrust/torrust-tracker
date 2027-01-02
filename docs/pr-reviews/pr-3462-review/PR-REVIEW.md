@@ -56,6 +56,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3462-f1 | Copilot | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3462-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3462-f3 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -85,12 +86,27 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3462#discussion_r5110291408>
 
+### F3 - The keyed function was still listed as open after the BLAKE3 decision
+
+- PR number: 3462
+- Source review ID: 6590378909
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3462#discussion_r5122670711>
+- Concern: The ADR still lists the PRF as an open choice, but the BLAKE3 ADR selects keyed BLAKE3 for the tags and the tweaks of the connection ID, and the two index entries repeat both answers. Someone who implements the design could reopen the decision. The ADR and its index entry should cite the BLAKE3 decision and drop the open choice. The comment has the label P2.
+- Solution: The concern holds for the ADR's own prose and for its index entry. The PRF is no longer in the list of open choices. Item 3 of the Agreement cites the BLAKE3 ADR, and a new paragraph says which roles that decision covers and what it leaves to this ADR. The index entry names keyed BLAKE3 and keeps only the two choices that are open. Two more statements depended on the open choice and are corrected: when the deviation from the secrecy ADR is judged again, and which new dependency the implementation needs. The front matter and the references list the BLAKE3 ADR. The specification is unchanged: it keeps the keyed function abstract and names functions that can take the role, keyed BLAKE3 among them, so the decision selects one of its options.
+- Current-tree verification: Read every statement about the PRF, the MAC and the tweak in the ADR and its index entry against the Agreement and the Consequences of the BLAKE3 ADR. `grep -nE 'the PRF \(Section 8.2|PRF is open|when the MAC is chosen' docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md docs/adrs/index.md` prints nothing. `grep -nE 'keyed BLAKE3, as|BLAKE3 decision|BLAKE3 key|BLAKE3 ADR decides' docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md docs/adrs/index.md` matches the new statements. A comparison with the file before this change shows the same bytes in the `Specification` section and the same formulas in the whole file.
+- Resolution reference: docs(adrs): cite the BLAKE3 decision for the UDP connection ID
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3462#discussion_r5122755779
+
 ## Processing Log
 
 - 2026-12-31 14:37 UTC - Started audit. Review 6575150084 has one inline finding (F1). Review 6574720963 contains no request, so it has no row.
 - 2026-12-31 14:52 UTC - Pushed `docs(adrs): say how a lowered cookie lifetime affects issued IDs`. Replied on the thread of F1 and resolved it; the thread list shows no unresolved thread.
 - 2026-12-31 14:57 UTC - Review 6575396769 has one inline finding (F2); its body only repeats that finding. Review 6575373099 contains only the reply to F1, so it has no row.
 - 2026-12-31 15:13 UTC - Pushed `docs(adrs): say which issued IDs a raised cookie lifetime can extend`. Replied on the thread of F2 and resolved it; the thread list shows no unresolved thread.
+- 2027-01-02 13:58 UTC - Review 6590378909 has one inline finding (F3). Review 6575588206 contains only the reply to F2, and review 6575599130 only the reviewer's confirmation of that fix, so they have no row.
+- 2027-01-02 14:17 UTC - Pushed `docs(adrs): cite the BLAKE3 decision for the UDP connection ID`. Replied on the thread of F3 and resolved it; the thread list shows no unresolved thread.
 
 ## Completion Rules
 
