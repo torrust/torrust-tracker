@@ -6,6 +6,7 @@ semantic-links:
   related-artifacts:
     - docs/adrs/20261007085634_inject_the_udp_connection_cookie_cipher.md
     - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
+    - docs/adrs/20270102085430_use_blake3_for_project_defined_cryptographic_hashing.md
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/09-udp-connection-cookie-construction.md
     - docs/security/operator-guide.md
@@ -93,8 +94,10 @@ this ADR changes no code.
    tick is an integer, and at most $`W + 1`$ ticks are accepted at any moment.
 3. **The client address enters through a keyed cryptographic PRF** over a canonical encoding of IP
    address and port (Section 1.3). In $`\Pi_{\mathrm{TMAC}}`$, the PRF is the MAC, and its input is
-   the address and the tick. In the block-cipher tier, it computes the tweak (Section 3.1). An
-   IPv4-mapped IPv6 address and its IPv4 address are the same endpoint.
+   the address and the tick. In the block-cipher tier, it computes the tweak (Section 3.1). In every
+   tier, this function is keyed BLAKE3, as
+   [Use BLAKE3 for Project-Defined Cryptographic Hashing](20270102085430_use_blake3_for_project_defined_cryptographic_hashing.md)
+   decides. An IPv4-mapped IPv6 address and its IPv4 address are the same endpoint.
 4. **The tracker uses the explicit-tick MAC, $`\Pi_{\mathrm{TMAC}}`$** (Section 8.4). An ID consists
    of the low $`b`$ bits of the tick and a tag of $`64 - b`$ bits. The tag is a truncated,
    256-bit-keyed MAC over the address and the whole tick. The number
@@ -195,10 +198,13 @@ forgery bound depends on the lifetime; the low bits of the tick are readable in 
 increase of the lifetime has an upper limit; and the forgery bound is stated without a proof and
 rests on the MAC being a PRF (see [Negative](#negative)).
 
+The specification keeps the keyed function abstract and names several functions that can take this
+role (Sections 3.1, 8.2 and 8.4). The BLAKE3 decision that item 3 cites selects keyed BLAKE3 for the
+tags of the MAC variants and for the tweak of the block-cipher tier. It leaves the lifetime, the
+clock quantum and the layout of the ID to this ADR.
+
 This ADR leaves these choices open:
 
-- the PRF (Section 8.2 compares the candidates); in the tracker's tier it is the MAC, which has a
-  256-bit key, and Section 8.4 names keyed BLAKE3 and HMAC-SHA-256 as examples;
 - for the block-cipher tier, the rotation cap $`q_{\max}`$, the maximum epoch duration
   $`T_{\mathrm{rot}}`$ and the rate cap $`R_{\max}`$ (Section 7.1);
 - in the block-cipher tier, how listeners that share one key and have different lifetimes share the
@@ -219,7 +225,7 @@ This ADR leaves these choices open:
   - Its
     [deviation from the secrecy ADR](20261007085634_inject_the_udp_connection_cookie_cipher.md#deviation-from-the-secrecy-adr)
     rests on the type of the Blowfish cipher and the cost of its key schedule. It has to be judged
-    again when the MAC is chosen.
+    again for the BLAKE3 key when the construction is implemented.
 - [Shared Services Across Tracker Instances](20260727180000_shared_services_across_tracker_instances.md)
   keeps the cookie lifetime as a setting of each listener, and all UDP listeners of a process share
   one key. The lifetime stays a setting of the listener. The quantum belongs to the key, because the
@@ -329,7 +335,8 @@ This ADR leaves these choices open:
   cannot share a key, because no quantum suits them all.
 - Ticks of a monotonic clock have a meaning only inside one process. Several processes that share
   keys need synchronized ticks and a skew tolerance (Section 8.3).
-- `udp-core` needs a MAC as a new direct dependency.
+- The package that implements the construction needs a BLAKE3 crate as a new direct dependency. The
+  BLAKE3 decision leaves the choice of the crate and its features to the implementation.
 - The signatures of `make` and `check`, the variants of `ConnectionCookieError` and the time values
   that `udp-server` passes change, with their tests and benchmarks. The construction of the shared
   services can fail, so its signature changes too.
@@ -822,6 +829,7 @@ To retire legacy 64-bit block ciphers entirely (eliminating Blowfish S-box timin
 - [Shared Services Across Tracker Instances](20260727180000_shared_services_across_tracker_instances.md)
 - [Separate Configuration Value Invariants from Consistency Validation](20260723184019_separate_configuration_value_invariants_from_consistency_validation.md)
 - [Tell Clients What They Can Act On and Keep Failure Detail on the Server](20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md)
+- [Use BLAKE3 for Project-Defined Cryptographic Hashing](20270102085430_use_blake3_for_project_defined_cryptographic_hashing.md)
 - Liskov, Rivest and Wagner, "Tweakable Block Ciphers", CRYPTO 2002: the LRW construction and the
   theorem that Theorem 2 of the specification uses
 - Vaudenay, "On the Weak Keys of Blowfish", FSE 1996: the weak-key class of Section 8.1
