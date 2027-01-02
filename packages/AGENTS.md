@@ -37,7 +37,7 @@ depend on packages in the same layer or a lower one.
 │  (extracted: clock, metrics, net-primitives, server-lib)        │
 ├────────────────────────────────────────────────────────────────┤
 │  Utilities / Test support                                      │
-│  test-helpers                                                  │
+│  hashing  test-helpers                                         │
 └────────────────────────────────────────────────────────────────┘
 ```
 
@@ -93,6 +93,10 @@ contract.
   `src/v2_0_0/`.
 - `primitives`: core domain types such as `PeerId`, `Peer` and `SwarmMetadata`.
 - `events`: async event bus (broadcaster / receiver / shutdown) used across packages.
+
+### Utilities
+
+Use `hashing` for cryptographic digests and message authentication when the project chooses the algorithm.
 
 ## Naming Conventions
 
