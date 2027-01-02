@@ -1,4 +1,6 @@
 //! Builder for the qBittorrent configuration file written into the E2E workspace.
+//!
+//! qBittorrent requires PBKDF2-HMAC-SHA-512 for the Web UI. See [the hash decision](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20270102085430_use_blake3_for_project_defined_cryptographic_hashing.md).
 use std::fs;
 use std::path::Path;
 
