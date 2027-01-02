@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-30 11:50"
+last-updated-utc: "2027-01-02 13:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -18,6 +18,7 @@ semantic-links:
     - .claude/skills/handle-secrets/SKILL.md
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/cryptography-inventory.md
     - docs/security/README.md
+    - docs/adrs/20270102085430_use_blake3_for_project_defined_cryptographic_hashing.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -163,6 +164,11 @@ are handled in public.
 - When the work is planned: a maintained cryptography inventory in `docs/security/`, and an ADR
   that says how the tracker chooses and replaces cryptographic algorithms. The usual name for
   that ability is cryptographic agility: replacing an algorithm without redesigning the system.
+  The tracker follows NIST and IETF recommendations by choice where they fit.
+  For new cryptographic hashes whose algorithm the tracker chooses, the default is
+  [BLAKE3](../../../adrs/20270102085430_use_blake3_for_project_defined_cryptographic_hashing.md), which is
+  not a standard of either body. Protocols and external formats still determine their
+  own hashes.
 
 ### Out of Scope
 
@@ -180,8 +186,7 @@ are handled in public.
   - FIPS 140 is the NIST standard for certifying a cryptographic library, not an algorithm.
     United States federal agencies must use certified libraries. Meeting it would mean building
     the tracker against the certified build of `aws-lc`.
-  - The tracker follows the NIST and IETF recommendations for general use instead. Neither
-    profile is closed off: an operator who needs one can ask for it later.
+  - An operator who needs either profile can ask for it later.
 - Other Torrust repositories (index, deployer, demo). Each one needs its own inventory, done from
   its own checkout.
 - Writing or vendoring cryptographic code. The tracker only configures audited libraries.
@@ -373,6 +378,10 @@ the model that produced them.
   closed #3356. Archived its specification and updated the operator guide to match. - PR #3393
 - 2026-12-30 11:50 UTC - Claude Code (Claude Opus 5.6) - Finding 03 is done: PR #3396 merged and closed #3357. Archived its
   specification and updated the operator guide to match. - PR #3396
+- 2027-01-02 13:13 UTC - Correction at the maintainer's request during review of the BLAKE3 ADR.
+  Moved the sentence about NIST and IETF recommendations from Out of Scope to In Scope.
+  It now says the tracker follows them by choice where they fit. Recorded BLAKE3 as the
+  default for new tracker-defined cryptographic hashes. - [Scope](#scope)
 
 ## Acceptance Criteria
 

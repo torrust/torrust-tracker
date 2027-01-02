@@ -8,6 +8,9 @@
 //!
 //! The connection ID is an encrypted, opaque cookie held by the client. Since the same server that generates the cookie also validates it, endianness is not a concern.
 //!
+//! The ADR `docs/adrs/20261231131529_define_the_udp_connection_id_by_lifetime_and_clock_quantum.md`
+//! defines the construction that replaces this one. It is not implemented yet.
+//!
 //! **Connection ID Generation Algorithm:**
 //!
 //! 1. **Issue Time (`issue_at`):**
